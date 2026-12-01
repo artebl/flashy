@@ -1,0 +1,196 @@
+'use strict';
+const path = require('node:path');
+const fs = require('node:fs');
+const { AsyncLocalStorage } = require('node:async_hooks');
+const { createClient } = require('@libsql/client');
+
+/*
+ * Хранилище: облачная база Turso (SQLite), если заданы TURSO_DATABASE_URL и
+ * TURSO_AUTH_TOKEN (так работает на Vercel). Иначе локальный файл data/app.db.
+ */
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
+const REMOTE = !!process.env.TURSO_DATABASE_URL;
+if (!REMOTE) fs.mkdirSync(path.join(DATA_DIR, 'uploads'), { recursive: true });
+
+const client = createClient({
+  url: process.env.TURSO_DATABASE_URL || 'file:' + (process.env.DB_PATH || path.join(DATA_DIR, 'app.db')),
+  authToken: process.env.TURSO_AUTH_TOKEN,
+  intMode: 'number',
+});
+
+const SCHEMA = `
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  email TEXT UNIQUE COLLATE NOCASE,
+  pass_hash TEXT NOT NULL,
+  salt TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  visibility TEXT NOT NULL DEFAULT 'public',
+  term_lang TEXT NOT NULL DEFAULT '',
+  def_lang TEXT NOT NULL DEFAULT '',
+  source_url TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS cards (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  set_id INTEGER NOT NULL REFERENCES sets(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  term TEXT NOT NULL DEFAULT '',
+  definition TEXT NOT NULL DEFAULT '',
+  image TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_cards_set ON cards(set_id, position);
+
+CREATE TABLE IF NOT EXISTS stars (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  card_id INTEGER NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+  PRIMARY KEY (user_id, card_id)
+);
+
+CREATE TABLE IF NOT EXISTS progress (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  card_id INTEGER NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+  level INTEGER NOT NULL DEFAULT 0,      -- 0 новый, 1 знакомый (ещё учу), 2 выучен
+  correct INTEGER NOT NULL DEFAULT 0,
+  incorrect INTEGER NOT NULL DEFAULT 0,
+  last_seen INTEGER NOT NULL,
+  PRIMARY KEY (user_id, card_id)
+);
+
+CREATE TABLE IF NOT EXISTS set_views (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  set_id INTEGER NOT NULL REFERENCES sets(id) ON DELETE CASCADE,
+  last_viewed INTEGER NOT NULL,
+  PRIMARY KEY (user_id, set_id)
+);
+
+CREATE TABLE IF NOT EXISTS match_scores (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  set_id INTEGER NOT NULL REFERENCES sets(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  ms INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS folders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS folder_sets (
+  folder_id INTEGER NOT NULL REFERENCES folders(id) ON DELETE CASCADE,
+  set_id INTEGER NOT NULL REFERENCES sets(id) ON DELETE CASCADE,
+  added_at INTEGER NOT NULL,
+  PRIMARY KEY (folder_id, set_id)
+);
+
+CREATE TABLE IF NOT EXISTS classes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  join_code TEXT NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS class_members (
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role TEXT NOT NULL DEFAULT 'member',
+  joined_at INTEGER NOT NULL,
+  PRIMARY KEY (class_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS class_sets (
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  set_id INTEGER NOT NULL REFERENCES sets(id) ON DELETE CASCADE,
+  added_at INTEGER NOT NULL,
+  PRIMARY KEY (class_id, set_id)
+);
+
+-- Каскадное удаление через триггеры: в облачной базе PRAGMA foreign_keys
+-- действует только в пределах одного соединения, поэтому не полагаемся на неё.
+CREATE TRIGGER IF NOT EXISTS trg_sets_delete AFTER DELETE ON sets BEGIN
+  DELETE FROM cards WHERE set_id = OLD.id;
+  DELETE FROM set_views WHERE set_id = OLD.id;
+  DELETE FROM match_scores WHERE set_id = OLD.id;
+  DELETE FROM folder_sets WHERE set_id = OLD.id;
+  DELETE FROM class_sets WHERE set_id = OLD.id;
+END;
+CREATE TRIGGER IF NOT EXISTS trg_cards_delete AFTER DELETE ON cards BEGIN
+  DELETE FROM stars WHERE card_id = OLD.id;
+  DELETE FROM progress WHERE card_id = OLD.id;
+END;
+CREATE TRIGGER IF NOT EXISTS trg_folders_delete AFTER DELETE ON folders BEGIN
+  DELETE FROM folder_sets WHERE folder_id = OLD.id;
+END;
+CREATE TRIGGER IF NOT EXISTS trg_classes_delete AFTER DELETE ON classes BEGIN
+  DELETE FROM class_members WHERE class_id = OLD.id;
+  DELETE FROM class_sets WHERE class_id = OLD.id;
+END;
+`;
+
+// Внутри tx() запросы идут через объект транзакции.
+const txStore = new AsyncLocalStorage();
+const conn = () => txStore.getStore() || client;
+
+const toObjects = (rs) => rs.rows.map((row) => Object.fromEntries(rs.columns.map((c, i) => [c, row[i]])));
+const clean = (args) => args.map((a) => (a === undefined ? null : typeof a === 'boolean' ? Number(a) : a));
+
+/** API в стиле node:sqlite, но асинхронный: await db.prepare(sql).get/all/run(...args). */
+const db = {
+  prepare(sql) {
+    const exec = (args) => conn().execute({ sql, args: clean(args) });
+    return {
+      async get(...args) {
+        return toObjects(await exec(args))[0];
+      },
+      async all(...args) {
+        return toObjects(await exec(args));
+      },
+      async run(...args) {
+        const rs = await exec(args);
+        return { changes: rs.rowsAffected, lastInsertRowid: rs.lastInsertRowid == null ? 0 : Number(rs.lastInsertRowid) };
+      },
+    };
+  },
+};
+
+const ready = (async () => {
+  if (!REMOTE) await client.execute('PRAGMA journal_mode = WAL');
+  await client.executeMultiple(SCHEMA);
+})();
+
+/** Run async fn inside a transaction. */
+async function tx(fn) {
+  const t = await client.transaction('write');
+  try {
+    const r = await txStore.run(t, fn);
+    await t.commit();
+    return r;
+  } catch (e) {
+    await t.rollback().catch(() => {});
+    throw e;
+  } finally {
+    t.close();
+  }
+}
+
+module.exports = { db, tx, ready, DATA_DIR, REMOTE };

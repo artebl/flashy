@@ -1,0 +1,848 @@
+'use strict';
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { db, tx, ready, DATA_DIR } = require('./src/db');
+const quizlet = require('./src/quizlet');
+
+const PORT = Number(process.env.PORT || 3000);
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
+const now = () => Date.now();
+
+/* ================================================================ helpers */
+
+class HttpError extends Error {
+  constructor(status, message, code) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+const bad = (msg) => new HttpError(400, msg);
+const notFound = (msg = 'Не найдено') => new HttpError(404, msg);
+const forbidden = (msg = 'Нет доступа') => new HttpError(403, msg);
+
+function send(res, status, body, headers = {}) {
+  const isBuf = Buffer.isBuffer(body);
+  const data = isBuf || typeof body === 'string' ? body : JSON.stringify(body);
+  res.writeHead(status, {
+    'Content-Type': isBuf || typeof body === 'string' ? headers['Content-Type'] || 'text/plain; charset=utf-8' : 'application/json; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff',
+    ...headers,
+  });
+  res.end(data);
+}
+
+function readBody(req, limit = 12 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > limit) {
+        reject(new HttpError(413, 'Слишком большой запрос'));
+        req.destroy();
+      } else chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+async function readJson(req) {
+  const buf = await readBody(req);
+  if (!buf.length) return {};
+  try {
+    return JSON.parse(buf.toString('utf8'));
+  } catch {
+    throw bad('Некорректный JSON');
+  }
+}
+
+function parseCookies(req) {
+  const out = {};
+  for (const part of (req.headers.cookie || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+
+const str = (v, max = 10000) => String(v ?? '').slice(0, max);
+
+/* =================================================================== auth */
+
+function hashPassword(password, salt) {
+  return crypto.scryptSync(password, salt, 64).toString('hex');
+}
+
+async function createSession(res, userId) {
+  const token = crypto.randomBytes(32).toString('hex');
+  (await db.prepare('INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)').run(token, userId, now()));
+  res.setHeader('Set-Cookie', `sid=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${60 * 60 * 24 * 90}`);
+}
+
+async function currentUser(req) {
+  const sid = parseCookies(req).sid;
+  if (!sid) return null;
+  return (await db
+    .prepare('SELECT u.id, u.username, u.email, u.created_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?')
+    .get(sid)) || null;
+}
+
+function requireUser(ctx) {
+  if (!ctx.user) throw new HttpError(401, 'Нужно войти в аккаунт');
+  return ctx.user;
+}
+
+/* ============================================================ permissions */
+
+async function getSetRow(id) {
+  const s = (await db.prepare('SELECT s.*, u.username AS author FROM sets s JOIN users u ON u.id = s.user_id WHERE s.id = ?').get(id));
+  if (!s) throw notFound('Набор не найден');
+  return s;
+}
+
+async function canViewSet(set, user) {
+  if (set.visibility !== 'private') return true; // public и unlisted (по ссылке)
+  if (!user) return false;
+  if (set.user_id === user.id) return true;
+  const viaClass = (await db
+    .prepare(
+      `SELECT 1 FROM class_sets cs JOIN class_members cm ON cm.class_id = cs.class_id
+       WHERE cs.set_id = ? AND cm.user_id = ? LIMIT 1`
+    )
+    .get(set.id, user.id));
+  return !!viaClass;
+}
+
+async function onlyViewable(user, rows) {
+  const out = [];
+  for (const s of rows) if (await canViewSet(s, user)) out.push(s);
+  return out;
+}
+
+async function viewableSet(id, user) {
+  const s = await getSetRow(id);
+  if (!(await canViewSet(s, user))) throw forbidden('Это приватный набор');
+  return s;
+}
+
+async function ownSet(id, user) {
+  const s = await getSetRow(id);
+  if (s.user_id !== user.id) throw forbidden('Редактировать может только автор');
+  return s;
+}
+
+function setSummary(s) {
+  return {
+    id: s.id,
+    title: s.title,
+    description: s.description,
+    visibility: s.visibility,
+    author: s.author,
+    userId: s.user_id,
+    termCount: s.term_count ?? 0,
+    createdAt: s.created_at,
+    updatedAt: s.updated_at,
+    lastViewed: s.last_viewed,
+  };
+}
+
+const SET_LIST_SQL = `SELECT s.*, u.username AS author, (SELECT COUNT(*) FROM cards c WHERE c.set_id = s.id) AS term_count
+  FROM sets s JOIN users u ON u.id = s.user_id`;
+
+/* ================================================================ cards */
+
+function normalizeCards(input) {
+  if (!Array.isArray(input)) throw bad('cards должен быть массивом');
+  const cards = input
+    .map((c) => ({ id: Number(c.id) || null, term: str(c.term, 5000), definition: str(c.definition, 10000), image: str(c.image, 2000) }))
+    .filter((c) => c.term.trim() || c.definition.trim() || c.image.trim());
+  if (cards.length > 5000) throw bad('Не больше 5000 карточек в наборе');
+  for (const c of cards) {
+    if (c.image && !/^(https?:\/\/|\/uploads\/)/i.test(c.image)) c.image = '';
+  }
+  return cards;
+}
+
+const LANGS = /^[a-z]{0,3}(-[A-Za-z]{2,4})?$/;
+function normalizeSetMeta(b) {
+  const title = str(b.title, 300).trim();
+  if (!title) throw bad('Введите название набора');
+  const visibility = ['public', 'unlisted', 'private'].includes(b.visibility) ? b.visibility : 'public';
+  const termLang = LANGS.test(b.termLang || '') ? b.termLang || '' : '';
+  const defLang = LANGS.test(b.defLang || '') ? b.defLang || '' : '';
+  return { title, description: str(b.description, 5000), visibility, termLang, defLang, sourceUrl: str(b.sourceUrl, 1000) };
+}
+
+async function writeCards(setId, cards) {
+  const existing = new Set((await db.prepare('SELECT id FROM cards WHERE set_id = ?').all(setId)).map((r) => r.id));
+  const keep = new Set();
+  const upd = db.prepare('UPDATE cards SET position = ?, term = ?, definition = ?, image = ? WHERE id = ? AND set_id = ?');
+  const ins = db.prepare('INSERT INTO cards (set_id, position, term, definition, image) VALUES (?, ?, ?, ?, ?)');
+  for (const [i, c] of cards.entries()) {
+    if (c.id && existing.has(c.id) && !keep.has(c.id)) {
+      await upd.run(i, c.term, c.definition, c.image, c.id, setId);
+      keep.add(c.id);
+    } else {
+      await ins.run(setId, i, c.term, c.definition, c.image);
+    }
+  }
+  const del = db.prepare('DELETE FROM cards WHERE id = ?');
+  for (const id of existing) if (!keep.has(id)) await del.run(id);
+}
+
+async function fullSet(id, user) {
+  const s = await viewableSet(id, user);
+  const cards = (await db.prepare('SELECT id, term, definition, image FROM cards WHERE set_id = ? ORDER BY position, id').all(id));
+  let starred = [];
+  let progress = {};
+  if (user) {
+    starred = (await db
+      .prepare('SELECT st.card_id FROM stars st JOIN cards c ON c.id = st.card_id WHERE c.set_id = ? AND st.user_id = ?')
+      .all(id, user.id))
+      .map((r) => r.card_id);
+    for (const p of (await db
+      .prepare('SELECT p.card_id, p.level, p.correct, p.incorrect FROM progress p JOIN cards c ON c.id = p.card_id WHERE c.set_id = ? AND p.user_id = ?')
+      .all(id, user.id))) {
+      progress[p.card_id] = { level: p.level, correct: p.correct, incorrect: p.incorrect };
+    }
+    (await db.prepare(
+      'INSERT INTO set_views (user_id, set_id, last_viewed) VALUES (?, ?, ?) ON CONFLICT(user_id, set_id) DO UPDATE SET last_viewed = excluded.last_viewed'
+    ).run(user.id, id, now()));
+  }
+  return {
+    ...setSummary({ ...s, term_count: cards.length }),
+    termLang: s.term_lang,
+    defLang: s.def_lang,
+    sourceUrl: s.source_url,
+    isOwner: !!user && user.id === s.user_id,
+    cards,
+    starred,
+    progress,
+  };
+}
+
+/* ============================================================== routes */
+
+const routes = [];
+const route = (method, pattern, handler) => {
+  const keys = [];
+  const re = new RegExp('^' + pattern.replace(/:(\w+)/g, (_, k) => (keys.push(k), '([^/]+)')) + '/?$');
+  routes.push({ method, re, keys, handler });
+};
+
+/* ---- auth */
+route('POST', '/api/auth/register', async (ctx) => {
+  const b = await readJson(ctx.req);
+  const username = str(b.username, 40).trim();
+  const password = str(b.password, 200);
+  const email = str(b.email, 200).trim() || null;
+  if (!/^[\p{L}\p{N}_.-]{3,40}$/u.test(username)) throw bad('Имя пользователя: 3–40 символов (буквы, цифры, _ . -)');
+  if (password.length < 6) throw bad('Пароль должен быть не короче 6 символов');
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Некорректный e-mail');
+  if ((await db.prepare('SELECT 1 FROM users WHERE username = ?').get(username))) throw bad('Это имя уже занято');
+  if (email && (await db.prepare('SELECT 1 FROM users WHERE email = ?').get(email))) throw bad('Этот e-mail уже зарегистрирован');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const r = (await db
+    .prepare('INSERT INTO users (username, email, pass_hash, salt, created_at) VALUES (?, ?, ?, ?, ?)')
+    .run(username, email, hashPassword(password, salt), salt, now()));
+  await createSession(ctx.res, Number(r.lastInsertRowid));
+  return { id: Number(r.lastInsertRowid), username };
+});
+
+route('POST', '/api/auth/login', async (ctx) => {
+  const b = await readJson(ctx.req);
+  const login = str(b.username, 200).trim();
+  const u = (await db.prepare('SELECT * FROM users WHERE username = ? OR email = ?').get(login, login));
+  if (!u) throw bad('Неверное имя пользователя или пароль');
+  const h = hashPassword(str(b.password, 200), u.salt);
+  if (!crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(u.pass_hash, 'hex'))) throw bad('Неверное имя пользователя или пароль');
+  await createSession(ctx.res, u.id);
+  return { id: u.id, username: u.username };
+});
+
+route('POST', '/api/auth/logout', async (ctx) => {
+  const sid = parseCookies(ctx.req).sid;
+  if (sid) (await db.prepare('DELETE FROM sessions WHERE token = ?').run(sid));
+  ctx.res.setHeader('Set-Cookie', 'sid=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0');
+  return { ok: true };
+});
+
+route('GET', '/api/auth/me', async (ctx) => ({ user: ctx.user }));
+
+route('POST', '/api/auth/password', async (ctx) => {
+  const user = requireUser(ctx);
+  const b = await readJson(ctx.req);
+  const u = (await db.prepare('SELECT * FROM users WHERE id = ?').get(user.id));
+  if (hashPassword(str(b.oldPassword, 200), u.salt) !== u.pass_hash) throw bad('Старый пароль неверен');
+  if (str(b.newPassword).length < 6) throw bad('Новый пароль должен быть не короче 6 символов');
+  const salt = crypto.randomBytes(16).toString('hex');
+  (await db.prepare('UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?').run(hashPassword(str(b.newPassword, 200), salt), salt, user.id));
+  return { ok: true };
+});
+
+/* ---- home / library */
+route('GET', '/api/home', async (ctx) => {
+  const user = requireUser(ctx);
+  const recent = (await onlyViewable(user, await db
+    .prepare(`${SET_LIST_SQL} JOIN set_views v ON v.set_id = s.id AND v.user_id = ? ORDER BY v.last_viewed DESC LIMIT 12`)
+    .all(user.id)))
+    .map((s) => setSummary(s));
+  const popular = (await db
+    .prepare(
+      `${SET_LIST_SQL} WHERE s.visibility = 'public' ORDER BY (SELECT COUNT(*) FROM set_views v WHERE v.set_id = s.id) DESC, s.updated_at DESC LIMIT 8`
+    )
+    .all())
+    .map(setSummary);
+  return { recent, popular };
+});
+
+route('GET', '/api/library', async (ctx) => {
+  const user = requireUser(ctx);
+  const sets = (await db.prepare(`${SET_LIST_SQL} WHERE s.user_id = ? ORDER BY s.updated_at DESC`).all(user.id)).map(setSummary);
+  const studied = (await onlyViewable(user, await db
+    .prepare(`${SET_LIST_SQL} JOIN set_views v ON v.set_id = s.id AND v.user_id = ? WHERE s.user_id != ? ORDER BY v.last_viewed DESC`)
+    .all(user.id, user.id)))
+    .map((s) => setSummary(s));
+  const folders = (await db
+    .prepare('SELECT f.*, (SELECT COUNT(*) FROM folder_sets fs WHERE fs.folder_id = f.id) AS set_count FROM folders f WHERE f.user_id = ? ORDER BY f.created_at DESC')
+    .all(user.id));
+  const classes = (await db
+    .prepare(
+      `SELECT c.*, cm.role, (SELECT COUNT(*) FROM class_members m WHERE m.class_id = c.id) AS member_count,
+       (SELECT COUNT(*) FROM class_sets x WHERE x.class_id = c.id) AS set_count
+       FROM classes c JOIN class_members cm ON cm.class_id = c.id AND cm.user_id = ? ORDER BY c.created_at DESC`
+    )
+    .all(user.id));
+  return { sets, studied, folders, classes };
+});
+
+route('GET', '/api/search', async (ctx) => {
+  const q = str(ctx.query.get('q'), 200).trim();
+  const page = Math.max(0, Number(ctx.query.get('page')) || 0);
+  const like = `%${q.replace(/[%_\\]/g, (m) => '\\' + m)}%`;
+  const rows = q
+    ? (await db
+        .prepare(
+          `${SET_LIST_SQL} WHERE s.visibility = 'public' AND (s.title LIKE ? ESCAPE '\\' OR s.description LIKE ? ESCAPE '\\'
+            OR EXISTS (SELECT 1 FROM cards c WHERE c.set_id = s.id AND (c.term LIKE ? ESCAPE '\\' OR c.definition LIKE ? ESCAPE '\\')))
+           ORDER BY s.updated_at DESC LIMIT 31 OFFSET ?`
+        )
+        .all(like, like, like, like, page * 30))
+    : (await db.prepare(`${SET_LIST_SQL} WHERE s.visibility = 'public' ORDER BY s.updated_at DESC LIMIT 31 OFFSET ?`).all(page * 30));
+  const users = q
+    ? (await db.prepare(`SELECT id, username, (SELECT COUNT(*) FROM sets WHERE user_id = users.id AND visibility = 'public') AS set_count FROM users WHERE username LIKE ? ESCAPE '\\' LIMIT 10`).all(like))
+    : [];
+  return { sets: rows.slice(0, 30).map(setSummary), hasMore: rows.length > 30, users };
+});
+
+route('GET', '/api/users/:name', async (ctx) => {
+  const u = (await db.prepare('SELECT id, username, created_at FROM users WHERE username = ?').get(ctx.params.name));
+  if (!u) throw notFound('Пользователь не найден');
+  const own = ctx.user && ctx.user.id === u.id;
+  const sets = (await db
+    .prepare(`${SET_LIST_SQL} WHERE s.user_id = ? ${own ? '' : "AND s.visibility = 'public'"} ORDER BY s.updated_at DESC`)
+    .all(u.id))
+    .map(setSummary);
+  return { user: u, sets };
+});
+
+/* ---- sets */
+route('POST', '/api/sets', async (ctx) => {
+  const user = requireUser(ctx);
+  const b = await readJson(ctx.req);
+  const meta = normalizeSetMeta(b);
+  const cards = normalizeCards(b.cards || []).map((c) => ({ ...c, id: null }));
+  if (!cards.length) throw bad('Добавьте хотя бы одну карточку');
+  const id = await tx(async () => {
+    const r = (await db
+      .prepare(
+        'INSERT INTO sets (user_id, title, description, visibility, term_lang, def_lang, source_url, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)'
+      )
+      .run(user.id, meta.title, meta.description, meta.visibility, meta.termLang, meta.defLang, meta.sourceUrl, now(), now()));
+    const setId = Number(r.lastInsertRowid);
+    await writeCards(setId, cards);
+    if (b.folderId) {
+      const f = (await db.prepare('SELECT * FROM folders WHERE id = ? AND user_id = ?').get(Number(b.folderId), user.id));
+      if (f) (await db.prepare('INSERT OR IGNORE INTO folder_sets (folder_id, set_id, added_at) VALUES (?,?,?)').run(f.id, setId, now()));
+    }
+    return setId;
+  });
+  return { id };
+});
+
+route('GET', '/api/sets/:id', async (ctx) => await fullSet(Number(ctx.params.id), ctx.user));
+
+route('PUT', '/api/sets/:id', async (ctx) => {
+  const user = requireUser(ctx);
+  const s = await ownSet(Number(ctx.params.id), user);
+  const b = await readJson(ctx.req);
+  const meta = normalizeSetMeta(b);
+  const cards = normalizeCards(b.cards || []);
+  if (!cards.length) throw bad('Добавьте хотя бы одну карточку');
+  await tx(async () => {
+    (await db.prepare('UPDATE sets SET title=?, description=?, visibility=?, term_lang=?, def_lang=?, source_url=?, updated_at=? WHERE id=?').run(
+      meta.title, meta.description, meta.visibility, meta.termLang, meta.defLang, meta.sourceUrl || s.source_url, now(), s.id
+    ));
+    await writeCards(s.id, cards);
+  });
+  return { id: s.id };
+});
+
+route('DELETE', '/api/sets/:id', async (ctx) => {
+  const user = requireUser(ctx);
+  const s = await ownSet(Number(ctx.params.id), user);
+  (await db.prepare('DELETE FROM sets WHERE id = ?').run(s.id));
+  return { ok: true };
+});
+
+route('POST', '/api/sets/:id/copy', async (ctx) => {
+  const user = requireUser(ctx);
+  const s = await viewableSet(Number(ctx.params.id), user);
+  const cards = (await db.prepare('SELECT term, definition, image FROM cards WHERE set_id = ? ORDER BY position, id').all(s.id));
+  const id = await tx(async () => {
+    const r = (await db
+      .prepare('INSERT INTO sets (user_id, title, description, visibility, term_lang, def_lang, source_url, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)')
+      .run(user.id, `${s.title} (копия)`, s.description, 'private', s.term_lang, s.def_lang, s.source_url, now(), now()));
+    const setId = Number(r.lastInsertRowid);
+    await writeCards(setId, cards);
+    return setId;
+  });
+  return { id };
+});
+
+route('POST', '/api/sets/combine', async (ctx) => {
+  const user = requireUser(ctx);
+  const b = await readJson(ctx.req);
+  const ids = (Array.isArray(b.setIds) ? b.setIds : []).map(Number).filter(Boolean);
+  if (ids.length < 2) throw bad('Выберите минимум два набора');
+  const all = [];
+  for (const id of ids) {
+    await viewableSet(id, user);
+    all.push(...(await db.prepare('SELECT term, definition, image FROM cards WHERE set_id = ? ORDER BY position, id').all(id)));
+  }
+  const title = str(b.title, 300).trim() || 'Объединённый набор';
+  const id = await tx(async () => {
+    const r = (await db
+      .prepare('INSERT INTO sets (user_id, title, description, visibility, created_at, updated_at) VALUES (?,?,?,?,?,?)')
+      .run(user.id, title, '', 'private', now(), now()));
+    await writeCards(Number(r.lastInsertRowid), all);
+    return Number(r.lastInsertRowid);
+  });
+  return { id };
+});
+
+route('POST', '/api/cards/:id/star', async (ctx) => {
+  const user = requireUser(ctx);
+  const card = (await db.prepare('SELECT * FROM cards WHERE id = ?').get(Number(ctx.params.id)));
+  if (!card) throw notFound('Карточка не найдена');
+  await viewableSet(card.set_id, user);
+  const b = await readJson(ctx.req);
+  if (b.starred) (await db.prepare('INSERT OR IGNORE INTO stars (user_id, card_id) VALUES (?, ?)').run(user.id, card.id));
+  else (await db.prepare('DELETE FROM stars WHERE user_id = ? AND card_id = ?').run(user.id, card.id));
+  return { starred: !!b.starred };
+});
+
+route('POST', '/api/sets/:id/stars', async (ctx) => {
+  const user = requireUser(ctx);
+  const s = await viewableSet(Number(ctx.params.id), user);
+  const b = await readJson(ctx.req);
+  const ids = (await db.prepare('SELECT id FROM cards WHERE set_id = ?').all(s.id)).map((r) => r.id);
+  await tx(async () => {
+    for (const id of ids) {
+      if (b.starred) (await db.prepare('INSERT OR IGNORE INTO stars (user_id, card_id) VALUES (?, ?)').run(user.id, id));
+      else (await db.prepare('DELETE FROM stars WHERE user_id = ? AND card_id = ?').run(user.id, id));
+    }
+  });
+  return { ok: true };
+});
+
+/* ---- progress (Заучивание и другие режимы) */
+route('POST', '/api/progress', async (ctx) => {
+  const user = requireUser(ctx);
+  const b = await readJson(ctx.req);
+  const items = Array.isArray(b.items) ? b.items : [b];
+  const checked = new Set();
+  await tx(async () => {
+    for (const it of items) {
+      const card = (await db.prepare('SELECT id, set_id FROM cards WHERE id = ?').get(Number(it.cardId)));
+      if (!card) continue;
+      if (!checked.has(card.set_id)) {
+        await viewableSet(card.set_id, user);
+        checked.add(card.set_id);
+      }
+      const prev = (await db.prepare('SELECT * FROM progress WHERE user_id = ? AND card_id = ?').get(user.id, card.id));
+      let level = Number.isInteger(it.level) ? Math.max(0, Math.min(2, it.level)) : null;
+      if (level === null) {
+        const cur = prev ? prev.level : 0;
+        level = it.correct ? Math.min(2, cur + 1) : Math.min(cur, 1) && 1;
+      }
+      (await db.prepare(
+        `INSERT INTO progress (user_id, card_id, level, correct, incorrect, last_seen) VALUES (?,?,?,?,?,?)
+         ON CONFLICT(user_id, card_id) DO UPDATE SET level = excluded.level,
+         correct = progress.correct + excluded.correct, incorrect = progress.incorrect + excluded.incorrect, last_seen = excluded.last_seen`
+      ).run(user.id, card.id, level, it.correct ? 1 : 0, it.correct ? 0 : 1, now()));
+    }
+  });
+  return { ok: true };
+});
+
+route('DELETE', '/api/sets/:id/progress', async (ctx) => {
+  const user = requireUser(ctx);
+  const s = await viewableSet(Number(ctx.params.id), user);
+  (await db.prepare('DELETE FROM progress WHERE user_id = ? AND card_id IN (SELECT id FROM cards WHERE set_id = ?)').run(user.id, s.id));
+  return { ok: true };
+});
+
+/* ---- match leaderboard */
+route('GET', '/api/sets/:id/match', async (ctx) => {
+  const s = await viewableSet(Number(ctx.params.id), ctx.user);
+  const top = (await db
+    .prepare(
+      `SELECT u.username, MIN(m.ms) AS ms FROM match_scores m JOIN users u ON u.id = m.user_id
+       WHERE m.set_id = ? GROUP BY m.user_id ORDER BY ms ASC LIMIT 10`
+    )
+    .all(s.id));
+  const best = ctx.user ? (await db.prepare('SELECT MIN(ms) AS ms FROM match_scores WHERE set_id = ? AND user_id = ?').get(s.id, ctx.user.id)).ms : null;
+  return { top, best };
+});
+
+route('POST', '/api/sets/:id/match', async (ctx) => {
+  const user = requireUser(ctx);
+  const s = await viewableSet(Number(ctx.params.id), user);
+  const b = await readJson(ctx.req);
+  const ms = Math.round(Number(b.ms));
+  if (!Number.isFinite(ms) || ms < 500 || ms > 3_600_000) throw bad('Некорректное время');
+  const best = (await db.prepare('SELECT MIN(ms) AS ms FROM match_scores WHERE set_id = ? AND user_id = ?').get(s.id, user.id)).ms;
+  (await db.prepare('INSERT INTO match_scores (set_id, user_id, ms, created_at) VALUES (?,?,?,?)').run(s.id, user.id, ms, now()));
+  return { personalBest: best == null || ms < best, previousBest: best };
+});
+
+/* ---- export */
+route('GET', '/api/sets/:id/export', async (ctx) => {
+  const s = await viewableSet(Number(ctx.params.id), ctx.user);
+  const decode = (v, def) => (v == null ? def : v.replace(/\\t/g, '\t').replace(/\\n/g, '\n'));
+  const termSep = decode(ctx.query.get('term'), '\t');
+  const rowSep = decode(ctx.query.get('row'), '\n');
+  const cards = (await db.prepare('SELECT term, definition FROM cards WHERE set_id = ? ORDER BY position, id').all(s.id));
+  const text = cards.map((c) => `${c.term}${termSep}${c.definition}`).join(rowSep);
+  if (ctx.query.get('download')) {
+    const ext = termSep === ',' ? 'csv' : 'txt';
+    return {
+      raw: text,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Content-Disposition': `attachment; filename="set-${s.id}.${ext}"; filename*=UTF-8''${encodeURIComponent(s.title)}.${ext}`,
+      },
+    };
+  }
+  return { text };
+});
+
+/* ---- import */
+route('POST', '/api/import/quizlet', async (ctx) => {
+  requireUser(ctx);
+  const b = await readJson(ctx.req);
+  try {
+    return await quizlet.importFromUrl(b.url);
+  } catch (e) {
+    if (e instanceof quizlet.ImportError) throw new HttpError(e.code === 'BAD_URL' ? 400 : 422, e.message, e.code);
+    throw e;
+  }
+});
+
+route('POST', '/api/import/quizlet-html', async (ctx) => {
+  requireUser(ctx);
+  const b = await readJson(ctx.req);
+  try {
+    return quizlet.importFromHtml(str(b.html, 12 * 1024 * 1024), str(b.sourceUrl, 1000));
+  } catch (e) {
+    if (e instanceof quizlet.ImportError) throw new HttpError(422, e.message, e.code);
+    throw e;
+  }
+});
+
+/* ---- uploads (картинки) */
+const IMG_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
+route('POST', '/api/upload', async (ctx) => {
+  requireUser(ctx);
+  const ext = IMG_TYPES[(ctx.req.headers['content-type'] || '').split(';')[0]];
+  if (!ext) throw bad('Поддерживаются PNG, JPEG, GIF, WEBP');
+  const buf = await readBody(ctx.req, 5 * 1024 * 1024);
+  const name = `${crypto.randomBytes(12).toString('hex')}.${ext}`;
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    // На Vercel картинки хранятся в Vercel Blob (диск сервера там не сохраняется).
+    const { put } = require('@vercel/blob');
+    const blob = await put(`uploads/${name}`, buf, { access: 'public', contentType: ctx.req.headers['content-type'].split(';')[0] });
+    return { url: blob.url };
+  }
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  fs.writeFileSync(path.join(UPLOAD_DIR, name), buf);
+  return { url: `/uploads/${name}` };
+});
+
+/* ---- folders */
+async function ownFolder(id, user) {
+  const f = (await db.prepare('SELECT * FROM folders WHERE id = ?').get(id));
+  if (!f) throw notFound('Папка не найдена');
+  if (f.user_id !== user.id) throw forbidden();
+  return f;
+}
+
+route('POST', '/api/folders', async (ctx) => {
+  const user = requireUser(ctx);
+  const b = await readJson(ctx.req);
+  const name = str(b.name, 200).trim();
+  if (!name) throw bad('Введите название папки');
+  const r = (await db.prepare('INSERT INTO folders (user_id, name, description, created_at) VALUES (?,?,?,?)').run(user.id, name, str(b.description, 2000), now()));
+  return { id: Number(r.lastInsertRowid) };
+});
+
+route('GET', '/api/folders/:id', async (ctx) => {
+  const user = requireUser(ctx);
+  const f = await ownFolder(Number(ctx.params.id), user);
+  const sets = (await onlyViewable(user, await db
+    .prepare(`${SET_LIST_SQL} JOIN folder_sets fs ON fs.set_id = s.id WHERE fs.folder_id = ? ORDER BY fs.added_at DESC`)
+    .all(f.id)))
+    .map(setSummary);
+  return { ...f, sets };
+});
+
+route('PUT', '/api/folders/:id', async (ctx) => {
+  const user = requireUser(ctx);
+  const f = await ownFolder(Number(ctx.params.id), user);
+  const b = await readJson(ctx.req);
+  const name = str(b.name, 200).trim();
+  if (!name) throw bad('Введите название папки');
+  (await db.prepare('UPDATE folders SET name = ?, description = ? WHERE id = ?').run(name, str(b.description, 2000), f.id));
+  return { ok: true };
+});
+
+route('DELETE', '/api/folders/:id', async (ctx) => {
+  const user = requireUser(ctx);
+  const f = await ownFolder(Number(ctx.params.id), user);
+  (await db.prepare('DELETE FROM folders WHERE id = ?').run(f.id));
+  return { ok: true };
+});
+
+route('POST', '/api/folders/:id/sets', async (ctx) => {
+  const user = requireUser(ctx);
+  const f = await ownFolder(Number(ctx.params.id), user);
+  const b = await readJson(ctx.req);
+  const s = await viewableSet(Number(b.setId), user);
+  if (b.remove) (await db.prepare('DELETE FROM folder_sets WHERE folder_id = ? AND set_id = ?').run(f.id, s.id));
+  else (await db.prepare('INSERT OR IGNORE INTO folder_sets (folder_id, set_id, added_at) VALUES (?,?,?)').run(f.id, s.id, now()));
+  return { ok: true };
+});
+
+route('GET', '/api/sets/:id/containers', async (ctx) => {
+  const user = requireUser(ctx);
+  const id = Number(ctx.params.id);
+  const folders = (await db
+    .prepare('SELECT f.id, f.name, EXISTS(SELECT 1 FROM folder_sets fs WHERE fs.folder_id = f.id AND fs.set_id = ?) AS has FROM folders f WHERE f.user_id = ?')
+    .all(id, user.id));
+  const classes = (await db
+    .prepare(
+      `SELECT c.id, c.name, EXISTS(SELECT 1 FROM class_sets cs WHERE cs.class_id = c.id AND cs.set_id = ?) AS has
+       FROM classes c JOIN class_members cm ON cm.class_id = c.id AND cm.user_id = ? WHERE cm.role IN ('owner','teacher')`
+    )
+    .all(id, user.id));
+  return { folders, classes };
+});
+
+/* ---- classes */
+async function classFor(id, user) {
+  const c = (await db.prepare('SELECT * FROM classes WHERE id = ?').get(id));
+  if (!c) throw notFound('Класс не найден');
+  const m = (await db.prepare('SELECT role FROM class_members WHERE class_id = ? AND user_id = ?').get(c.id, user.id));
+  if (!m) throw forbidden('Вы не состоите в этом классе');
+  return { ...c, role: m.role };
+}
+const canManageClass = (c) => c.role === 'owner' || c.role === 'teacher';
+
+async function newJoinCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for (;;) {
+    let code = '';
+    for (const b of crypto.randomBytes(6)) code += alphabet[b % alphabet.length];
+    if (!(await db.prepare('SELECT 1 FROM classes WHERE join_code = ?').get(code))) return code;
+  }
+}
+
+route('POST', '/api/classes', async (ctx) => {
+  const user = requireUser(ctx);
+  const b = await readJson(ctx.req);
+  const name = str(b.name, 200).trim();
+  if (!name) throw bad('Введите название класса');
+  const id = await tx(async () => {
+    const r = (await db
+      .prepare('INSERT INTO classes (owner_id, name, description, join_code, created_at) VALUES (?,?,?,?,?)')
+      .run(user.id, name, str(b.description, 2000), await newJoinCode(), now()));
+    (await db.prepare('INSERT INTO class_members (class_id, user_id, role, joined_at) VALUES (?,?,?,?)').run(Number(r.lastInsertRowid), user.id, 'owner', now()));
+    return Number(r.lastInsertRowid);
+  });
+  return { id };
+});
+
+route('POST', '/api/classes/join', async (ctx) => {
+  const user = requireUser(ctx);
+  const b = await readJson(ctx.req);
+  const code = str(b.code, 20).trim().toUpperCase();
+  const c = (await db.prepare('SELECT * FROM classes WHERE join_code = ?').get(code));
+  if (!c) throw notFound('Класс с таким кодом не найден');
+  (await db.prepare('INSERT OR IGNORE INTO class_members (class_id, user_id, role, joined_at) VALUES (?,?,?,?)').run(c.id, user.id, 'member', now()));
+  return { id: c.id };
+});
+
+route('GET', '/api/classes/:id', async (ctx) => {
+  const user = requireUser(ctx);
+  const c = await classFor(Number(ctx.params.id), user);
+  const sets = (await db
+    .prepare(`${SET_LIST_SQL} JOIN class_sets cs ON cs.set_id = s.id WHERE cs.class_id = ? ORDER BY cs.added_at DESC`)
+    .all(c.id))
+    .map(setSummary);
+  const members = (await db
+    .prepare('SELECT u.id, u.username, cm.role, cm.joined_at FROM class_members cm JOIN users u ON u.id = cm.user_id WHERE cm.class_id = ? ORDER BY cm.joined_at')
+    .all(c.id));
+  return { ...c, sets, members, canManage: canManageClass(c) };
+});
+
+route('PUT', '/api/classes/:id', async (ctx) => {
+  const user = requireUser(ctx);
+  const c = await classFor(Number(ctx.params.id), user);
+  if (!canManageClass(c)) throw forbidden();
+  const b = await readJson(ctx.req);
+  const name = str(b.name, 200).trim();
+  if (!name) throw bad('Введите название класса');
+  (await db.prepare('UPDATE classes SET name = ?, description = ? WHERE id = ?').run(name, str(b.description, 2000), c.id));
+  return { ok: true };
+});
+
+route('DELETE', '/api/classes/:id', async (ctx) => {
+  const user = requireUser(ctx);
+  const c = await classFor(Number(ctx.params.id), user);
+  if (c.role !== 'owner') throw forbidden('Удалить класс может только владелец');
+  (await db.prepare('DELETE FROM classes WHERE id = ?').run(c.id));
+  return { ok: true };
+});
+
+route('POST', '/api/classes/:id/leave', async (ctx) => {
+  const user = requireUser(ctx);
+  const c = await classFor(Number(ctx.params.id), user);
+  if (c.role === 'owner') throw bad('Владелец не может покинуть класс — удалите его');
+  (await db.prepare('DELETE FROM class_members WHERE class_id = ? AND user_id = ?').run(c.id, user.id));
+  return { ok: true };
+});
+
+route('POST', '/api/classes/:id/sets', async (ctx) => {
+  const user = requireUser(ctx);
+  const c = await classFor(Number(ctx.params.id), user);
+  if (!canManageClass(c)) throw forbidden('Добавлять наборы может только преподаватель');
+  const b = await readJson(ctx.req);
+  const s = await viewableSet(Number(b.setId), user);
+  if (b.remove) (await db.prepare('DELETE FROM class_sets WHERE class_id = ? AND set_id = ?').run(c.id, s.id));
+  else (await db.prepare('INSERT OR IGNORE INTO class_sets (class_id, set_id, added_at) VALUES (?,?,?)').run(c.id, s.id, now()));
+  return { ok: true };
+});
+
+route('POST', '/api/classes/:id/members/:uid', async (ctx) => {
+  const user = requireUser(ctx);
+  const c = await classFor(Number(ctx.params.id), user);
+  if (c.role !== 'owner') throw forbidden();
+  const b = await readJson(ctx.req);
+  const uid = Number(ctx.params.uid);
+  if (uid === user.id) throw bad('Нельзя изменить себя');
+  if (b.remove) (await db.prepare('DELETE FROM class_members WHERE class_id = ? AND user_id = ?').run(c.id, uid));
+  else if (['member', 'teacher'].includes(b.role)) (await db.prepare('UPDATE class_members SET role = ? WHERE class_id = ? AND user_id = ?').run(b.role, c.id, uid));
+  return { ok: true };
+});
+
+/* ============================================================ static */
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.json': 'application/json',
+};
+
+function serveStatic(req, res, pathname) {
+  let base = PUBLIC_DIR;
+  let rel = pathname;
+  if (pathname.startsWith('/uploads/')) {
+    base = UPLOAD_DIR;
+    rel = pathname.slice('/uploads'.length);
+  }
+  const file = path.normalize(path.join(base, decodeURIComponent(rel)));
+  if (!file.startsWith(base)) return send(res, 403, 'Forbidden');
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) {
+      if (base === PUBLIC_DIR && !path.extname(pathname)) return serveStatic(req, res, '/index.html');
+      return send(res, 404, 'Not found');
+    }
+    const ext = path.extname(file).toLowerCase();
+    res.writeHead(200, {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=300',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
+/* ============================================================ server */
+
+async function handler(req, res) {
+  await ready;
+  const url = new URL(req.url, 'http://localhost');
+  const pathname = url.pathname;
+  if (!pathname.startsWith('/api/')) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
+    return serveStatic(req, res, pathname === '/' ? '/index.html' : pathname);
+  }
+  // CSRF: для изменяющих запросов требуем JSON/наш заголовок.
+  if (req.method !== 'GET' && req.headers['x-requested-with'] !== 'flashy') {
+    return send(res, 403, { error: 'CSRF check failed' });
+  }
+  try {
+    for (const r of routes) {
+      if (r.method !== req.method) continue;
+      const m = pathname.match(r.re);
+      if (!m) continue;
+      const params = {};
+      r.keys.forEach((k, i) => (params[k] = decodeURIComponent(m[i + 1])));
+      const ctx = { req, res, params, query: url.searchParams, user: await currentUser(req) };
+      const out = await r.handler(ctx);
+      if (out && out.raw !== undefined) return send(res, 200, out.raw, out.headers);
+      return send(res, 200, out ?? { ok: true });
+    }
+    throw notFound('Неизвестный API-метод');
+  } catch (e) {
+    const status = e.status || 500;
+    if (status === 500) console.error(e);
+    send(res, status, { error: status === 500 ? 'Внутренняя ошибка сервера' : e.message, code: e.code });
+  }
+}
+
+const server = http.createServer((req, res) => {
+  handler(req, res).catch((e) => {
+    console.error(e);
+    if (!res.headersSent) send(res, 500, { error: 'Внутренняя ошибка сервера' });
+  });
+});
+
+if (require.main === module) {
+  server.listen(PORT, () => console.log(`Flashy запущен: http://localhost:${PORT}`));
+}
+
+module.exports = { server, handler };

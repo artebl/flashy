@@ -1,0 +1,872 @@
+import {
+  api, state, esc, rich, $, $$, toast, modal, confirmDialog, promptDialog, go, termsWord, fmtDate, img,
+  LANGS, speak, parseImportText, plural,
+} from './core.js';
+
+/* ================================================================ общие */
+
+export function setTile(s, extra = '') {
+  return `<a class="tile" href="#/sets/${s.id}">
+    <div class="tile-title">${esc(s.title)}</div>
+    <div class="tile-meta"><span class="pill">${termsWord(s.termCount)}</span>
+      ${s.visibility === 'private' ? '<span class="pill muted">приватный</span>' : ''}
+      ${s.visibility === 'unlisted' ? '<span class="pill muted">по ссылке</span>' : ''}</div>
+    <div class="tile-author">${esc(s.author || '')}</div>${extra}</a>`;
+}
+
+const setGrid = (sets, empty) =>
+  sets.length ? `<div class="grid">${sets.map((s) => setTile(s)).join('')}</div>` : `<p class="empty">${empty}</p>`;
+
+function needLogin(app) {
+  app.innerHTML = `<div class="center-box"><h2>Нужно войти</h2><p>Эта страница доступна только после входа.</p>
+    <a class="btn primary" href="#/login?next=${encodeURIComponent(location.hash)}">Войти</a></div>`;
+}
+
+/* ============================================================= главная */
+
+export async function renderHome(app) {
+  if (!state.user) {
+    app.innerHTML = `<section class="hero">
+      <h1>Учите что угодно с карточками</h1>
+      <p>Создавайте наборы, импортируйте их из Quizlet одной ссылкой и занимайтесь в семи режимах:
+      карточки, заучивание, письмо, диктант, тест, подбор и гравитация.</p>
+      <div class="row center"><a class="btn primary big" href="#/register">Начать бесплатно</a>
+      <a class="btn ghost big" href="#/login">У меня есть аккаунт</a></div></section>
+      <section class="features">
+        <div><b>Импорт из Quizlet</b><p>Вставьте ссылку на набор, текст из «Экспорта» или используйте закладку-букмарклет.</p></div>
+        <div><b>Умное заучивание</b><p>Адаптивные раунды: сначала выбор ответа, затем письменный, пока термин не будет выучен.</p></div>
+        <div><b>Папки и классы</b><p>Группируйте наборы и делитесь ими с учениками по коду приглашения.</p></div>
+      </section>`;
+    return;
+  }
+  const d = await api('/api/home');
+  app.innerHTML = `<div class="page-head"><h1>Привет, ${esc(state.user.username)}!</h1>
+      <div class="row"><a class="btn primary" href="#/create">+ Создать набор</a><a class="btn" href="#/import">Импорт из Quizlet</a></div></div>
+    <h2>Недавние</h2>${setGrid(d.recent, 'Вы ещё ничего не открывали. Создайте или импортируйте первый набор.')}
+    <h2>Популярное</h2>${setGrid(d.popular, 'Пока нет публичных наборов.')}`;
+}
+
+/* =============================================================== вход */
+
+export function renderAuth(app, route, mode) {
+  const reg = mode === 'register';
+  app.innerHTML = `<div class="auth-box">
+    <h1>${reg ? 'Регистрация' : 'Вход'}</h1>
+    <form>
+      <label class="field"><span>${reg ? 'Имя пользователя' : 'Имя пользователя или e-mail'}</span><input name="username" required autocomplete="username"></label>
+      ${reg ? '<label class="field"><span>E-mail (необязательно)</span><input name="email" type="email" autocomplete="email"></label>' : ''}
+      <label class="field"><span>Пароль</span><input name="password" type="password" required autocomplete="${reg ? 'new-password' : 'current-password'}"></label>
+      <p class="error" hidden></p>
+      <button class="btn primary wide">${reg ? 'Создать аккаунт' : 'Войти'}</button>
+    </form>
+    <p class="muted">${reg ? 'Уже есть аккаунт? <a href="#/login">Войти</a>' : 'Нет аккаунта? <a href="#/register">Зарегистрироваться</a>'}</p>
+  </div>`;
+  $('form', app).onsubmit = async (e) => {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(e.target));
+    try {
+      state.user = await api(`/api/auth/${reg ? 'register' : 'login'}`, { method: 'POST', body });
+      document.dispatchEvent(new Event('auth-changed'));
+      const next = route.query.get('next');
+      go(next && next.startsWith('#/') ? next : sessionStorage.getItem('flashy:draft') ? '#/create?draft=1' : '#/');
+    } catch (err) {
+      const p = $('.error', app);
+      p.textContent = err.message;
+      p.hidden = false;
+    }
+  };
+}
+
+/* ========================================================== библиотека */
+
+export async function renderLibrary(app, route) {
+  if (!state.user) return needLogin(app);
+  const tab = route.query.get('tab') || 'sets';
+  const d = await api('/api/library');
+  const tabs = [['sets', `Мои наборы (${d.sets.length})`], ['studied', 'Изученные'], ['folders', `Папки (${d.folders.length})`], ['classes', `Классы (${d.classes.length})`]];
+  let body = '';
+  if (tab === 'sets') {
+    body = `<div class="row"><input class="search-inline" placeholder="Фильтр по названию"><button class="btn small" data-combine>Объединить наборы</button></div>
+      <div data-list>${setGrid(d.sets, 'У вас пока нет наборов. <a href="#/create">Создайте</a> или <a href="#/import">импортируйте</a> первый.')}</div>`;
+  } else if (tab === 'studied') {
+    body = setGrid(d.studied, 'Здесь появятся чужие наборы, которые вы открывали.');
+  } else if (tab === 'folders') {
+    body = `<button class="btn" data-new-folder>+ Новая папка</button>
+      ${d.folders.length ? `<div class="grid">${d.folders.map((f) => `<a class="tile" href="#/folders/${f.id}"><div class="tile-title">📁 ${esc(f.name)}</div>
+        <div class="tile-meta"><span class="pill">${plural(f.set_count, 'набор', 'набора', 'наборов')}</span></div></a>`).join('')}</div>` : '<p class="empty">Папок пока нет.</p>'}`;
+  } else {
+    body = `<div class="row"><button class="btn" data-new-class>+ Создать класс</button><button class="btn" data-join-class>Вступить по коду</button></div>
+      ${d.classes.length ? `<div class="grid">${d.classes.map((c) => `<a class="tile" href="#/classes/${c.id}"><div class="tile-title">🎓 ${esc(c.name)}</div>
+        <div class="tile-meta"><span class="pill">${plural(c.set_count, 'набор', 'набора', 'наборов')}</span><span class="pill muted">${plural(c.member_count, 'участник', 'участника', 'участников')}</span></div>
+        <div class="tile-author">${c.role === 'owner' ? 'владелец' : c.role === 'teacher' ? 'преподаватель' : 'участник'}</div></a>`).join('')}</div>` : '<p class="empty">Вы не состоите ни в одном классе.</p>'}`;
+  }
+  app.innerHTML = `<div class="page-head"><h1>Библиотека</h1><a class="btn primary" href="#/create">+ Создать набор</a></div>
+    <nav class="tabs">${tabs.map(([k, l]) => `<a href="#/library?tab=${k}" class="${k === tab ? 'active' : ''}">${l}</a>`).join('')}</nav>${body}`;
+
+  const filter = $('.search-inline', app);
+  if (filter) filter.oninput = () => {
+    const q = filter.value.toLowerCase();
+    $('[data-list]', app).innerHTML = setGrid(d.sets.filter((s) => s.title.toLowerCase().includes(q)), 'Ничего не найдено.');
+  };
+  const nf = $('[data-new-folder]', app);
+  if (nf) nf.onclick = async () => {
+    const v = await promptDialog('Новая папка', [{ name: 'name', label: 'Название' }, { name: 'description', label: 'Описание', textarea: true }], 'Создать');
+    if (!v) return;
+    try { const r = await api('/api/folders', { method: 'POST', body: v }); go(`#/folders/${r.id}`); } catch (e) { toast(e.message, 'err'); }
+  };
+  const nc = $('[data-new-class]', app);
+  if (nc) nc.onclick = async () => {
+    const v = await promptDialog('Новый класс', [{ name: 'name', label: 'Название' }, { name: 'description', label: 'Описание', textarea: true }], 'Создать');
+    if (!v) return;
+    try { const r = await api('/api/classes', { method: 'POST', body: v }); go(`#/classes/${r.id}`); } catch (e) { toast(e.message, 'err'); }
+  };
+  const jc = $('[data-join-class]', app);
+  if (jc) jc.onclick = async () => {
+    const v = await promptDialog('Вступить в класс', [{ name: 'code', label: 'Код приглашения', placeholder: 'например, K7P2QX' }], 'Вступить');
+    if (!v) return;
+    try { const r = await api('/api/classes/join', { method: 'POST', body: v }); go(`#/classes/${r.id}`); } catch (e) { toast(e.message, 'err'); }
+  };
+  const cb = $('[data-combine]', app);
+  if (cb) cb.onclick = () => combineDialog(d.sets);
+}
+
+function combineDialog(sets) {
+  modal(`<h2>Объединить наборы</h2><p class="muted">Выберите наборы — будет создан новый приватный набор со всеми их карточками.</p>
+    <label class="field"><span>Название</span><input name="title" value="Объединённый набор"></label>
+    <div class="check-list">${sets.map((s) => `<label><input type="checkbox" value="${s.id}"> ${esc(s.title)} <span class="muted">(${s.termCount})</span></label>`).join('')}</div>
+    <div class="row end"><button class="btn primary" data-go>Объединить</button></div>`, (root, close) => {
+    $('[data-go]', root).onclick = async () => {
+      const setIds = $$('input[type=checkbox]:checked', root).map((i) => Number(i.value));
+      try {
+        const r = await api('/api/sets/combine', { method: 'POST', body: { setIds, title: $('[name=title]', root).value } });
+        close();
+        go(`#/sets/${r.id}`);
+      } catch (e) { toast(e.message, 'err'); }
+    };
+  });
+}
+
+/* ================================================================ поиск */
+
+export async function renderSearch(app, route) {
+  const q = route.query.get('q') || '';
+  const page = Number(route.query.get('page')) || 0;
+  const d = await api(`/api/search?q=${encodeURIComponent(q)}&page=${page}`);
+  app.innerHTML = `<div class="page-head"><h1>${q ? `Результаты: «${esc(q)}»` : 'Все публичные наборы'}</h1></div>
+    ${d.users.length ? `<h3>Пользователи</h3><div class="row wrap">${d.users.map((u) => `<a class="pill link" href="#/users/${encodeURIComponent(u.username)}">👤 ${esc(u.username)} · ${u.set_count}</a>`).join('')}</div>` : ''}
+    ${setGrid(d.sets, 'Ничего не найдено.')}
+    <div class="row center">${page > 0 ? `<a class="btn" href="#/search?q=${encodeURIComponent(q)}&page=${page - 1}">← Назад</a>` : ''}
+    ${d.hasMore ? `<a class="btn" href="#/search?q=${encodeURIComponent(q)}&page=${page + 1}">Дальше →</a>` : ''}</div>`;
+}
+
+export async function renderUser(app, route, name) {
+  const d = await api(`/api/users/${encodeURIComponent(name)}`);
+  app.innerHTML = `<div class="page-head"><h1>👤 ${esc(d.user.username)}</h1><span class="muted">с ${fmtDate(d.user.created_at)}</span></div>
+    <h2>Наборы</h2>${setGrid(d.sets, 'Нет публичных наборов.')}`;
+}
+
+/* ======================================================== страница набора */
+
+const MODES = [
+  ['flashcards', '🃏', 'Карточки'],
+  ['learn', '🧠', 'Заучивание'],
+  ['write', '✍️', 'Письмо'],
+  ['spell', '🔊', 'Диктант'],
+  ['test', '📝', 'Тест'],
+  ['match', '🧩', 'Подбор'],
+  ['gravity', '☄️', 'Гравитация'],
+];
+
+export async function renderSet(app, route, id) {
+  const set = await api(`/api/sets/${id}`);
+  const starred = new Set(set.starred);
+  let sort = 'original';
+  let starredOnly = false;
+
+  const stats = () => {
+    let notStudied = 0, learning = 0, mastered = 0;
+    for (const c of set.cards) {
+      const p = set.progress[c.id];
+      if (!p) notStudied++;
+      else if (p.level >= 2) mastered++;
+      else learning++;
+    }
+    return { notStudied, learning, mastered };
+  };
+
+  function draw() {
+    const st = stats();
+    const q = starredOnly && starred.size ? '?starred=1' : '';
+    let cards = [...set.cards];
+    if (sort === 'alpha') cards.sort((a, b) => a.term.localeCompare(b.term, 'ru'));
+    if (sort === 'progress') cards.sort((a, b) => (set.progress[a.id]?.level ?? -1) - (set.progress[b.id]?.level ?? -1));
+    if (starredOnly) cards = cards.filter((c) => starred.has(c.id));
+    app.innerHTML = `
+      <div class="set-head">
+        <h1>${esc(set.title)}</h1>
+        ${set.description ? `<p class="set-desc">${rich(set.description)}</p>` : ''}
+        <div class="row wrap muted">
+          <span>Автор: <a href="#/users/${encodeURIComponent(set.author)}">${esc(set.author)}</a></span>
+          <span>· ${termsWord(set.termCount)}</span>
+          <span>· ${set.visibility === 'public' ? 'публичный' : set.visibility === 'unlisted' ? 'доступ по ссылке' : 'приватный'}</span>
+          ${set.sourceUrl ? `<span>· <a href="${esc(set.sourceUrl)}" target="_blank" rel="noopener noreferrer">источник</a></span>` : ''}
+        </div>
+      </div>
+      <div class="modes">${MODES.map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${q}"><span class="mode-ic">${ic}</span>${l}</a>`).join('')}</div>
+      ${state.user ? `<label class="toggle"><input type="checkbox" data-starred-only ${starredOnly ? 'checked' : ''} ${starred.size ? '' : 'disabled'}>
+        Учить только избранные (${starred.size})</label>` : '<p class="muted"><a href="#/login">Войдите</a>, чтобы сохранять прогресс и отмечать избранное.</p>'}
+      <div class="actions row wrap">
+        ${set.isOwner ? `<a class="btn" href="#/sets/${set.id}/edit">✏️ Изменить</a>` : ''}
+        ${state.user ? '<button class="btn" data-act="copy">📄 Копировать к себе</button><button class="btn" data-act="add">📁 В папку / класс</button>' : ''}
+        <button class="btn" data-act="share">🔗 Поделиться</button>
+        <button class="btn" data-act="export">⬇️ Экспорт</button>
+        <button class="btn" data-act="print">🖨 Печать</button>
+        ${set.isOwner ? '<button class="btn danger-ghost" data-act="delete">🗑 Удалить</button>' : ''}
+      </div>
+      ${state.user ? `<div class="progress-box">
+        <div class="progress-bar">
+          <span class="pb-m" style="flex:${st.mastered}"></span><span class="pb-l" style="flex:${st.learning}"></span><span class="pb-n" style="flex:${st.notStudied}"></span>
+        </div>
+        <div class="row wrap"><span class="dot m"></span>Выучено: ${st.mastered}<span class="dot l"></span>Ещё учу: ${st.learning}<span class="dot n"></span>Не изучено: ${st.notStudied}
+          <button class="btn small ghost" data-act="reset">Сбросить прогресс</button></div>
+      </div>` : ''}
+      <div class="terms-head row">
+        <h2>Термины (${set.cards.length})</h2>
+        <select data-sort>
+          <option value="original" ${sort === 'original' ? 'selected' : ''}>По порядку</option>
+          <option value="alpha" ${sort === 'alpha' ? 'selected' : ''}>По алфавиту</option>
+          ${state.user ? `<option value="progress" ${sort === 'progress' ? 'selected' : ''}>По прогрессу</option>` : ''}
+        </select>
+        ${state.user ? `<button class="btn small ghost" data-act="star-all">${starred.size === set.cards.length ? '☆ Снять все' : '★ Отметить все'}</button>` : ''}
+      </div>
+      <div class="term-list">${cards.map((c) => {
+        const p = set.progress[c.id];
+        const lvl = !p ? '' : p.level >= 2 ? '<span class="lvl m" title="Выучено"></span>' : '<span class="lvl l" title="Ещё учу"></span>';
+        return `<div class="term-row" data-id="${c.id}">
+          <div class="t-term">${lvl}${rich(c.term)}</div>
+          <div class="t-def">${rich(c.definition)}${img(c.image, 'thumb')}</div>
+          <div class="t-actions">
+            <button class="icon" data-say="term" title="Озвучить термин">🔈</button>
+            ${state.user ? `<button class="icon star ${starred.has(c.id) ? 'on' : ''}" data-star title="Избранное">${starred.has(c.id) ? '★' : '☆'}</button>` : ''}
+          </div></div>`;
+      }).join('')}</div>`;
+    bind();
+  }
+
+  function bind() {
+    const so = $('[data-starred-only]', app);
+    if (so) so.onchange = () => { starredOnly = so.checked; draw(); };
+    $('[data-sort]', app).onchange = (e) => { sort = e.target.value; draw(); };
+    $$('[data-say]', app).forEach((b) => (b.onclick = () => {
+      const c = set.cards.find((x) => x.id === Number(b.closest('.term-row').dataset.id));
+      speak(c.term, set.termLang);
+    }));
+    $$('[data-star]', app).forEach((b) => (b.onclick = async () => {
+      const cid = Number(b.closest('.term-row').dataset.id);
+      const on = !starred.has(cid);
+      on ? starred.add(cid) : starred.delete(cid);
+      draw();
+      try { await api(`/api/cards/${cid}/star`, { method: 'POST', body: { starred: on } }); } catch (e) { toast(e.message, 'err'); }
+    }));
+    $$('[data-act]', app).forEach((b) => (b.onclick = () => actions[b.dataset.act]()));
+  }
+
+  const actions = {
+    async copy() {
+      try { const r = await api(`/api/sets/${set.id}/copy`, { method: 'POST' }); toast('Набор скопирован в вашу библиотеку'); go(`#/sets/${r.id}/edit`); }
+      catch (e) { toast(e.message, 'err'); }
+    },
+    async add() {
+      const d = await api(`/api/sets/${set.id}/containers`);
+      modal(`<h2>Добавить в папку или класс</h2>
+        <h3>Папки</h3><div class="check-list">${d.folders.map((f) => `<label><input type="checkbox" data-folder="${f.id}" ${f.has ? 'checked' : ''}> 📁 ${esc(f.name)}</label>`).join('') || '<p class="muted">Нет папок</p>'}</div>
+        <button class="btn small" data-new>+ Новая папка</button>
+        <h3>Классы (где вы преподаватель)</h3><div class="check-list">${d.classes.map((c) => `<label><input type="checkbox" data-class="${c.id}" ${c.has ? 'checked' : ''}> 🎓 ${esc(c.name)}</label>`).join('') || '<p class="muted">Нет классов</p>'}</div>`,
+      (root, close) => {
+        $$('[data-folder]', root).forEach((i) => (i.onchange = () =>
+          api(`/api/folders/${i.dataset.folder}/sets`, { method: 'POST', body: { setId: set.id, remove: !i.checked } }).then(() => toast(i.checked ? 'Добавлено в папку' : 'Убрано из папки'))));
+        $$('[data-class]', root).forEach((i) => (i.onchange = () =>
+          api(`/api/classes/${i.dataset.class}/sets`, { method: 'POST', body: { setId: set.id, remove: !i.checked } }).then(() => toast(i.checked ? 'Добавлено в класс' : 'Убрано из класса'))));
+        $('[data-new]', root).onclick = async () => {
+          close();
+          const v = await promptDialog('Новая папка', [{ name: 'name', label: 'Название' }], 'Создать');
+          if (!v) return;
+          const r = await api('/api/folders', { method: 'POST', body: v });
+          await api(`/api/folders/${r.id}/sets`, { method: 'POST', body: { setId: set.id } });
+          toast('Папка создана, набор добавлен');
+        };
+      });
+    },
+    share() {
+      const url = `${location.origin}/#/sets/${set.id}`;
+      modal(`<h2>Поделиться набором</h2>
+        ${set.visibility === 'private' ? '<p class="warn">Набор приватный: по ссылке его увидите только вы и участники классов, куда он добавлен.</p>' : ''}
+        <div class="row"><input readonly value="${esc(url)}" class="grow"><button class="btn primary" data-copy>Копировать</button></div>`, (root) => {
+        $('[data-copy]', root).onclick = () => { navigator.clipboard.writeText(url).then(() => toast('Ссылка скопирована')); };
+      });
+    },
+    export() { exportDialog(set); },
+    print() { printSet(set); },
+    async delete() {
+      if (!(await confirmDialog(`Удалить набор «${set.title}»? Это действие нельзя отменить.`))) return;
+      await api(`/api/sets/${set.id}`, { method: 'DELETE' });
+      toast('Набор удалён');
+      go('#/library');
+    },
+    async reset() {
+      if (!(await confirmDialog('Сбросить весь прогресс по этому набору?', 'Сбросить'))) return;
+      await api(`/api/sets/${set.id}/progress`, { method: 'DELETE' });
+      set.progress = {};
+      draw();
+    },
+    async 'star-all'() {
+      const on = starred.size !== set.cards.length;
+      await api(`/api/sets/${set.id}/stars`, { method: 'POST', body: { starred: on } });
+      starred.clear();
+      if (on) set.cards.forEach((c) => starred.add(c.id));
+      draw();
+    },
+  };
+
+  draw();
+}
+
+function exportDialog(set) {
+  modal(`<h2>Экспорт</h2>
+    <div class="row wrap">
+      <label class="field"><span>Между термином и определением</span><select data-t><option value="\\t">Табуляция</option><option value=",">Запятая</option><option value=" - ">Тире</option><option value="custom">Другое…</option></select></label>
+      <input data-tc placeholder="свой разделитель" hidden>
+      <label class="field"><span>Между карточками</span><select data-r><option value="\\n">Новая строка</option><option value=";">Точка с запятой</option><option value="\\n\\n">Пустая строка</option><option value="custom">Другое…</option></select></label>
+      <input data-rc placeholder="свой разделитель" hidden>
+    </div>
+    <textarea data-out rows="12" readonly></textarea>
+    <div class="row end"><button class="btn" data-dl>Скачать файл</button><button class="btn primary" data-copy>Копировать текст</button></div>`, (root) => {
+    const t = $('[data-t]', root), r = $('[data-r]', root), tc = $('[data-tc]', root), rc = $('[data-rc]', root);
+    const val = () => ({
+      term: t.value === 'custom' ? tc.value : t.value,
+      row: r.value === 'custom' ? rc.value : r.value,
+    });
+    const refresh = async () => {
+      tc.hidden = t.value !== 'custom';
+      rc.hidden = r.value !== 'custom';
+      const v = val();
+      const d = await api(`/api/sets/${set.id}/export?term=${encodeURIComponent(v.term)}&row=${encodeURIComponent(v.row)}`);
+      $('[data-out]', root).value = d.text;
+    };
+    [t, r, tc, rc].forEach((x) => (x.oninput = refresh));
+    $('[data-copy]', root).onclick = () => navigator.clipboard.writeText($('[data-out]', root).value).then(() => toast('Скопировано'));
+    $('[data-dl]', root).onclick = () => {
+      const v = val();
+      location.href = `/api/sets/${set.id}/export?download=1&term=${encodeURIComponent(v.term)}&row=${encodeURIComponent(v.row)}`;
+    };
+    refresh();
+  }, { wide: true });
+}
+
+function printSet(set) {
+  const w = window.open('', '_blank');
+  if (!w) return toast('Разрешите всплывающие окна для печати', 'err');
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(set.title)}</title>
+    <style>body{font:14px system-ui;margin:24px}table{border-collapse:collapse;width:100%}td{border:1px solid #ccc;padding:8px;vertical-align:top;width:50%}img{max-height:80px}</style>
+    <h1>${esc(set.title)}</h1><table>${set.cards.map((c) => `<tr><td>${rich(c.term)}</td><td>${rich(c.definition)}${img(c.image, '')}</td></tr>`).join('')}</table>
+    <script>onload=()=>print()<\/script>`);
+  w.document.close();
+}
+
+/* ============================================================ редактор */
+
+export async function renderEditor(app, route, id) {
+  if (!state.user) return needLogin(app);
+  let data;
+  if (id) {
+    const s = await api(`/api/sets/${id}`);
+    if (!s.isOwner) { app.innerHTML = '<p class="empty">Редактировать может только автор.</p>'; return; }
+    data = { title: s.title, description: s.description, visibility: s.visibility, termLang: s.termLang, defLang: s.defLang, sourceUrl: s.sourceUrl,
+      cards: s.cards.map((c) => ({ ...c })) };
+  } else {
+    data = { title: '', description: '', visibility: 'public', termLang: '', defLang: '', sourceUrl: '', cards: [] };
+    if (route.query.get('draft')) {
+      try {
+        const d = JSON.parse(sessionStorage.getItem('flashy:draft') || 'null');
+        if (d) Object.assign(data, d, { cards: (d.cards || []).map((c) => ({ term: c.term || '', definition: c.definition || '', image: c.image || '' })) });
+      } catch { /* ignore */ }
+      sessionStorage.removeItem('flashy:draft');
+    }
+    if (!data.cards.length) data.cards = Array.from({ length: 5 }, () => ({ term: '', definition: '', image: '' }));
+  }
+  const folderId = route.query.get('folder');
+  let dirty = false;
+  const langOpts = (v) => LANGS.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('');
+
+  app.innerHTML = `<div class="page-head sticky-head"><h1>${id ? 'Редактирование набора' : 'Новый набор'}</h1>
+      <div class="row">${id ? `<a class="btn ghost" href="#/sets/${id}">Отмена</a>` : ''}<button class="btn primary" data-save>${id ? 'Сохранить' : 'Создать'}</button></div></div>
+    <div class="editor-meta">
+      <input class="title-input" name="title" placeholder="Название, например «Биология — глава 3»" value="${esc(data.title)}">
+      <textarea name="description" rows="2" placeholder="Описание (необязательно)">${esc(data.description)}</textarea>
+      <div class="row wrap">
+        <label class="field inline"><span>Доступ</span><select name="visibility">
+          <option value="public" ${data.visibility === 'public' ? 'selected' : ''}>Всем</option>
+          <option value="unlisted" ${data.visibility === 'unlisted' ? 'selected' : ''}>По ссылке</option>
+          <option value="private" ${data.visibility === 'private' ? 'selected' : ''}>Только мне (и моим классам)</option></select></label>
+        <label class="field inline"><span>Язык терминов</span><select name="termLang">${langOpts(data.termLang)}</select></label>
+        <label class="field inline"><span>Язык определений</span><select name="defLang">${langOpts(data.defLang)}</select></label>
+      </div>
+      <div class="row wrap">
+        <button class="btn" data-import>⤓ Импорт (текст / Quizlet)</button>
+        <button class="btn" data-swap>⇄ Поменять термины и определения</button>
+        <button class="btn ghost" data-clean>Удалить пустые</button>
+      </div>
+    </div>
+    <div class="card-editor"></div>
+    <button class="add-card" data-add>+ Добавить карточку</button>
+    <div class="row end"><button class="btn primary big" data-save>${id ? 'Сохранить' : 'Создать'}</button></div>`;
+
+  const list = $('.card-editor', app);
+  const drawCards = () => {
+    list.innerHTML = data.cards.map((c, i) => `<div class="edit-card" data-i="${i}">
+      <div class="edit-card-head"><span class="num">${i + 1}</span>
+        <div class="row"><button class="icon" data-up title="Вверх">↑</button><button class="icon" data-down title="Вниз">↓</button>
+        <button class="icon" data-del title="Удалить">🗑</button></div></div>
+      <div class="edit-card-body">
+        <label><textarea rows="1" data-f="term" placeholder="Термин">${esc(c.term)}</textarea><small>ТЕРМИН</small></label>
+        <label><textarea rows="1" data-f="definition" placeholder="Определение">${esc(c.definition)}</textarea><small>ОПРЕДЕЛЕНИЕ</small></label>
+        <div class="img-slot">${c.image ? `<img src="${esc(c.image)}" referrerpolicy="no-referrer" alt=""><button class="icon" data-rmimg title="Убрать картинку">×</button>`
+          : '<button class="icon" data-img title="Добавить изображение">🖼</button>'}</div>
+      </div></div>`).join('');
+    $$('textarea', list).forEach(autosize);
+  };
+  drawCards();
+
+  const meta = (n) => $(`[name=${n}]`, app);
+  ['title', 'description', 'visibility', 'termLang', 'defLang'].forEach((n) => (meta(n).oninput = () => { data[n] = meta(n).value; dirty = true; }));
+
+  list.addEventListener('input', (e) => {
+    const ta = e.target.closest('textarea[data-f]');
+    if (!ta) return;
+    data.cards[Number(ta.closest('.edit-card').dataset.i)][ta.dataset.f] = ta.value;
+    autosize(ta);
+    dirty = true;
+  });
+  list.addEventListener('keydown', (e) => {
+    // Tab в последнем определении — новая карточка, как в оригинале.
+    const ta = e.target.closest('textarea[data-f="definition"]');
+    if (e.key === 'Tab' && !e.shiftKey && ta && Number(ta.closest('.edit-card').dataset.i) === data.cards.length - 1) {
+      e.preventDefault();
+      addCard();
+    }
+  });
+  list.addEventListener('click', async (e) => {
+    const card = e.target.closest('.edit-card');
+    if (!card) return;
+    const i = Number(card.dataset.i);
+    if (e.target.closest('[data-del]')) { data.cards.splice(i, 1); dirty = true; drawCards(); }
+    else if (e.target.closest('[data-up]') && i > 0) { [data.cards[i - 1], data.cards[i]] = [data.cards[i], data.cards[i - 1]]; drawCards(); }
+    else if (e.target.closest('[data-down]') && i < data.cards.length - 1) { [data.cards[i + 1], data.cards[i]] = [data.cards[i], data.cards[i + 1]]; drawCards(); }
+    else if (e.target.closest('[data-rmimg]')) { data.cards[i].image = ''; drawCards(); }
+    else if (e.target.closest('[data-img]')) imageDialog((url) => { data.cards[i].image = url; dirty = true; drawCards(); });
+  });
+
+  function addCard() {
+    data.cards.push({ term: '', definition: '', image: '' });
+    drawCards();
+    const last = $$('.edit-card', list).pop();
+    $('textarea', last).focus();
+  }
+  $('[data-add]', app).onclick = addCard;
+  $('[data-swap]', app).onclick = () => {
+    data.cards.forEach((c) => ([c.term, c.definition] = [c.definition, c.term]));
+    [data.termLang, data.defLang] = [data.defLang, data.termLang];
+    meta('termLang').value = data.termLang;
+    meta('defLang').value = data.defLang;
+    drawCards();
+  };
+  $('[data-clean]', app).onclick = () => { data.cards = data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image); drawCards(); };
+  $('[data-import]', app).onclick = () =>
+    modal('<h2>Импорт карточек</h2><div data-panel></div>', (root, close) => {
+      importPanel($('[data-panel]', root), (res) => {
+        data.cards = data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image).concat(res.cards);
+        if (!data.title && res.title) { data.title = res.title; meta('title').value = res.title; }
+        if (!data.description && res.description) { data.description = res.description; meta('description').value = res.description; }
+        if (res.sourceUrl) data.sourceUrl = res.sourceUrl;
+        if (res.termLang && !data.termLang) { data.termLang = res.termLang.slice(0, 2); meta('termLang').value = data.termLang; }
+        if (res.defLang && !data.defLang) { data.defLang = res.defLang.slice(0, 2); meta('defLang').value = data.defLang; }
+        dirty = true;
+        drawCards();
+        close();
+        toast(`Добавлено: ${termsWord(res.cards.length)}`);
+      }, 'Добавить в набор');
+    }, { wide: true });
+
+  $$('[data-save]', app).forEach((b) => (b.onclick = async () => {
+    const body = { ...data, cards: data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image), folderId };
+    if (!LANGS.some(([k]) => k === body.termLang)) body.termLang = '';
+    if (!LANGS.some(([k]) => k === body.defLang)) body.defLang = '';
+    try {
+      const r = await api(id ? `/api/sets/${id}` : '/api/sets', { method: id ? 'PUT' : 'POST', body });
+      dirty = false;
+      toast(id ? 'Сохранено' : 'Набор создан');
+      go(`#/sets/${r.id}`);
+    } catch (e) { toast(e.message, 'err'); }
+  }));
+
+  const beforeUnload = (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
+  window.addEventListener('beforeunload', beforeUnload);
+  return () => window.removeEventListener('beforeunload', beforeUnload);
+}
+
+function autosize(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = ta.scrollHeight + 'px';
+}
+
+function imageDialog(onUrl) {
+  modal(`<h2>Изображение</h2>
+    <label class="field"><span>Ссылка на картинку</span><input data-url placeholder="https://…"></label>
+    <p class="muted">или</p><input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-file>
+    <div class="row end"><button class="btn primary" data-ok>Готово</button></div>`, (root, close) => {
+    $('[data-ok]', root).onclick = () => {
+      const u = $('[data-url]', root).value.trim();
+      if (/^https?:\/\//i.test(u)) { onUrl(u); close(); } else toast('Введите ссылку, начинающуюся с http(s)://', 'err');
+    };
+    $('[data-file]', root).onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try { const r = await api('/api/upload', { method: 'POST', body: f }); onUrl(r.url); close(); } catch (err) { toast(err.message, 'err'); }
+    };
+  });
+}
+
+/* ============================================================== импорт */
+
+/**
+ * Панель импорта (используется на странице импорта и в редакторе).
+ * onResult({title, description, cards, sourceUrl, termLang, defLang})
+ */
+export function importPanel(root, onResult, actionLabel = 'Создать набор') {
+  const bookmarklet = buildBookmarklet();
+  root.innerHTML = `<nav class="tabs small">
+      <a href="#" data-tab="link" class="active">🔗 По ссылке</a><a href="#" data-tab="text">📋 Вставить текст</a>
+      <a href="#" data-tab="bm">🔖 Букмарклет</a><a href="#" data-tab="html">📄 HTML-файл</a></nav>
+    <section data-pane="link">
+      <p class="muted">Вставьте ссылку на набор Quizlet, например <code>https://quizlet.com/ru/123456789/nazvanie-flash-cards/</code>.
+      Набор не сохраняется сразу — сначала вы увидите карточки и сможете их отредактировать.</p>
+      <div class="row"><input class="grow" data-url placeholder="https://quizlet.com/…"><button class="btn primary" data-fetch>Загрузить</button></div>
+      <p class="error" data-err hidden></p>
+    </section>
+    <section data-pane="text" hidden>
+      <p class="muted">В Quizlet откройте набор → «…» → <b>Экспорт</b> → «Копировать текст» и вставьте сюда.
+      Подходит и текст из Word, Excel или Google Таблиц.</p>
+      <textarea data-text rows="9" placeholder="Слово 1&#9;Определение 1&#10;Слово 2&#9;Определение 2"></textarea>
+      <div class="row wrap">
+        <label class="field inline"><span>Между термином и определением</span><select data-ts>
+          <option value="auto">Автоопределение</option><option value="tab">Табуляция</option><option value="comma">Запятая</option><option value="dash">Тире ( - )</option><option value="custom">Другое…</option></select></label>
+        <input data-tsc placeholder="разделитель" hidden size="6">
+        <label class="field inline"><span>Между карточками</span><select data-rs>
+          <option value="newline">Новая строка</option><option value="semicolon">Точка с запятой</option><option value="blank">Пустая строка</option><option value="custom">Другое…</option></select></label>
+        <input data-rsc placeholder="разделитель" hidden size="6">
+      </div>
+    </section>
+    <section data-pane="bm" hidden>
+      <p>Самый надёжный способ: закладка выполняется в вашем браузере на странице Quizlet, поэтому защита Quizlet от ботов ей не мешает.</p>
+      <ol><li>Перетащите кнопку на панель закладок: <a class="btn bm" href="${esc(bookmarklet)}" onclick="event.preventDefault();alert('Перетащите эту кнопку на панель закладок браузера')">⤓ В Flashy</a></li>
+        <li>Откройте нужный набор на quizlet.com.</li>
+        <li>Нажмите закладку — откроется новая вкладка с готовыми карточками.</li></ol>
+      <details><summary>Не получается перетащить (например, на телефоне)?</summary>
+        <p class="muted">Создайте любую закладку и замените её адрес этим кодом:</p>
+        <textarea readonly rows="4" data-bmcode>${esc(bookmarklet)}</textarea>
+        <button class="btn small" data-bmcopy>Копировать код</button></details>
+    </section>
+    <section data-pane="html" hidden>
+      <p class="muted">Если сервер не может загрузить страницу: откройте набор Quizlet в браузере, нажмите <b>Ctrl+S</b>
+        («Сохранить страницу как…») и загрузите полученный .html-файл.</p>
+      <input type="file" accept=".html,.htm,text/html" data-htmlfile>
+      <p class="error" data-err2 hidden></p>
+    </section>
+    <div data-preview></div>`;
+
+  let result = null;
+  const tabs = $$('[data-tab]', root);
+  tabs.forEach((t) => (t.onclick = (e) => {
+    e.preventDefault();
+    tabs.forEach((x) => x.classList.toggle('active', x === t));
+    $$('[data-pane]', root).forEach((p) => (p.hidden = p.dataset.pane !== t.dataset.tab));
+    showPreview(t.dataset.tab === 'text' ? textResult() : null);
+  }));
+
+  function showPreview(res) {
+    result = res;
+    const pv = $('[data-preview]', root);
+    if (!res || !res.cards.length) { pv.innerHTML = ''; return; }
+    pv.innerHTML = `<div class="preview">
+      <div class="row"><b>${res.title ? esc(res.title) + ' · ' : ''}${termsWord(res.cards.length)}</b>
+        <button class="btn primary" data-use>${esc(actionLabel)}</button></div>
+      <div class="term-list compact">${res.cards.slice(0, 50).map((c) => `<div class="term-row"><div class="t-term">${rich(c.term)}</div><div class="t-def">${rich(c.definition)}${img(c.image, 'thumb')}</div></div>`).join('')}</div>
+      ${res.cards.length > 50 ? `<p class="muted">…и ещё ${res.cards.length - 50}</p>` : ''}</div>`;
+    $('[data-use]', pv).onclick = () => onResult(result);
+  }
+
+  // --- по ссылке
+  const fetchBtn = $('[data-fetch]', root);
+  const urlInput = $('[data-url]', root);
+  const doFetch = async () => {
+    const err = $('[data-err]', root);
+    err.hidden = true;
+    fetchBtn.disabled = true;
+    fetchBtn.textContent = 'Загрузка…';
+    try {
+      const r = await api('/api/import/quizlet', { method: 'POST', body: { url: urlInput.value } });
+      showPreview(r);
+    } catch (e) {
+      showPreview(null);
+      err.innerHTML = esc(e.message) + (e.code === 'BLOCKED' || e.code === 'NETWORK' || e.code === 'NOT_FOUND'
+        ? '<br>Попробуйте <a href="#" data-goto="bm">букмарклет</a>, <a href="#" data-goto="text">вставку текста из «Экспорта»</a> или <a href="#" data-goto="html">HTML-файл</a>.' : '');
+      err.hidden = false;
+      $$('[data-goto]', err).forEach((a) => (a.onclick = (ev) => { ev.preventDefault(); tabs.find((t) => t.dataset.tab === a.dataset.goto).click(); }));
+    } finally {
+      fetchBtn.disabled = false;
+      fetchBtn.textContent = 'Загрузить';
+    }
+  };
+  fetchBtn.onclick = doFetch;
+  urlInput.onkeydown = (e) => e.key === 'Enter' && doFetch();
+
+  // --- текст
+  const ts = $('[data-ts]', root), rs = $('[data-rs]', root), tsc = $('[data-tsc]', root), rsc = $('[data-rsc]', root);
+  function textResult() {
+    tsc.hidden = ts.value !== 'custom';
+    rsc.hidden = rs.value !== 'custom';
+    const cards = parseImportText($('[data-text]', root).value, ts.value === 'custom' ? tsc.value : ts.value, rs.value === 'custom' ? rsc.value : rs.value);
+    return { title: '', description: '', cards: cards.map((c) => ({ ...c, image: '' })) };
+  }
+  [$('[data-text]', root), ts, rs, tsc, rsc].forEach((el) => (el.oninput = () => showPreview(textResult())));
+
+  // --- букмарклет
+  $('[data-bmcopy]', root).onclick = () => navigator.clipboard.writeText(bookmarklet).then(() => toast('Код скопирован'));
+
+  // --- HTML
+  $('[data-htmlfile]', root).onchange = async (e) => {
+    const f = e.target.files[0];
+    const err = $('[data-err2]', root);
+    err.hidden = true;
+    if (!f) return;
+    try {
+      const html = await f.text();
+      showPreview(await api('/api/import/quizlet-html', { method: 'POST', body: { html } }));
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.hidden = false;
+    }
+  };
+}
+
+/** Код закладки: собирает карточки на странице Quizlet и открывает их в нашем приложении. */
+export function buildBookmarklet() {
+  const origin = location.origin;
+  const code = `(async()=>{
+var W=window.open('about:blank','_blank');
+try{
+var m=location.href.match(/\\/(\\d{3,})(?=[\\/?#-]|$)/);
+if(!/quizlet\\.com$/.test(location.hostname)||!m){alert('Откройте страницу набора на quizlet.com');W&&W.close();return;}
+var id=m[1],cards=[],tok='',tl='',dl='';
+function side(s){var t='',im='',l='';(s&&s.media||[]).forEach(function(x){if(x.type===1&&!t){t=x.plainText||'';l=x.languageCode||'';}if(x.type===2&&!im&&x.url){im=x.url;}});return{t:t,im:im,l:l};}
+for(var p=1;p<=40;p++){
+var u='/webapi/3.4/studiable-item-documents?filters%5BstudiableContainerId%5D='+id+'&filters%5BstudiableContainerType%5D=1&perPage=500&page='+p+(tok?'&pagingToken='+encodeURIComponent(tok):'');
+var r=await fetch(u,{credentials:'include'});if(!r.ok)break;
+var j=await r.json();var rs=j.responses&&j.responses[0];var it=(rs&&rs.models&&rs.models.studiableItem)||[];
+if(!it.length)break;
+it.forEach(function(x){var sd=x.cardSides||[];var w=side(sd.find(function(s){return s.label==='word'})||sd[0]);var d=side(sd.find(function(s){return s.label==='definition'})||sd[1]);tl=tl||w.l;dl=dl||d.l;cards.push({term:w.t,definition:d.t,image:d.im||w.im});});
+tok=rs.paging&&rs.paging.token;if(it.length<500||!tok)break;}
+if(!cards.length){var el=document.querySelectorAll('.TermText');for(var i=0;i+1<el.length;i+=2)cards.push({term:el[i].innerText,definition:el[i+1].innerText,image:''});}
+if(!cards.length){alert('Не удалось найти карточки на этой странице');W&&W.close();return;}
+var h=document.querySelector('h1');
+var data={title:((h&&h.innerText)||document.title).replace(/\\s*[|\\-]\\s*Quizlet.*$/i,'').trim(),sourceUrl:'https://quizlet.com/'+id+'/',termLang:tl,defLang:dl,cards:cards};
+var url=${JSON.stringify(origin)}+'/#/import?data='+encodeURIComponent(JSON.stringify(data));
+if(W)W.location.href=url;else location.href=url;
+}catch(e){alert('Ошибка импорта: '+e.message);}
+})();`;
+  return 'javascript:' + encodeURIComponent(code.replace(/\n/g, ''));
+}
+
+export function renderImport(app, route) {
+  // Данные от букмарклета приходят в адресе: #/import?data=...
+  const raw = route.query.get('data');
+  if (raw) {
+    try {
+      const d = JSON.parse(raw);
+      sessionStorage.setItem('flashy:draft', JSON.stringify({
+        title: d.title || '', description: d.description || '', sourceUrl: d.sourceUrl || '',
+        termLang: (d.termLang || '').slice(0, 2), defLang: (d.defLang || '').slice(0, 2),
+        cards: (d.cards || []).map((c) => ({ term: String(c.term || ''), definition: String(c.definition || ''), image: String(c.image || '') })),
+      }));
+      history.replaceState(null, '', '#/import');
+      toast(`Получено из Quizlet: ${termsWord((d.cards || []).length)}`);
+      go(state.user ? '#/create?draft=1' : '#/login?next=' + encodeURIComponent('#/create?draft=1'));
+      return;
+    } catch {
+      toast('Не удалось прочитать данные импорта', 'err');
+    }
+  }
+  if (!state.user) return needLogin(app);
+  app.innerHTML = `<div class="page-head"><h1>Импорт из Quizlet</h1></div><div class="import-box"></div>`;
+  importPanel($('.import-box', app), (res) => {
+    sessionStorage.setItem('flashy:draft', JSON.stringify({
+      title: res.title || '', description: res.description || '', sourceUrl: res.sourceUrl || '',
+      termLang: (res.termLang || '').slice(0, 2), defLang: (res.defLang || '').slice(0, 2), cards: res.cards,
+    }));
+    go('#/create?draft=1');
+  }, 'Открыть в редакторе →');
+}
+
+/* ================================================================ папки */
+
+export async function renderFolder(app, route, id) {
+  if (!state.user) return needLogin(app);
+  const f = await api(`/api/folders/${id}`);
+  app.innerHTML = `<div class="page-head"><div><h1>📁 ${esc(f.name)}</h1>${f.description ? `<p class="muted">${rich(f.description)}</p>` : ''}</div>
+    <div class="row wrap"><a class="btn primary" href="#/create?folder=${f.id}">+ Новый набор</a><button class="btn" data-add>Добавить наборы</button>
+    ${f.sets.length > 1 ? '<button class="btn" data-study>Учить всё вместе</button>' : ''}
+    <button class="btn ghost" data-edit>Изменить</button><button class="btn danger-ghost" data-del>Удалить</button></div></div>
+    <div class="grid">${f.sets.map((s) => setTile(s, `<button class="icon rm" data-rm="${s.id}" title="Убрать из папки">×</button>`)).join('') || '<p class="empty">В папке пока нет наборов.</p>'}</div>`;
+
+  $$('[data-rm]', app).forEach((b) => (b.onclick = async (e) => {
+    e.preventDefault();
+    await api(`/api/folders/${f.id}/sets`, { method: 'POST', body: { setId: Number(b.dataset.rm), remove: true } });
+    renderFolder(app, route, id);
+  }));
+  $('[data-add]', app).onclick = async () => {
+    const lib = await api('/api/library');
+    const have = new Set(f.sets.map((s) => s.id));
+    const all = [...lib.sets, ...lib.studied];
+    modal(`<h2>Добавить наборы в папку</h2><div class="check-list">${all.map((s) => `<label><input type="checkbox" value="${s.id}" ${have.has(s.id) ? 'checked' : ''}> ${esc(s.title)} <span class="muted">· ${esc(s.author)}</span></label>`).join('') || '<p class="muted">Нет наборов</p>'}</div>
+      <div class="row end"><button class="btn primary" data-ok>Готово</button></div>`, (root, close) => {
+      $('[data-ok]', root).onclick = async () => {
+        for (const i of $$('input[type=checkbox]', root)) {
+          const sid = Number(i.value);
+          if (i.checked !== have.has(sid)) await api(`/api/folders/${f.id}/sets`, { method: 'POST', body: { setId: sid, remove: !i.checked } });
+        }
+        close();
+        renderFolder(app, route, id);
+      };
+    });
+  };
+  const st = $('[data-study]', app);
+  if (st) st.onclick = async () => {
+    const r = await api('/api/sets/combine', { method: 'POST', body: { setIds: f.sets.map((s) => s.id), title: `${f.name} — все наборы` } });
+    toast('Создан объединённый набор для изучения');
+    go(`#/sets/${r.id}`);
+  };
+  $('[data-edit]', app).onclick = async () => {
+    const v = await promptDialog('Папка', [{ name: 'name', label: 'Название', value: f.name }, { name: 'description', label: 'Описание', value: f.description, textarea: true }]);
+    if (!v) return;
+    await api(`/api/folders/${f.id}`, { method: 'PUT', body: v });
+    renderFolder(app, route, id);
+  };
+  $('[data-del]', app).onclick = async () => {
+    if (!(await confirmDialog(`Удалить папку «${f.name}»? Наборы останутся в библиотеке.`))) return;
+    await api(`/api/folders/${f.id}`, { method: 'DELETE' });
+    go('#/library?tab=folders');
+  };
+}
+
+/* ================================================================ классы */
+
+export async function renderClass(app, route, id) {
+  if (!state.user) return needLogin(app);
+  const c = await api(`/api/classes/${id}`);
+  const roleName = { owner: 'владелец', teacher: 'преподаватель', member: 'ученик' };
+  app.innerHTML = `<div class="page-head"><div><h1>🎓 ${esc(c.name)}</h1>${c.description ? `<p class="muted">${rich(c.description)}</p>` : ''}</div>
+    <div class="row wrap">${c.canManage ? '<button class="btn" data-add>Добавить наборы</button><button class="btn ghost" data-edit>Изменить</button>' : ''}
+    ${c.role === 'owner' ? '<button class="btn danger-ghost" data-del>Удалить класс</button>' : '<button class="btn ghost" data-leave>Покинуть класс</button>'}</div></div>
+    ${c.canManage ? `<div class="invite">Код приглашения: <b class="code">${esc(c.join_code)}</b>
+      <button class="btn small" data-copy>Копировать ссылку-приглашение</button></div>` : ''}
+    <div class="two-col">
+      <div><h2>Наборы</h2><div class="grid">${c.sets.map((s) => setTile(s, c.canManage ? `<button class="icon rm" data-rm="${s.id}" title="Убрать из класса">×</button>` : '')).join('') || '<p class="empty">Наборов пока нет.</p>'}</div></div>
+      <aside><h2>Участники (${c.members.length})</h2><ul class="members">${c.members.map((m) => `<li><span>${esc(m.username)}</span><span class="muted">${roleName[m.role]}</span>
+        ${c.role === 'owner' && m.role !== 'owner' ? `<select data-role="${m.id}"><option value="member" ${m.role === 'member' ? 'selected' : ''}>ученик</option><option value="teacher" ${m.role === 'teacher' ? 'selected' : ''}>преподаватель</option></select>
+        <button class="icon" data-kick="${m.id}" title="Исключить">×</button>` : ''}</li>`).join('')}</ul></aside>
+    </div>`;
+
+  const reload = () => renderClass(app, route, id);
+  const cp = $('[data-copy]', app);
+  if (cp) cp.onclick = () => navigator.clipboard.writeText(`${location.origin}/#/join/${c.join_code}`).then(() => toast('Ссылка скопирована'));
+  $$('[data-rm]', app).forEach((b) => (b.onclick = async (e) => {
+    e.preventDefault();
+    await api(`/api/classes/${c.id}/sets`, { method: 'POST', body: { setId: Number(b.dataset.rm), remove: true } });
+    reload();
+  }));
+  $$('[data-role]', app).forEach((s) => (s.onchange = () => api(`/api/classes/${c.id}/members/${s.dataset.role}`, { method: 'POST', body: { role: s.value } }).then(() => toast('Роль изменена'))));
+  $$('[data-kick]', app).forEach((b) => (b.onclick = async () => {
+    if (!(await confirmDialog('Исключить участника из класса?', 'Исключить'))) return;
+    await api(`/api/classes/${c.id}/members/${b.dataset.kick}`, { method: 'POST', body: { remove: true } });
+    reload();
+  }));
+  const add = $('[data-add]', app);
+  if (add) add.onclick = async () => {
+    const lib = await api('/api/library');
+    const have = new Set(c.sets.map((s) => s.id));
+    modal(`<h2>Наборы класса</h2><div class="check-list">${[...lib.sets, ...lib.studied].map((s) => `<label><input type="checkbox" value="${s.id}" ${have.has(s.id) ? 'checked' : ''}> ${esc(s.title)}</label>`).join('')}</div>
+      <div class="row end"><button class="btn primary" data-ok>Готово</button></div>`, (root, close) => {
+      $('[data-ok]', root).onclick = async () => {
+        for (const i of $$('input[type=checkbox]', root)) {
+          const sid = Number(i.value);
+          if (i.checked !== have.has(sid)) await api(`/api/classes/${c.id}/sets`, { method: 'POST', body: { setId: sid, remove: !i.checked } });
+        }
+        close();
+        reload();
+      };
+    });
+  };
+  const ed = $('[data-edit]', app);
+  if (ed) ed.onclick = async () => {
+    const v = await promptDialog('Класс', [{ name: 'name', label: 'Название', value: c.name }, { name: 'description', label: 'Описание', value: c.description, textarea: true }]);
+    if (!v) return;
+    await api(`/api/classes/${c.id}`, { method: 'PUT', body: v });
+    reload();
+  };
+  const del = $('[data-del]', app);
+  if (del) del.onclick = async () => {
+    if (!(await confirmDialog(`Удалить класс «${c.name}»?`))) return;
+    await api(`/api/classes/${c.id}`, { method: 'DELETE' });
+    go('#/library?tab=classes');
+  };
+  const lv = $('[data-leave]', app);
+  if (lv) lv.onclick = async () => {
+    if (!(await confirmDialog('Покинуть класс?', 'Покинуть'))) return;
+    await api(`/api/classes/${c.id}/leave`, { method: 'POST' });
+    go('#/library?tab=classes');
+  };
+}
+
+export async function renderJoin(app, route, code) {
+  if (!state.user) return needLogin(app);
+  try {
+    const r = await api('/api/classes/join', { method: 'POST', body: { code } });
+    toast('Вы вступили в класс');
+    go(`#/classes/${r.id}`);
+  } catch (e) {
+    app.innerHTML = `<p class="empty">${esc(e.message)}</p>`;
+  }
+}
+
+/* ============================================================ настройки */
+
+export function renderSettings(app) {
+  if (!state.user) return needLogin(app);
+  app.innerHTML = `<div class="auth-box"><h1>Настройки</h1><p>Вы вошли как <b>${esc(state.user.username)}</b></p>
+    <h3>Смена пароля</h3><form>
+      <label class="field"><span>Текущий пароль</span><input type="password" name="oldPassword" required></label>
+      <label class="field"><span>Новый пароль</span><input type="password" name="newPassword" required minlength="6"></label>
+      <button class="btn primary">Сменить пароль</button></form>
+    <hr><button class="btn danger-ghost" data-logout>Выйти из аккаунта</button></div>`;
+  $('form', app).onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api('/api/auth/password', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) }); toast('Пароль изменён'); e.target.reset(); }
+    catch (err) { toast(err.message, 'err'); }
+  };
+  $('[data-logout]', app).onclick = async () => {
+    await api('/api/auth/logout', { method: 'POST' });
+    state.user = null;
+    document.dispatchEvent(new Event('auth-changed'));
+    go('#/');
+  };
+}

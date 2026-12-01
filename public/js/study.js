@@ -1,0 +1,910 @@
+import {
+  api, state, esc, rich, $, $$, toast, modal, confirmDialog, go, shuffle, sample, termsWord, fmtTime, img,
+  checkAnswer, diffHtml, speak, ttsSupported, loadStudySet, sides, saveProgress, prefs, setPrefs, plural,
+} from './core.js';
+
+/* ============================================================== общее */
+
+function header(set, title, { starredOnly, right = '' } = {}) {
+  return `<div class="study-head">
+    <a class="btn ghost" href="#/sets/${set.id}">← ${esc(set.title)}</a>
+    <div class="study-title">${title}${starredOnly ? ' <span class="pill">★ избранные</span>' : ''}</div>
+    <div class="row">${right}</div></div>`;
+}
+
+function optionsDialog(title, fields, values, onSave) {
+  const html = fields.map((f) => {
+    if (f.type === 'select') return `<label class="field"><span>${f.label}</span><select name="${f.name}">${f.options.map(([v, l]) => `<option value="${v}" ${String(values[f.name]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
+    if (f.type === 'check') return `<label class="toggle"><input type="checkbox" name="${f.name}" ${values[f.name] ? 'checked' : ''}> ${f.label}</label>`;
+    if (f.type === 'number') return `<label class="field"><span>${f.label}</span><input type="number" name="${f.name}" min="${f.min}" max="${f.max}" value="${values[f.name]}"></label>`;
+    return '';
+  }).join('');
+  modal(`<h2>${title}</h2><form>${html}<div class="row end"><button class="btn primary">Применить</button></div></form>`, (root, close) => {
+    $('form', root).onsubmit = (e) => {
+      e.preventDefault();
+      const out = { ...values };
+      for (const f of fields) {
+        const el = $(`[name=${f.name}]`, root);
+        out[f.name] = f.type === 'check' ? el.checked : f.type === 'number' ? Number(el.value) : el.value;
+      }
+      close();
+      onSave(out);
+    };
+  });
+}
+
+const ANSWER_WITH = [['definition', 'Определением'], ['term', 'Термином']];
+
+function notEnough(app, set, n, need) {
+  app.innerHTML = `${header(set, '')}<div class="center-box"><p>Для этого режима нужно минимум ${termsWord(need)} (сейчас ${n}).</p>
+    <a class="btn primary" href="#/sets/${set.id}">Назад к набору</a></div>`;
+}
+
+/** Поле ввода ответа с кнопками-спецсимволами для языков с диакритикой. */
+function charBar(lang) {
+  const map = {
+    de: 'äöüß', fr: 'éèêëàâçîïôûùœ', es: 'áéíóúñü¿¡', it: 'àèéìòù', pt: 'ãõáâéêíóôúç', pl: 'ąćęłńóśźż',
+    tr: 'çğıöşü', cs: 'áčďéěíňóřšťúůýž', sv: 'åäö', fi: 'äö', uk: 'ґєії',
+  };
+  const chars = map[(lang || '').slice(0, 2)];
+  return chars ? `<div class="charbar">${[...chars].map((c) => `<button type="button" class="chip" data-ch="${c}">${c}</button>`).join('')}</div>` : '';
+}
+function bindCharBar(root, input) {
+  $$('[data-ch]', root).forEach((b) => (b.onmousedown = (e) => {
+    e.preventDefault();
+    const s = input.selectionStart, en = input.selectionEnd;
+    input.value = input.value.slice(0, s) + b.dataset.ch + input.value.slice(en);
+    input.selectionStart = input.selectionEnd = s + 1;
+    input.focus();
+  }));
+}
+
+/* =========================================================== Карточки */
+
+export async function flashcards(app, route, id) {
+  const { set, cards, starredOnly } = await loadStudySet(id, route.query);
+  if (!cards.length) return notEnough(app, set, 0, 1);
+  const starred = new Set(set.starred);
+  const opt = { front: 'term', shuffle: false, track: true, ...prefs('fc', {}) };
+  let deck, idx, flipped, known, learning, autoTimer = null, history;
+
+  function reset(list = cards) {
+    deck = opt.shuffle ? shuffle(list) : [...list];
+    idx = 0;
+    flipped = false;
+    known = [];
+    learning = [];
+    history = [];
+  }
+  reset();
+
+  function face(card, side) {
+    const text = side === 'term' ? card.term : card.definition;
+    const im = side === 'definition' ? img(card.image, 'fc-img') : '';
+    return `${im}<div class="fc-text ${String(text).length > 120 ? 'long' : ''}">${rich(text)}</div>`;
+  }
+
+  function draw() {
+    if (idx >= deck.length) return drawEnd();
+    const c = deck[idx];
+    const front = opt.front === 'both' ? (Math.random() < 0.5 ? 'term' : 'definition') : opt.front;
+    const back = front === 'term' ? 'definition' : 'term';
+    app.innerHTML = `${header(set, 'Карточки', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}
+      ${opt.track ? `<div class="fc-counters"><span class="cnt l">${learning.length}</span><span class="muted">ещё учу · знаю</span><span class="cnt k">${known.length}</span></div>` : ''}
+      <div class="fc-wrap"><div class="flashcard ${flipped ? 'flipped' : ''}" tabindex="0">
+        <div class="fc-face fc-front">${face(c, front)}</div>
+        <div class="fc-face fc-back">${face(c, back)}</div>
+        <div class="fc-tools">
+          <button class="icon" data-say title="Озвучить">🔈</button>
+          ${state.user ? `<button class="icon star ${starred.has(c.id) ? 'on' : ''}" data-star title="Избранное">${starred.has(c.id) ? '★' : '☆'}</button>` : ''}
+        </div></div></div>
+      <div class="fc-controls">
+        ${opt.track
+          ? '<button class="btn round l" data-no title="Ещё учу (←)">✗</button>'
+          : '<button class="btn round" data-prev title="Назад (←)">←</button>'}
+        <span class="fc-pos">${idx + 1} / ${deck.length}</span>
+        ${opt.track
+          ? '<button class="btn round k" data-yes title="Знаю (→)">✓</button>'
+          : '<button class="btn round" data-next title="Вперёд (→)">→</button>'}
+      </div>
+      <div class="row center wrap">
+        ${opt.track && history.length ? '<button class="btn small ghost" data-undo>↶ Отменить</button>' : ''}
+        <button class="btn small ${opt.shuffle ? 'on' : 'ghost'}" data-shuffle>🔀 Перемешать</button>
+        <button class="btn small ${autoTimer ? 'on' : 'ghost'}" data-auto>▶ Автовоспроизведение</button>
+        <button class="btn small ghost" data-restart>⟲ Сначала</button>
+      </div>
+      <p class="hint">Пробел — перевернуть · ← → — ${opt.track ? 'ещё учу / знаю' : 'листать'} · S — избранное</p>`;
+    const card = $('.flashcard', app);
+    card.onclick = (e) => { if (!e.target.closest('.fc-tools')) flip(); };
+    const on = (sel, fn) => { const el = $(sel, app); if (el) el.onclick = fn; };
+    on('[data-say]', (e) => { e.stopPropagation(); const side = flipped ? back : front; speak(side === 'term' ? c.term : c.definition, side === 'term' ? set.termLang : set.defLang); });
+    on('[data-star]', (e) => { e.stopPropagation(); toggleStar(c); });
+    on('[data-prev]', prev);
+    on('[data-next]', next);
+    on('[data-yes]', () => mark(true));
+    on('[data-no]', () => mark(false));
+    on('[data-undo]', undo);
+    on('[data-shuffle]', () => { opt.shuffle = !opt.shuffle; setPrefs('fc', opt); reset(deck); draw(); });
+    on('[data-auto]', toggleAuto);
+    on('[data-restart]', () => { reset(); draw(); });
+    on('[data-opt]', () => optionsDialog('Параметры карточек', [
+      { type: 'select', name: 'front', label: 'Лицевая сторона', options: [['term', 'Термин'], ['definition', 'Определение'], ['both', 'Случайно']] },
+      { type: 'check', name: 'track', label: 'Отслеживать прогресс (знаю / ещё учу)' },
+      { type: 'check', name: 'shuffle', label: 'Перемешивать' },
+    ], opt, (v) => { Object.assign(opt, v); setPrefs('fc', opt); reset(); draw(); }));
+  }
+
+  function drawEnd() {
+    stopAuto();
+    if (!opt.track) {
+      app.innerHTML = `${header(set, 'Карточки', { starredOnly })}<div class="center-box"><h2>🎉 Вы просмотрели все карточки!</h2>
+        <button class="btn primary" data-again>Начать сначала</button></div>`;
+      $('[data-again]', app).onclick = () => { reset(); draw(); };
+      return;
+    }
+    const pct = Math.round((known.length / deck.length) * 100);
+    app.innerHTML = `${header(set, 'Карточки', { starredOnly })}<div class="center-box">
+      <h2>${learning.length ? 'Хорошая работа! Продолжайте повторять.' : '🎉 Вы знаете все карточки!'}</h2>
+      <div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
+      <p><b class="k-text">Знаю: ${known.length}</b> · <b class="l-text">Ещё учу: ${learning.length}</b></p>
+      <div class="row center wrap">
+        ${learning.length ? `<button class="btn primary" data-learning>Повторить ${termsWord(learning.length)}</button>` : ''}
+        <button class="btn" data-again>Начать сначала</button>
+        <a class="btn" href="#/sets/${set.id}/learn${starredOnly ? '?starred=1' : ''}">Перейти к заучиванию</a></div></div>`;
+    const l = $('[data-learning]', app);
+    if (l) l.onclick = () => { const rest = learning; reset(rest); draw(); };
+    $('[data-again]', app).onclick = () => { reset(); draw(); };
+  }
+
+  function flip() { flipped = !flipped; $('.flashcard', app)?.classList.toggle('flipped', flipped); }
+  function next() { if (idx < deck.length) { idx++; flipped = false; draw(); } }
+  function prev() { if (idx > 0) { idx--; flipped = false; draw(); } }
+  function mark(ok) {
+    const c = deck[idx];
+    (ok ? known : learning).push(c);
+    history.push(ok);
+    saveProgress([{ cardId: c.id, correct: ok }]);
+    next();
+  }
+  function undo() {
+    if (!history.length) return;
+    const ok = history.pop();
+    (ok ? known : learning).pop();
+    idx--;
+    flipped = false;
+    draw();
+  }
+  async function toggleStar(c) {
+    const on = !starred.has(c.id);
+    on ? starred.add(c.id) : starred.delete(c.id);
+    draw();
+    await api(`/api/cards/${c.id}/star`, { method: 'POST', body: { starred: on } }).catch((e) => toast(e.message, 'err'));
+  }
+  function stopAuto() { clearInterval(autoTimer); autoTimer = null; }
+  function toggleAuto() {
+    if (autoTimer) { stopAuto(); draw(); return; }
+    autoTimer = setInterval(() => {
+      if (!flipped) flip();
+      else if (opt.track) mark(true);
+      else if (idx < deck.length - 1) next();
+      else { stopAuto(); draw(); }
+    }, 2500);
+    draw();
+  }
+  const onKey = (e) => {
+    if (e.target.closest('input, textarea, select, .modal')) return;
+    if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); flip(); }
+    else if (e.key === 'ArrowRight') opt.track ? idx < deck.length && mark(true) : next();
+    else if (e.key === 'ArrowLeft') opt.track ? idx < deck.length && mark(false) : prev();
+    else if (e.key.toLowerCase() === 's' && idx < deck.length && state.user) toggleStar(deck[idx]);
+  };
+  document.addEventListener('keydown', onKey);
+  draw();
+  return () => { document.removeEventListener('keydown', onKey); stopAuto(); };
+}
+
+/* ========================================================== Заучивание */
+
+export async function learn(app, route, id) {
+  const { set, cards, starredOnly } = await loadStudySet(id, route.query);
+  if (cards.length < 2) return notEnough(app, set, cards.length, 2);
+  const opt = { answerWith: 'definition', mc: true, written: true, roundSize: 7, ...prefs('learn', {}) };
+  const lvl = {};
+  for (const c of cards) lvl[c.id] = set.progress[c.id]?.level ?? 0;
+  let round = [], queue = [], results = [], roundNo = 0;
+  let locked = false;
+
+  const mastered = () => cards.filter((c) => lvl[c.id] >= 2).length;
+  const familiar = () => cards.filter((c) => lvl[c.id] === 1).length;
+
+  function qType(c) {
+    if (!opt.written) return 'mc';
+    if (!opt.mc) return 'written';
+    return lvl[c.id] === 0 ? 'mc' : 'written';
+  }
+
+  function startRound() {
+    const remaining = cards.filter((c) => lvl[c.id] < 2);
+    if (!remaining.length) return drawDone();
+    roundNo++;
+    // Сначала знакомые (их нужно закрепить), затем новые — перемешанно.
+    const pool = [...shuffle(remaining.filter((c) => lvl[c.id] === 1)), ...shuffle(remaining.filter((c) => lvl[c.id] === 0))];
+    round = pool.slice(0, opt.roundSize);
+    queue = shuffle(round);
+    results = [];
+    ask();
+  }
+
+  function progressBar() {
+    const t = cards.length;
+    return `<div class="learn-progress"><div class="lp-bar"><span class="pb-m" style="width:${(mastered() / t) * 100}%"></span><span class="pb-l" style="width:${(familiar() / t) * 100}%"></span></div>
+      <div class="muted small-text">Выучено ${mastered()} из ${t} · раунд ${roundNo}</div></div>`;
+  }
+
+  function ask() {
+    if (!queue.length) return drawRoundEnd();
+    locked = false;
+    const c = queue[0];
+    const s = sides(c, opt.answerWith, set);
+    const type = qType(c);
+    let body;
+    if (type === 'mc') {
+      const others = shuffle(cards.filter((x) => x.id !== c.id).map((x) => sides(x, opt.answerWith, set).answer))
+        .filter((a, i, arr) => a.trim() && a !== s.answer && arr.indexOf(a) === i).slice(0, 3);
+      const options = shuffle([s.answer, ...others]);
+      body = `<p class="q-label">Выберите правильный ответ</p><div class="mc-grid">${options.map((o, i) => `<button class="mc-opt" data-o="${i}"><span class="key">${i + 1}</span>${rich(o)}</button>`).join('')}</div>
+        <div class="row center"><button class="btn small ghost" data-dunno>Не знаю</button></div>`;
+      app.innerHTML = `${header(set, 'Заучивание', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}${progressBar()}
+        <div class="q-card"><div class="q-prompt">${s.image && opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div>${rich(s.prompt)}</div>
+          <button class="icon" data-say>🔈</button></div>${body}<div data-fb></div></div>`;
+      $$('.mc-opt', app).forEach((b) => (b.onclick = () => answer(options[Number(b.dataset.o)] === s.answer, b, options.indexOf(s.answer))));
+      $('[data-dunno]', app).onclick = () => answer(false, null, options.indexOf(s.answer));
+    } else {
+      body = `<p class="q-label">Напишите ответ (${opt.answerWith === 'definition' ? 'определение' : 'термин'})</p>
+        <form class="write-form"><input class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ваш ответ">
+        <button class="btn primary">Ответить</button></form>${charBar(s.answerLang)}
+        <div class="row center"><button class="btn small ghost" data-dunno>Не знаю</button></div>`;
+      app.innerHTML = `${header(set, 'Заучивание', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}${progressBar()}
+        <div class="q-card"><div class="q-prompt">${s.image && opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div>${rich(s.prompt)}</div>
+          <button class="icon" data-say>🔈</button></div>${body}<div data-fb></div></div>`;
+      const input = $('.answer-input', app);
+      bindCharBar(app, input);
+      input.focus();
+      $('.write-form', app).onsubmit = (e) => {
+        e.preventDefault();
+        if (locked) return;
+        const r = checkAnswer(input.value, s.answer);
+        answerWritten(r, input.value);
+      };
+      $('[data-dunno]', app).onclick = () => answerWritten({ correct: false }, '');
+    }
+    $('[data-say]', app).onclick = () => speak(s.prompt, s.promptLang);
+    $('[data-opt]', app).onclick = openOptions;
+
+    function answer(ok, btn, correctIdx) {
+      if (locked) return;
+      locked = true;
+      $$('.mc-opt', app).forEach((b, i) => {
+        b.disabled = true;
+        if (i === correctIdx) b.classList.add('right');
+      });
+      if (btn && !ok) btn.classList.add('wrong');
+      finish(ok);
+    }
+    function answerWritten(r, given) {
+      if (locked) return;
+      locked = true;
+      $('.answer-input', app).disabled = true;
+      finish(r.correct, { given, almost: r.almost, written: true });
+    }
+
+    function finish(ok, extra = {}) {
+      const fb = $('[data-fb]', app);
+      const prevLvl = lvl[c.id];
+      if (ok) {
+        lvl[c.id] = Math.min(2, prevLvl + 1);
+        if (!opt.mc || !opt.written) lvl[c.id] = Math.min(2, prevLvl + 1);
+      } else {
+        lvl[c.id] = Math.min(prevLvl, 1);
+      }
+      saveProgress([{ cardId: c.id, correct: ok, level: lvl[c.id] }]);
+      results.push({ card: c, ok });
+      queue.shift();
+      if (!ok) queue.push(c); // повторить в конце раунда
+      if (ok) {
+        fb.innerHTML = `<div class="fb ok">${extra.almost ? `Почти! Засчитано с опечаткой. Правильно: <b>${rich(s.answer)}</b>` : pick(['Отлично!', 'Верно!', 'Так держать!', 'Правильно!'])}</div>`;
+        const t = setTimeout(ask, extra.almost ? 1800 : 800);
+        fb.onclick = () => { clearTimeout(t); ask(); };
+      } else {
+        fb.innerHTML = `<div class="fb bad">${extra.written ? `Ваш ответ: <s>${esc(extra.given || '—')}</s><br>` : ''}Правильный ответ: <b>${rich(s.answer)}</b></div>
+          <div class="row center">${extra.written ? '<button class="btn ghost" data-override>Я был прав</button>' : ''}<button class="btn primary" data-cont>Продолжить</button></div>`;
+        const cont = $('[data-cont]', fb);
+        cont.focus();
+        cont.onclick = ask;
+        const ov = $('[data-override]', fb);
+        if (ov) ov.onclick = () => {
+          queue.pop();
+          results[results.length - 1].ok = true;
+          lvl[c.id] = Math.min(2, prevLvl + 1);
+          saveProgress([{ cardId: c.id, correct: true, level: lvl[c.id] }]);
+          ask();
+        };
+      }
+    }
+  }
+
+  function drawRoundEnd() {
+    const uniq = [...new Map(round.map((c) => [c.id, c])).values()];
+    app.innerHTML = `${header(set, 'Заучивание', { starredOnly })}${progressBar()}<div class="center-box">
+      <h2>Раунд ${roundNo} завершён</h2><p>Выучено ${mastered()} из ${cards.length}</p>
+      <div class="term-list compact left">${uniq.map((c) => `<div class="term-row"><div class="t-term"><span class="lvl ${lvl[c.id] >= 2 ? 'm' : 'l'}"></span>${rich(c.term)}</div><div class="t-def">${rich(c.definition)}</div></div>`).join('')}</div>
+      <button class="btn primary big" data-next>Продолжить</button></div>`;
+    $('[data-next]', app).onclick = startRound;
+    $('[data-next]', app).focus();
+  }
+
+  function drawDone() {
+    app.innerHTML = `${header(set, 'Заучивание', { starredOnly })}<div class="center-box">
+      <h2>🎉 Все термины выучены!</h2><p>Вы освоили ${termsWord(cards.length)}.</p>
+      <div class="row center wrap"><button class="btn primary" data-again>Учить заново</button>
+      <a class="btn" href="#/sets/${set.id}/test${starredOnly ? '?starred=1' : ''}">Пройти тест</a>
+      <a class="btn" href="#/sets/${set.id}/match">Сыграть в подбор</a></div></div>`;
+    $('[data-again]', app).onclick = async () => {
+      if (state.user) await api(`/api/sets/${set.id}/progress`, { method: 'DELETE' }).catch(() => {});
+      cards.forEach((c) => (lvl[c.id] = 0));
+      roundNo = 0;
+      startRound();
+    };
+  }
+
+  function openOptions() {
+    optionsDialog('Параметры заучивания', [
+      { type: 'select', name: 'answerWith', label: 'Отвечать', options: ANSWER_WITH },
+      { type: 'check', name: 'mc', label: 'Вопросы с выбором ответа' },
+      { type: 'check', name: 'written', label: 'Письменные вопросы' },
+      { type: 'number', name: 'roundSize', label: 'Терминов в раунде', min: 3, max: 20 },
+    ], opt, (v) => {
+      if (!v.mc && !v.written) v.mc = true;
+      v.roundSize = Math.max(3, Math.min(20, v.roundSize || 7));
+      Object.assign(opt, v);
+      setPrefs('learn', opt);
+      roundNo = Math.max(0, roundNo - 1);
+      startRound();
+    });
+  }
+
+  const onKey = (e) => {
+    if (e.target.closest('.modal')) return;
+    if (/^[1-4]$/.test(e.key) && !e.target.closest('input')) {
+      const b = $$('.mc-opt', app)[Number(e.key) - 1];
+      if (b && !b.disabled) b.click();
+    } else if (e.key === 'Enter' && !e.target.closest('input, button')) {
+      const c = $('[data-cont]', app) || $('[data-next]', app);
+      if (c) { e.preventDefault(); c.click(); }
+    }
+  };
+  document.addEventListener('keydown', onKey);
+  startRound();
+  return () => document.removeEventListener('keydown', onKey);
+}
+
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+/* ============================================================== Письмо */
+
+export async function write(app, route, id) {
+  const { set, cards, starredOnly } = await loadStudySet(id, route.query);
+  if (!cards.length) return notEnough(app, set, 0, 1);
+  const opt = { answerWith: 'definition', shuffle: true, ...prefs('write', {}) };
+  let queue, wrong, roundNo, roundTotal, correctTotal;
+
+  function start(list = cards) {
+    queue = opt.shuffle ? shuffle(list) : [...list];
+    wrong = [];
+    roundNo = (roundNo || 0) + 1;
+    roundTotal = queue.length;
+    correctTotal = 0;
+    ask();
+  }
+
+  function bar() {
+    const done = roundTotal - queue.length;
+    return `<div class="write-stats"><div><b>${queue.length}</b><span>осталось</span></div><div><b class="l-text">${wrong.length}</b><span>неверно</span></div>
+      <div><b class="k-text">${correctTotal}</b><span>верно</span></div><div class="muted">раунд ${roundNo}</div></div>
+      <div class="lp-bar"><span class="pb-m" style="width:${(done / roundTotal) * 100}%"></span></div>`;
+  }
+
+  function ask() {
+    if (!queue.length) return roundEnd();
+    const c = queue[0];
+    const s = sides(c, opt.answerWith, set);
+    app.innerHTML = `${header(set, 'Письмо', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}${bar()}
+      <div class="q-card"><div class="q-prompt">${opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div>${rich(s.prompt)}</div><button class="icon" data-say>🔈</button></div>
+      <form class="write-form"><input class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введите ${opt.answerWith === 'definition' ? 'определение' : 'термин'}">
+        <button class="btn primary">Ответить</button></form>${charBar(s.answerLang)}
+      <div class="row center"><button class="btn small ghost" data-dunno>Не знаю</button></div><div data-fb></div></div>`;
+    const input = $('.answer-input', app);
+    bindCharBar(app, input);
+    input.focus();
+    $('[data-say]', app).onclick = () => speak(s.prompt, s.promptLang);
+    $('[data-opt]', app).onclick = () => optionsDialog('Параметры письма', [
+      { type: 'select', name: 'answerWith', label: 'Отвечать', options: ANSWER_WITH },
+      { type: 'check', name: 'shuffle', label: 'Перемешивать' },
+    ], opt, (v) => { Object.assign(opt, v); setPrefs('write', opt); roundNo = 0; start(); });
+    const submit = (given) => {
+      const r = checkAnswer(given, s.answer);
+      input.disabled = true;
+      $('[data-dunno]', app).disabled = true;
+      if (r.correct) {
+        correctTotal++;
+        saveProgress([{ cardId: c.id, correct: true }]);
+        queue.shift();
+        $('[data-fb]', app).innerHTML = `<div class="fb ok">${r.almost ? `Засчитано с опечаткой. Правильно: <b>${rich(s.answer)}</b>` : 'Верно!'}</div>`;
+        setTimeout(ask, r.almost ? 1600 : 600);
+      } else {
+        showWrong(c, s, given);
+      }
+    };
+    $('.write-form', app).onsubmit = (e) => { e.preventDefault(); submit(input.value); };
+    $('[data-dunno]', app).onclick = () => submit('');
+  }
+
+  function showWrong(c, s, given) {
+    const fb = $('[data-fb]', app);
+    fb.innerHTML = `<div class="fb bad">${given ? `Ваш ответ: <s>${esc(given)}</s><br>` : ''}Правильно: <b>${rich(s.answer)}</b></div>
+      <p class="q-label">Перепишите правильный ответ, чтобы продолжить</p>
+      <form class="copy-form"><input class="answer-input" autocomplete="off" spellcheck="false"><button class="btn">OK</button></form>
+      <div class="row center"><button class="btn ghost small" data-override>Я был прав</button></div>`;
+    const ci = $('.copy-form input', fb);
+    ci.focus();
+    $('.copy-form', fb).onsubmit = (e) => {
+      e.preventDefault();
+      if (checkAnswer(ci.value, s.answer).correct) {
+        wrong.push(c);
+        saveProgress([{ cardId: c.id, correct: false }]);
+        queue.shift();
+        ask();
+      } else {
+        ci.classList.add('shake');
+        setTimeout(() => ci.classList.remove('shake'), 400);
+      }
+    };
+    $('[data-override]', fb).onclick = () => {
+      correctTotal++;
+      saveProgress([{ cardId: c.id, correct: true }]);
+      queue.shift();
+      ask();
+    };
+  }
+
+  function roundEnd() {
+    const pct = Math.round((correctTotal / roundTotal) * 100);
+    app.innerHTML = `${header(set, 'Письмо', { starredOnly })}<div class="center-box">
+      <h2>Раунд ${roundNo}: ${correctTotal} из ${roundTotal}</h2><div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
+      ${wrong.length ? `<p>Ошибки:</p><div class="term-list compact left">${wrong.map((c) => `<div class="term-row"><div class="t-term">${rich(c.term)}</div><div class="t-def">${rich(c.definition)}</div></div>`).join('')}</div>
+        <button class="btn primary big" data-next>Раунд ${roundNo + 1}: ${termsWord(wrong.length)}</button>`
+        : '<p>🎉 Без ошибок!</p>'}
+      <button class="btn" data-restart>Начать заново</button></div>`;
+    const n = $('[data-next]', app);
+    if (n) { n.onclick = () => start(wrong); n.focus(); }
+    $('[data-restart]', app).onclick = () => { roundNo = 0; start(); };
+  }
+
+  start();
+}
+
+/* ============================================================= Диктант */
+
+export async function spell(app, route, id) {
+  const { set, cards, starredOnly } = await loadStudySet(id, route.query);
+  if (!cards.length) return notEnough(app, set, 0, 1);
+  const opt = { answerWith: 'term', rate: 1, ...prefs('spell', {}) };
+  let queue = shuffle(cards), done = 0, total = cards.length, mistakes = 0;
+
+  function ask() {
+    if (!queue.length) return end();
+    const c = queue[0];
+    const s = sides(c, opt.answerWith, set);
+    app.innerHTML = `${header(set, 'Диктант', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}
+      ${ttsSupported ? '' : '<p class="warn">Ваш браузер не поддерживает синтез речи — в диктанте будет показана подсказка вместо звука.</p>'}
+      <div class="lp-bar"><span class="pb-m" style="width:${(done / total) * 100}%"></span></div><p class="muted center-text">${done} из ${total}</p>
+      <div class="q-card"><div class="row center"><button class="btn round big-round" data-play title="Прослушать (Ctrl+Enter)">🔊</button>
+        <button class="btn small ghost" data-slow>🐢 Медленно</button></div>
+        <div class="q-prompt small">${opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div>${rich(s.prompt)}</div></div>
+        ${ttsSupported ? '' : `<p class="muted center-text">Подсказка: ${esc(s.answer.length)} символов, начинается на «${esc(s.answer[0] || '')}»</p>`}
+        <form class="write-form"><input class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Напишите, что услышали">
+        <button class="btn primary">Проверить</button></form>${charBar(s.answerLang)}<div data-fb></div></div>`;
+    const input = $('.answer-input', app);
+    bindCharBar(app, input);
+    input.focus();
+    const play = (rate = opt.rate) => speak(s.answer, s.answerLang, rate);
+    setTimeout(() => play(), 250);
+    $('[data-play]', app).onclick = () => { play(); input.focus(); };
+    $('[data-slow]', app).onclick = () => { play(0.55); input.focus(); };
+    input.onkeydown = (e) => { if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); play(); } };
+    $('[data-opt]', app).onclick = () => optionsDialog('Параметры диктанта', [
+      { type: 'select', name: 'answerWith', label: 'Писать', options: [['term', 'Термин'], ['definition', 'Определение']] },
+      { type: 'select', name: 'rate', label: 'Скорость речи', options: [['0.7', 'Медленно'], ['1', 'Обычно'], ['1.3', 'Быстро']] },
+    ], { ...opt, rate: String(opt.rate) }, (v) => { opt.answerWith = v.answerWith; opt.rate = Number(v.rate); setPrefs('spell', opt); ask(); });
+    $('.write-form', app).onsubmit = (e) => {
+      e.preventDefault();
+      const given = input.value.trim();
+      const exact = given.toLowerCase().replace(/\s+/g, ' ') === s.answer.trim().toLowerCase().replace(/\s+/g, ' ');
+      input.disabled = true;
+      const fb = $('[data-fb]', app);
+      if (exact) {
+        done++;
+        queue.shift();
+        saveProgress([{ cardId: c.id, correct: true }]);
+        fb.innerHTML = '<div class="fb ok">Верно!</div>';
+        setTimeout(ask, 700);
+      } else {
+        mistakes++;
+        saveProgress([{ cardId: c.id, correct: false }]);
+        queue.push(queue.shift());
+        fb.innerHTML = `<div class="fb bad"><div class="diff">${diffHtml(given, s.answer)}</div><div>Правильно: <b>${esc(s.answer)}</b></div>
+          <small class="muted"><span class="d-miss">пропущено</span> · <span class="d-extra">лишнее</span></small></div>
+          <form class="copy-form"><input class="answer-input" placeholder="Напишите правильно, чтобы продолжить" autocomplete="off" spellcheck="false"><button class="btn">OK</button></form>`;
+        speak(s.answer, s.answerLang, 0.8);
+        const ci = $('.copy-form input', fb);
+        ci.focus();
+        $('.copy-form', fb).onsubmit = (ev) => {
+          ev.preventDefault();
+          if (ci.value.trim().toLowerCase() === s.answer.trim().toLowerCase()) ask();
+          else { ci.classList.add('shake'); setTimeout(() => ci.classList.remove('shake'), 400); }
+        };
+      }
+    };
+  }
+
+  function end() {
+    app.innerHTML = `${header(set, 'Диктант', { starredOnly })}<div class="center-box"><h2>🎉 Диктант завершён</h2>
+      <p>${termsWord(total)}, ${plural(mistakes, 'ошибка', 'ошибки', 'ошибок')}.</p><button class="btn primary" data-again>Ещё раз</button></div>`;
+    $('[data-again]', app).onclick = () => { queue = shuffle(cards); done = 0; mistakes = 0; ask(); };
+  }
+  ask();
+  return () => ttsSupported && speechSynthesis.cancel();
+}
+
+/* ================================================================ Тест */
+
+export async function test(app, route, id) {
+  const { set, cards, starredOnly } = await loadStudySet(id, route.query);
+  if (cards.length < 2) return notEnough(app, set, cards.length, 2);
+  const opt = { count: Math.min(20, cards.length), written: true, mc: true, tf: true, matching: true, answerWith: 'definition', ...prefs('test', {}) };
+  opt.count = Math.min(opt.count, cards.length);
+
+  function configure() {
+    app.innerHTML = `${header(set, 'Тест', { starredOnly })}<div class="center-box narrow"><h2>Настройка теста</h2><form class="test-config">
+      <label class="field"><span>Количество вопросов (макс. ${cards.length})</span><input type="number" name="count" min="1" max="${cards.length}" value="${opt.count}"></label>
+      <label class="field"><span>Отвечать</span><select name="answerWith"><option value="definition">Определением</option><option value="term">Термином</option><option value="both">И тем, и другим</option></select></label>
+      <fieldset><legend>Типы вопросов</legend>
+        <label class="toggle"><input type="checkbox" name="written" ${opt.written ? 'checked' : ''}> Письменный ответ</label>
+        <label class="toggle"><input type="checkbox" name="mc" ${opt.mc ? 'checked' : ''}> Выбор ответа</label>
+        <label class="toggle"><input type="checkbox" name="tf" ${opt.tf ? 'checked' : ''}> Верно / неверно</label>
+        <label class="toggle"><input type="checkbox" name="matching" ${opt.matching ? 'checked' : ''}> Сопоставление</label></fieldset>
+      <button class="btn primary big wide">Начать тест</button></form></div>`;
+    $('[name=answerWith]', app).value = opt.answerWith;
+    $('form', app).onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target;
+      Object.assign(opt, {
+        count: Math.max(1, Math.min(cards.length, Number(f.count.value) || 1)), answerWith: f.answerWith.value,
+        written: f.written.checked, mc: f.mc.checked, tf: f.tf.checked, matching: f.matching.checked,
+      });
+      if (!opt.written && !opt.mc && !opt.tf && !opt.matching) opt.mc = true;
+      setPrefs('test', opt);
+      run(build());
+    };
+  }
+
+  function build() {
+    const picked = sample(cards, opt.count);
+    const types = ['written', 'mc', 'tf', 'matching'].filter((t) => opt[t]);
+    // Сопоставлению нужно минимум 2 вопроса — иначе отдаём их другим типам.
+    const per = {};
+    let rest = picked.length;
+    types.forEach((t, i) => {
+      const n = i === types.length - 1 ? rest : Math.round(picked.length / types.length);
+      per[t] = Math.min(n, rest);
+      rest -= per[t];
+    });
+    if (per.matching === 1) { per.matching = 0; const alt = types.find((t) => t !== 'matching'); if (alt) per[alt]++; else per.mc = 1; }
+    const questions = [];
+    let k = 0;
+    const dir = () => (opt.answerWith === 'both' ? (Math.random() < 0.5 ? 'term' : 'definition') : opt.answerWith);
+    for (const t of ['written', 'mc', 'tf']) {
+      for (let i = 0; i < (per[t] || 0); i++) {
+        const c = picked[k++];
+        const s = sides(c, dir(), set);
+        const q = { type: t, card: c, ...s };
+        if (t === 'mc') {
+          const others = shuffle(cards.filter((x) => x.id !== c.id).map((x) => sides(x, q.answer === c.term ? 'term' : 'definition', set).answer))
+            .filter((a, j, arr) => a.trim() && a !== s.answer && arr.indexOf(a) === j).slice(0, 3);
+          q.options = shuffle([s.answer, ...others]);
+        }
+        if (t === 'tf') {
+          q.truth = Math.random() < 0.5;
+          const otherAns = cards.filter((x) => x.id !== c.id).map((x) => sides(x, q.answer === c.term ? 'term' : 'definition', set).answer).filter((a) => a !== s.answer);
+          if (!otherAns.length) q.truth = true;
+          q.shown = q.truth ? s.answer : pick(otherAns);
+        }
+        questions.push(q);
+      }
+    }
+    const matchCards = picked.slice(k, k + (per.matching || 0));
+    const matchDir = dir();
+    const matching = matchCards.length ? {
+      items: matchCards.map((c) => ({ card: c, ...sides(c, matchDir, set) })),
+    } : null;
+    if (matching) matching.choices = shuffle(matching.items.map((it, i) => ({ text: it.answer, i })));
+    return { questions, matching, started: Date.now() };
+  }
+
+  function run(t) {
+    const L = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ';
+    let n = 0;
+    const qHtml = t.questions.map((q, qi) => {
+      n++;
+      const head = `<div class="tq-head"><span class="muted">${n} / ${t.questions.length + (t.matching ? t.matching.items.length : 0)}</span>
+        <span class="pill muted">${{ written: 'Письменный', mc: 'Выбор ответа', tf: 'Верно/неверно' }[q.type]}</span></div>`;
+      const prompt = `<div class="tq-prompt">${q.answer === q.card.term ? img(q.image, 'q-img') : ''}${rich(q.prompt)}</div>`;
+      if (q.type === 'written') return `<div class="tq" data-q="${qi}">${head}${prompt}<input class="answer-input" data-in placeholder="Ваш ответ" autocomplete="off" spellcheck="false"></div>`;
+      if (q.type === 'mc') return `<div class="tq" data-q="${qi}">${head}${prompt}<div class="mc-grid">${q.options.map((o, i) => `<label class="mc-opt"><input type="radio" name="q${qi}" value="${i}">${rich(o)}</label>`).join('')}</div></div>`;
+      return `<div class="tq" data-q="${qi}">${head}<div class="tf-pair">${prompt}<div class="tf-eq">=</div><div class="tq-prompt">${rich(q.shown)}</div></div>
+        <div class="row center"><label class="mc-opt tf"><input type="radio" name="q${qi}" value="1">Верно</label><label class="mc-opt tf"><input type="radio" name="q${qi}" value="0">Неверно</label></div></div>`;
+    }).join('');
+    const mHtml = t.matching ? `<div class="tq matching"><div class="tq-head"><span class="pill muted">Сопоставление</span><span class="muted">Выберите букву подходящего ответа</span></div>
+      <div class="match-cols"><div>${t.matching.items.map((it, i) => `<div class="match-row"><select data-m="${i}"><option value="">—</option>${t.matching.choices.map((_, j) => `<option value="${j}">${L[j]}</option>`).join('')}</select><span>${rich(it.prompt)}</span></div>`).join('')}</div>
+      <div>${t.matching.choices.map((ch, j) => `<div class="match-choice"><b>${L[j]}.</b> ${rich(ch.text)}</div>`).join('')}</div></div></div>` : '';
+    app.innerHTML = `${header(set, 'Тест', { starredOnly, right: '<button class="btn ghost" data-new>Новый тест</button>' })}
+      <div class="test">${qHtml}${mHtml}<div class="row center"><button class="btn primary big" data-submit>Отправить ответы</button></div></div>`;
+    $('[data-new]', app).onclick = configure;
+    $('[data-submit]', app).onclick = async () => {
+      const answers = t.questions.map((q, qi) => {
+        const el = $(`[data-q="${qi}"]`, app);
+        if (q.type === 'written') return $('[data-in]', el).value;
+        const r = $(`input[name=q${qi}]:checked`, el);
+        return r ? r.value : null;
+      });
+      const mAns = t.matching ? t.matching.items.map((_, i) => $(`[data-m="${i}"]`, app).value) : [];
+      const blank = answers.filter((a) => a == null || a === '').length + mAns.filter((a) => a === '').length;
+      if (blank && !(await confirmDialog(`Без ответа: ${blank}. Всё равно отправить?`, 'Отправить'))) return;
+      grade(t, answers, mAns);
+    };
+  }
+
+  function grade(t, answers, mAns) {
+    const L = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ';
+    let correct = 0;
+    const progress = [];
+    const rows = t.questions.map((q, qi) => {
+      const a = answers[qi];
+      let ok, given;
+      if (q.type === 'written') { const r = checkAnswer(a, q.answer); ok = r.correct; given = a || '—'; }
+      else if (q.type === 'mc') { ok = a != null && q.options[Number(a)] === q.answer; given = a != null ? q.options[Number(a)] : '—'; }
+      else { ok = a != null && (a === '1') === q.truth; given = a == null ? '—' : a === '1' ? 'Верно' : 'Неверно'; }
+      if (ok) correct++;
+      progress.push({ cardId: q.card.id, correct: ok });
+      return `<div class="tq ${ok ? 'ok' : 'bad'}"><div class="tq-prompt">${rich(q.prompt)}${q.type === 'tf' ? ` = ${rich(q.shown)}` : ''}</div>
+        <div>Ваш ответ: <b class="${ok ? 'k-text' : 'l-text'}">${rich(given)}</b></div>
+        ${ok ? '' : `<div>Правильно: <b>${q.type === 'tf' ? (q.truth ? 'Верно' : `Неверно — ${rich(q.answer)}`) : rich(q.answer)}</b></div>`}</div>`;
+    });
+    if (t.matching) {
+      t.matching.items.forEach((it, i) => {
+        const j = mAns[i];
+        const ok = j !== '' && t.matching.choices[Number(j)].i === i;
+        if (ok) correct++;
+        progress.push({ cardId: it.card.id, correct: ok });
+        rows.push(`<div class="tq ${ok ? 'ok' : 'bad'}"><div class="tq-prompt">${rich(it.prompt)}</div>
+          <div>Ваш ответ: <b class="${ok ? 'k-text' : 'l-text'}">${j === '' ? '—' : `${L[j]}. ${rich(t.matching.choices[Number(j)].text)}`}</b></div>
+          ${ok ? '' : `<div>Правильно: <b>${rich(it.answer)}</b></div>`}</div>`);
+      });
+    }
+    saveProgress(progress);
+    const total = progress.length;
+    const pct = Math.round((correct / total) * 100);
+    const secs = Math.round((Date.now() - t.started) / 1000);
+    app.innerHTML = `${header(set, 'Тест — результаты', { starredOnly })}<div class="center-box">
+      <div class="ring ${pct >= 80 ? 'good' : pct >= 50 ? '' : 'poor'}" style="--p:${pct}"><span>${pct}%</span></div>
+      <h2>${pct === 100 ? 'Идеально!' : pct >= 80 ? 'Отличный результат!' : pct >= 50 ? 'Неплохо, но есть что повторить.' : 'Стоит ещё позаниматься.'}</h2>
+      <p>Верно ${correct} из ${total} · время ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</p>
+      <div class="row center wrap"><button class="btn primary" data-new>Новый тест</button>
+      <a class="btn" href="#/sets/${set.id}/learn${starredOnly ? '?starred=1' : ''}">Повторить в заучивании</a></div></div>
+      <div class="test results">${rows.join('')}</div>`;
+    $('[data-new]', app).onclick = configure;
+    window.scrollTo(0, 0);
+  }
+
+  configure();
+}
+
+/* =============================================================== Подбор */
+
+export async function match(app, route, id) {
+  const { set, cards, starredOnly } = await loadStudySet(id, route.query);
+  const usable = cards.filter((c) => c.term.trim() && (c.definition.trim() || c.image));
+  if (usable.length < 2) return notEnough(app, set, usable.length, 2);
+  let timer = null;
+
+  async function intro(lastResult) {
+    clearInterval(timer);
+    let board = { top: [], best: null };
+    try { board = await api(`/api/sets/${set.id}/match`); } catch { /* ignore */ }
+    app.innerHTML = `${header(set, 'Подбор', { starredOnly })}<div class="center-box">
+      ${lastResult ? `<h2>${fmtTime(lastResult.ms)}</h2>${lastResult.pb ? '<p class="k-text">🏆 Новый личный рекорд!</p>' : lastResult.prev ? `<p class="muted">Ваш рекорд: ${fmtTime(lastResult.prev)}</p>` : ''}`
+        : `<h2>Готовы играть?</h2><p>Соедините все термины с определениями как можно быстрее. За ошибку +1 секунда.</p>`}
+      <button class="btn primary big" data-start>${lastResult ? 'Играть снова' : 'Начать игру'}</button>
+      ${board.top.length ? `<h3>Лучшие результаты</h3><ol class="leader">${board.top.map((r) => `<li><span>${esc(r.username)}</span><b>${fmtTime(r.ms)}</b></li>`).join('')}</ol>` : ''}
+      ${!state.user ? '<p class="muted">Войдите, чтобы сохранять рекорды.</p>' : ''}</div>`;
+    $('[data-start]', app).onclick = play;
+  }
+
+  function play() {
+    const pairs = sample(usable, Math.min(6, usable.length));
+    const tiles = shuffle(pairs.flatMap((c) => [
+      { pid: c.id, html: rich(c.term) },
+      { pid: c.id, html: c.definition.trim() ? rich(c.definition) : img(c.image, 'tile-img') },
+    ]));
+    let selected = null, left = pairs.length, penalty = 0;
+    const start = performance.now();
+    app.innerHTML = `${header(set, 'Подбор', { starredOnly, right: '<span class="match-timer">0.0 с</span>' })}
+      <div class="match-grid">${tiles.map((t, i) => `<button class="match-tile" data-i="${i}">${t.html}</button>`).join('')}</div>`;
+    const tEl = $('.match-timer', app);
+    timer = setInterval(() => (tEl.textContent = fmtTime(performance.now() - start + penalty)), 100);
+    $$('.match-tile', app).forEach((b) => (b.onclick = () => {
+      const i = Number(b.dataset.i);
+      if (b.classList.contains('gone')) return;
+      if (selected === null) { selected = i; b.classList.add('sel'); return; }
+      if (selected === i) { selected = null; b.classList.remove('sel'); return; }
+      const a = $(`.match-tile[data-i="${selected}"]`, app);
+      if (tiles[selected].pid === tiles[i].pid) {
+        a.classList.remove('sel');
+        a.classList.add('ok', 'gone');
+        b.classList.add('ok', 'gone');
+        left--;
+        if (!left) finish(performance.now() - start + penalty);
+      } else {
+        penalty += 1000;
+        [a, b].forEach((x) => { x.classList.remove('sel'); x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 450); });
+      }
+      selected = null;
+    }));
+  }
+
+  async function finish(ms) {
+    clearInterval(timer);
+    let res = {};
+    if (state.user) {
+      try { res = await api(`/api/sets/${set.id}/match`, { method: 'POST', body: { ms } }); } catch { /* ignore */ }
+    }
+    setTimeout(() => intro({ ms, pb: res.personalBest && res.previousBest != null, prev: res.previousBest }), 350);
+  }
+
+  intro();
+  return () => clearInterval(timer);
+}
+
+/* ============================================================ Гравитация */
+
+export async function gravity(app, route, id) {
+  const { set, cards, starredOnly } = await loadStudySet(id, route.query);
+  if (!cards.length) return notEnough(app, set, 0, 1);
+  const opt = { answerWith: 'term', difficulty: 'medium', ...prefs('gravity', {}) };
+  const hsKey = `gravity-hs-${set.id}`;
+  let raf = null;
+
+  function intro(result) {
+    cancelAnimationFrame(raf);
+    const hs = prefs(hsKey, 0);
+    app.innerHTML = `${header(set, 'Гравитация', { starredOnly })}<div class="center-box narrow">
+      ${result ? `<h2>Игра окончена</h2><p class="big-num">${result.score}</p><p>Уровень ${result.level} · ${result.score > hs ? '🏆 новый рекорд!' : `рекорд: ${hs}`}</p>`
+        : '<h2>☄️ Гравитация</h2><p>Защитите планету: вводите ответ, пока астероид не упал. Ошибся — перепиши правильный ответ. Три промаха — конец игры.</p>'}
+      <form><label class="field"><span>Сложность</span><select name="difficulty"><option value="easy">Лёгкая</option><option value="medium">Средняя</option><option value="hard">Сложная</option></select></label>
+      <label class="field"><span>Отвечать</span><select name="answerWith"><option value="term">Термином</option><option value="definition">Определением</option></select></label>
+      <button class="btn primary big wide">${result ? 'Играть снова' : 'Старт'}</button></form>
+      ${!result && hs ? `<p class="muted">Ваш рекорд: ${hs}</p>` : ''}</div>`;
+    if (result && result.score > hs) setPrefs(hsKey, result.score);
+    $('[name=difficulty]', app).value = opt.difficulty;
+    $('[name=answerWith]', app).value = opt.answerWith;
+    $('form', app).onsubmit = (e) => {
+      e.preventDefault();
+      opt.difficulty = e.target.difficulty.value;
+      opt.answerWith = e.target.answerWith.value;
+      setPrefs('gravity', opt);
+      play();
+    };
+  }
+
+  function play() {
+    const base = { easy: 22000, medium: 15000, hard: 10000 }[opt.difficulty];
+    let score = 0, level = 1, lives = 3, streak = 0, pool = [], current = null, fallStart = 0, paused = false, retry = [];
+    app.innerHTML = `${header(set, 'Гравитация', { starredOnly, right: '<span class="g-hud"></span>' })}
+      <div class="gravity"><div class="g-sky"><div class="asteroid"><div class="a-text"></div></div><div class="g-overlay" hidden></div></div><div class="g-ground"></div></div>
+      <form class="write-form g-form"><input class="answer-input" autocomplete="off" spellcheck="false" placeholder="Введите ответ и нажмите Enter"><button class="btn primary">→</button></form>`;
+    const sky = $('.g-sky', app), ast = $('.asteroid', app), input = $('.answer-input', app), hud = $('.g-hud', app), overlay = $('.g-overlay', app);
+    const drawHud = () => (hud.innerHTML = `Счёт <b>${score}</b> · Ур. <b>${level}</b> · ${'❤️'.repeat(lives)}${'🖤'.repeat(3 - lives)}`);
+    drawHud();
+    input.focus();
+
+    function nextCard() {
+      if (retry.length && Math.random() < 0.5) return retry.shift();
+      if (!pool.length) pool = shuffle(cards);
+      return pool.shift();
+    }
+    function spawn() {
+      current = nextCard();
+      const s = sides(current, opt.answerWith === 'term' ? 'term' : 'definition', set);
+      current.s = s;
+      $('.a-text', ast).innerHTML = rich(s.prompt);
+      ast.style.left = `${10 + Math.random() * 55}%`;
+      ast.className = 'asteroid';
+      fallStart = performance.now();
+      paused = false;
+      input.value = '';
+      input.focus();
+      raf = requestAnimationFrame(tick);
+    }
+    function duration() { return Math.max(4000, base * Math.pow(0.88, level - 1)); }
+    function tick(t) {
+      if (paused) return;
+      const p = (t - fallStart) / duration();
+      ast.style.top = `${p * (sky.clientHeight - ast.offsetHeight)}px`;
+      if (p >= 1) return miss('');
+      raf = requestAnimationFrame(tick);
+    }
+    function miss(given) {
+      paused = true;
+      cancelAnimationFrame(raf);
+      lives--;
+      streak = 0;
+      retry.push(current);
+      saveProgress([{ cardId: current.id, correct: false }]);
+      drawHud();
+      ast.classList.add('crash');
+      const s = current.s;
+      overlay.hidden = false;
+      overlay.innerHTML = `<div class="fb bad">${given ? `Ваш ответ: <s>${esc(given)}</s><br>` : 'Астероид упал!<br>'}
+        ${rich(s.prompt)} → <b>${rich(s.answer)}</b></div>
+        ${lives > 0 ? '<p>Перепишите правильный ответ, чтобы продолжить</p>' : ''}`;
+      input.value = '';
+      input.focus();
+      input.dataset.mode = lives > 0 ? 'copy' : 'over';
+      if (lives <= 0) setTimeout(() => intro({ score, level }), 1800);
+    }
+    $('.g-form', app).onsubmit = (e) => {
+      e.preventDefault();
+      if (input.dataset.mode === 'over') return;
+      const s = current.s;
+      if (input.dataset.mode === 'copy') {
+        if (checkAnswer(input.value, s.answer).correct) {
+          input.dataset.mode = '';
+          overlay.hidden = true;
+          spawn();
+        } else {
+          input.classList.add('shake');
+          setTimeout(() => input.classList.remove('shake'), 400);
+        }
+        return;
+      }
+      if (!input.value.trim()) return;
+      if (checkAnswer(input.value, s.answer).correct) {
+        paused = true;
+        cancelAnimationFrame(raf);
+        saveProgress([{ cardId: current.id, correct: true }]);
+        score += 10 * level;
+        streak++;
+        if (streak % 8 === 0) { level++; toast(`Уровень ${level}!`); }
+        drawHud();
+        ast.classList.add('boom');
+        setTimeout(spawn, 350);
+      } else {
+        miss(input.value);
+      }
+    };
+    spawn();
+  }
+
+  intro();
+  return () => cancelAnimationFrame(raf);
+}

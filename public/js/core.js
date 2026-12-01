@@ -1,0 +1,336 @@
+// Общие утилиты: API, роутер, экранирование, модальные окна, проверка ответов, озвучка.
+
+export const state = { user: null };
+
+/* ----------------------------------------------------------------- API */
+export async function api(path, opts = {}) {
+  const init = { method: opts.method || 'GET', headers: { 'X-Requested-With': 'flashy' }, credentials: 'same-origin' };
+  if (opts.body !== undefined) {
+    if (opts.body instanceof Blob) {
+      init.body = opts.body;
+      init.headers['Content-Type'] = opts.body.type;
+    } else {
+      init.body = JSON.stringify(opts.body);
+      init.headers['Content-Type'] = 'application/json';
+    }
+  }
+  const res = await fetch(path, init);
+  const ct = res.headers.get('content-type') || '';
+  const data = ct.includes('json') ? await res.json() : await res.text();
+  if (!res.ok) {
+    const err = new Error((data && data.error) || `Ошибка ${res.status}`);
+    err.status = res.status;
+    err.code = data && data.code;
+    throw err;
+  }
+  return data;
+}
+
+/* ------------------------------------------------------------- helpers */
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
+/** Текст карточки с переносами строк. */
+export const rich = (s) => esc(s).replace(/\n/g, '<br>');
+export const $ = (sel, root = document) => root.querySelector(sel);
+export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+export function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+export const sample = (arr, n) => shuffle(arr).slice(0, n);
+
+export function plural(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return `${n} ${one}`;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return `${n} ${few}`;
+  return `${n} ${many}`;
+}
+export const termsWord = (n) => plural(n, 'термин', 'термина', 'терминов');
+
+export function fmtTime(ms) {
+  return (ms / 1000).toFixed(1) + ' с';
+}
+export function fmtDate(ts) {
+  return new Date(ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+export function img(url, cls = 'card-img') {
+  return url ? `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
+}
+
+/* ---------------------------------------------------------- toast/modal */
+export function toast(msg, kind = '') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.classList.add('hide'), 3200);
+  setTimeout(() => el.remove(), 3700);
+}
+
+/**
+ * Открывает модальное окно. html — содержимое; onMount(root, close).
+ * Возвращает функцию закрытия.
+ */
+export function modal(html, onMount, { wide = false } = {}) {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-backdrop';
+  wrap.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true">
+    <button class="modal-x" aria-label="Закрыть">×</button>${html}</div>`;
+  document.body.appendChild(wrap);
+  const close = () => {
+    wrap.remove();
+    document.removeEventListener('keydown', onKey, true);
+  };
+  const onKey = (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      close();
+    }
+  };
+  document.addEventListener('keydown', onKey, true);
+  wrap.addEventListener('mousedown', (e) => e.target === wrap && close());
+  $('.modal-x', wrap).onclick = close;
+  onMount && onMount($('.modal', wrap), close);
+  const first = $('input, textarea, select', wrap);
+  first && first.focus();
+  return close;
+}
+
+export function confirmDialog(text, okLabel = 'Удалить') {
+  return new Promise((resolve) => {
+    let done = false;
+    modal(`<p class="confirm-text">${esc(text)}</p>
+      <div class="row end"><button class="btn ghost" data-no>Отмена</button><button class="btn danger" data-yes>${esc(okLabel)}</button></div>`,
+      (root, close) => {
+        $('[data-yes]', root).onclick = () => { done = true; close(); resolve(true); };
+        $('[data-no]', root).onclick = () => { close(); };
+        new MutationObserver((_, obs) => { if (!root.isConnected) { obs.disconnect(); if (!done) resolve(false); } })
+          .observe(document.body, { childList: true });
+      });
+  });
+}
+
+export function promptDialog(title, fields, submitLabel = 'Сохранить') {
+  return new Promise((resolve) => {
+    let done = false;
+    const inputs = fields
+      .map((f) => `<label class="field"><span>${esc(f.label)}</span>${f.textarea
+        ? `<textarea name="${f.name}" rows="3" placeholder="${esc(f.placeholder || '')}">${esc(f.value || '')}</textarea>`
+        : `<input name="${f.name}" value="${esc(f.value || '')}" placeholder="${esc(f.placeholder || '')}">`}</label>`)
+      .join('');
+    modal(`<h2>${esc(title)}</h2><form>${inputs}<div class="row end"><button class="btn primary">${esc(submitLabel)}</button></div></form>`,
+      (root, close) => {
+        $('form', root).onsubmit = (e) => {
+          e.preventDefault();
+          done = true;
+          resolve(Object.fromEntries(new FormData(e.target)));
+          close();
+        };
+        new MutationObserver((_, obs) => { if (!root.isConnected) { obs.disconnect(); if (!done) resolve(null); } })
+          .observe(document.body, { childList: true });
+      });
+  });
+}
+
+/* --------------------------------------------------------------- router */
+export function go(hash) {
+  if (location.hash === hash) window.dispatchEvent(new HashChangeEvent('hashchange'));
+  else location.hash = hash;
+}
+export function currentRoute() {
+  const raw = location.hash.slice(1) || '/';
+  const [p, q = ''] = raw.split('?');
+  return { path: p, query: new URLSearchParams(q) };
+}
+
+/* -------------------------------------------------------- answer check */
+export function normalize(s) {
+  return String(s ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '') // диакритика
+    .replace(/ё/g, 'е')
+    .replace(/[‘’“”«»"'`´]/g, '')
+    .replace(/[.,!?;:()\[\]{}\-–—_/\\*]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/** Варианты правильного ответа: целиком, без скобок, части через ; / , */
+function answerVariants(expected) {
+  const e = String(expected ?? '');
+  const set = new Set([e, e.replace(/\([^)]*\)/g, ' '), e.replace(/[()]/g, ' ')]);
+  for (const part of e.split(/[;/\n]|,\s|\bor\b|\bили\b/)) if (part.trim()) set.add(part);
+  for (const article of [/^(to|the|a|an)\s+/i, /^(der|die|das|le|la|les|el|los|las)\s+/i]) set.add(e.replace(article, ''));
+  return [...set].map(normalize).filter(Boolean);
+}
+
+/**
+ * Проверяет ответ. Возвращает { correct, almost }.
+ * almost — засчитан с опечаткой.
+ */
+export function checkAnswer(given, expected) {
+  const g = normalize(given);
+  if (!g) return { correct: false, almost: false };
+  const variants = answerVariants(expected);
+  if (variants.includes(g)) return { correct: true, almost: false };
+  for (const v of variants) {
+    const tol = v.length <= 4 ? 0 : v.length <= 10 ? 1 : Math.floor(v.length * 0.12);
+    if (tol && levenshtein(g, v) <= tol) return { correct: true, almost: true };
+  }
+  return { correct: false, almost: false };
+}
+
+/** Посимвольное сравнение для «Диктанта»: HTML с подсветкой. */
+export function diffHtml(given, expected) {
+  const a = String(given), b = String(expected);
+  const n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      dp[i][j] = a[i].toLowerCase() === b[j].toLowerCase() ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  let i = 0, j = 0, out = '';
+  while (i < n && j < m) {
+    if (a[i].toLowerCase() === b[j].toLowerCase()) { out += `<span class="d-ok">${esc(b[j])}</span>`; i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) { out += `<span class="d-extra">${esc(a[i])}</span>`; i++; }
+    else { out += `<span class="d-miss">${esc(b[j])}</span>`; j++; }
+  }
+  while (i < n) out += `<span class="d-extra">${esc(a[i++])}</span>`;
+  while (j < m) out += `<span class="d-miss">${esc(b[j++])}</span>`;
+  return out;
+}
+
+/* ---------------------------------------------------------------- TTS */
+export const LANGS = [
+  ['', 'Автоопределение'], ['ru', 'Русский'], ['en', 'Английский'], ['de', 'Немецкий'], ['fr', 'Французский'],
+  ['es', 'Испанский'], ['it', 'Итальянский'], ['pt', 'Португальский'], ['uk', 'Украинский'], ['pl', 'Польский'],
+  ['tr', 'Турецкий'], ['zh', 'Китайский'], ['ja', 'Японский'], ['ko', 'Корейский'], ['ar', 'Арабский'],
+  ['he', 'Иврит'], ['hi', 'Хинди'], ['nl', 'Нидерландский'], ['sv', 'Шведский'], ['fi', 'Финский'],
+  ['cs', 'Чешский'], ['el', 'Греческий'], ['la', 'Латынь'], ['kk', 'Казахский'], ['uz', 'Узбекский'],
+];
+
+export function detectLang(text) {
+  const t = String(text);
+  if (/[Ѐ-ӿ]/.test(t)) return /[іїєґ]/i.test(t) ? 'uk' : 'ru';
+  if (/[぀-ヿ]/.test(t)) return 'ja';
+  if (/[一-鿿]/.test(t)) return 'zh';
+  if (/[가-힯]/.test(t)) return 'ko';
+  if (/[؀-ۿ]/.test(t)) return 'ar';
+  if (/[֐-׿]/.test(t)) return 'he';
+  if (/[Ͱ-Ͽ]/.test(t)) return 'el';
+  if (/[äöüß]/i.test(t)) return 'de';
+  if (/[ñ¿¡]/i.test(t)) return 'es';
+  if (/[çàèùâêîôœ]/i.test(t)) return 'fr';
+  return 'en';
+}
+
+export const ttsSupported = 'speechSynthesis' in window;
+export function speak(text, lang, rate = 1) {
+  if (!ttsSupported || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(String(text));
+  const l = lang || detectLang(text);
+  u.lang = l;
+  u.rate = rate;
+  const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(l.toLowerCase()));
+  if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+if (ttsSupported) speechSynthesis.getVoices();
+
+/* ----------------------------------------------- парсер вставленного текста */
+/**
+ * Разбирает текст экспорта Quizlet (или из Word/Excel/Google Docs).
+ * termSep/rowSep: 'tab' | 'comma' | 'dash' | 'newline' | 'semicolon' | 'blank' | произвольная строка.
+ */
+export function parseImportText(text, termSep = 'auto', rowSep = 'newline') {
+  const SEP = { tab: '\t', comma: ',', dash: ' - ', semicolon: ';', newline: '\n', blank: '\n\n' };
+  text = String(text || '').replace(/\r\n?/g, '\n');
+  if (termSep === 'auto') {
+    if (text.includes('\t')) termSep = 'tab';
+    else if (/ [-–—] /.test(text)) termSep = 'dash';
+    else if (/^[^,\n]+,/m.test(text)) termSep = 'comma';
+    else termSep = 'tab';
+  }
+  const ts = SEP[termSep] ?? termSep;
+  const rs = SEP[rowSep] ?? rowSep;
+  if (!ts || !rs) return [];
+  const rows = text.split(rs);
+  const cards = [];
+  for (const row of rows) {
+    if (!row.trim()) continue;
+    let i = row.indexOf(ts);
+    let tlen = ts.length;
+    if (termSep === 'dash' && i < 0) {
+      const m = row.match(/ [–—] /);
+      if (m) { i = m.index; tlen = m[0].length; }
+    }
+    if (i < 0) {
+      cards.push({ term: row.trim(), definition: '' });
+    } else {
+      cards.push({ term: row.slice(0, i).trim(), definition: row.slice(i + tlen).trim() });
+    }
+  }
+  return cards;
+}
+
+/* ------------------------------------------------- данные набора для режимов */
+export async function loadStudySet(id, query) {
+  const set = await api(`/api/sets/${id}`);
+  let cards = set.cards.filter((c) => c.term.trim() || c.definition.trim());
+  const starredOnly = query.get('starred') === '1';
+  if (starredOnly) {
+    const st = new Set(set.starred);
+    const only = cards.filter((c) => st.has(c.id));
+    if (only.length) cards = only;
+  }
+  return { set, cards, starredOnly };
+}
+
+/** Какой стороной отвечать: 'definition' (вопрос — термин) или 'term'. */
+export function sides(card, answerWith, set) {
+  const qTerm = answerWith === 'definition';
+  return {
+    prompt: qTerm ? card.term : card.definition,
+    answer: qTerm ? card.definition : card.term,
+    promptLang: qTerm ? set.termLang : set.defLang,
+    answerLang: qTerm ? set.defLang : set.termLang,
+    image: card.image,
+  };
+}
+
+export function saveProgress(items) {
+  if (!state.user || !items.length) return;
+  api('/api/progress', { method: 'POST', body: { items } }).catch(() => {});
+}
+
+export function prefs(key, def) {
+  try {
+    const v = JSON.parse(localStorage.getItem('flashy:' + key));
+    return v ?? def;
+  } catch { return def; }
+}
+export function setPrefs(key, v) {
+  try { localStorage.setItem('flashy:' + key, JSON.stringify(v)); } catch { /* ignore */ }
+}

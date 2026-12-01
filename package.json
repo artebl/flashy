@@ -1,0 +1,19 @@
+{
+  "name": "flashy",
+  "version": "1.0.0",
+  "description": "Учебные карточки с импортом из Quizlet: карточки, заучивание, письмо, диктант, тест, подбор, гравитация",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings --test test/*.test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@vercel/blob": "^2.9.0"
+  }
+}
