@@ -776,7 +776,13 @@ const MIME = {
   '.json': 'application/json',
 };
 
+// index.html читаем заранее: на Vercel переходы по адресам вроде /set/5 обслуживает функция.
+const INDEX_HTML = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+
 function serveStatic(req, res, pathname) {
+  if (pathname === '/index.html') {
+    return send(res, 200, INDEX_HTML, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+  }
   let base = PUBLIC_DIR;
   let rel = pathname;
   if (pathname.startsWith('/uploads/')) {
@@ -787,7 +793,9 @@ function serveStatic(req, res, pathname) {
   if (!file.startsWith(base)) return send(res, 403, 'Forbidden');
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) {
-      if (base === PUBLIC_DIR && !path.extname(pathname)) return serveStatic(req, res, '/index.html');
+      if (base === PUBLIC_DIR && !path.extname(pathname)) {
+        return send(res, 200, INDEX_HTML, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+      }
       return send(res, 404, 'Not found');
     }
     const ext = path.extname(file).toLowerCase();
@@ -803,13 +811,13 @@ function serveStatic(req, res, pathname) {
 /* ============================================================ server */
 
 async function handler(req, res) {
-  await ready;
   const url = new URL(req.url, 'http://localhost');
   const pathname = url.pathname;
   if (!pathname.startsWith('/api/')) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
     return serveStatic(req, res, pathname === '/' ? '/index.html' : pathname);
   }
+  await ready;
   // CSRF: для изменяющих запросов требуем JSON/наш заголовок.
   if (req.method !== 'GET' && req.headers['x-requested-with'] !== 'flashy') {
     return send(res, 403, { error: 'CSRF check failed' });
@@ -829,20 +837,25 @@ async function handler(req, res) {
     throw notFound('Неизвестный API-метод');
   } catch (e) {
     const status = e.status || 500;
-    if (status === 500) console.error(e);
+    if (status === 500) console.error(e.message);
     send(res, status, { error: status === 500 ? 'Внутренняя ошибка сервера' : e.message, code: e.code });
   }
 }
 
-const server = http.createServer((req, res) => {
+function entry(req, res) {
   handler(req, res).catch((e) => {
     console.error(e);
-    if (!res.headersSent) send(res, 500, { error: 'Внутренняя ошибка сервера' });
+    if (!res.headersSent) send(res, 500, { error: e.publicMessage || 'Внутренняя ошибка сервера' });
   });
-});
+}
+
+const server = http.createServer(entry);
 
 if (require.main === module) {
   server.listen(PORT, () => console.log(`Flashy запущен: http://localhost:${PORT}`));
 }
 
-module.exports = { server, handler };
+// Vercel вызывает экспортированную функцию как обработчик запросов.
+module.exports = entry;
+module.exports.server = server;
+module.exports.handler = handler;

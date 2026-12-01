@@ -10,10 +10,11 @@ const { createClient } = require('@libsql/client');
  */
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 const REMOTE = !!process.env.TURSO_DATABASE_URL;
-if (!REMOTE) fs.mkdirSync(path.join(DATA_DIR, 'uploads'), { recursive: true });
+const MISSING_DB = !REMOTE && !!process.env.VERCEL;
+if (!REMOTE && !MISSING_DB) fs.mkdirSync(path.join(DATA_DIR, 'uploads'), { recursive: true });
 
 const client = createClient({
-  url: process.env.TURSO_DATABASE_URL || 'file:' + (process.env.DB_PATH || path.join(DATA_DIR, 'app.db')),
+  url: process.env.TURSO_DATABASE_URL || (MISSING_DB ? ':memory:' : 'file:' + (process.env.DB_PATH || path.join(DATA_DIR, 'app.db'))),
   authToken: process.env.TURSO_AUTH_TOKEN,
   intMode: 'number',
 });
@@ -174,9 +175,15 @@ const db = {
 };
 
 const ready = (async () => {
+  if (MISSING_DB) {
+    const e = new Error('TURSO_DATABASE_URL is not set');
+    e.publicMessage = 'База данных не подключена: добавьте Turso во вкладке Storage проекта на Vercel и сделайте Redeploy.';
+    throw e;
+  }
   if (!REMOTE) await client.execute('PRAGMA journal_mode = WAL');
   await client.executeMultiple(SCHEMA);
 })();
+ready.catch(() => {}); // ошибку покажет обработчик запроса
 
 /** Run async fn inside a transaction. */
 async function tx(fn) {
