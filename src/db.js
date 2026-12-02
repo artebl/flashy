@@ -160,6 +160,14 @@ CREATE TABLE IF NOT EXISTS assignments (
 );
 CREATE INDEX IF NOT EXISTS idx_assignments_class ON assignments(class_id);
 
+-- Сколько запросов к ИИ пользователь сделал за день (дневной лимит расходов).
+CREATE TABLE IF NOT EXISTS ai_usage (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  requests INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day)
+);
+
 -- Каскадное удаление через триггеры: в облачной базе PRAGMA foreign_keys
 -- действует только в пределах одного соединения, поэтому не полагаемся на неё.
 CREATE TRIGGER IF NOT EXISTS trg_sets_delete AFTER DELETE ON sets BEGIN

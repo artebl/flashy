@@ -1185,3 +1185,76 @@ export async function diagram(app, route, id) {
   ask();
   return () => document.removeEventListener('keydown', onKey);
 }
+
+/* ======================================================== Репетитор (ИИ) */
+
+const TUTOR_PROMPTS = [
+  ['🎯 Проверь меня', 'Проверь меня по этому набору: задавай по одному вопросу и жди мой ответ.'],
+  ['💡 Объясни трудное', 'Какие термины из набора обычно путают? Объясни разницу простыми словами.'],
+  ['🧠 Придумай мнемоники', 'Придумай короткие мнемоники или ассоциации для нескольких терминов из набора.'],
+  ['📝 Примеры', 'Приведи примеры использования нескольких терминов из набора в предложениях.'],
+];
+
+/** Чат с ИИ-репетитором по карточкам набора. История хранится только на этой странице. */
+export async function tutor(app, route, id) {
+  const set = await api(`/api/sets/${id}`);
+  if (!state.user) {
+    app.innerHTML = `${header(set, 'Репетитор')}<div class="center-box"><p>Войдите, чтобы заниматься с репетитором.</p>
+      <a class="btn primary" href="#/login?next=${encodeURIComponent(location.hash)}">Войти</a></div>`;
+    return;
+  }
+  const status = await api('/api/ai/status').catch(() => ({ enabled: false }));
+  if (!status.enabled) {
+    app.innerHTML = `${header(set, 'Репетитор')}<div class="center-box"><p>ИИ-функции не настроены на этом сервере.</p>
+      <p class="muted">Владельцу сайта нужно добавить переменную окружения <code>ANTHROPIC_API_KEY</code>.</p></div>`;
+    return;
+  }
+  const messages = [];
+  let busy = false;
+
+  app.innerHTML = `${header(set, 'Репетитор')}
+    <div class="chat">
+      <div class="chat-log" aria-live="polite"></div>
+      <div class="chat-prompts row wrap">${TUTOR_PROMPTS.map(([l], i) => `<button class="chip" data-p="${i}">${l}</button>`).join('')}</div>
+      <form class="chat-form"><textarea rows="1" placeholder="Спросите о терминах набора или ответьте репетитору…"></textarea>
+        <button class="btn primary">Отправить</button></form>
+      <p class="muted small-text">Ответы пишет ИИ и могут содержать ошибки. ${status.left != null ? `Осталось запросов сегодня: <span data-left>${status.left}</span>.` : ''}</p>
+    </div>`;
+  const log = $('.chat-log', app);
+  const ta = $('textarea', app);
+
+  function draw() {
+    log.innerHTML = messages.length
+      ? messages.map((m) => `<div class="msg ${m.role}">${rich(m.content)}</div>`).join('') + (busy ? '<div class="msg assistant typing">…</div>' : '')
+      : `<div class="chat-empty"><b>💬 Репетитор по набору «${esc(set.title)}»</b><p class="muted">Он знает все ${termsWord(set.cards.length)} набора: проверит вас, объяснит непонятное и подскажет, как запомнить.</p></div>`;
+    log.scrollTop = log.scrollHeight;
+  }
+
+  async function send(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    messages.push({ role: 'user', content: text });
+    busy = true;
+    draw();
+    try {
+      const r = await api(`/api/sets/${set.id}/tutor`, { method: 'POST', body: { messages } });
+      messages.push({ role: 'assistant', content: r.reply });
+      const left = $('[data-left]', app);
+      if (left) left.textContent = Math.max(0, Number(left.textContent) - 1);
+    } catch (e) {
+      messages.pop();
+      ta.value = text;
+      toast(e.message, 'err');
+    } finally {
+      busy = false;
+      draw();
+      ta.focus();
+    }
+  }
+
+  $('.chat-form', app).onsubmit = (e) => { e.preventDefault(); const t = ta.value; ta.value = ''; send(t); };
+  ta.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('.chat-form', app).requestSubmit(); } };
+  $$('[data-p]', app).forEach((b) => (b.onclick = () => send(TUTOR_PROMPTS[Number(b.dataset.p)][1])));
+  draw();
+  ta.focus();
+}

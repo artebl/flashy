@@ -1,6 +1,6 @@
 // Общие утилиты: API, роутер, экранирование, модальные окна, проверка ответов, озвучка.
 
-export const state = { user: null };
+export const state = { user: null, ai: false };
 /** Флаг «на странице есть несохранённые изменения» — ставит редактор набора. */
 export const editState = { dirty: false };
 
