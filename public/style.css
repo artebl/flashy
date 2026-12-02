@@ -309,3 +309,19 @@ main { max-width: 1040px; margin: 0 auto; padding: 22px 18px 80px; }
 .g-form { max-width: 760px; margin: 12px auto; }
 .g-hud { font-size: .95rem; }
 @media (max-width: 600px) { .asteroid { width: 46%; } }
+
+/* review (интервальное повторение) */
+.mode { position: relative; }
+.badge { position: absolute; top: 6px; right: 8px; min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--accent); color: #fff; font-size: .78rem; text-align: center; }
+.review-box { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--accent-soft); border: 1.5px solid var(--accent); padding: 14px 18px; border-radius: var(--radius); margin: 10px 0 18px; }
+.review-box.done { background: var(--surface); border-color: var(--line); }
+.review-box p { margin: 4px 0 0; }
+.review-box .row { margin-top: 8px; }
+.grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 640px; margin: 14px auto; }
+.grade { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; }
+.grade span { font-size: .8rem; opacity: .8; }
+.grade.again { border-color: var(--bad); color: var(--bad); }
+.grade.hard { border-color: var(--learning); color: var(--learning); }
+.grade.good { border-color: var(--ok); color: var(--ok); }
+.grade.easy { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 500px) { .grades { grid-template-columns: repeat(2, 1fr); } }

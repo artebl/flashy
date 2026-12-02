@@ -907,3 +907,163 @@ export async function gravity(app, route, id) {
   intro();
   return () => cancelAnimationFrame(raf);
 }
+
+/* ======================================================== Повторение */
+
+/** Человекочитаемый интервал: «10 мин», «5 ч», «3 дн.», «2 мес.». */
+export function fmtInterval(ms) {
+  const min = Math.round(ms / 60000);
+  if (min < 60) return `${Math.max(1, min)} мин`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `${h} ч`;
+  const d = Math.round(h / 24);
+  if (d < 31) return `${d} дн.`;
+  const mo = Math.round(d / 30);
+  if (mo < 12) return `${mo} мес.`;
+  return `${Math.round(d / 365)} г.`;
+}
+
+const GRADES = [
+  [1, 'Снова', 'again'],
+  [2, 'Трудно', 'hard'],
+  [3, 'Хорошо', 'good'],
+  [4, 'Легко', 'easy'],
+];
+
+/**
+ * Интервальное повторение: карточки, срок повтора которых наступил, плюс новые карточки набора.
+ * id — номер набора или null (повторение по всем наборам).
+ */
+export async function review(app, route, id) {
+  if (!state.user) {
+    app.innerHTML = `<div class="center-box"><h2>Нужно войти</h2><p>Расписание повторений хранится в аккаунте.</p>
+      <a class="btn primary" href="#/login?next=${encodeURIComponent(location.hash)}">Войти</a></div>`;
+    return;
+  }
+  const opt = { front: 'term', newPerDay: 20, ...prefs('review', {}) };
+  const load = () => api(`/api/review?${id ? `set=${id}&` : ''}new=${opt.newPerDay}`);
+  let data = await load();
+  let queue, idx, flipped, done, stats;
+
+  const back = id ? `#/sets/${id}` : '#/';
+  const head = (title) => `<div class="study-head">
+    <a class="btn ghost" href="${back}">← ${data.set ? esc(data.set.title) : 'На главную'}</a>
+    <div class="study-title">${title}</div>
+    <div class="row">${id ? '<button class="btn ghost" data-opt>⚙ Параметры</button>' : ''}</div></div>`;
+
+  function reset() {
+    // Сначала карточки, срок которых наступил, затем новые (перемешанные).
+    queue = [...data.cards.filter((c) => !c.isNew), ...shuffle(data.cards.filter((c) => c.isNew))];
+    idx = 0;
+    flipped = false;
+    done = 0;
+    stats = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  }
+  reset();
+
+  function face(c, side) {
+    const text = side === 'term' ? c.term : c.definition;
+    const im = side === 'definition' ? img(c.image, 'fc-img') : '';
+    return `${im}<div class="fc-text ${String(text).length > 120 ? 'long' : ''}">${rich(text)}</div>`;
+  }
+
+  function bindOpt() {
+    const b = $('[data-opt]', app);
+    if (b) b.onclick = () => optionsDialog('Параметры повторения', [
+      { type: 'select', name: 'front', label: 'Лицевая сторона', options: [['term', 'Термин'], ['definition', 'Определение']] },
+      { type: 'number', name: 'newPerDay', label: 'Новых карточек за сессию', min: 0, max: 100 },
+    ], opt, async (v) => { Object.assign(opt, v); setPrefs('review', opt); data = await load(); reset(); draw(); });
+  }
+
+  function draw() {
+    if (idx >= queue.length) return drawEnd();
+    const c = queue[idx];
+    const front = opt.front;
+    const backSide = front === 'term' ? 'definition' : 'term';
+    const left = queue.length - idx;
+    app.innerHTML = `${head('Повторение')}
+      <div class="fc-counters"><span class="muted">Осталось: <b>${left}</b>${c.isNew ? ' · <span class="pill">новая</span>' : ''}${!id ? ` · ${esc(c.setTitle)}` : ''}</span></div>
+      <div class="fc-wrap"><div class="flashcard ${flipped ? 'flipped' : ''}" tabindex="0">
+        <div class="fc-face fc-front">${face(c, front)}</div>
+        <div class="fc-face fc-back">${face(c, backSide)}</div>
+        <div class="fc-tools"><button class="icon" data-say title="Озвучить">🔈</button></div>
+      </div></div>
+      ${flipped
+        ? `<div class="grades">${GRADES.map(([g, label, cls]) => `<button class="btn grade ${cls}" data-grade="${g}">
+            <b>${label}</b><span>${fmtInterval(c.preview[g - 1])}</span></button>`).join('')}</div>`
+        : '<div class="row center"><button class="btn primary big" data-show>Показать ответ</button></div>'}
+      <p class="hint">Пробел — перевернуть · 1–4 — оценка: снова, трудно, хорошо, легко</p>`;
+    $('.flashcard', app).onclick = (e) => { if (!e.target.closest('.fc-tools')) flip(); };
+    $('[data-say]', app).onclick = (e) => {
+      e.stopPropagation();
+      const side = flipped ? backSide : front;
+      speak(side === 'term' ? c.term : c.definition, side === 'term' ? c.termLang : c.defLang);
+    };
+    const show = $('[data-show]', app);
+    if (show) show.onclick = flip;
+    $$('[data-grade]', app).forEach((b) => (b.onclick = () => grade(Number(b.dataset.grade))));
+    bindOpt();
+  }
+
+  function flip() {
+    flipped = !flipped;
+    draw();
+  }
+
+  let busy = false;
+  async function grade(g) {
+    if (busy || !flipped || idx >= queue.length) return;
+    busy = true;
+    const c = queue[idx];
+    try {
+      const r = await api('/api/review', { method: 'POST', body: { cardId: c.id, grade: g } });
+      stats[g]++;
+      done++;
+      // «Снова» — карточка вернётся в конце этой же сессии.
+      if (g === 1) queue.push({ ...c, isNew: false, preview: r.preview });
+      idx++;
+      flipped = false;
+      draw();
+    } catch (e) {
+      toast(e.message, 'err');
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function drawEnd() {
+    if (!data.cards.length) {
+      app.innerHTML = `${head('Повторение')}<div class="center-box">
+        <h2>✅ На сегодня всё повторено</h2>
+        <p>${data.dueNext24h ? `В ближайшие сутки подойдёт время повторить ещё ${termsWord(data.dueNext24h)}.` : 'Новых повторений пока нет.'}</p>
+        ${id ? `<p class="muted">Термины попадают в расписание, когда вы учите их здесь или выучиваете в режиме «Заучивание».</p>
+          <div class="row center wrap"><a class="btn primary" href="#/sets/${id}/learn">Заучивание</a><a class="btn" href="#/sets/${id}">К набору</a></div>`
+          : '<a class="btn primary" href="#/library">Мои наборы</a>'}
+      </div>`;
+      bindOpt();
+      return;
+    }
+    const fresh = await load().catch(() => null);
+    const next = fresh ? fresh.dueNext24h : 0;
+    app.innerHTML = `${head('Повторение')}<div class="center-box">
+      <h2>🎉 Сессия завершена</h2>
+      <p>Оценок: <b>${done}</b> · снова ${stats[1]} · трудно ${stats[2]} · хорошо ${stats[3]} · легко ${stats[4]}</p>
+      <p class="muted">${next ? `В ближайшие сутки — ещё ${termsWord(next)}.` : 'Следующие повторы будут в ближайшие дни, они появятся на главной.'}</p>
+      <div class="row center wrap">
+        ${fresh && fresh.cards.length ? `<button class="btn primary" data-more>Продолжить (${fresh.cards.length})</button>` : ''}
+        <a class="btn" href="${back}">${id ? 'К набору' : 'На главную'}</a></div></div>`;
+    const more = $('[data-more]', app);
+    if (more) more.onclick = () => { data = fresh; reset(); draw(); };
+    bindOpt();
+  }
+
+  const onKey = (e) => {
+    if (e.target.closest('input, textarea, select, .modal')) return;
+    if (idx >= queue.length) return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!flipped) flip(); else grade(3); }
+    else if (/^[1-4]$/.test(e.key) && flipped) grade(Number(e.key));
+  };
+  document.addEventListener('keydown', onKey);
+  draw();
+  return () => document.removeEventListener('keydown', onKey);
+}

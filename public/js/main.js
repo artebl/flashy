@@ -27,6 +27,8 @@ const ROUTES = [
   [/^\/sets\/(\d+)\/test$/, (g, r, m) => S.test(g, r, m[1])],
   [/^\/sets\/(\d+)\/match$/, (g, r, m) => S.match(g, r, m[1])],
   [/^\/sets\/(\d+)\/gravity$/, (g, r, m) => S.gravity(g, r, m[1])],
+  [/^\/sets\/(\d+)\/review$/, (g, r, m) => S.review(g, r, m[1])],
+  [/^\/review$/, (g, r) => S.review(g, r, null)],
 ];
 
 /**
@@ -60,7 +62,7 @@ async function router() {
   document.querySelectorAll('.modal-backdrop').forEach((m) => m.remove());
   const r = currentRoute();
   const found = ROUTES.find(([re]) => re.test(r.path));
-  document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity)$/.test(r.path));
+  document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review)$/.test(r.path) || r.path === '/review');
   app.innerHTML = '<div class="loading">Загрузка…</div>';
   window.scrollTo(0, 0);
   const g = guardedApp();

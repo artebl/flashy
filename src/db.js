@@ -126,6 +126,20 @@ CREATE TABLE IF NOT EXISTS class_sets (
   PRIMARY KEY (class_id, set_id)
 );
 
+-- Интервальное повторение: состояние карточки для пользователя (см. src/srs.js).
+CREATE TABLE IF NOT EXISTS srs (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  card_id INTEGER NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+  ease REAL NOT NULL DEFAULT 2.5,
+  interval_days REAL NOT NULL DEFAULT 0,
+  reps INTEGER NOT NULL DEFAULT 0,
+  lapses INTEGER NOT NULL DEFAULT 0,
+  due INTEGER NOT NULL,
+  last_review INTEGER NOT NULL,
+  PRIMARY KEY (user_id, card_id)
+);
+CREATE INDEX IF NOT EXISTS idx_srs_due ON srs(user_id, due);
+
 -- Каскадное удаление через триггеры: в облачной базе PRAGMA foreign_keys
 -- действует только в пределах одного соединения, поэтому не полагаемся на неё.
 CREATE TRIGGER IF NOT EXISTS trg_sets_delete AFTER DELETE ON sets BEGIN
@@ -138,6 +152,9 @@ END;
 CREATE TRIGGER IF NOT EXISTS trg_cards_delete AFTER DELETE ON cards BEGIN
   DELETE FROM stars WHERE card_id = OLD.id;
   DELETE FROM progress WHERE card_id = OLD.id;
+END;
+CREATE TRIGGER IF NOT EXISTS trg_cards_delete_srs AFTER DELETE ON cards BEGIN
+  DELETE FROM srs WHERE card_id = OLD.id;
 END;
 CREATE TRIGGER IF NOT EXISTS trg_folders_delete AFTER DELETE ON folders BEGIN
   DELETE FROM folder_sets WHERE folder_id = OLD.id;
