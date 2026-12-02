@@ -1,6 +1,6 @@
 import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, go, shuffle, sample, termsWord, fmtTime, img,
-  checkAnswer, diffHtml, speak, sayTerm, plain, ttsSupported, loadStudySet, sides, saveProgress, prefs, setPrefs, plural,
+  checkAnswer, diffHtml, speak, sayTerm, plain, diagramHtml, pinned, ttsSupported, loadStudySet, sides, saveProgress, prefs, setPrefs, plural,
 } from './core.js';
 
 /* ============================================================== общее */
@@ -1065,5 +1065,123 @@ export async function review(app, route, id) {
   };
   document.addEventListener('keydown', onKey);
   draw();
+  return () => document.removeEventListener('keydown', onKey);
+}
+
+/* ========================================================= Диаграмма */
+
+/**
+ * Режим «Диаграмма»: точки на картинке набора.
+ * Чередуются два вида вопросов: «найдите на картинке» (щелчок по точке) и «что это за точка» (выбор термина).
+ */
+export async function diagram(app, route, id) {
+  const { set, starredOnly } = await loadStudySet(id, route.query);
+  const all = pinned(set.cards);
+  if (!set.diagram || all.length < 2) {
+    app.innerHTML = `${header(set, 'Диаграмма')}<div class="center-box"><p>Для этого режима у набора должна быть диаграмма с минимум двумя отмеченными терминами.</p>
+      ${set.isOwner ? `<a class="btn primary" href="#/sets/${set.id}/edit">Отметить в редакторе</a>` : `<a class="btn primary" href="#/sets/${set.id}">Назад к набору</a>`}</div>`;
+    return;
+  }
+  const starred = new Set(set.starred);
+  const studyCards = starredOnly && all.some((c) => starred.has(c.id)) ? all.filter((c) => starred.has(c.id)) : all;
+  let queue, done, wrong, retried, locked, n;
+
+  function reset() {
+    queue = shuffle(studyCards).map((c, i) => ({ c, type: i % 2 ? 'name' : 'locate' }));
+    done = 0;
+    wrong = [];
+    retried = new Set();
+    n = 0;
+  }
+  reset();
+
+  const allPins = (extra = {}) => all.map((c) => ({ key: c.id, x: c.dx, y: c.dy, label: '', cls: extra[c.id] || '' }));
+
+  function ask() {
+    locked = false;
+    if (!queue.length) return drawEnd();
+    const { c, type } = queue[0];
+    n++;
+    const total = studyCards.length;
+    let side;
+    if (type === 'locate') {
+      side = `<p class="q-label">Найдите на картинке</p><div class="q-prompt"><div>${rich(c.term)}</div><button class="icon" data-say>🔈</button></div>
+        <p class="muted small-text">Нажмите на нужную точку</p>`;
+    } else {
+      const others = shuffle(all.filter((x) => x.id !== c.id && plain(x.term) !== plain(c.term))).slice(0, 3);
+      const opts = shuffle([c, ...others]);
+      side = `<p class="q-label">Что отмечено оранжевой точкой?</p><div class="opts">${opts.map((o, i) => `<button class="mc-opt" data-o="${o.id}"><span class="key">${i + 1}</span>${rich(o.term)}</button>`).join('')}</div>`;
+    }
+    app.innerHTML = `${header(set, 'Диаграмма', { starredOnly })}
+      <div class="fc-counters"><span class="muted">Вопрос ${Math.min(done + 1, total)} из ${total}${wrong.length ? ` · ошибок: ${wrong.length}` : ''}</span></div>
+      <div class="diagram-study">${diagramHtml(set.diagram, allPins(type === 'name' ? { [c.id]: 'active' } : {}))}
+        <div class="diagram-q">${side}<div data-fb></div></div></div>`;
+    const say = $('[data-say]', app);
+    if (say) say.onclick = () => sayTerm(c, set.termLang);
+    if (type === 'locate') {
+      $$('.pin', app).forEach((p) => (p.onclick = () => answer(Number(p.dataset.pin) === c.id, Number(p.dataset.pin))));
+    } else {
+      $$('.pin', app).forEach((p) => (p.disabled = true));
+      $$('[data-o]', app).forEach((b) => (b.onclick = () => answer(Number(b.dataset.o) === c.id, Number(b.dataset.o))));
+    }
+  }
+
+  function answer(ok, pickedId) {
+    if (locked) return;
+    locked = true;
+    const { c, type } = queue.shift();
+    // Точки: верная — зелёная, ошибочный выбор — красная.
+    $$('.pin', app).forEach((p) => {
+      const pid = Number(p.dataset.pin);
+      p.disabled = true;
+      if (pid === c.id) { p.classList.remove('active'); p.classList.add('ok'); p.textContent = '✓'; }
+      else if (type === 'locate' && pid === pickedId && !ok) { p.classList.add('bad'); p.title = plain(all.find((x) => x.id === pid)?.term || ''); }
+      else p.classList.add('dim');
+    });
+    $$('[data-o]', app).forEach((b) => {
+      b.disabled = true;
+      if (Number(b.dataset.o) === c.id) b.classList.add('right');
+      else if (Number(b.dataset.o) === pickedId) b.classList.add('wrong');
+    });
+    if (!retried.has(c.id)) saveProgress([{ cardId: c.id, correct: ok }]);
+    const fb = $('[data-fb]', app);
+    if (ok) {
+      done++;
+      fb.innerHTML = `<div class="fb ok">${pick(['Верно!', 'Точно!', 'Отлично!'])}</div>`;
+      const t = setTimeout(ask, 800);
+      fb.onclick = () => { clearTimeout(t); ask(); };
+    } else {
+      if (!retried.has(c.id)) wrong.push(c);
+      retried.add(c.id);
+      // Ошибка: вопрос вернётся в конце, другим видом.
+      queue.push({ c, type: type === 'locate' ? 'name' : 'locate' });
+      const picked = all.find((x) => x.id === pickedId);
+      fb.innerHTML = `<div class="fb bad">${type === 'locate' && picked ? `Вы выбрали: ${rich(picked.term)}<br>` : ''}Правильно: <b>${rich(c.term)}</b> (зелёная точка)</div>
+        <div class="row center"><button class="btn primary" data-cont>Продолжить</button></div>`;
+      const cont = $('[data-cont]', fb);
+      cont.focus();
+      cont.onclick = ask;
+    }
+  }
+
+  function drawEnd() {
+    const total = studyCards.length;
+    const right = total - wrong.length;
+    const pct = Math.round((right / total) * 100);
+    app.innerHTML = `${header(set, 'Диаграмма', { starredOnly })}<div class="center-box">
+      <h2>${wrong.length ? 'Хорошая работа!' : '🎉 Без единой ошибки!'}</h2>
+      <div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
+      <p>С первой попытки: <b>${right} из ${total}</b></p>
+      ${wrong.length ? `<div class="term-list compact left">${wrong.map((c) => `<div class="term-row"><div class="t-term">${rich(c.term)}</div><div class="t-def">${rich(c.definition)}</div></div>`).join('')}</div>` : ''}
+      <div class="row center wrap"><button class="btn primary" data-again>Ещё раз</button><a class="btn" href="#/sets/${set.id}">К набору</a></div></div>`;
+    $('[data-again]', app).onclick = () => { reset(); ask(); };
+  }
+
+  const onKey = (e) => {
+    if (e.target.closest('input, textarea, select, .modal') || locked) return;
+    if (/^[1-4]$/.test(e.key)) { const b = $$('[data-o]', app)[Number(e.key) - 1]; if (b) b.click(); }
+  };
+  document.addEventListener('keydown', onKey);
+  ask();
   return () => document.removeEventListener('keydown', onKey);
 }

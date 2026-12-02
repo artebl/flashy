@@ -88,6 +88,18 @@ export function img(url, cls = 'card-img') {
   return url ? `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
 }
 
+/**
+ * Картинка-диаграмма с точками. pins: [{ key, x, y, label, cls, title }] — x, y в долях (0…1).
+ * Точки — кнопки с data-pin="key".
+ */
+export function diagramHtml(url, pins, cls = '') {
+  return `<div class="diagram ${cls}"><img src="${esc(url)}" alt="" referrerpolicy="no-referrer" draggable="false">${pins
+    .map((p) => `<button type="button" class="pin ${p.cls || ''}" data-pin="${esc(p.key)}" style="left:${(p.x * 100).toFixed(2)}%;top:${(p.y * 100).toFixed(2)}%"
+      ${p.title ? `title="${esc(p.title)}"` : ''}>${esc(p.label ?? '')}</button>`).join('')}</div>`;
+}
+/** Карточки набора, отмеченные на диаграмме. */
+export const pinned = (cards) => cards.filter((c) => c.dx != null && c.dy != null);
+
 /* ---------------------------------------------------------- toast/modal */
 export function toast(msg, kind = '') {
   const el = document.createElement('div');

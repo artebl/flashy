@@ -1,6 +1,6 @@
 import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, promptDialog, go, termsWord, fmtDate, img,
-  LANGS, speak, sayTerm, plain, parseImportText, plural, copyText, editState,
+  LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState,
 } from './core.js';
 
 /* ================================================================ общие */
@@ -190,6 +190,7 @@ const MODES = [
   ['test', '📝', 'Тест'],
   ['match', '🧩', 'Подбор'],
   ['gravity', '☄️', 'Гравитация'],
+  ['diagram', '🗺', 'Диаграмма'],
 ];
 
 export async function renderSet(app, route, id) {
@@ -233,7 +234,7 @@ export async function renderSet(app, route, id) {
           ${set.sourceUrl ? `<span>· <a href="${esc(set.sourceUrl)}" target="_blank" rel="noopener noreferrer">источник</a></span>` : ''}
         </div>
       </div>
-      <div class="modes">${MODES.filter(([k]) => k !== 'review' || state.user).map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${k === 'review' ? '' : q}"><span class="mode-ic">${ic}</span>${l}${k === 'review' && set.dueCount ? `<span class="badge">${set.dueCount}</span>` : ''}</a>`).join('')}</div>
+      <div class="modes">${MODES.filter(([k]) => (k !== 'review' || state.user) && (k !== 'diagram' || (set.diagram && pinned(set.cards).length >= 2))).map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${k === 'review' ? '' : q}"><span class="mode-ic">${ic}</span>${l}${k === 'review' && set.dueCount ? `<span class="badge">${set.dueCount}</span>` : ''}</a>`).join('')}</div>
       ${state.user ? `<label class="toggle"><input type="checkbox" data-starred-only ${starredOnly ? 'checked' : ''} ${starred.size ? '' : 'disabled'}>
         Учить только избранные (${starred.size})</label>` : '<p class="muted"><a href="#/login">Войдите</a>, чтобы сохранять прогресс и отмечать избранное.</p>'}
       <div class="row wrap">
@@ -258,6 +259,10 @@ export async function renderSet(app, route, id) {
         ${hard.length ? `<div class="hard-terms"><b>Трудные термины:</b> ${hard.map((c) => `<span class="pill muted" title="ошибок: ${set.progress[c.id].incorrect}">${esc(plain(c.term))}</span>`).join(' ')}
           <button class="btn small" data-act="star-hard">★ В избранное</button></div>` : ''}
       </div>` : ''}
+      ${set.diagram ? `<h2>Диаграмма</h2>${diagramHtml(set.diagram, set.cards
+        .map((c, i) => ({ c, i }))
+        .filter(({ c }) => c.dx != null)
+        .map(({ c, i }) => ({ key: c.id, x: c.dx, y: c.dy, label: i + 1, title: plain(c.term) })), 'view')}` : ''}
       <div class="terms-head row">
         <h2>Термины (${set.cards.length})</h2>
         <select data-sort>
@@ -271,7 +276,7 @@ export async function renderSet(app, route, id) {
         const p = set.progress[c.id];
         const lvl = !p ? '' : p.level >= 2 ? '<span class="lvl m" title="Выучено"></span>' : '<span class="lvl l" title="Ещё учу"></span>';
         return `<div class="term-row" data-id="${c.id}">
-          <div class="t-term">${lvl}${rich(c.term)}</div>
+          <div class="t-term">${lvl}${set.diagram && c.dx != null ? `<span class="pin-num">${set.cards.indexOf(c) + 1}</span>` : ''}${rich(c.term)}</div>
           <div class="t-def">${rich(c.definition)}${img(c.image, 'thumb')}</div>
           <div class="t-actions">
             <button class="icon" data-say="term" title="Озвучить термин">🔈</button>
@@ -435,9 +440,9 @@ export async function renderEditor(app, route, id) {
     const s = await api(`/api/sets/${id}`);
     if (!s.isOwner) { app.innerHTML = '<p class="empty">Редактировать может только автор.</p>'; return; }
     data = { title: s.title, description: s.description, visibility: s.visibility, termLang: s.termLang, defLang: s.defLang, sourceUrl: s.sourceUrl,
-      cards: s.cards.map((c) => ({ ...c })) };
+      diagram: s.diagram || '', cards: s.cards.map((c) => ({ ...c })) };
   } else {
-    data = { title: '', description: '', visibility: 'public', termLang: '', defLang: '', sourceUrl: '', cards: [] };
+    data = { title: '', description: '', visibility: 'public', termLang: '', defLang: '', sourceUrl: '', diagram: '', cards: [] };
     if (route.query.get('draft')) {
       try {
         const d = JSON.parse(sessionStorage.getItem('flashy:draft') || 'null');
@@ -468,7 +473,9 @@ export async function renderEditor(app, route, id) {
         <button class="btn" data-import>⤓ Импорт (текст / Quizlet)</button>
         <button class="btn" data-swap>⇄ Поменять термины и определения</button>
         <button class="btn ghost" data-clean>Удалить пустые</button>
+        <button class="btn" data-diagram>🗺 ${data.diagram ? 'Заменить диаграмму' : 'Добавить диаграмму'}</button>
       </div>
+      <div class="diagram-edit"></div>
     </div>
     <div class="fmt-bar" role="toolbar" aria-label="Оформление текста">
       <button type="button" class="fmt" data-fmt="**" title="Жирный (Ctrl+B)"><b>Ж</b></button>
@@ -485,7 +492,10 @@ export async function renderEditor(app, route, id) {
   const drawCards = () => {
     list.innerHTML = data.cards.map((c, i) => `<div class="edit-card" data-i="${i}">
       <div class="edit-card-head"><span class="num">${i + 1}</span>
-        <div class="row">${c.audio
+        <div class="row">${data.diagram ? (c.dx != null
+          ? `<button class="icon on" data-pin-card title="Переставить точку на диаграмме">📍</button><button class="icon" data-unpin title="Убрать точку">✕</button>`
+          : `<button class="icon ${pinning === i ? 'on' : ''}" data-pin-card title="Отметить на диаграмме">📍</button>`) : ''}
+        ${c.audio
           ? '<button class="icon" data-play title="Прослушать запись">▶️</button><button class="icon" data-rmaudio title="Удалить запись">🔇</button>'
           : '<button class="icon" data-audio title="Записать произношение термина">🎤</button>'}
         <button class="icon" data-up title="Вверх">↑</button><button class="icon" data-down title="Вниз">↓</button>
@@ -497,7 +507,53 @@ export async function renderEditor(app, route, id) {
           : '<button class="icon" data-img title="Добавить изображение">🖼</button>'}</div>
       </div></div>`).join('');
     $$('textarea', list).forEach(autosize);
+    drawDiagram();
   };
+
+  // Диаграмма: картинка набора, на которой отмечаются карточки.
+  let pinning = null;
+  const dEdit = $('.diagram-edit', app);
+  function drawDiagram() {
+    const btn = $('[data-diagram]', app);
+    if (btn) btn.textContent = `🗺 ${data.diagram ? 'Заменить диаграмму' : 'Добавить диаграмму'}`;
+    if (!data.diagram) { dEdit.innerHTML = ''; return; }
+    const pins = data.cards.map((c, i) => ({ c, i })).filter(({ c }) => c.dx != null)
+      .map(({ c, i }) => ({ key: i, x: c.dx, y: c.dy, label: i + 1, title: plain(c.term), cls: pinning === i ? 'active' : '' }));
+    const target = pinning != null && data.cards[pinning];
+    dEdit.innerHTML = `<div class="row wrap diagram-hint">${target
+        ? `<b>Нажмите на картинку, чтобы отметить карточку ${pinning + 1}${target.term.trim() ? ` «${esc(plain(target.term))}»` : ''}</b><button class="btn small ghost" data-pin-cancel>Отмена</button>`
+        : '<span class="muted">Нажмите 📍 у карточки, затем место на картинке. Точки нумеруются как карточки.</span>'}
+        <button class="btn small danger-ghost" data-diagram-rm>Убрать диаграмму</button></div>
+      ${diagramHtml(data.diagram, pins, target ? 'placing' : '')}`;
+    const fig = $('.diagram', dEdit);
+    fig.onclick = (e) => {
+      const pin = e.target.closest('[data-pin]');
+      if (pinning == null) {
+        if (pin) { pinning = Number(pin.dataset.pin); drawCards(); }
+        return;
+      }
+      const r = $('img', fig).getBoundingClientRect();
+      const c = data.cards[pinning];
+      c.dx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      c.dy = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      pinning = null;
+      dirty = true;
+      editState.dirty = true;
+      drawCards();
+    };
+    const cancel = $('[data-pin-cancel]', dEdit);
+    if (cancel) cancel.onclick = () => { pinning = null; drawCards(); };
+    $('[data-diagram-rm]', dEdit).onclick = async () => {
+      if (!(await confirmDialog('Убрать диаграмму и все точки на ней?', 'Убрать'))) return;
+      data.diagram = '';
+      data.cards.forEach((c) => { c.dx = c.dy = null; });
+      pinning = null;
+      dirty = true;
+      editState.dirty = true;
+      drawCards();
+    };
+  }
+  $('[data-diagram]', app).onclick = () => imageDialog((url) => { data.diagram = url; dirty = true; editState.dirty = true; drawCards(); dEdit.scrollIntoView({ behavior: 'smooth' }); });
   drawCards();
 
   const meta = (n) => $(`[name=${n}]`, app);
@@ -531,6 +587,8 @@ export async function renderEditor(app, route, id) {
     else if (e.target.closest('[data-audio]')) audioDialog((url) => { data.cards[i].audio = url; dirty = true; editState.dirty = true; drawCards(); });
     else if (e.target.closest('[data-play]')) new Audio(data.cards[i].audio).play().catch((err) => toast(err.message, 'err'));
     else if (e.target.closest('[data-rmaudio]')) { data.cards[i].audio = ''; dirty = true; editState.dirty = true; drawCards(); }
+    else if (e.target.closest('[data-pin-card]')) { pinning = pinning === i ? null : i; drawCards(); dEdit.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    else if (e.target.closest('[data-unpin]')) { data.cards[i].dx = data.cards[i].dy = null; dirty = true; editState.dirty = true; drawCards(); }
   });
 
   // Оформление: последнее поле карточки, где стоял курсор.
