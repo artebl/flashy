@@ -131,7 +131,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 22px 18px 80px; }
 /* set page */
 .set-head { margin-bottom: 18px; }
 .set-desc { color: var(--muted); margin: 4px 0 8px; }
-.modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
+.modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin: 14px 0; }
 .mode { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 8px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius); font-weight: 600; color: var(--ink); box-shadow: var(--shadow); transition: .15s; }
 .mode:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-2px); }
 .mode-ic { font-size: 1.6rem; }
