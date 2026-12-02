@@ -1,6 +1,6 @@
 import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, go, shuffle, sample, termsWord, fmtTime, img,
-  checkAnswer, diffHtml, speak, ttsSupported, loadStudySet, sides, saveProgress, prefs, setPrefs, plural,
+  checkAnswer, diffHtml, speak, sayTerm, plain, ttsSupported, loadStudySet, sides, saveProgress, prefs, setPrefs, plural,
 } from './core.js';
 
 /* ============================================================== общее */
@@ -117,7 +117,7 @@ export async function flashcards(app, route, id) {
     const card = $('.flashcard', app);
     card.onclick = (e) => { if (!e.target.closest('.fc-tools')) flip(); };
     const on = (sel, fn) => { const el = $(sel, app); if (el) el.onclick = fn; };
-    on('[data-say]', (e) => { e.stopPropagation(); const side = flipped ? back : front; speak(side === 'term' ? c.term : c.definition, side === 'term' ? set.termLang : set.defLang); });
+    on('[data-say]', (e) => { e.stopPropagation(); const side = flipped ? back : front; side === 'term' ? sayTerm(c, set.termLang) : speak(c.definition, set.defLang); });
     on('[data-star]', (e) => { e.stopPropagation(); toggleStar(c); });
     on('[data-prev]', prev);
     on('[data-next]', next);
@@ -510,7 +510,7 @@ export async function spell(app, route, id) {
       <div class="q-card"><div class="row center"><button class="btn round big-round" data-play title="Прослушать (Ctrl+Enter)">🔊</button>
         <button class="btn small ghost" data-slow>🐢 Медленно</button></div>
         <div class="q-prompt small">${opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div>${rich(s.prompt)}</div></div>
-        ${ttsSupported ? '' : `<p class="muted center-text">Подсказка: ${esc(s.answer.length)} символов, начинается на «${esc(s.answer[0] || '')}»</p>`}
+        ${ttsSupported ? '' : `<p class="muted center-text">Подсказка: ${plain(s.answer).length} символов, начинается на «${esc(plain(s.answer)[0] || '')}»</p>`}
         <form class="write-form"><input class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Напишите, что услышали">
         <button class="btn primary">Проверить</button></form>${charBar(s.answerLang)}<div data-fb></div></div>`;
     const input = $('.answer-input', app);
@@ -541,7 +541,7 @@ export async function spell(app, route, id) {
         mistakes++;
         saveProgress([{ cardId: c.id, correct: false }]);
         queue.push(queue.shift());
-        fb.innerHTML = `<div class="fb bad"><div class="diff">${diffHtml(given, s.answer)}</div><div>Правильно: <b>${esc(s.answer)}</b></div>
+        fb.innerHTML = `<div class="fb bad"><div class="diff">${diffHtml(given, s.answer)}</div><div>Правильно: <b>${rich(s.answer)}</b></div>
           <small class="muted"><span class="d-miss">пропущено</span> · <span class="d-extra">лишнее</span></small></div>
           <form class="copy-form"><input class="answer-input" placeholder="Напишите правильно, чтобы продолжить" autocomplete="off" spellcheck="false"><button class="btn">OK</button></form>`;
         speak(s.answer, s.answerLang, 0.8);
@@ -997,7 +997,7 @@ export async function review(app, route, id) {
     $('[data-say]', app).onclick = (e) => {
       e.stopPropagation();
       const side = flipped ? backSide : front;
-      speak(side === 'term' ? c.term : c.definition, side === 'term' ? c.termLang : c.defLang);
+      if (side === 'term') sayTerm(c, c.termLang); else speak(c.definition, c.defLang);
     };
     const show = $('[data-show]', app);
     if (show) show.onclick = flip;

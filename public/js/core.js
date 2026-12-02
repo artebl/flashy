@@ -32,8 +32,30 @@ export async function api(path, opts = {}) {
 /* ------------------------------------------------------------- helpers */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
-/** Текст карточки с переносами строк. */
-export const rich = (s) => esc(s).replace(/\n/g, '<br>');
+/*
+ * Оформление текста карточек: **жирный**, *курсив*, __подчёркнутый__, ==выделение==.
+ * Разметка хранится в тексте как есть, поэтому импорт и экспорт остаются обычным текстом.
+ */
+const MARKS = [
+  [/\*\*(?=\S)([^\n]*?\S)\*\*/g, 'b'],
+  [/__(?=\S)([^\n]*?\S)__/g, 'u'],
+  [/==(?=\S)([^\n]*?\S)==/g, 'mark'],
+  [/(^|[^*\w])\*(?=[^\s*])([^\n*]*?[^\s*])\*(?![*\w])/g, 'i'],
+];
+/** Текст карточки с оформлением и переносами строк (HTML). */
+export function rich(s) {
+  let h = esc(s);
+  for (const [re, tag] of MARKS) {
+    h = h.replace(re, tag === 'i' ? (m, pre, x) => `${pre}<i>${x}</i>` : (m, x) => `<${tag}>${x}</${tag}>`);
+  }
+  return h.replace(/\n/g, '<br>');
+}
+/** Текст без разметки оформления: для проверки ответов, озвучки и сортировки. */
+export function plain(s) {
+  let t = String(s ?? '');
+  for (const [re, tag] of MARKS) t = t.replace(re, tag === 'i' ? (m, pre, x) => pre + x : (m, x) => x);
+  return t;
+}
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -173,7 +195,7 @@ export function currentRoute() {
 
 /* -------------------------------------------------------- answer check */
 export function normalize(s) {
-  return String(s ?? '')
+  return plain(s)
     .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '') // диакритика
@@ -226,7 +248,7 @@ export function checkAnswer(given, expected) {
 
 /** Посимвольное сравнение для «Диктанта»: HTML с подсветкой. */
 export function diffHtml(given, expected) {
-  const a = String(given), b = String(expected);
+  const a = String(given), b = plain(expected);
   const n = a.length, m = b.length;
   const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
   for (let i = n - 1; i >= 0; i--)
@@ -269,9 +291,10 @@ export function detectLang(text) {
 
 export const ttsSupported = 'speechSynthesis' in window;
 export function speak(text, lang, rate = 1) {
+  text = plain(text);
   if (!ttsSupported || !text) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(String(text));
+  const u = new SpeechSynthesisUtterance(text);
   const l = lang || detectLang(text);
   u.lang = l;
   u.rate = rate;
@@ -280,6 +303,20 @@ export function speak(text, lang, rate = 1) {
   speechSynthesis.speak(u);
 }
 if (ttsSupported) speechSynthesis.getVoices();
+
+/** Озвучивает термин: собственная запись карточки, если она есть, иначе синтез речи. */
+let currentAudio = null;
+export function sayTerm(card, lang, rate = 1) {
+  if (card && card.audio) {
+    if (ttsSupported) speechSynthesis.cancel();
+    if (currentAudio) currentAudio.pause();
+    currentAudio = new Audio(card.audio);
+    currentAudio.playbackRate = rate;
+    currentAudio.play().catch(() => speak(card.term, lang, rate));
+    return;
+  }
+  speak(card && card.term, lang, rate);
+}
 
 /* ----------------------------------------------- парсер вставленного текста */
 /**
