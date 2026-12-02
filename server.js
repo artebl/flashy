@@ -156,6 +156,48 @@ function setSummary(s) {
 const SET_LIST_SQL = `SELECT s.*, u.username AS author, (SELECT COUNT(*) FROM cards c WHERE c.set_id = s.id) AS term_count
   FROM sets s JOIN users u ON u.id = s.user_id`;
 
+/* ============================================================= activity */
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Календарный день YYYY-MM-DD в часовом поясе клиента (заголовок X-Tz), иначе UTC. */
+function dayKey(ctx, t = now()) {
+  const tz = str(ctx.req.headers['x-tz'], 64);
+  try {
+    return new Date(t).toLocaleDateString('en-CA', { timeZone: tz || 'UTC' });
+  } catch {
+    return new Date(t).toISOString().slice(0, 10);
+  }
+}
+const shiftDay = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * DAY_MS).toISOString().slice(0, 10);
+
+async function logActivity(ctx, userId, n) {
+  if (!(n > 0)) return;
+  await db
+    .prepare('INSERT INTO activity (user_id, day, answers) VALUES (?,?,?) ON CONFLICT(user_id, day) DO UPDATE SET answers = activity.answers + excluded.answers')
+    .run(userId, dayKey(ctx), n);
+}
+
+/** Текущая серия (сегодня ещё можно продлить вчерашнюю) и лучшая серия. */
+function streaks(days, today) {
+  const has = new Set(days);
+  let cur = 0;
+  let d = has.has(today) ? today : shiftDay(today, -1);
+  while (has.has(d)) { cur++; d = shiftDay(d, -1); }
+  let best = 0, run = 0, prev = null;
+  for (const day of [...has].sort()) {
+    run = prev && shiftDay(prev, 1) === day ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = day;
+  }
+  return { streak: cur, bestStreak: best, activeToday: has.has(today) };
+}
+
+async function streakInfo(ctx, user) {
+  const days = (await db.prepare('SELECT day FROM activity WHERE user_id = ? AND answers > 0').all(user.id)).map((r) => r.day);
+  return streaks(days, dayKey(ctx));
+}
+
 /* ================================================================ cards */
 
 function normalizeCards(input) {
@@ -307,7 +349,8 @@ route('GET', '/api/home', async (ctx) => {
     .map(setSummary);
   const reviewSets = await dueBySet(user);
   const tracked = (await db.prepare('SELECT COUNT(*) AS n FROM srs WHERE user_id = ?').get(user.id)).n;
-  return { recent, popular, review: { due: reviewSets.reduce((a, x) => a + x.due, 0), sets: reviewSets, tracked } };
+  const streak = await streakInfo(ctx, user);
+  return { streak, recent, popular, review: { due: reviewSets.reduce((a, x) => a + x.due, 0), sets: reviewSets, tracked } };
 });
 
 route('GET', '/api/library', async (ctx) => {
@@ -328,6 +371,48 @@ route('GET', '/api/library', async (ctx) => {
     )
     .all(user.id));
   return { sets, studied, folders, classes };
+});
+
+route('GET', '/api/stats', async (ctx) => {
+  const user = requireUser(ctx);
+  const today = dayKey(ctx);
+  const since = shiftDay(today, -370);
+  const days = await db.prepare('SELECT day, answers FROM activity WHERE user_id = ? AND day >= ? ORDER BY day').all(user.id, since);
+  const totals = await db
+    .prepare(
+      `SELECT COALESCE(SUM(level >= 2), 0) AS mastered, COALESCE(SUM(level = 1), 0) AS learning,
+       COALESCE(SUM(correct), 0) AS correct, COALESCE(SUM(incorrect), 0) AS incorrect FROM progress WHERE user_id = ?`
+    )
+    .get(user.id);
+  const setsStudied = (await db.prepare('SELECT COUNT(*) AS n FROM set_views WHERE user_id = ?').get(user.id)).n;
+  const allDays = (await db.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(answers), 0) AS a FROM activity WHERE user_id = ? AND answers > 0').get(user.id));
+  const hardRows = await db
+    .prepare(
+      `SELECT c.id, c.term, c.definition, p.correct, p.incorrect, s.id AS set_id, s.title AS set_title, s.user_id, s.visibility
+       FROM progress p JOIN cards c ON c.id = p.card_id JOIN sets s ON s.id = c.set_id
+       WHERE p.user_id = ? AND p.incorrect > 0 ORDER BY (p.incorrect * 1.0 / (p.correct + p.incorrect + 1)) DESC, p.incorrect DESC LIMIT 30`
+    )
+    .all(user.id);
+  const hardest = [];
+  for (const r of hardRows) {
+    if (hardest.length >= 10) break;
+    if (await canViewSet({ id: r.set_id, user_id: r.user_id, visibility: r.visibility }, user)) {
+      hardest.push({ id: r.id, term: r.term, definition: r.definition, correct: r.correct, incorrect: r.incorrect, setId: r.set_id, setTitle: r.set_title });
+    }
+  }
+  return {
+    today,
+    ...(await streakInfo(ctx, user)),
+    days,
+    activeDays: allDays.n,
+    totalAnswers: allDays.a,
+    mastered: totals.mastered,
+    learning: totals.learning,
+    correct: totals.correct,
+    incorrect: totals.incorrect,
+    setsStudied,
+    hardest,
+  };
 });
 
 route('GET', '/api/search', async (ctx) => {
@@ -516,6 +601,7 @@ route('POST', '/api/progress', async (ctx) => {
         ).run(user.id, card.id, first.ease, first.interval_days, first.reps, first.lapses, first.due, now()));
       }
     }
+    await logActivity(ctx, user.id, items.length);
   });
   return { ok: true };
 });
@@ -630,6 +716,7 @@ route('POST', '/api/review', async (ctx) => {
        ON CONFLICT(user_id, card_id) DO UPDATE SET level = excluded.level,
        correct = progress.correct + excluded.correct, incorrect = progress.incorrect + excluded.incorrect, last_seen = excluded.last_seen`
     ).run(user.id, card.id, level, ok ? 1 : 0, ok ? 0 : 1, t);
+    await logActivity(ctx, user.id, 1);
     return { due: next.due, intervalDays: next.interval_days, preview: srs.preview(next, t) };
   });
 });
@@ -655,6 +742,7 @@ route('POST', '/api/sets/:id/match', async (ctx) => {
   if (!Number.isFinite(ms) || ms < 500 || ms > 3_600_000) throw bad('Некорректное время');
   const best = (await db.prepare('SELECT MIN(ms) AS ms FROM match_scores WHERE set_id = ? AND user_id = ?').get(s.id, user.id)).ms;
   (await db.prepare('INSERT INTO match_scores (set_id, user_id, ms, created_at) VALUES (?,?,?,?)').run(s.id, user.id, ms, now()));
+  await logActivity(ctx, user.id, 1);
   return { personalBest: best == null || ms < best, previousBest: best };
 });
 
@@ -1017,3 +1105,4 @@ if (require.main === module) {
 module.exports = entry;
 module.exports.server = server;
 module.exports.handler = handler;
+module.exports.streaks = streaks;

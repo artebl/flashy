@@ -40,7 +40,9 @@ export async function renderHome(app) {
     return;
   }
   const d = await api('/api/home');
-  app.innerHTML = `<div class="page-head"><h1>Привет, ${esc(state.user.username)}!</h1>
+  const sk = d.streak || { streak: 0, activeToday: false };
+  app.innerHTML = `<div class="page-head"><h1>Привет, ${esc(state.user.username)}!
+      <a class="streak ${sk.activeToday ? 'on' : ''}" href="#/stats" title="${sk.activeToday ? 'Сегодня вы уже занимались' : 'Позанимайтесь сегодня, чтобы продлить серию'}">🔥 ${plural(sk.streak, 'день', 'дня', 'дней')}</a></h1>
       <div class="row"><a class="btn primary" href="#/create">+ Создать набор</a><a class="btn" href="#/import">Импорт из Quizlet / Knowt</a></div></div>
     ${reviewBox(d.review)}
     <h2>Недавние</h2>${setGrid(d.recent, 'Вы ещё ничего не открывали. Создайте или импортируйте первый набор.')}
@@ -204,8 +206,14 @@ export async function renderSet(app, route, id) {
     return { notStudied, learning, mastered };
   };
 
+  const hardTerms = () => set.cards
+    .filter((c) => set.progress[c.id] && set.progress[c.id].incorrect > 0)
+    .sort((a, b) => set.progress[b.id].incorrect - set.progress[a.id].incorrect)
+    .slice(0, 6);
+
   function draw() {
     const st = stats();
+    const hard = state.user ? hardTerms() : [];
     const q = starredOnly && starred.size ? '?starred=1' : '';
     let cards = [...set.cards];
     if (sort === 'alpha') cards.sort((a, b) => a.term.localeCompare(b.term, 'ru'));
@@ -244,6 +252,8 @@ export async function renderSet(app, route, id) {
         </div>
         <div class="row wrap"><span class="dot m"></span>Выучено: ${st.mastered}<span class="dot l"></span>Ещё учу: ${st.learning}<span class="dot n"></span>Не изучено: ${st.notStudied}
           <button class="btn small ghost" data-act="reset">Сбросить прогресс</button></div>
+        ${hard.length ? `<div class="hard-terms"><b>Трудные термины:</b> ${hard.map((c) => `<span class="pill muted" title="ошибок: ${set.progress[c.id].incorrect}">${esc(c.term)}</span>`).join(' ')}
+          <button class="btn small" data-act="star-hard">★ В избранное</button></div>` : ''}
       </div>` : ''}
       <div class="terms-head row">
         <h2>Термины (${set.cards.length})</h2>
@@ -298,6 +308,15 @@ export async function renderSet(app, route, id) {
   }
 
   const actions = {
+    async 'star-hard'() {
+      const ids = hardTerms().map((c) => c.id).filter((cid) => !starred.has(cid));
+      try {
+        for (const cid of ids) await api(`/api/cards/${cid}/star`, { method: 'POST', body: { starred: true } });
+        ids.forEach((cid) => starred.add(cid));
+        toast(ids.length ? 'Трудные термины добавлены в избранное' : 'Они уже в избранном');
+        draw();
+      } catch (e) { toast(e.message, 'err'); }
+    },
     async copy() {
       try { const r = await api(`/api/sets/${set.id}/copy`, { method: 'POST' }); toast('Набор скопирован в вашу библиотеку'); go(`#/sets/${r.id}/edit`); }
       catch (e) { toast(e.message, 'err'); }
@@ -928,4 +947,63 @@ export function renderSettings(app) {
     document.dispatchEvent(new Event('auth-changed'));
     go('#/');
   };
+}
+
+/* ========================================================== статистика */
+
+const WEEKDAYS = ['Пн', '', 'Ср', '', 'Пт', '', ''];
+
+function heatLevel(n) {
+  if (!n) return 0;
+  if (n < 10) return 1;
+  if (n < 30) return 2;
+  if (n < 60) return 3;
+  return 4;
+}
+
+/** Календарь активности за последние недели: столбцы — недели, строки — дни недели (Пн…Вс). */
+function heatmap(days, today, weeks = 26) {
+  const map = new Map(days.map((d) => [d.day, d.answers]));
+  const t = new Date(today + 'T00:00:00Z');
+  const dow = (t.getUTCDay() + 6) % 7; // 0 = понедельник
+  const start = new Date(t.getTime() - (dow + (weeks - 1) * 7) * 86400000);
+  let cells = '';
+  for (let w = 0; w < weeks; w++) {
+    for (let d = 0; d < 7; d++) {
+      const day = new Date(start.getTime() + (w * 7 + d) * 86400000);
+      const key = day.toISOString().slice(0, 10);
+      if (key > today) { cells += '<span class="hm-cell hm-future"></span>'; continue; }
+      const n = map.get(key) || 0;
+      const label = `${day.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' })}: ${n ? plural(n, 'ответ', 'ответа', 'ответов') : 'нет занятий'}`;
+      cells += `<span class="hm-cell hm-${heatLevel(n)}" title="${label}" style="grid-column:${w + 2};grid-row:${d + 1}"></span>`;
+    }
+  }
+  const labels = WEEKDAYS.map((l, i) => `<span class="hm-day" style="grid-row:${i + 1}">${l}</span>`).join('');
+  return `<div class="heatmap" style="grid-template-columns: 24px repeat(${weeks}, 1fr)">${labels}${cells}</div>
+    <div class="hm-legend muted">Меньше <span class="hm-cell hm-0"></span><span class="hm-cell hm-1"></span><span class="hm-cell hm-2"></span><span class="hm-cell hm-3"></span><span class="hm-cell hm-4"></span> Больше</div>`;
+}
+
+export async function renderStats(app) {
+  if (!state.user) return needLogin(app);
+  const d = await api('/api/stats');
+  const total = d.correct + d.incorrect;
+  const acc = total ? Math.round((d.correct / total) * 100) : 0;
+  app.innerHTML = `<div class="page-head"><h1>📊 Статистика</h1></div>
+    <div class="stat-tiles">
+      <div class="stat"><b>${d.streak}</b><span>🔥 ${plural(d.streak, 'день', 'дня', 'дней').replace(/^\d+ /, '')} подряд</span></div>
+      <div class="stat"><b>${d.bestStreak}</b><span>лучшая серия</span></div>
+      <div class="stat"><b>${d.activeDays}</b><span>дней с занятиями</span></div>
+      <div class="stat"><b>${d.mastered}</b><span>терминов выучено</span></div>
+      <div class="stat"><b>${d.learning}</b><span>ещё учу</span></div>
+      <div class="stat"><b>${total ? acc + '%' : '—'}</b><span>верных ответов</span></div>
+    </div>
+    ${d.activeToday ? '<p class="k-text">✓ Сегодня вы уже занимались.</p>' : d.streak ? '<p class="l-text">Позанимайтесь сегодня, чтобы не прервать серию.</p>' : ''}
+    <h2>Активность</h2>
+    <div class="card-box">${heatmap(d.days, d.today)}</div>
+    <h2>Трудные термины</h2>
+    ${d.hardest.length ? `<div class="term-list">${d.hardest.map((c) => `<div class="term-row">
+        <div class="t-term">${rich(c.term)}</div>
+        <div class="t-def">${rich(c.definition)}<div class="muted small-text"><a href="#/sets/${c.setId}">${esc(c.setTitle)}</a> · ошибок: ${c.incorrect}, верно: ${c.correct}</div></div>
+        <div></div></div>`).join('')}</div>`
+      : '<p class="empty">Ошибок пока нет. Здесь появятся термины, на которых вы чаще ошибаетесь.</p>'}`;
 }

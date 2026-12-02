@@ -140,6 +140,14 @@ CREATE TABLE IF NOT EXISTS srs (
 );
 CREATE INDEX IF NOT EXISTS idx_srs_due ON srs(user_id, due);
 
+-- Учебная активность по дням (в часовом поясе пользователя): для серий и календаря.
+CREATE TABLE IF NOT EXISTS activity (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  answers INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day)
+);
+
 -- Каскадное удаление через триггеры: в облачной базе PRAGMA foreign_keys
 -- действует только в пределах одного соединения, поэтому не полагаемся на неё.
 CREATE TRIGGER IF NOT EXISTS trg_sets_delete AFTER DELETE ON sets BEGIN
