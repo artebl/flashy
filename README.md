@@ -16,7 +16,7 @@ npm test             # тесты парсера и API
 
 ## Размещение на Vercel
 
-Приложение готово к Vercel: `api/index.js` — точка входа, `vercel.json` — настройки (статика из `public/`, всё остальное — в функцию, SPA-переходы отдают `index.html`).
+Приложение готово к Vercel: точка входа — `server.js` (Vercel сам находит его и экспортированный обработчик). Файлы `vercel.json` и `api/` не нужны: с ними запросы к `/api/...` уходят не туда, и вход падает с ошибкой 405.
 Данные хранятся в облачной базе **Turso** (SQLite), картинки — в **Vercel Blob**.
 Нужные переменные окружения (подключаются автоматически интеграциями в Vercel):
 
@@ -75,8 +75,6 @@ npm test             # тесты парсера и API
 
 ```
 server.js          HTTP-сервер и REST API
-api/index.js       точка входа для Vercel
-vercel.json        настройки Vercel
 src/db.js          схема SQLite
 src/quizlet.js     парсер Quizlet
 src/knowt.js       парсер Knowt
