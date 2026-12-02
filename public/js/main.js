@@ -1,4 +1,4 @@
-import { api, state, esc, $, currentRoute, go, toast } from './core.js';
+import { api, state, esc, $, currentRoute, go, toast, editState } from './core.js';
 import * as P from './pages.js';
 import * as S from './study.js';
 
@@ -6,47 +6,90 @@ const app = $('#app');
 let cleanup = null;
 
 const ROUTES = [
-  [/^\/$/, (r) => P.renderHome(app, r)],
-  [/^\/login$/, (r) => P.renderAuth(app, r, 'login')],
-  [/^\/register$/, (r) => P.renderAuth(app, r, 'register')],
-  [/^\/library$/, (r) => P.renderLibrary(app, r)],
-  [/^\/search$/, (r) => P.renderSearch(app, r)],
-  [/^\/create$/, (r) => P.renderEditor(app, r, null)],
-  [/^\/import$/, (r) => P.renderImport(app, r)],
-  [/^\/settings$/, (r) => P.renderSettings(app, r)],
-  [/^\/users\/([^/]+)$/, (r, m) => P.renderUser(app, r, decodeURIComponent(m[1]))],
-  [/^\/folders\/(\d+)$/, (r, m) => P.renderFolder(app, r, m[1])],
-  [/^\/classes\/(\d+)$/, (r, m) => P.renderClass(app, r, m[1])],
-  [/^\/join\/([A-Za-z0-9]+)$/, (r, m) => P.renderJoin(app, r, m[1])],
-  [/^\/sets\/(\d+)$/, (r, m) => P.renderSet(app, r, m[1])],
-  [/^\/sets\/(\d+)\/edit$/, (r, m) => P.renderEditor(app, r, m[1])],
-  [/^\/sets\/(\d+)\/flashcards$/, (r, m) => S.flashcards(app, r, m[1])],
-  [/^\/sets\/(\d+)\/learn$/, (r, m) => S.learn(app, r, m[1])],
-  [/^\/sets\/(\d+)\/write$/, (r, m) => S.write(app, r, m[1])],
-  [/^\/sets\/(\d+)\/spell$/, (r, m) => S.spell(app, r, m[1])],
-  [/^\/sets\/(\d+)\/test$/, (r, m) => S.test(app, r, m[1])],
-  [/^\/sets\/(\d+)\/match$/, (r, m) => S.match(app, r, m[1])],
-  [/^\/sets\/(\d+)\/gravity$/, (r, m) => S.gravity(app, r, m[1])],
+  [/^\/$/, (g, r) => P.renderHome(g, r)],
+  [/^\/login$/, (g, r) => P.renderAuth(g, r, 'login')],
+  [/^\/register$/, (g, r) => P.renderAuth(g, r, 'register')],
+  [/^\/library$/, (g, r) => P.renderLibrary(g, r)],
+  [/^\/search$/, (g, r) => P.renderSearch(g, r)],
+  [/^\/create$/, (g, r) => P.renderEditor(g, r, null)],
+  [/^\/import$/, (g, r) => P.renderImport(g, r)],
+  [/^\/settings$/, (g, r) => P.renderSettings(g, r)],
+  [/^\/users\/([^/]+)$/, (g, r, m) => P.renderUser(g, r, decodeURIComponent(m[1]))],
+  [/^\/folders\/(\d+)$/, (g, r, m) => P.renderFolder(g, r, m[1])],
+  [/^\/classes\/(\d+)$/, (g, r, m) => P.renderClass(g, r, m[1])],
+  [/^\/join\/([A-Za-z0-9]+)$/, (g, r, m) => P.renderJoin(g, r, m[1])],
+  [/^\/sets\/(\d+)$/, (g, r, m) => P.renderSet(g, r, m[1])],
+  [/^\/sets\/(\d+)\/edit$/, (g, r, m) => P.renderEditor(g, r, m[1])],
+  [/^\/sets\/(\d+)\/flashcards$/, (g, r, m) => S.flashcards(g, r, m[1])],
+  [/^\/sets\/(\d+)\/learn$/, (g, r, m) => S.learn(g, r, m[1])],
+  [/^\/sets\/(\d+)\/write$/, (g, r, m) => S.write(g, r, m[1])],
+  [/^\/sets\/(\d+)\/spell$/, (g, r, m) => S.spell(g, r, m[1])],
+  [/^\/sets\/(\d+)\/test$/, (g, r, m) => S.test(g, r, m[1])],
+  [/^\/sets\/(\d+)\/match$/, (g, r, m) => S.match(g, r, m[1])],
+  [/^\/sets\/(\d+)\/gravity$/, (g, r, m) => S.gravity(g, r, m[1])],
 ];
 
+/**
+ * Защита от гонки роутера: если во время медленной загрузки страницы пользователь
+ * ушёл на другую, отставший рендер не должен трогать DOM. Каждому рендеру выдаётся
+ * свой номер; запись innerHTML в устаревшую обёртку прерывает рендер исключением.
+ */
+let renderGen = 0;
+function guardedApp() {
+  const gen = renderGen;
+  return new Proxy(app, {
+    set(target, prop, value) {
+      if (prop === 'innerHTML' && gen !== renderGen) throw new Error('stale-render');
+      target[prop] = value;
+      return true;
+    },
+    get(target, prop) {
+      const v = target[prop];
+      return typeof v === 'function' ? v.bind(target) : v;
+    },
+  });
+}
+
 async function router() {
+  const gen = ++renderGen;
   if (typeof cleanup === 'function') {
     try { cleanup(); } catch { /* ignore */ }
   }
   cleanup = null;
+  editState.dirty = false;
   document.querySelectorAll('.modal-backdrop').forEach((m) => m.remove());
   const r = currentRoute();
   const found = ROUTES.find(([re]) => re.test(r.path));
   document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity)$/.test(r.path));
   app.innerHTML = '<div class="loading">Загрузка…</div>';
   window.scrollTo(0, 0);
+  const g = guardedApp();
   try {
-    if (!found) { app.innerHTML = '<div class="center-box"><h2>Страница не найдена</h2><a class="btn" href="#/">На главную</a></div>'; return; }
-    cleanup = await found[1](r, r.path.match(found[0]));
+    if (!found) { g.innerHTML = '<div class="center-box"><h2>Страница не найдена</h2><a class="btn" href="#/">На главную</a></div>'; return; }
+    cleanup = await found[1](g, r, r.path.match(found[0]));
+    if (typeof cleanup !== 'function') cleanup = null;
   } catch (e) {
+    if (e && (e.message === 'stale-render' || gen !== renderGen)) return; // страница уже сменилась
     if (e.status === 401) return go('#/login?next=' + encodeURIComponent(location.hash));
     app.innerHTML = `<div class="center-box"><h2>Ошибка</h2><p>${esc(e.message)}</p><a class="btn" href="#/">На главную</a></div>`;
   }
+}
+
+/* Несохранённые изменения редактора: не даём молча потерять черновик при переходе. */
+let activeHash = location.hash || '#/';
+let reverting = false;
+async function onHashChange() {
+  if (reverting) { reverting = false; return; }
+  if (editState.dirty && location.hash !== activeHash) {
+    const ok = window.confirm('На странице есть несохранённые изменения. Уйти без сохранения?');
+    if (!ok) {
+      reverting = true;
+      location.hash = activeHash;
+      return;
+    }
+  }
+  activeHash = location.hash;
+  await router();
 }
 
 function drawNav() {
@@ -64,9 +107,9 @@ $('#search-form').onsubmit = (e) => {
 };
 
 document.addEventListener('auth-changed', drawNav);
-window.addEventListener('hashchange', router);
+window.addEventListener('hashchange', onHashChange);
 window.addEventListener('unhandledrejection', (e) => {
-  if (e.reason && e.reason.message) toast(e.reason.message, 'err');
+  if (e.reason && e.reason.message && e.reason.message !== 'stale-render') toast(e.reason.message, 'err');
 });
 
 (async () => {

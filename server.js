@@ -5,6 +5,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { db, tx, ready, DATA_DIR } = require('./src/db');
 const quizlet = require('./src/quizlet');
+const knowt = require('./src/knowt');
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -386,11 +387,23 @@ route('PUT', '/api/sets/:id', async (ctx) => {
   if (!cards.length) throw bad('Добавьте хотя бы одну карточку');
   await tx(async () => {
     (await db.prepare('UPDATE sets SET title=?, description=?, visibility=?, term_lang=?, def_lang=?, source_url=?, updated_at=? WHERE id=?').run(
-      meta.title, meta.description, meta.visibility, meta.termLang, meta.defLang, meta.sourceUrl || s.source_url, now(), s.id
+      meta.title, meta.description, meta.visibility, meta.termLang, meta.defLang,
+      // пустая строка в теле запроса означает «очистить источник» (раньше поле нельзя было сбросить)
+      'sourceUrl' in b ? meta.sourceUrl : s.source_url, now(), s.id
     ));
     await writeCards(s.id, cards);
   });
   return { id: s.id };
+});
+
+/** Быстрая смена доступа к набору (общий / по ссылке / приватный) — без изменения карточек. */
+route('PUT', '/api/sets/:id/visibility', async (ctx) => {
+  const user = requireUser(ctx);
+  const s = await ownSet(Number(ctx.params.id), user);
+  const b = await readJson(ctx.req);
+  if (!['public', 'unlisted', 'private'].includes(b.visibility)) throw bad('Некорректный вид доступа');
+  (await db.prepare('UPDATE sets SET visibility = ? WHERE id = ?').run(b.visibility, s.id));
+  return { ok: true, visibility: b.visibility };
 });
 
 route('DELETE', '/api/sets/:id', async (ctx) => {
@@ -479,7 +492,8 @@ route('POST', '/api/progress', async (ctx) => {
       let level = Number.isInteger(it.level) ? Math.max(0, Math.min(2, it.level)) : null;
       if (level === null) {
         const cur = prev ? prev.level : 0;
-        level = it.correct ? Math.min(2, cur + 1) : Math.min(cur, 1) && 1;
+        // верный ответ повышает уровень, ошибка откатывает к «ещё учу» (не ниже нового)
+        level = it.correct ? Math.min(2, cur + 1) : cur > 0 ? 1 : 0;
       }
       (await db.prepare(
         `INSERT INTO progress (user_id, card_id, level, correct, incorrect, last_seen) VALUES (?,?,?,?,?,?)
@@ -562,6 +576,28 @@ route('POST', '/api/import/quizlet-html', async (ctx) => {
     return quizlet.importFromHtml(str(b.html, 12 * 1024 * 1024), str(b.sourceUrl, 1000));
   } catch (e) {
     if (e instanceof quizlet.ImportError) throw new HttpError(422, e.message, e.code);
+    throw e;
+  }
+});
+
+route('POST', '/api/import/knowt', async (ctx) => {
+  requireUser(ctx);
+  const b = await readJson(ctx.req);
+  try {
+    return await knowt.importFromUrl(b.url);
+  } catch (e) {
+    if (e instanceof knowt.ImportError) throw new HttpError(e.code === 'BAD_URL' ? 400 : 422, e.message, e.code);
+    throw e;
+  }
+});
+
+route('POST', '/api/import/knowt-html', async (ctx) => {
+  requireUser(ctx);
+  const b = await readJson(ctx.req);
+  try {
+    return knowt.importFromHtml(str(b.html, 12 * 1024 * 1024), str(b.sourceUrl, 1000));
+  } catch (e) {
+    if (e instanceof knowt.ImportError) throw new HttpError(422, e.message, e.code);
     throw e;
   }
 });

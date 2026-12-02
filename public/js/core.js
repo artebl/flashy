@@ -1,6 +1,8 @@
 // Общие утилиты: API, роутер, экранирование, модальные окна, проверка ответов, озвучка.
 
 export const state = { user: null };
+/** Флаг «на странице есть несохранённые изменения» — ставит редактор набора. */
+export const editState = { dirty: false };
 
 /* ----------------------------------------------------------------- API */
 export async function api(path, opts = {}) {
@@ -71,6 +73,25 @@ export function toast(msg, kind = '') {
   $('#toasts').appendChild(el);
   setTimeout(() => el.classList.add('hide'), 3200);
   setTimeout(() => el.remove(), 3700);
+}
+
+/** Копирует текст в буфер обмена с запасным вариантом (клипборд может быть запрещён). */
+export async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:-999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { /* нет поддержки */ }
+    ta.remove();
+    return ok;
+  }
 }
 
 /**

@@ -381,4 +381,5 @@ module.exports = {
   extractSetId,
   harvestJson,
   htmlToText,
+  httpGet,
 };

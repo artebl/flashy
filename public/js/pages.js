@@ -1,6 +1,6 @@
 import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, promptDialog, go, termsWord, fmtDate, img,
-  LANGS, speak, parseImportText, plural,
+  LANGS, speak, parseImportText, plural, copyText, editState,
 } from './core.js';
 
 /* ================================================================ общие */
@@ -28,20 +28,20 @@ export async function renderHome(app) {
   if (!state.user) {
     app.innerHTML = `<section class="hero">
       <h1>Учите что угодно с карточками</h1>
-      <p>Создавайте наборы, импортируйте их из Quizlet одной ссылкой и занимайтесь в семи режимах:
+      <p>Создавайте наборы, импортируйте их из Quizlet и Knowt одной ссылкой и занимайтесь в семи режимах:
       карточки, заучивание, письмо, диктант, тест, подбор и гравитация.</p>
       <div class="row center"><a class="btn primary big" href="#/register">Начать бесплатно</a>
       <a class="btn ghost big" href="#/login">У меня есть аккаунт</a></div></section>
       <section class="features">
-        <div><b>Импорт из Quizlet</b><p>Вставьте ссылку на набор, текст из «Экспорта» или используйте закладку-букмарклет.</p></div>
-        <div><b>Умное заучивание</b><p>Адаптивные раунды: сначала выбор ответа, затем письменный, пока термин не будет выучен.</p></div>
+        <div><b>Импорт из Quizlet и Knowt</b><p>Вставьте ссылку на набор, текст экспорта или используйте закладку-букмарклет.</p></div>
+        <div><b>Общий и приватный доступ</b><p>Публикуйте наборы всем, делитесь по ссылке или держите приватно — переключается одним кликом.</p></div>
         <div><b>Папки и классы</b><p>Группируйте наборы и делитесь ими с учениками по коду приглашения.</p></div>
       </section>`;
     return;
   }
   const d = await api('/api/home');
   app.innerHTML = `<div class="page-head"><h1>Привет, ${esc(state.user.username)}!</h1>
-      <div class="row"><a class="btn primary" href="#/create">+ Создать набор</a><a class="btn" href="#/import">Импорт из Quizlet</a></div></div>
+      <div class="row"><a class="btn primary" href="#/create">+ Создать набор</a><a class="btn" href="#/import">Импорт из Quizlet / Knowt</a></div></div>
     <h2>Недавние</h2>${setGrid(d.recent, 'Вы ещё ничего не открывали. Создайте или импортируйте первый набор.')}
     <h2>Популярное</h2>${setGrid(d.popular, 'Пока нет публичных наборов.')}`;
 }
@@ -215,9 +215,14 @@ export async function renderSet(app, route, id) {
       <div class="modes">${MODES.map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${q}"><span class="mode-ic">${ic}</span>${l}</a>`).join('')}</div>
       ${state.user ? `<label class="toggle"><input type="checkbox" data-starred-only ${starredOnly ? 'checked' : ''} ${starred.size ? '' : 'disabled'}>
         Учить только избранные (${starred.size})</label>` : '<p class="muted"><a href="#/login">Войдите</a>, чтобы сохранять прогресс и отмечать избранное.</p>'}
-      <div class="actions row wrap">
+      <div class="row wrap">
         ${set.isOwner ? `<a class="btn" href="#/sets/${set.id}/edit">✏️ Изменить</a>` : ''}
         ${state.user ? '<button class="btn" data-act="copy">📄 Копировать к себе</button><button class="btn" data-act="add">📁 В папку / класс</button>' : ''}
+        ${set.isOwner ? `<label class="field inline vis-select"><span>Доступ:</span><select data-vis>
+          <option value="public" ${set.visibility === 'public' ? 'selected' : ''}>🌐 Общий</option>
+          <option value="unlisted" ${set.visibility === 'unlisted' ? 'selected' : ''}>🔗 По ссылке</option>
+          <option value="private" ${set.visibility === 'private' ? 'selected' : ''}>🔒 Приватный</option>
+        </select></label>` : ''}
         <button class="btn" data-act="share">🔗 Поделиться</button>
         <button class="btn" data-act="export">⬇️ Экспорт</button>
         <button class="btn" data-act="print">🖨 Печать</button>
@@ -257,6 +262,17 @@ export async function renderSet(app, route, id) {
     const so = $('[data-starred-only]', app);
     if (so) so.onchange = () => { starredOnly = so.checked; draw(); };
     $('[data-sort]', app).onchange = (e) => { sort = e.target.value; draw(); };
+    const vis = $('[data-vis]', app);
+    if (vis) vis.onchange = async () => {
+      const v = vis.value;
+      try {
+        await api(`/api/sets/${set.id}/visibility`, { method: 'PUT', body: { visibility: v } });
+        set.visibility = v;
+        toast(v === 'public' ? 'Набор опубликован — доступен всем'
+          : v === 'unlisted' ? 'Доступ только по ссылке'
+          : 'Набор приватный — виден только вам и вашим классам');
+      } catch (e) { toast(e.message, 'err'); vis.value = set.visibility; }
+    };
     $$('[data-say]', app).forEach((b) => (b.onclick = () => {
       const c = set.cards.find((x) => x.id === Number(b.closest('.term-row').dataset.id));
       speak(c.term, set.termLang);
@@ -299,10 +315,14 @@ export async function renderSet(app, route, id) {
     },
     share() {
       const url = `${location.origin}/#/sets/${set.id}`;
-      modal(`<h2>Поделиться набором</h2>
-        ${set.visibility === 'private' ? '<p class="warn">Набор приватный: по ссылке его увидите только вы и участники классов, куда он добавлен.</p>' : ''}
+      const hint = set.visibility === 'private'
+        ? '<p class="warn">Набор приватный: по ссылке его увидите только вы и участники классов, куда он добавлен. Чтобы открыть набор другим — смените доступ в списке действий выше.</p>'
+        : set.visibility === 'unlisted'
+          ? '<p class="muted">Набор откроется по ссылке, но не появится в поиске и профилях.</p>'
+          : '<p class="muted">Набор публичный: он виден в поиске и в профиле.</p>';
+      modal(`<h2>Поделиться набором</h2>${hint}
         <div class="row"><input readonly value="${esc(url)}" class="grow"><button class="btn primary" data-copy>Копировать</button></div>`, (root) => {
-        $('[data-copy]', root).onclick = () => { navigator.clipboard.writeText(url).then(() => toast('Ссылка скопирована')); };
+        $('[data-copy]', root).onclick = () => copyText(url).then((ok) => toast(ok ? 'Ссылка скопирована' : 'Не удалось скопировать', ok ? '' : 'err'));
       });
     },
     export() { exportDialog(set); },
@@ -340,6 +360,7 @@ function exportDialog(set) {
       <input data-rc placeholder="свой разделитель" hidden>
     </div>
     <textarea data-out rows="12" readonly></textarea>
+    <p class="muted">Формат «термин⇥определение» понимают и Quizlet, и Knowt: скопируйте текст и вставьте его в редактор карточек этих сервисов, чтобы перенести набор.</p>
     <div class="row end"><button class="btn" data-dl>Скачать файл</button><button class="btn primary" data-copy>Копировать текст</button></div>`, (root) => {
     const t = $('[data-t]', root), r = $('[data-r]', root), tc = $('[data-tc]', root), rc = $('[data-rc]', root);
     const val = () => ({
@@ -354,7 +375,7 @@ function exportDialog(set) {
       $('[data-out]', root).value = d.text;
     };
     [t, r, tc, rc].forEach((x) => (x.oninput = refresh));
-    $('[data-copy]', root).onclick = () => navigator.clipboard.writeText($('[data-out]', root).value).then(() => toast('Скопировано'));
+    $('[data-copy]', root).onclick = () => copyText($('[data-out]', root).value).then((ok) => toast(ok ? 'Скопировано' : 'Не удалось скопировать', ok ? '' : 'err'));
     $('[data-dl]', root).onclick = () => {
       const v = val();
       location.href = `/api/sets/${set.id}/export?download=1&term=${encodeURIComponent(v.term)}&row=${encodeURIComponent(v.row)}`;
@@ -438,7 +459,7 @@ export async function renderEditor(app, route, id) {
   drawCards();
 
   const meta = (n) => $(`[name=${n}]`, app);
-  ['title', 'description', 'visibility', 'termLang', 'defLang'].forEach((n) => (meta(n).oninput = () => { data[n] = meta(n).value; dirty = true; }));
+  ['title', 'description', 'visibility', 'termLang', 'defLang'].forEach((n) => (meta(n).oninput = () => { data[n] = meta(n).value; dirty = true; editState.dirty = true; }));
 
   list.addEventListener('input', (e) => {
     const ta = e.target.closest('textarea[data-f]');
@@ -446,6 +467,7 @@ export async function renderEditor(app, route, id) {
     data.cards[Number(ta.closest('.edit-card').dataset.i)][ta.dataset.f] = ta.value;
     autosize(ta);
     dirty = true;
+    editState.dirty = true;
   });
   list.addEventListener('keydown', (e) => {
     // Tab в последнем определении — новая карточка, как в оригинале.
@@ -459,11 +481,11 @@ export async function renderEditor(app, route, id) {
     const card = e.target.closest('.edit-card');
     if (!card) return;
     const i = Number(card.dataset.i);
-    if (e.target.closest('[data-del]')) { data.cards.splice(i, 1); dirty = true; drawCards(); }
-    else if (e.target.closest('[data-up]') && i > 0) { [data.cards[i - 1], data.cards[i]] = [data.cards[i], data.cards[i - 1]]; drawCards(); }
-    else if (e.target.closest('[data-down]') && i < data.cards.length - 1) { [data.cards[i + 1], data.cards[i]] = [data.cards[i], data.cards[i + 1]]; drawCards(); }
-    else if (e.target.closest('[data-rmimg]')) { data.cards[i].image = ''; drawCards(); }
-    else if (e.target.closest('[data-img]')) imageDialog((url) => { data.cards[i].image = url; dirty = true; drawCards(); });
+    if (e.target.closest('[data-del]')) { data.cards.splice(i, 1); dirty = true; editState.dirty = true; drawCards(); }
+    else if (e.target.closest('[data-up]') && i > 0) { [data.cards[i - 1], data.cards[i]] = [data.cards[i], data.cards[i - 1]]; dirty = true; editState.dirty = true; drawCards(); }
+    else if (e.target.closest('[data-down]') && i < data.cards.length - 1) { [data.cards[i + 1], data.cards[i]] = [data.cards[i], data.cards[i + 1]]; dirty = true; editState.dirty = true; drawCards(); }
+    else if (e.target.closest('[data-rmimg]')) { data.cards[i].image = ''; dirty = true; editState.dirty = true; drawCards(); }
+    else if (e.target.closest('[data-img]')) imageDialog((url) => { data.cards[i].image = url; dirty = true; editState.dirty = true; drawCards(); });
   });
 
   function addCard() {
@@ -478,9 +500,11 @@ export async function renderEditor(app, route, id) {
     [data.termLang, data.defLang] = [data.defLang, data.termLang];
     meta('termLang').value = data.termLang;
     meta('defLang').value = data.defLang;
+    dirty = true;
+    editState.dirty = true;
     drawCards();
   };
-  $('[data-clean]', app).onclick = () => { data.cards = data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image); drawCards(); };
+  $('[data-clean]', app).onclick = () => { data.cards = data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image); dirty = true; editState.dirty = true; drawCards(); };
   $('[data-import]', app).onclick = () =>
     modal('<h2>Импорт карточек</h2><div data-panel></div>', (root, close) => {
       importPanel($('[data-panel]', root), (res) => {
@@ -504,6 +528,7 @@ export async function renderEditor(app, route, id) {
     try {
       const r = await api(id ? `/api/sets/${id}` : '/api/sets', { method: id ? 'PUT' : 'POST', body });
       dirty = false;
+      editState.dirty = false;
       toast(id ? 'Сохранено' : 'Набор создан');
       go(`#/sets/${r.id}`);
     } catch (e) { toast(e.message, 'err'); }
@@ -511,7 +536,7 @@ export async function renderEditor(app, route, id) {
 
   const beforeUnload = (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
   window.addEventListener('beforeunload', beforeUnload);
-  return () => window.removeEventListener('beforeunload', beforeUnload);
+  return () => { window.removeEventListener('beforeunload', beforeUnload); editState.dirty = false; };
 }
 
 function autosize(ta) {
@@ -541,16 +566,19 @@ function imageDialog(onUrl) {
 /**
  * Панель импорта (используется на странице импорта и в редакторе).
  * onResult({title, description, cards, sourceUrl, termLang, defLang})
+ * initialUrl — ссылка, подставляемая в поле «По ссылке» (например, от букмарклета Knowt).
  */
-export function importPanel(root, onResult, actionLabel = 'Создать набор') {
+export function importPanel(root, onResult, actionLabel = 'Создать набор', initialUrl = '') {
   const bookmarklet = buildBookmarklet();
+  const knowtBookmarklet = buildKnowtBookmarklet();
   root.innerHTML = `<nav class="tabs small">
       <a href="#" data-tab="link" class="active">🔗 По ссылке</a><a href="#" data-tab="text">📋 Вставить текст</a>
       <a href="#" data-tab="bm">🔖 Букмарклет</a><a href="#" data-tab="html">📄 HTML-файл</a></nav>
     <section data-pane="link">
-      <p class="muted">Вставьте ссылку на набор Quizlet, например <code>https://quizlet.com/ru/123456789/nazvanie-flash-cards/</code>.
+      <p class="muted">Вставьте ссылку на набор Quizlet (<code>https://quizlet.com/ru/123456789/…</code>)
+      или Knowt (<code>https://knowt.com/flashcards/…</code>).
       Набор не сохраняется сразу — сначала вы увидите карточки и сможете их отредактировать.</p>
-      <div class="row"><input class="grow" data-url placeholder="https://quizlet.com/…"><button class="btn primary" data-fetch>Загрузить</button></div>
+      <div class="row"><input class="grow" data-url placeholder="https://quizlet.com/… или https://knowt.com/flashcards/…"><button class="btn primary" data-fetch>Загрузить</button></div>
       <p class="error" data-err hidden></p>
     </section>
     <section data-pane="text" hidden>
@@ -567,18 +595,25 @@ export function importPanel(root, onResult, actionLabel = 'Создать наб
       </div>
     </section>
     <section data-pane="bm" hidden>
-      <p>Самый надёжный способ: закладка выполняется в вашем браузере на странице Quizlet, поэтому защита Quizlet от ботов ей не мешает.</p>
-      <ol><li>Перетащите кнопку на панель закладок: <a class="btn bm" href="${esc(bookmarklet)}" onclick="event.preventDefault();alert('Перетащите эту кнопку на панель закладок браузера')">⤓ В Flashy</a></li>
+      <p>Самый надёжный способ: закладка выполняется в вашем браузере, поэтому защита сервисов от ботов ей не мешает.</p>
+      <h3>Quizlet — карточки собираются прямо в браузере</h3>
+      <ol><li>Перетащите кнопку на панель закладок: <a class="btn bm" href="${esc(bookmarklet)}" onclick="event.preventDefault();alert('Перетащите эту кнопку на панель закладок браузера')">⤓ В Flashy (Quizlet)</a></li>
         <li>Откройте нужный набор на quizlet.com.</li>
         <li>Нажмите закладку — откроется новая вкладка с готовыми карточками.</li></ol>
       <details><summary>Не получается перетащить (например, на телефоне)?</summary>
         <p class="muted">Создайте любую закладку и замените её адрес этим кодом:</p>
         <textarea readonly rows="4" data-bmcode>${esc(bookmarklet)}</textarea>
         <button class="btn small" data-bmcopy>Копировать код</button></details>
+      <h3>Knowt — закладка передаёт ссылку набора</h3>
+      <ol><li>Перетащите кнопку на панель закладок: <a class="btn bm" href="${esc(knowtBookmarklet)}" onclick="event.preventDefault();alert('Перетащите эту кнопку на панель закладок браузера')">⤓ В Flashy (Knowt)</a></li>
+        <li>Откройте набор на knowt.com и нажмите закладку.</li></ol>
+      <details><summary>Код закладки Knowt</summary>
+        <textarea readonly rows="3" data-kbmcode>${esc(knowtBookmarklet)}</textarea>
+        <button class="btn small" data-kbmcopy>Копировать код</button></details>
     </section>
     <section data-pane="html" hidden>
-      <p class="muted">Если сервер не может загрузить страницу: откройте набор Quizlet в браузере, нажмите <b>Ctrl+S</b>
-        («Сохранить страницу как…») и загрузите полученный .html-файл.</p>
+      <p class="muted">Если сервис не отдаёт страницу серверу: откройте набор в браузере, нажмите <b>Ctrl+S</b>
+        («Сохранить страницу как…») и загрузите полученный .html-файл. Подходит сохранённая страница Quizlet или Knowt.</p>
       <input type="file" accept=".html,.htm,text/html" data-htmlfile>
       <p class="error" data-err2 hidden></p>
     </section>
@@ -605,7 +640,7 @@ export function importPanel(root, onResult, actionLabel = 'Создать наб
     $('[data-use]', pv).onclick = () => onResult(result);
   }
 
-  // --- по ссылке
+  // --- по ссылке (Quizlet и Knowt — сервис определяется по домену)
   const fetchBtn = $('[data-fetch]', root);
   const urlInput = $('[data-url]', root);
   const doFetch = async () => {
@@ -614,12 +649,13 @@ export function importPanel(root, onResult, actionLabel = 'Создать наб
     fetchBtn.disabled = true;
     fetchBtn.textContent = 'Загрузка…';
     try {
-      const r = await api('/api/import/quizlet', { method: 'POST', body: { url: urlInput.value } });
+      const endpoint = /knowt\.com/i.test(urlInput.value) ? '/api/import/knowt' : '/api/import/quizlet';
+      const r = await api(endpoint, { method: 'POST', body: { url: urlInput.value } });
       showPreview(r);
     } catch (e) {
       showPreview(null);
       err.innerHTML = esc(e.message) + (e.code === 'BLOCKED' || e.code === 'NETWORK' || e.code === 'NOT_FOUND'
-        ? '<br>Попробуйте <a href="#" data-goto="bm">букмарклет</a>, <a href="#" data-goto="text">вставку текста из «Экспорта»</a> или <a href="#" data-goto="html">HTML-файл</a>.' : '');
+        ? '<br>Попробуйте <a href="#" data-goto="bm">букмарклет</a>, <a href="#" data-goto="text">вставку текста</a> или <a href="#" data-goto="html">HTML-файл</a>.' : '');
       err.hidden = false;
       $$('[data-goto]', err).forEach((a) => (a.onclick = (ev) => { ev.preventDefault(); tabs.find((t) => t.dataset.tab === a.dataset.goto).click(); }));
     } finally {
@@ -629,6 +665,10 @@ export function importPanel(root, onResult, actionLabel = 'Создать наб
   };
   fetchBtn.onclick = doFetch;
   urlInput.onkeydown = (e) => e.key === 'Enter' && doFetch();
+  if (initialUrl) {
+    urlInput.value = initialUrl;
+    doFetch();
+  }
 
   // --- текст
   const ts = $('[data-ts]', root), rs = $('[data-rs]', root), tsc = $('[data-tsc]', root), rsc = $('[data-rsc]', root);
@@ -641,9 +681,10 @@ export function importPanel(root, onResult, actionLabel = 'Создать наб
   [$('[data-text]', root), ts, rs, tsc, rsc].forEach((el) => (el.oninput = () => showPreview(textResult())));
 
   // --- букмарклет
-  $('[data-bmcopy]', root).onclick = () => navigator.clipboard.writeText(bookmarklet).then(() => toast('Код скопирован'));
+  $('[data-bmcopy]', root).onclick = () => copyText(bookmarklet).then(() => toast('Код скопирован'));
+  $('[data-kbmcopy]', root).onclick = () => copyText(knowtBookmarklet).then(() => toast('Код скопирован'));
 
-  // --- HTML
+  // --- HTML (Quizlet и Knowt — определяется по содержимому файла)
   $('[data-htmlfile]', root).onchange = async (e) => {
     const f = e.target.files[0];
     const err = $('[data-err2]', root);
@@ -651,12 +692,20 @@ export function importPanel(root, onResult, actionLabel = 'Создать наб
     if (!f) return;
     try {
       const html = await f.text();
-      showPreview(await api('/api/import/quizlet-html', { method: 'POST', body: { html } }));
+      const isKnowt = /knowt\.com|serverFlashcardSet/i.test(html);
+      showPreview(await api(isKnowt ? '/api/import/knowt-html' : '/api/import/quizlet-html', { method: 'POST', body: { html } }));
     } catch (ex) {
       err.textContent = ex.message;
       err.hidden = false;
     }
   };
+}
+
+/** Закладка для Knowt: передаёт адрес набора — дальше сервер загружает карточки сам. */
+export function buildKnowtBookmarklet() {
+  const origin = location.origin;
+  const code = `(async()=>{\nvar u=location.href;\nif(!/knowt\\.com$/.test(location.hostname)||!/flashcards\\//.test(u)){alert('Откройте страницу набора на knowt.com');return;}\nwindow.open(${JSON.stringify(origin)}+'/#/import?url='+encodeURIComponent(u),'_blank');\n})();`;
+  return 'javascript:' + encodeURIComponent(code);
 }
 
 /** Код закладки: собирает карточки на странице Quizlet и открывает их в нашем приложении. */
@@ -707,14 +756,14 @@ export function renderImport(app, route) {
     }
   }
   if (!state.user) return needLogin(app);
-  app.innerHTML = `<div class="page-head"><h1>Импорт из Quizlet</h1></div><div class="import-box"></div>`;
+  app.innerHTML = `<div class="page-head"><h1>Импорт из Quizlet и Knowt</h1></div><div class="import-box"></div>`;
   importPanel($('.import-box', app), (res) => {
     sessionStorage.setItem('flashy:draft', JSON.stringify({
       title: res.title || '', description: res.description || '', sourceUrl: res.sourceUrl || '',
       termLang: (res.termLang || '').slice(0, 2), defLang: (res.defLang || '').slice(0, 2), cards: res.cards,
     }));
     go('#/create?draft=1');
-  }, 'Открыть в редакторе →');
+  }, 'Открыть в редакторе →', route.query.get('url') || '');
 }
 
 /* ================================================================ папки */
@@ -788,7 +837,7 @@ export async function renderClass(app, route, id) {
 
   const reload = () => renderClass(app, route, id);
   const cp = $('[data-copy]', app);
-  if (cp) cp.onclick = () => navigator.clipboard.writeText(`${location.origin}/#/join/${c.join_code}`).then(() => toast('Ссылка скопирована'));
+  if (cp) cp.onclick = () => copyText(`${location.origin}/#/join/${c.join_code}`).then((ok) => toast(ok ? 'Ссылка скопирована' : 'Не удалось скопировать', ok ? '' : 'err'));
   $$('[data-rm]', app).forEach((b) => (b.onclick = async (e) => {
     e.preventDefault();
     await api(`/api/classes/${c.id}/sets`, { method: 'POST', body: { setId: Number(b.dataset.rm), remove: true } });

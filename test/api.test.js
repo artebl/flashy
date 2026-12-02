@@ -91,6 +91,19 @@ test('полный сценарий', async () => {
   assert.ok(found.some((x) => x.id === pub.id));
   assert.ok(!found.some((x) => x.id === priv.id));
 
+  // быстрая смена доступа (общий / по ссылке / приватный)
+  assert.equal((await a('PUT', `/api/sets/${pub.id}/visibility`, { visibility: 'private' })).data.visibility, 'private');
+  assert.equal((await b('GET', `/api/sets/${pub.id}`)).status, 403);
+  assert.equal((await a('PUT', `/api/sets/${pub.id}/visibility`, { visibility: 'unlisted' })).data.visibility, 'unlisted');
+  assert.equal((await b('GET', `/api/sets/${pub.id}`)).status, 200);
+  assert.equal((await a('PUT', `/api/sets/${pub.id}/visibility`, { visibility: 'public' })).data.visibility, 'public');
+  assert.equal((await b('PUT', `/api/sets/${pub.id}/visibility`, { visibility: 'public' })).status, 403); // не автор
+  assert.equal((await a('PUT', `/api/sets/${pub.id}/visibility`, { visibility: 'wrong' })).status, 400);
+
+  // очистка источника при редактировании (раньше поле нельзя было сбросить)
+  await a('PUT', `/api/sets/${pub.id}`, { title: 'Животные 3', cards, sourceUrl: '' });
+  assert.equal((await a('GET', `/api/sets/${pub.id}`)).data.sourceUrl, '');
+
   // импорт HTML
   const html = '<title>Тест | Quizlet</title><span class="TermText">a</span><span class="TermText">б</span>';
   const imp = (await a('POST', '/api/import/quizlet-html', { html })).data;

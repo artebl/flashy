@@ -303,7 +303,6 @@ export async function learn(app, route, id) {
       const prevLvl = lvl[c.id];
       if (ok) {
         lvl[c.id] = Math.min(2, prevLvl + 1);
-        if (!opt.mc || !opt.written) lvl[c.id] = Math.min(2, prevLvl + 1);
       } else {
         lvl[c.id] = Math.min(prevLvl, 1);
       }
