@@ -45,6 +45,9 @@ export async function renderHome(app) {
       <a class="streak ${sk.activeToday ? 'on' : ''}" href="#/stats" title="${sk.activeToday ? 'Сегодня вы уже занимались' : 'Позанимайтесь сегодня, чтобы продлить серию'}">🔥 ${plural(sk.streak, 'день', 'дня', 'дней')}</a></h1>
       <div class="row"><a class="btn primary" href="#/create">+ Создать набор</a><a class="btn" href="#/import">Импорт из Quizlet / Knowt</a></div></div>
     ${reviewBox(d.review)}
+    ${d.assignments && d.assignments.length ? `<h2>Задания</h2><div class="assign-list">${d.assignments.map((a) => `<a class="assign compact" href="#/sets/${a.setId}/learn">
+      <div><b>${esc(a.setTitle)}</b><div class="muted small-text">🎓 ${esc(a.className)} · ${dueLabel(a.dueAt)}</div></div>
+      <span class="muted small-text">${a.mastered} / ${a.termCount}</span></a>`).join('')}</div>` : ''}
     <h2>Недавние</h2>${setGrid(d.recent, 'Вы ещё ничего не открывали. Создайте или импортируйте первый набор.')}
     <h2>Популярное</h2>${setGrid(d.popular, 'Пока нет публичных наборов.')}`;
 }
@@ -848,6 +851,82 @@ export async function renderFolder(app, route, id) {
 
 /* ================================================================ классы */
 
+/* ------------------------------------------------------------ задания */
+
+const DAY_MS = 86400000;
+function dueLabel(dueAt, done = false) {
+  if (!dueAt) return '<span class="muted">без срока</span>';
+  const d = new Date(dueAt);
+  const text = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  if (done) return `<span class="muted">срок: ${text}</span>`;
+  const left = dueAt - Date.now();
+  if (left < 0) return `<span class="due over">просрочено · ${text}</span>`;
+  if (left < 2 * DAY_MS) return `<span class="due soon">срок: ${text}</span>`;
+  return `<span class="muted">срок: ${text}</span>`;
+}
+
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const miniBar = (mastered, studied, total) => `<div class="progress-bar mini">
+  <span class="pb-m" style="flex:${mastered}"></span><span class="pb-l" style="flex:${Math.max(0, studied - mastered)}"></span><span class="pb-n" style="flex:${Math.max(0, total - studied)}"></span></div>`;
+
+function assignmentsHtml(c) {
+  if (!c.assignments.length && !c.canManage) return '';
+  const items = c.assignments.map((a) => {
+    const students = a.students || [];
+    const doneCount = students.filter((s) => s.done).length;
+    return `<div class="assign ${!c.canManage && a.my.done ? 'done' : ''}">
+      <div class="assign-head">
+        <div><a class="assign-title" href="#/sets/${a.setId}">${esc(a.setTitle)}</a>
+          <div class="muted small-text">${termsWord(a.termCount)} · ${dueLabel(a.dueAt, !c.canManage && a.my.done)}</div></div>
+        <div class="row">${c.canManage
+          ? `<span class="pill">${doneCount} / ${students.length} выполнили</span><button class="icon" data-del-assign="${a.id}" title="Удалить задание">×</button>`
+          : a.my.done ? '<span class="pill">✓ выполнено</span>' : `<a class="btn small primary" href="#/sets/${a.setId}/learn">Учить</a>`}</div>
+      </div>
+      ${a.note ? `<p class="assign-note">${rich(a.note)}</p>` : ''}
+      ${c.canManage
+        ? (students.length
+          ? `<details><summary>Прогресс учеников</summary><table class="assign-table"><tbody>${students
+            .sort((x, y) => y.mastered - x.mastered)
+            .map((s) => `<tr><td>${esc(s.username)}</td><td class="bar-cell">${miniBar(s.mastered, s.studied, a.termCount)}</td>
+              <td class="num">${s.done ? '✓' : pct(s.mastered, a.termCount) + '%'}</td>
+              <td class="muted small-text">${s.lastSeen ? fmtDate(s.lastSeen) : 'не начинал(а)'}</td></tr>`).join('')}</tbody></table></details>`
+          : '<p class="muted small-text">В классе пока нет учеников.</p>')
+        : `<div class="row">${miniBar(a.my.mastered, a.my.studied, a.termCount)}<span class="muted small-text">выучено ${a.my.mastered} из ${a.termCount}</span></div>`}
+    </div>`;
+  }).join('');
+  return `<div class="row"><h2 class="grow">Задания</h2>${c.canManage ? '<button class="btn small primary" data-new-assign>+ Задание</button>' : ''}</div>
+    ${items || '<p class="empty">Заданий пока нет. Задание — это набор, который ученики должны выучить к сроку.</p>'}`;
+}
+
+async function assignmentDialog(c, done) {
+  const lib = await api('/api/library');
+  const seen = new Set();
+  const options = [...c.sets, ...lib.sets, ...lib.studied].filter((s) => !seen.has(s.id) && seen.add(s.id));
+  if (!options.length) return toast('Сначала создайте или откройте набор', 'err');
+  const tomorrow = new Date(Date.now() + 7 * DAY_MS);
+  const def = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+  modal(`<h2>Новое задание</h2><form>
+    <label class="field"><span>Набор</span><select name="setId">${options.map((s) => `<option value="${s.id}">${esc(s.title)}</option>`).join('')}</select></label>
+    <label class="field"><span>Срок</span><input type="date" name="due" value="${def}"></label>
+    <label class="toggle"><input type="checkbox" name="nodue"> Без срока</label>
+    <label class="field"><span>Комментарий (необязательно)</span><textarea name="note" rows="2" placeholder="Например: выучить к контрольной"></textarea></label>
+    <p class="muted small-text">Задание выполнено, когда ученик выучит все термины набора (в «Заучивании», «Повторении» или других режимах).</p>
+    <div class="row end"><button class="btn primary">Создать</button></div></form>`, (root, close) => {
+    $('form', root).onsubmit = async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      // Срок — конец выбранного дня по местному времени.
+      const dueAt = f.get('nodue') || !f.get('due') ? null : new Date(f.get('due') + 'T23:59:59').getTime();
+      try {
+        await api(`/api/classes/${c.id}/assignments`, { method: 'POST', body: { setId: Number(f.get('setId')), dueAt, note: f.get('note') } });
+        close();
+        toast('Задание создано');
+        done();
+      } catch (err) { toast(err.message, 'err'); }
+    };
+  });
+}
+
 export async function renderClass(app, route, id) {
   if (!state.user) return needLogin(app);
   const c = await api(`/api/classes/${id}`);
@@ -858,13 +937,20 @@ export async function renderClass(app, route, id) {
     ${c.canManage ? `<div class="invite">Код приглашения: <b class="code">${esc(c.join_code)}</b>
       <button class="btn small" data-copy>Копировать ссылку-приглашение</button></div>` : ''}
     <div class="two-col">
-      <div><h2>Наборы</h2><div class="grid">${c.sets.map((s) => setTile(s, c.canManage ? `<button class="icon rm" data-rm="${s.id}" title="Убрать из класса">×</button>` : '')).join('') || '<p class="empty">Наборов пока нет.</p>'}</div></div>
+      <div>${assignmentsHtml(c)}<h2>Наборы</h2><div class="grid">${c.sets.map((s) => setTile(s, c.canManage ? `<button class="icon rm" data-rm="${s.id}" title="Убрать из класса">×</button>` : '')).join('') || '<p class="empty">Наборов пока нет.</p>'}</div></div>
       <aside><h2>Участники (${c.members.length})</h2><ul class="members">${c.members.map((m) => `<li><span>${esc(m.username)}</span><span class="muted">${roleName[m.role]}</span>
         ${c.role === 'owner' && m.role !== 'owner' ? `<select data-role="${m.id}"><option value="member" ${m.role === 'member' ? 'selected' : ''}>ученик</option><option value="teacher" ${m.role === 'teacher' ? 'selected' : ''}>преподаватель</option></select>
         <button class="icon" data-kick="${m.id}" title="Исключить">×</button>` : ''}</li>`).join('')}</ul></aside>
     </div>`;
 
   const reload = () => renderClass(app, route, id);
+  const na = $('[data-new-assign]', app);
+  if (na) na.onclick = () => assignmentDialog(c, reload);
+  $$('[data-del-assign]', app).forEach((b) => (b.onclick = async () => {
+    if (!(await confirmDialog('Удалить задание? Набор останется в классе.', 'Удалить'))) return;
+    await api(`/api/classes/${c.id}/assignments/${b.dataset.delAssign}`, { method: 'DELETE' });
+    reload();
+  }));
   const cp = $('[data-copy]', app);
   if (cp) cp.onclick = () => copyText(`${location.origin}/#/join/${c.join_code}`).then((ok) => toast(ok ? 'Ссылка скопирована' : 'Не удалось скопировать', ok ? '' : 'err'));
   $$('[data-rm]', app).forEach((b) => (b.onclick = async (e) => {

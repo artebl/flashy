@@ -148,6 +148,18 @@ CREATE TABLE IF NOT EXISTS activity (
   PRIMARY KEY (user_id, day)
 );
 
+-- Задания класса: набор, который нужно выучить к сроку.
+CREATE TABLE IF NOT EXISTS assignments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  set_id INTEGER NOT NULL REFERENCES sets(id) ON DELETE CASCADE,
+  note TEXT NOT NULL DEFAULT '',
+  due_at INTEGER NOT NULL DEFAULT 0,
+  created_by INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_assignments_class ON assignments(class_id);
+
 -- Каскадное удаление через триггеры: в облачной базе PRAGMA foreign_keys
 -- действует только в пределах одного соединения, поэтому не полагаемся на неё.
 CREATE TRIGGER IF NOT EXISTS trg_sets_delete AFTER DELETE ON sets BEGIN
@@ -163,6 +175,12 @@ CREATE TRIGGER IF NOT EXISTS trg_cards_delete AFTER DELETE ON cards BEGIN
 END;
 CREATE TRIGGER IF NOT EXISTS trg_cards_delete_srs AFTER DELETE ON cards BEGIN
   DELETE FROM srs WHERE card_id = OLD.id;
+END;
+CREATE TRIGGER IF NOT EXISTS trg_sets_delete_assignments AFTER DELETE ON sets BEGIN
+  DELETE FROM assignments WHERE set_id = OLD.id;
+END;
+CREATE TRIGGER IF NOT EXISTS trg_classes_delete_assignments AFTER DELETE ON classes BEGIN
+  DELETE FROM assignments WHERE class_id = OLD.id;
 END;
 CREATE TRIGGER IF NOT EXISTS trg_folders_delete AFTER DELETE ON folders BEGIN
   DELETE FROM folder_sets WHERE folder_id = OLD.id;
