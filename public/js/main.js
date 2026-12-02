@@ -1,4 +1,4 @@
-import { api, state, esc, $, currentRoute, go, toast, editState } from './core.js';
+import { api, state, esc, $, currentRoute, go, toast, editState, setOffline, flushOutbox } from './core.js';
 import * as P from './pages.js';
 import * as S from './study.js';
 
@@ -117,8 +117,23 @@ window.addEventListener('unhandledrejection', (e) => {
   if (e.reason && e.reason.message && e.reason.message !== 'stale-render') toast(e.reason.message, 'err');
 });
 
+window.addEventListener('online', () => { setOffline(false); flushOutbox(); });
+window.addEventListener('offline', () => setOffline(true));
+
+// Офлайн-режим и установка как приложения.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  // При первой установке воркера сохраняем вход и текущую страницу, чтобы они открывались без сети.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    fetch('/api/auth/me', { credentials: 'same-origin' }).catch(() => {});
+    const m = location.hash.match(/^#\/sets\/(\d+)/);
+    if (m) fetch(`/api/sets/${m[1]}`, { credentials: 'same-origin' }).catch(() => {});
+  });
+}
+
 (async () => {
   try { state.user = (await api('/api/auth/me')).user; } catch { state.user = null; }
   drawNav();
   router();
+  flushOutbox();
 })();

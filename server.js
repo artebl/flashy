@@ -1139,6 +1139,7 @@ const MIME = {
   '.m4a': 'audio/mp4',
   '.wav': 'audio/wav',
   '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json',
 };
 
 // index.html читаем заранее: на Vercel переходы по адресам вроде /set/5 обслуживает функция.
@@ -1166,7 +1167,7 @@ function serveStatic(req, res, pathname) {
     const ext = path.extname(file).toLowerCase();
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=300',
+      'Cache-Control': ext === '.html' || pathname === '/sw.js' ? 'no-cache' : 'public, max-age=300',
       'X-Content-Type-Options': 'nosniff',
     });
     fs.createReadStream(file).pipe(res);

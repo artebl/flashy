@@ -1181,6 +1181,10 @@ export async function renderJoin(app, route, code) {
 
 /* ============================================================ настройки */
 
+/* Событие установки приложения (Chrome, Edge, Android) приходит один раз — запоминаем его. */
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
+
 export function renderSettings(app) {
   if (!state.user) return needLogin(app);
   app.innerHTML = `<div class="auth-box"><h1>Настройки</h1><p>Вы вошли как <b>${esc(state.user.username)}</b></p>
@@ -1188,7 +1192,19 @@ export function renderSettings(app) {
       <label class="field"><span>Текущий пароль</span><input type="password" name="oldPassword" required></label>
       <label class="field"><span>Новый пароль</span><input type="password" name="newPassword" required minlength="6"></label>
       <button class="btn primary">Сменить пароль</button></form>
+    <h3>Приложение</h3>
+    <p class="muted small-text">Flashy можно установить на телефон или компьютер как приложение. Открытые наборы доступны и без интернета.</p>
+    <button class="btn" data-install ${installPrompt ? '' : 'hidden'}>📲 Установить приложение</button>
+    <p class="muted small-text" data-install-hint ${installPrompt ? 'hidden' : ''}>На iPhone: «Поделиться» → «На экран „Домой“». В Chrome и Edge: значок установки в адресной строке.</p>
     <hr><button class="btn danger-ghost" data-logout>Выйти из аккаунта</button></div>`;
+  const inst = $('[data-install]', app);
+  if (inst) inst.onclick = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice.catch(() => null);
+    installPrompt = null;
+    inst.hidden = true;
+  };
   $('form', app).onsubmit = async (e) => {
     e.preventDefault();
     try { await api('/api/auth/password', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) }); toast('Пароль изменён'); e.target.reset(); }
@@ -1196,6 +1212,9 @@ export function renderSettings(app) {
   };
   $('[data-logout]', app).onclick = async () => {
     await api('/api/auth/logout', { method: 'POST' });
+    // Сохранённые для офлайна данные принадлежат этому аккаунту.
+    if (window.caches) await caches.delete('flashy-api').catch(() => {});
+    try { localStorage.removeItem('flashy:outbox'); } catch { /* ignore */ }
     state.user = null;
     document.dispatchEvent(new Event('auth-changed'));
     go('#/');
