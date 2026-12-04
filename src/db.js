@@ -168,6 +168,14 @@ CREATE TABLE IF NOT EXISTS ai_usage (
   PRIMARY KEY (user_id, day)
 );
 
+-- Готовые наборы из каталога (public/library): какой набор в базе соответствует набору каталога.
+CREATE TABLE IF NOT EXISTS library_sets (
+  slug TEXT PRIMARY KEY,
+  set_id INTEGER NOT NULL REFERENCES sets(id) ON DELETE CASCADE,
+  version TEXT NOT NULL DEFAULT '',
+  updated_at INTEGER NOT NULL
+);
+
 -- Каскадное удаление через триггеры: в облачной базе PRAGMA foreign_keys
 -- действует только в пределах одного соединения, поэтому не полагаемся на неё.
 CREATE TRIGGER IF NOT EXISTS trg_sets_delete AFTER DELETE ON sets BEGIN
@@ -183,6 +191,9 @@ CREATE TRIGGER IF NOT EXISTS trg_cards_delete AFTER DELETE ON cards BEGIN
 END;
 CREATE TRIGGER IF NOT EXISTS trg_cards_delete_srs AFTER DELETE ON cards BEGIN
   DELETE FROM srs WHERE card_id = OLD.id;
+END;
+CREATE TRIGGER IF NOT EXISTS trg_sets_delete_library AFTER DELETE ON sets BEGIN
+  DELETE FROM library_sets WHERE set_id = OLD.id;
 END;
 CREATE TRIGGER IF NOT EXISTS trg_sets_delete_assignments AFTER DELETE ON sets BEGIN
   DELETE FROM assignments WHERE set_id = OLD.id;
@@ -239,6 +250,8 @@ const ready = (async () => {
   // Точка карточки на диаграмме набора: доли ширины и высоты картинки (0…1).
   if (!cols.includes('dx')) await client.execute('ALTER TABLE cards ADD COLUMN dx REAL');
   if (!cols.includes('dy')) await client.execute('ALTER TABLE cards ADD COLUMN dy REAL');
+  // Пример употребления: показывается на обороте карточки, в проверке ответов не участвует.
+  if (!cols.includes('example')) await client.execute("ALTER TABLE cards ADD COLUMN example TEXT NOT NULL DEFAULT ''");
   const setCols = (await client.execute('PRAGMA table_info(sets)')).rows.map((r) => r[1]);
   if (!setCols.includes('diagram')) await client.execute("ALTER TABLE sets ADD COLUMN diagram TEXT NOT NULL DEFAULT ''");
 })();

@@ -3,6 +3,9 @@ import {
   checkAnswer, diffHtml, speak, sayTerm, plain, diagramHtml, pinned, ttsSupported, loadStudySet, sides, saveProgress, prefs, setPrefs, plural,
 } from './core.js';
 
+/** Пример употребления на обороте карточки (в проверке ответов не участвует). */
+const exampleHtml = (c) => (c.example ? `<div class="fc-example">${rich(c.example)}</div>` : '');
+
 /* ============================================================== общее */
 
 function header(set, title, { starredOnly, right = '' } = {}) {
@@ -81,7 +84,7 @@ export async function flashcards(app, route, id) {
   function face(card, side) {
     const text = side === 'term' ? card.term : card.definition;
     const im = side === 'definition' ? img(card.image, 'fc-img') : '';
-    return `${im}<div class="fc-text ${String(text).length > 120 ? 'long' : ''}">${rich(text)}</div>`;
+    return `${im}<div class="fc-text ${String(text).length > 120 ? 'long' : ''}">${rich(text)}</div>${side === 'definition' ? exampleHtml(card) : ''}`;
   }
 
   function draw() {
@@ -964,7 +967,7 @@ export async function review(app, route, id) {
   function face(c, side) {
     const text = side === 'term' ? c.term : c.definition;
     const im = side === 'definition' ? img(c.image, 'fc-img') : '';
-    return `${im}<div class="fc-text ${String(text).length > 120 ? 'long' : ''}">${rich(text)}</div>`;
+    return `${im}<div class="fc-text ${String(text).length > 120 ? 'long' : ''}">${rich(text)}</div>${side === 'definition' ? exampleHtml(c) : ''}`;
   }
 
   function bindOpt() {

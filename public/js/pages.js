@@ -31,7 +31,9 @@ export async function renderHome(app) {
       <p>Создавайте наборы, импортируйте их из Quizlet и Knowt одной ссылкой и занимайтесь в семи режимах:
       карточки, заучивание, письмо, диктант, тест, подбор и гравитация.</p>
       <div class="row center"><a class="btn primary big" href="#/register">Начать бесплатно</a>
+      <a class="btn big" href="#/catalog">Готовые наборы</a>
       <a class="btn ghost big" href="#/login">У меня есть аккаунт</a></div></section>
+      ${catalogBanner()}
       <section class="features">
         <div><b>Импорт из Quizlet и Knowt</b><p>Вставьте ссылку на набор, текст экспорта или используйте закладку-букмарклет.</p></div>
         <div><b>Общий и приватный доступ</b><p>Публикуйте наборы всем, делитесь по ссылке или держите приватно — переключается одним кликом.</p></div>
@@ -45,11 +47,19 @@ export async function renderHome(app) {
       <a class="streak ${sk.activeToday ? 'on' : ''}" href="#/stats" title="${sk.activeToday ? 'Сегодня вы уже занимались' : 'Позанимайтесь сегодня, чтобы продлить серию'}">🔥 ${plural(sk.streak, 'день', 'дня', 'дней')}</a></h1>
       <div class="row"><a class="btn primary" href="#/create">+ Создать набор</a><a class="btn" href="#/import">Импорт из Quizlet / Knowt</a></div></div>
     ${reviewBox(d.review)}
+    ${catalogBanner()}
     ${d.assignments && d.assignments.length ? `<h2>Задания</h2><div class="assign-list">${d.assignments.map((a) => `<a class="assign compact" href="#/sets/${a.setId}/learn">
       <div><b>${esc(a.setTitle)}</b><div class="muted small-text">🎓 ${esc(a.className)} · ${dueLabel(a.dueAt)}</div></div>
       <span class="muted small-text">${a.mastered} / ${a.termCount}</span></a>`).join('')}</div>` : ''}
     <h2>Недавние</h2>${setGrid(d.recent, 'Вы ещё ничего не открывали. Создайте или импортируйте первый набор.')}
     <h2>Популярное</h2>${setGrid(d.popular, 'Пока нет публичных наборов.')}`;
+}
+
+function catalogBanner() {
+  return `<a class="catalog-banner" href="#/catalog">
+    <span class="cb-icons">🇬🇧 🇨🇳 🏛️ ⚖️</span>
+    <span><b>Готовые наборы</b><br><span class="muted">Английский A1–C1, китайский HSK 1–6, ЕГЭ по истории и обществознанию — около 10 600 карточек с примерами и картинками</span></span>
+    <span class="btn primary">Открыть</span></a>`;
 }
 
 function reviewBox(r) {
@@ -278,7 +288,7 @@ export async function renderSet(app, route, id) {
         const lvl = !p ? '' : p.level >= 2 ? '<span class="lvl m" title="Выучено"></span>' : '<span class="lvl l" title="Ещё учу"></span>';
         return `<div class="term-row" data-id="${c.id}">
           <div class="t-term">${lvl}${set.diagram && c.dx != null ? `<span class="pin-num">${set.cards.indexOf(c) + 1}</span>` : ''}${rich(c.term)}</div>
-          <div class="t-def">${rich(c.definition)}${img(c.image, 'thumb')}</div>
+          <div class="t-def">${rich(c.definition)}${c.example ? `<div class="t-example">${rich(c.example)}</div>` : ''}${img(c.image, 'thumb')}</div>
           <div class="t-actions">
             <button class="icon" data-say="term" title="Озвучить термин">🔈</button>
             ${state.user ? `<button class="icon star ${starred.has(c.id) ? 'on' : ''}" data-star title="Избранное">${starred.has(c.id) ? '★' : '☆'}</button>` : ''}
@@ -505,6 +515,7 @@ export async function renderEditor(app, route, id) {
       <div class="edit-card-body">
         <label><textarea rows="1" data-f="term" placeholder="Термин">${esc(c.term)}</textarea><small>ТЕРМИН</small></label>
         <label><textarea rows="1" data-f="definition" placeholder="Определение">${esc(c.definition)}</textarea><small>ОПРЕДЕЛЕНИЕ</small></label>
+        <label class="ex-field"><textarea rows="1" data-f="example" placeholder="Пример употребления (необязательно)">${esc(c.example || '')}</textarea><small>ПРИМЕР</small></label>
         <div class="img-slot">${c.image ? `<img src="${esc(c.image)}" referrerpolicy="no-referrer" alt=""><button class="icon" data-rmimg title="Убрать картинку">×</button>`
           : '<button class="icon" data-img title="Добавить изображение">🖼</button>'}</div>
       </div></div>`).join('');
@@ -1325,4 +1336,85 @@ export async function renderStats(app) {
         <div class="t-def">${rich(c.definition)}<div class="muted small-text"><a href="#/sets/${c.setId}">${esc(c.setTitle)}</a> · ошибок: ${c.incorrect}, верно: ${c.correct}</div></div>
         <div></div></div>`).join('')}</div>`
       : '<p class="empty">Ошибок пока нет. Здесь появятся термины, на которых вы чаще ошибаетесь.</p>'}`;
+}
+
+/* ===================================================== готовые наборы */
+
+const catalogTitle = (course, s) => s.title.split(' · ').pop();
+
+/** Каталог готовых наборов: курсы → уровни/периоды → наборы. Набор создаётся в базе при первом открытии. */
+export async function renderCatalog(app, route) {
+  const d = await api('/api/catalog');
+  if (!d.courses.length) { app.innerHTML = '<p class="empty">Каталог пока пуст.</p>'; return; }
+  const courseId = route.query.get('course') || d.courses[0].id;
+  const course = d.courses.find((c) => c.id === courseId) || d.courses[0];
+  let q = '';
+
+  function tile(s) {
+    const id = d.opened[s.slug];
+    const m = id && d.mastered[id];
+    const pct = m ? Math.round((100 * m.mastered) / s.count) : 0;
+    return `<button class="tile cat-tile" data-slug="${esc(s.slug)}">
+      ${s.image ? `<img class="cat-img" src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+      <div class="tile-title">${esc(catalogTitle(course, s))}</div>
+      <div class="cat-sample muted">${esc(s.sample.map(plain).join(' · '))}</div>
+      <div class="tile-meta"><span class="pill">${termsWord(s.count)}</span>
+        ${m ? `<span class="pill ${pct >= 100 ? 'ok' : ''}">${pct >= 100 ? '✓ выучено' : `выучено ${pct}%`}</span>` : ''}</div>
+      ${m ? `<div class="cat-progress"><span style="width:${pct}%"></span></div>` : ''}</button>`;
+  }
+
+  function groupsHtml() {
+    const ql = q.toLowerCase();
+    const html = course.groups.map((g) => {
+      const sets = g.sets.filter((s) => !ql || s.title.toLowerCase().includes(ql) || s.sample.some((t) => t.toLowerCase().includes(ql)));
+      if (!sets.length) return '';
+      return `<section class="cat-group"><h2>${esc(g.title)}</h2>${g.description ? `<p class="muted">${esc(g.description)}</p>` : ''}
+        <div class="grid">${sets.map(tile).join('')}</div></section>`;
+    }).join('');
+    return html || '<p class="empty">Ничего не найдено.</p>';
+  }
+
+  app.innerHTML = `<div class="page-head"><h1>Готовые наборы</h1><a class="btn ghost" href="#/catalog/credits">Источники и лицензии</a></div>
+    <p class="muted">Наборы собраны из открытых источников и проверенных списков: учите, копируйте к себе и меняйте как угодно.</p>
+    <nav class="tabs">${d.courses.map((c) => `<a href="#/catalog?course=${c.id}" class="${c.id === course.id ? 'active' : ''}">${c.icon} ${esc(c.title)}</a>`).join('')}</nav>
+    <div class="cat-intro"><p>${esc(course.description)}</p>
+      <p class="muted small-text">${plural(course.setCount, 'набор', 'набора', 'наборов')} · ${termsWord(course.cardCount)}</p></div>
+    <input class="search-inline" placeholder="Найти набор или слово в этом курсе">
+    <div data-groups>${groupsHtml()}</div>
+    <details class="cat-sources"><summary>Откуда эти карточки</summary><ul>${course.sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></details>`;
+
+  $('.search-inline', app).oninput = (e) => { q = e.target.value.trim(); $('[data-groups]', app).innerHTML = groupsHtml(); };
+  $('[data-groups]', app).onclick = async (e) => {
+    const t = e.target.closest('[data-slug]');
+    if (!t || t.disabled) return;
+    t.disabled = true;
+    try {
+      const { id } = await api(`/api/catalog/${t.dataset.slug}/open`, { method: 'POST' });
+      go(`#/sets/${id}`);
+    } catch (err) {
+      toast(err.message, 'error');
+      t.disabled = false;
+    }
+  };
+}
+
+/** Авторы и лицензии картинок и текстов каталога. */
+export async function renderCatalogCredits(app) {
+  const [index, credits] = await Promise.all([
+    fetch('/library/index.json').then((r) => r.json()),
+    fetch('/library/credits.json').then((r) => r.json()),
+  ]);
+  const bySet = new Map();
+  for (const c of credits) {
+    if (!bySet.has(c.set)) bySet.set(c.set, []);
+    bySet.get(c.set).push(c);
+  }
+  app.innerHTML = `<div class="page-head"><h1>Источники и лицензии</h1><a class="btn ghost" href="#/catalog">← К наборам</a></div>
+    ${index.courses.map((c) => `<h2>${c.icon} ${esc(c.title)}</h2><ul>${c.sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`).join('')}
+    <p>${esc(index.openmoji)}.</p>
+    <h2>Изображения из Wikimedia Commons</h2>
+    <p class="muted">Портреты, картины и фотографии в наборах по истории. Нажмите на название файла, чтобы открыть его страницу с полным описанием.</p>
+    ${[...bySet].map(([set, list]) => `<details class="credits"><summary>${esc(set)} (${list.length})</summary><ul>
+      ${list.map((c) => `<li><a href="${esc(c.page)}" target="_blank" rel="noopener noreferrer">${esc(c.file.replace(/_/g, ' '))}</a>
+        — ${esc(c.author || 'автор не указан')}, ${esc(c.license)}</li>`).join('')}</ul></details>`).join('')}`;
 }
