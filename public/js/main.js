@@ -67,6 +67,7 @@ async function router() {
   document.querySelectorAll('.modal-backdrop').forEach((m) => m.remove());
   const r = currentRoute();
   const found = ROUTES.find(([re]) => re.test(r.path));
+  document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', r.path === a.dataset.nav || r.path.startsWith(a.dataset.nav + '/')));
   document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor)$/.test(r.path) || r.path === '/review');
   app.innerHTML = '<div class="loading">Загрузка…</div>';
   window.scrollTo(0, 0);
@@ -102,7 +103,7 @@ async function onHashChange() {
 function drawNav() {
   const u = state.user;
   $('#nav-right').innerHTML = u
-    ? `<a class="btn primary small" href="#/create">+ Создать</a><a class="btn small" href="#/import">Импорт</a>
+    ? `<a class="btn primary small" href="#/create" title="Создать набор">+<span class="hide-xs">&nbsp;Создать</span></a><a class="btn small" href="#/import">Импорт</a>
        <a class="nav-user" href="#/settings" title="Настройки">${esc(u.username)}</a>`
     : '<a class="btn small ghost" href="#/login">Войти</a><a class="btn small primary" href="#/register">Регистрация</a>';
   $('#nav-lib').hidden = !u;
@@ -115,6 +116,11 @@ $('#search-form').onsubmit = (e) => {
 };
 
 document.addEventListener('auth-changed', drawNav);
+// Высота шапки меняется на телефоне (две строки): липкие заголовки страниц встают сразу под ней.
+const navEl = $('.nav');
+const syncNavH = () => document.documentElement.style.setProperty('--nav-h', navEl.offsetHeight + 'px');
+if ('ResizeObserver' in window) new ResizeObserver(syncNavH).observe(navEl);
+syncNavH();
 window.addEventListener('hashchange', onHashChange);
 window.addEventListener('unhandledrejection', (e) => {
   if (e.reason && e.reason.message && e.reason.message !== 'stale-render') toast(e.reason.message, 'err');
