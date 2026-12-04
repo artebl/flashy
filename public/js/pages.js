@@ -1,6 +1,6 @@
 import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, promptDialog, go, termsWord, fmtDate, img,
-  LANGS, speak, parseImportText, plural, copyText, editState,
+  LANGS, speak, sayTerm, plain, parseImportText, plural, copyText, editState,
 } from './core.js';
 
 /* ================================================================ общие */
@@ -219,7 +219,7 @@ export async function renderSet(app, route, id) {
     const hard = state.user ? hardTerms() : [];
     const q = starredOnly && starred.size ? '?starred=1' : '';
     let cards = [...set.cards];
-    if (sort === 'alpha') cards.sort((a, b) => a.term.localeCompare(b.term, 'ru'));
+    if (sort === 'alpha') cards.sort((a, b) => plain(a.term).localeCompare(plain(b.term), 'ru'));
     if (sort === 'progress') cards.sort((a, b) => (set.progress[a.id]?.level ?? -1) - (set.progress[b.id]?.level ?? -1));
     if (starredOnly) cards = cards.filter((c) => starred.has(c.id));
     app.innerHTML = `
@@ -255,7 +255,7 @@ export async function renderSet(app, route, id) {
         </div>
         <div class="row wrap"><span class="dot m"></span>Выучено: ${st.mastered}<span class="dot l"></span>Ещё учу: ${st.learning}<span class="dot n"></span>Не изучено: ${st.notStudied}
           <button class="btn small ghost" data-act="reset">Сбросить прогресс</button></div>
-        ${hard.length ? `<div class="hard-terms"><b>Трудные термины:</b> ${hard.map((c) => `<span class="pill muted" title="ошибок: ${set.progress[c.id].incorrect}">${esc(c.term)}</span>`).join(' ')}
+        ${hard.length ? `<div class="hard-terms"><b>Трудные термины:</b> ${hard.map((c) => `<span class="pill muted" title="ошибок: ${set.progress[c.id].incorrect}">${esc(plain(c.term))}</span>`).join(' ')}
           <button class="btn small" data-act="star-hard">★ В избранное</button></div>` : ''}
       </div>` : ''}
       <div class="terms-head row">
@@ -298,7 +298,7 @@ export async function renderSet(app, route, id) {
     };
     $$('[data-say]', app).forEach((b) => (b.onclick = () => {
       const c = set.cards.find((x) => x.id === Number(b.closest('.term-row').dataset.id));
-      speak(c.term, set.termLang);
+      sayTerm(c, set.termLang);
     }));
     $$('[data-star]', app).forEach((b) => (b.onclick = async () => {
       const cid = Number(b.closest('.term-row').dataset.id);
@@ -470,6 +470,13 @@ export async function renderEditor(app, route, id) {
         <button class="btn ghost" data-clean>Удалить пустые</button>
       </div>
     </div>
+    <div class="fmt-bar" role="toolbar" aria-label="Оформление текста">
+      <button type="button" class="fmt" data-fmt="**" title="Жирный (Ctrl+B)"><b>Ж</b></button>
+      <button type="button" class="fmt" data-fmt="*" title="Курсив (Ctrl+I)"><i>К</i></button>
+      <button type="button" class="fmt" data-fmt="__" title="Подчёркнутый (Ctrl+U)"><u>П</u></button>
+      <button type="button" class="fmt" data-fmt="==" title="Выделение (Ctrl+Shift+H)"><mark>В</mark></button>
+      <span class="muted small-text">Выделите текст в карточке и нажмите кнопку</span>
+    </div>
     <div class="card-editor"></div>
     <button class="add-card" data-add>+ Добавить карточку</button>
     <div class="row end"><button class="btn primary big" data-save>${id ? 'Сохранить' : 'Создать'}</button></div>`;
@@ -478,7 +485,10 @@ export async function renderEditor(app, route, id) {
   const drawCards = () => {
     list.innerHTML = data.cards.map((c, i) => `<div class="edit-card" data-i="${i}">
       <div class="edit-card-head"><span class="num">${i + 1}</span>
-        <div class="row"><button class="icon" data-up title="Вверх">↑</button><button class="icon" data-down title="Вниз">↓</button>
+        <div class="row">${c.audio
+          ? '<button class="icon" data-play title="Прослушать запись">▶️</button><button class="icon" data-rmaudio title="Удалить запись">🔇</button>'
+          : '<button class="icon" data-audio title="Записать произношение термина">🎤</button>'}
+        <button class="icon" data-up title="Вверх">↑</button><button class="icon" data-down title="Вниз">↓</button>
         <button class="icon" data-del title="Удалить">🗑</button></div></div>
       <div class="edit-card-body">
         <label><textarea rows="1" data-f="term" placeholder="Термин">${esc(c.term)}</textarea><small>ТЕРМИН</small></label>
@@ -518,10 +528,35 @@ export async function renderEditor(app, route, id) {
     else if (e.target.closest('[data-down]') && i < data.cards.length - 1) { [data.cards[i + 1], data.cards[i]] = [data.cards[i], data.cards[i + 1]]; dirty = true; editState.dirty = true; drawCards(); }
     else if (e.target.closest('[data-rmimg]')) { data.cards[i].image = ''; dirty = true; editState.dirty = true; drawCards(); }
     else if (e.target.closest('[data-img]')) imageDialog((url) => { data.cards[i].image = url; dirty = true; editState.dirty = true; drawCards(); });
+    else if (e.target.closest('[data-audio]')) audioDialog((url) => { data.cards[i].audio = url; dirty = true; editState.dirty = true; drawCards(); });
+    else if (e.target.closest('[data-play]')) new Audio(data.cards[i].audio).play().catch((err) => toast(err.message, 'err'));
+    else if (e.target.closest('[data-rmaudio]')) { data.cards[i].audio = ''; dirty = true; editState.dirty = true; drawCards(); }
+  });
+
+  // Оформление: последнее поле карточки, где стоял курсор.
+  let lastField = null;
+  list.addEventListener('focusin', (e) => { if (e.target.matches('textarea[data-f]')) lastField = e.target; });
+  const applyFmt = (ta, mark) => {
+    if (!ta || !ta.isConnected) return toast('Сначала выделите текст в карточке', 'err');
+    toggleMark(ta, mark);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  $$('[data-fmt]', app).forEach((b) => {
+    b.onmousedown = (e) => e.preventDefault(); // не забираем фокус у поля
+    b.onclick = () => applyFmt(lastField, b.dataset.fmt);
+  });
+  list.addEventListener('keydown', (e) => {
+    const ta = e.target.closest('textarea[data-f]');
+    if (!ta || !(e.ctrlKey || e.metaKey)) return;
+    const k = e.key.toLowerCase();
+    const mark = k === 'b' || k === 'и' ? '**' : k === 'i' || k === 'ш' ? '*' : k === 'u' || k === 'г' ? '__' : e.shiftKey && (k === 'h' || k === 'р') ? '==' : null;
+    if (!mark) return;
+    e.preventDefault();
+    applyFmt(ta, mark);
   });
 
   function addCard() {
-    data.cards.push({ term: '', definition: '', image: '' });
+    data.cards.push({ term: '', definition: '', image: '', audio: '' });
     drawCards();
     const last = $$('.edit-card', list).pop();
     $('textarea', last).focus();
@@ -536,7 +571,7 @@ export async function renderEditor(app, route, id) {
     editState.dirty = true;
     drawCards();
   };
-  $('[data-clean]', app).onclick = () => { data.cards = data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image); dirty = true; editState.dirty = true; drawCards(); };
+  $('[data-clean]', app).onclick = () => { data.cards = data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image || c.audio); dirty = true; editState.dirty = true; drawCards(); };
   $('[data-import]', app).onclick = () =>
     modal('<h2>Импорт карточек</h2><div data-panel></div>', (root, close) => {
       importPanel($('[data-panel]', root), (res) => {
@@ -574,6 +609,80 @@ export async function renderEditor(app, route, id) {
 function autosize(ta) {
   ta.style.height = 'auto';
   ta.style.height = ta.scrollHeight + 'px';
+}
+
+/** Оборачивает выделение в разметку оформления или снимает её, если она уже есть. */
+function toggleMark(ta, mark) {
+  const v = ta.value;
+  let s = ta.selectionStart, e = ta.selectionEnd;
+  // Без выделения берём слово под курсором.
+  if (s === e) {
+    while (s > 0 && /\S/.test(v[s - 1])) s--;
+    while (e < v.length && /\S/.test(v[e])) e++;
+  }
+  const n = mark.length;
+  const inner = v.slice(s, e);
+  if (v.slice(s - n, s) === mark && v.slice(e, e + n) === mark) {
+    ta.value = v.slice(0, s - n) + inner + v.slice(e + n);
+    ta.setSelectionRange(s - n, e - n);
+  } else if (inner.length > 2 * n && inner.startsWith(mark) && inner.endsWith(mark)) {
+    ta.value = v.slice(0, s) + inner.slice(n, -n) + v.slice(e);
+    ta.setSelectionRange(s, e - 2 * n);
+  } else {
+    ta.value = v.slice(0, s) + mark + inner + mark + v.slice(e);
+    ta.setSelectionRange(s + n, e + n);
+  }
+  ta.focus();
+}
+
+/** Запись произношения с микрофона или загрузка аудиофайла. */
+function audioDialog(onUrl) {
+  const canRecord = !!(navigator.mediaDevices && window.MediaRecorder);
+  let rec = null, stream = null, blob = null;
+  modal(`<h2>Произношение термина</h2>
+    ${canRecord ? `<div class="row"><button class="btn" data-rec>● Записать</button><span class="muted" data-st></span></div>` : '<p class="muted">Запись в этом браузере недоступна.</p>'}
+    <audio controls hidden data-prev></audio>
+    <p class="muted">или загрузите файл (MP3, M4A, OGG, WEBM, WAV, до 5 МБ)</p>
+    <input type="file" accept="audio/*" data-file>
+    <div class="row end"><button class="btn primary" data-ok disabled>Сохранить</button></div>`, (root, close) => {
+    const prev = $('[data-prev]', root), ok = $('[data-ok]', root), st = $('[data-st]', root);
+    const setBlob = (b) => {
+      blob = b;
+      prev.src = URL.createObjectURL(b);
+      prev.hidden = false;
+      ok.disabled = false;
+    };
+    const stopStream = () => stream && stream.getTracks().forEach((t) => t.stop());
+    new MutationObserver((_, obs) => { if (!root.isConnected) { obs.disconnect(); if (rec && rec.state === 'recording') rec.stop(); stopStream(); } })
+      .observe(document.body, { childList: true });
+    const btn = $('[data-rec]', root);
+    if (btn) btn.onclick = async () => {
+      if (rec && rec.state === 'recording') { rec.stop(); return; }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch { return toast('Нет доступа к микрофону', 'err'); }
+      const chunks = [];
+      rec = new MediaRecorder(stream);
+      rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+      rec.onstop = () => {
+        stopStream();
+        btn.textContent = '● Записать заново';
+        st.textContent = '';
+        setBlob(new Blob(chunks, { type: (rec.mimeType || 'audio/webm').split(';')[0] }));
+      };
+      rec.start();
+      btn.textContent = '■ Остановить';
+      st.textContent = 'Идёт запись…';
+      setTimeout(() => rec && rec.state === 'recording' && rec.stop(), 15000);
+    };
+    $('[data-file]', root).onchange = (e) => e.target.files[0] && setBlob(e.target.files[0]);
+    ok.onclick = async () => {
+      if (!blob) return;
+      ok.disabled = true;
+      try { const r = await api('/api/upload', { method: 'POST', body: blob }); onUrl(r.url); close(); }
+      catch (err) { toast(err.message, 'err'); ok.disabled = false; }
+    };
+  });
 }
 
 function imageDialog(onUrl) {

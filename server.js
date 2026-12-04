@@ -203,11 +203,12 @@ async function streakInfo(ctx, user) {
 function normalizeCards(input) {
   if (!Array.isArray(input)) throw bad('cards должен быть массивом');
   const cards = input
-    .map((c) => ({ id: Number(c.id) || null, term: str(c.term, 5000), definition: str(c.definition, 10000), image: str(c.image, 2000) }))
-    .filter((c) => c.term.trim() || c.definition.trim() || c.image.trim());
+    .map((c) => ({ id: Number(c.id) || null, term: str(c.term, 5000), definition: str(c.definition, 10000), image: str(c.image, 2000), audio: str(c.audio, 2000) }))
+    .filter((c) => c.term.trim() || c.definition.trim() || c.image.trim() || c.audio.trim());
   if (cards.length > 5000) throw bad('Не больше 5000 карточек в наборе');
   for (const c of cards) {
     if (c.image && !/^(https?:\/\/|\/uploads\/)/i.test(c.image)) c.image = '';
+    if (c.audio && !/^(https?:\/\/|\/uploads\/)/i.test(c.audio)) c.audio = '';
   }
   return cards;
 }
@@ -225,14 +226,14 @@ function normalizeSetMeta(b) {
 async function writeCards(setId, cards) {
   const existing = new Set((await db.prepare('SELECT id FROM cards WHERE set_id = ?').all(setId)).map((r) => r.id));
   const keep = new Set();
-  const upd = db.prepare('UPDATE cards SET position = ?, term = ?, definition = ?, image = ? WHERE id = ? AND set_id = ?');
-  const ins = db.prepare('INSERT INTO cards (set_id, position, term, definition, image) VALUES (?, ?, ?, ?, ?)');
+  const upd = db.prepare('UPDATE cards SET position = ?, term = ?, definition = ?, image = ?, audio = ? WHERE id = ? AND set_id = ?');
+  const ins = db.prepare('INSERT INTO cards (set_id, position, term, definition, image, audio) VALUES (?, ?, ?, ?, ?, ?)');
   for (const [i, c] of cards.entries()) {
     if (c.id && existing.has(c.id) && !keep.has(c.id)) {
-      await upd.run(i, c.term, c.definition, c.image, c.id, setId);
+      await upd.run(i, c.term, c.definition, c.image, c.audio || '', c.id, setId);
       keep.add(c.id);
     } else {
-      await ins.run(setId, i, c.term, c.definition, c.image);
+      await ins.run(setId, i, c.term, c.definition, c.image, c.audio || '');
     }
   }
   const del = db.prepare('DELETE FROM cards WHERE id = ?');
@@ -241,7 +242,7 @@ async function writeCards(setId, cards) {
 
 async function fullSet(id, user) {
   const s = await viewableSet(id, user);
-  const cards = (await db.prepare('SELECT id, term, definition, image FROM cards WHERE set_id = ? ORDER BY position, id').all(id));
+  const cards = (await db.prepare('SELECT id, term, definition, image, audio FROM cards WHERE set_id = ? ORDER BY position, id').all(id));
   let starred = [];
   let progress = {};
   let dueCount = 0;
@@ -510,7 +511,7 @@ route('DELETE', '/api/sets/:id', async (ctx) => {
 route('POST', '/api/sets/:id/copy', async (ctx) => {
   const user = requireUser(ctx);
   const s = await viewableSet(Number(ctx.params.id), user);
-  const cards = (await db.prepare('SELECT term, definition, image FROM cards WHERE set_id = ? ORDER BY position, id').all(s.id));
+  const cards = (await db.prepare('SELECT term, definition, image, audio FROM cards WHERE set_id = ? ORDER BY position, id').all(s.id));
   const id = await tx(async () => {
     const r = (await db
       .prepare('INSERT INTO sets (user_id, title, description, visibility, term_lang, def_lang, source_url, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)')
@@ -530,7 +531,7 @@ route('POST', '/api/sets/combine', async (ctx) => {
   const all = [];
   for (const id of ids) {
     await viewableSet(id, user);
-    all.push(...(await db.prepare('SELECT term, definition, image FROM cards WHERE set_id = ? ORDER BY position, id').all(id)));
+    all.push(...(await db.prepare('SELECT term, definition, image, audio FROM cards WHERE set_id = ? ORDER BY position, id').all(id)));
   }
   const title = str(b.title, 300).trim() || 'Объединённый набор';
   const id = await tx(async () => {
@@ -639,7 +640,7 @@ route('GET', '/api/review', async (ctx) => {
 
   const due = await db
     .prepare(
-      `SELECT c.id, c.term, c.definition, c.image, c.set_id, r.ease, r.interval_days, r.reps, r.lapses
+      `SELECT c.id, c.term, c.definition, c.image, c.audio, c.set_id, r.ease, r.interval_days, r.reps, r.lapses
        FROM srs r JOIN cards c ON c.id = r.card_id
        WHERE r.user_id = ? AND r.due <= ? ${setId ? 'AND c.set_id = ?' : ''} ORDER BY r.due LIMIT 300`
     )
@@ -647,7 +648,7 @@ route('GET', '/api/review', async (ctx) => {
   const fresh = setId && newLimit
     ? await db
         .prepare(
-          `SELECT c.id, c.term, c.definition, c.image, c.set_id FROM cards c
+          `SELECT c.id, c.term, c.definition, c.image, c.audio, c.set_id FROM cards c
            WHERE c.set_id = ? AND NOT EXISTS (SELECT 1 FROM srs r WHERE r.user_id = ? AND r.card_id = c.id)
            ORDER BY c.position, c.id LIMIT ?`
         )
@@ -667,7 +668,7 @@ route('GET', '/api/review', async (ctx) => {
       const s = sets.get(c.set_id);
       if (!s) continue;
       cards.push({
-        id: c.id, term: c.term, definition: c.definition, image: c.image, isNew,
+        id: c.id, term: c.term, definition: c.definition, image: c.image, audio: c.audio, isNew,
         setId: s.id, setTitle: s.title, termLang: s.term_lang, defLang: s.def_lang,
         preview: srs.preview(isNew ? null : c, t),
       });
@@ -815,10 +816,12 @@ route('POST', '/api/import/knowt-html', async (ctx) => {
 
 /* ---- uploads (картинки) */
 const IMG_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
+const AUDIO_TYPES = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/wav': 'wav', 'audio/x-wav': 'wav' };
 route('POST', '/api/upload', async (ctx) => {
   requireUser(ctx);
-  const ext = IMG_TYPES[(ctx.req.headers['content-type'] || '').split(';')[0]];
-  if (!ext) throw bad('Поддерживаются PNG, JPEG, GIF, WEBP');
+  const type = (ctx.req.headers['content-type'] || '').split(';')[0];
+  const ext = IMG_TYPES[type] || AUDIO_TYPES[type];
+  if (!ext) throw bad('Поддерживаются картинки PNG, JPEG, GIF, WEBP и аудио WEBM, OGG, MP3, M4A, WAV');
   const buf = await readBody(ctx.req, 5 * 1024 * 1024);
   const name = `${crypto.randomBytes(12).toString('hex')}.${ext}`;
   if (process.env.BLOB_READ_WRITE_TOKEN) {
@@ -1119,6 +1122,11 @@ const MIME = {
   '.gif': 'image/gif',
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
+  '.webm': 'audio/webm',
+  '.ogg': 'audio/ogg',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav',
   '.json': 'application/json',
 };
 

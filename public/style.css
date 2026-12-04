@@ -369,3 +369,11 @@ main { max-width: 1040px; margin: 0 auto; padding: 22px 18px 80px; }
 .due.over { color: var(--bad); font-weight: 600; }
 .due.soon { color: var(--learning); font-weight: 600; }
 .assign.compact > span { white-space: nowrap; }
+
+/* оформление текста карточек */
+mark { background: #fde68a; color: inherit; padding: 0 2px; border-radius: 3px; }
+@media (prefers-color-scheme: dark) { mark { background: #78591a; } }
+.fmt-bar { position: sticky; top: 57px; z-index: 4; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; background: var(--bg); padding: 8px 0; margin: 6px 0; }
+.fmt { min-width: 34px; height: 32px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; font-size: .95rem; }
+.fmt:hover { border-color: var(--accent); }
+.modal audio { width: 100%; margin: 10px 0; }

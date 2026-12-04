@@ -225,6 +225,9 @@ const ready = (async () => {
   }
   if (!REMOTE) await client.execute('PRAGMA journal_mode = WAL');
   await client.executeMultiple(SCHEMA);
+  // Миграции существующих баз: новые столбцы добавляются, если их ещё нет.
+  const cols = (await client.execute('PRAGMA table_info(cards)')).rows.map((r) => r[1]);
+  if (!cols.includes('audio')) await client.execute("ALTER TABLE cards ADD COLUMN audio TEXT NOT NULL DEFAULT ''");
 })();
 ready.catch(() => {}); // ошибку покажет обработчик запроса
 
