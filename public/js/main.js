@@ -145,7 +145,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const ua = navigator.userAgent;
   const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/.test(ua);
-  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  // FlashyApp — приложение для iPhone из папки ios-app (Capacitor): оно уже установлено.
+  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || /FlashyApp/.test(ua);
   const hint = document.getElementById('install-hint');
   if (hint && isIOS && isSafari && !installed && !prefs('installHintHidden', false)) {
     hint.hidden = false;
