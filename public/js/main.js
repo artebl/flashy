@@ -30,6 +30,7 @@ const ROUTES = [
   [/^\/sets\/(\d+)\/gravity$/, (g, r, m) => S.gravity(g, r, m[1])],
   [/^\/sets\/(\d+)\/review$/, (g, r, m) => S.review(g, r, m[1])],
   [/^\/sets\/(\d+)\/diagram$/, (g, r, m) => S.diagram(g, r, m[1])],
+  [/^\/sets\/(\d+)\/tutor$/, (g, r, m) => S.tutor(g, r, m[1])],
   [/^\/review$/, (g, r) => S.review(g, r, null)],
 ];
 
@@ -64,7 +65,7 @@ async function router() {
   document.querySelectorAll('.modal-backdrop').forEach((m) => m.remove());
   const r = currentRoute();
   const found = ROUTES.find(([re]) => re.test(r.path));
-  document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram)$/.test(r.path) || r.path === '/review');
+  document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor)$/.test(r.path) || r.path === '/review');
   app.innerHTML = '<div class="loading">Загрузка…</div>';
   window.scrollTo(0, 0);
   const g = guardedApp();
@@ -133,6 +134,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 (async () => {
   try { state.user = (await api('/api/auth/me')).user; } catch { state.user = null; }
+  try { state.ai = (await api('/api/ai/status')).enabled; } catch { state.ai = false; }
   drawNav();
   router();
   flushOutbox();

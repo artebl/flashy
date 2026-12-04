@@ -402,3 +402,15 @@ mark { background: #fde68a; color: inherit; padding: 0 2px; border-radius: 3px; 
 
 /* офлайн */
 #offline-bar { position: sticky; top: 0; z-index: 20; background: var(--learning); color: #1f1300; text-align: center; padding: 6px 12px; font-size: .9rem; font-weight: 600; }
+
+/* репетитор */
+.chat { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.chat-log { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; min-height: 320px; max-height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.msg.assistant { align-self: flex-start; background: var(--accent-soft); color: var(--ink); border-bottom-left-radius: 4px; }
+.msg.typing { opacity: .6; }
+.chat-empty { margin: auto; text-align: center; max-width: 420px; }
+.chat-form { display: flex; gap: 8px; align-items: flex-end; }
+.chat-form textarea { flex: 1; resize: vertical; min-height: 44px; }
+.chat-prompts { gap: 6px; }

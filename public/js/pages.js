@@ -191,6 +191,7 @@ const MODES = [
   ['match', '🧩', 'Подбор'],
   ['gravity', '☄️', 'Гравитация'],
   ['diagram', '🗺', 'Диаграмма'],
+  ['tutor', '💬', 'Репетитор'],
 ];
 
 export async function renderSet(app, route, id) {
@@ -234,7 +235,7 @@ export async function renderSet(app, route, id) {
           ${set.sourceUrl ? `<span>· <a href="${esc(set.sourceUrl)}" target="_blank" rel="noopener noreferrer">источник</a></span>` : ''}
         </div>
       </div>
-      <div class="modes">${MODES.filter(([k]) => (k !== 'review' || state.user) && (k !== 'diagram' || (set.diagram && pinned(set.cards).length >= 2))).map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${k === 'review' ? '' : q}"><span class="mode-ic">${ic}</span>${l}${k === 'review' && set.dueCount ? `<span class="badge">${set.dueCount}</span>` : ''}</a>`).join('')}</div>
+      <div class="modes">${MODES.filter(([k]) => (k !== 'review' || state.user) && (k !== 'diagram' || (set.diagram && pinned(set.cards).length >= 2)) && (k !== 'tutor' || (state.ai && state.user))).map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${k === 'review' || k === 'tutor' ? '' : q}"><span class="mode-ic">${ic}</span>${l}${k === 'review' && set.dueCount ? `<span class="badge">${set.dueCount}</span>` : ''}</a>`).join('')}</div>
       ${state.user ? `<label class="toggle"><input type="checkbox" data-starred-only ${starredOnly ? 'checked' : ''} ${starred.size ? '' : 'disabled'}>
         Учить только избранные (${starred.size})</label>` : '<p class="muted"><a href="#/login">Войдите</a>, чтобы сохранять прогресс и отмечать избранное.</p>'}
       <div class="row wrap">
@@ -473,6 +474,7 @@ export async function renderEditor(app, route, id) {
         <button class="btn" data-import>⤓ Импорт (текст / Quizlet)</button>
         <button class="btn" data-swap>⇄ Поменять термины и определения</button>
         <button class="btn ghost" data-clean>Удалить пустые</button>
+        ${state.ai ? '<button class="btn" data-ai>✨ Карточки из конспекта</button>' : ''}
         <button class="btn" data-diagram>🗺 ${data.diagram ? 'Заменить диаграмму' : 'Добавить диаграмму'}</button>
       </div>
       <div class="diagram-edit"></div>
@@ -553,6 +555,15 @@ export async function renderEditor(app, route, id) {
       drawCards();
     };
   }
+  const aiBtn = $('[data-ai]', app);
+  if (aiBtn) aiBtn.onclick = () => aiCardsDialog((res) => {
+    data.cards = data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image || c.audio).concat(res.cards.map((c) => ({ ...c, image: '', audio: '' })));
+    if (!data.title.trim() && res.title) { data.title = res.title; meta('title').value = res.title; }
+    dirty = true;
+    editState.dirty = true;
+    drawCards();
+    toast(`Добавлено ${termsWord(res.cards.length)}. Проверьте их перед сохранением.`);
+  });
   $('[data-diagram]', app).onclick = () => imageDialog((url) => { data.diagram = url; dirty = true; editState.dirty = true; drawCards(); dEdit.scrollIntoView({ behavior: 'smooth' }); });
   drawCards();
 
@@ -667,6 +678,42 @@ export async function renderEditor(app, route, id) {
 function autosize(ta) {
   ta.style.height = 'auto';
   ta.style.height = ta.scrollHeight + 'px';
+}
+
+/** ИИ: карточки из конспекта — с предпросмотром, ничего не сохраняется до «Добавить». */
+function aiCardsDialog(onAdd) {
+  modal(`<h2>✨ Карточки из конспекта</h2>
+    <p class="muted small-text">Вставьте конспект, параграф учебника или список слов. ИИ выделит термины и определения, а вы проверите их перед добавлением.</p>
+    <textarea data-text rows="10" placeholder="Например: Фотосинтез — процесс, при котором растения…"></textarea>
+    <div class="row wrap">
+      <label class="field inline"><span>Сколько карточек</span><select data-count><option value="0">Сколько найдётся</option>${[5, 10, 15, 20, 30, 50].map((n) => `<option value="${n}">${n}</option>`).join('')}</select></label>
+      <label class="field inline grow"><span>Пожелание (необязательно)</span><input data-hint placeholder="Например: термины на английском, определения на русском"></label>
+    </div>
+    <div class="row end"><span class="muted small-text" data-st></span><button class="btn primary" data-go>Сгенерировать</button></div>
+    <div data-preview></div>`, (root, close) => {
+    const go = $('[data-go]', root), st = $('[data-st]', root), pv = $('[data-preview]', root);
+    go.onclick = async () => {
+      const text = $('[data-text]', root).value;
+      if (text.trim().length < 20) return toast('Вставьте конспект: хотя бы пару предложений', 'err');
+      go.disabled = true;
+      st.textContent = 'ИИ читает конспект… обычно это 10–40 секунд';
+      pv.innerHTML = '';
+      try {
+        const res = await api('/api/ai/cards', { method: 'POST', body: { text, count: Number($('[data-count]', root).value), hint: $('[data-hint]', root).value } });
+        st.textContent = '';
+        if (!res.cards.length) { pv.innerHTML = '<p class="empty">ИИ не нашёл в тексте терминов. Попробуйте другой фрагмент.</p>'; return; }
+        pv.innerHTML = `<h3>${res.title ? esc(res.title) + ' · ' : ''}${termsWord(res.cards.length)}</h3>
+          <div class="term-list compact left">${res.cards.map((c) => `<div class="term-row"><div class="t-term">${rich(c.term)}</div><div class="t-def">${rich(c.definition)}</div></div>`).join('')}</div>
+          <div class="row end"><button class="btn primary" data-ai-add>Добавить в набор</button></div>`;
+        $('[data-ai-add]', pv).onclick = () => { onAdd(res); close(); };
+      } catch (e) {
+        st.textContent = '';
+        toast(e.message, 'err');
+      } finally {
+        go.disabled = false;
+      }
+    };
+  }, { wide: true });
 }
 
 /** Оборачивает выделение в разметку оформления или снимает её, если она уже есть. */

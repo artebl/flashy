@@ -7,6 +7,7 @@ const { db, tx, ready, DATA_DIR } = require('./src/db');
 const quizlet = require('./src/quizlet');
 const knowt = require('./src/knowt');
 const srs = require('./src/srs');
+const ai = require('./src/ai');
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -1119,6 +1120,74 @@ route('POST', '/api/classes/:id/members/:uid', async (ctx) => {
   if (b.remove) (await db.prepare('DELETE FROM class_members WHERE class_id = ? AND user_id = ?').run(c.id, uid));
   else if (['member', 'teacher'].includes(b.role)) (await db.prepare('UPDATE class_members SET role = ? WHERE class_id = ? AND user_id = ?').run(b.role, c.id, uid));
   return { ok: true };
+});
+
+/* ---- ИИ: карточки из конспекта и репетитор */
+
+const AI_DAILY_LIMIT = Math.max(1, Number(process.env.AI_DAILY_LIMIT) || 50);
+
+/** Учитывает запрос к ИИ и не даёт превысить дневной лимит на пользователя. */
+async function takeAiQuota(ctx, user) {
+  const day = dayKey(ctx);
+  const row = await db.prepare('SELECT requests FROM ai_usage WHERE user_id = ? AND day = ?').get(user.id, day);
+  if (row && row.requests >= AI_DAILY_LIMIT) {
+    throw new HttpError(429, `Дневной лимит запросов к ИИ исчерпан (${AI_DAILY_LIMIT}). Попробуйте завтра.`);
+  }
+  await db
+    .prepare('INSERT INTO ai_usage (user_id, day, requests) VALUES (?,?,1) ON CONFLICT(user_id, day) DO UPDATE SET requests = ai_usage.requests + 1')
+    .run(user.id, day);
+}
+
+async function aiCall(fn) {
+  try {
+    return await fn();
+  } catch (e) {
+    if (e instanceof ai.AiError) throw new HttpError(e.status, e.message);
+    throw e;
+  }
+}
+
+route('GET', '/api/ai/status', async (ctx) => {
+  let left = null;
+  if (ctx.user) {
+    const row = await db.prepare('SELECT requests FROM ai_usage WHERE user_id = ? AND day = ?').get(ctx.user.id, dayKey(ctx));
+    left = AI_DAILY_LIMIT - (row ? row.requests : 0);
+  }
+  return { enabled: ai.enabled(), dailyLimit: AI_DAILY_LIMIT, left };
+});
+
+route('POST', '/api/ai/cards', async (ctx) => {
+  const user = requireUser(ctx);
+  if (!ai.enabled()) throw new HttpError(503, 'ИИ не настроен: добавьте ANTHROPIC_API_KEY в переменные окружения.');
+  const b = await readJson(ctx.req);
+  const text = str(b.text, 60000).trim();
+  if (text.length < 20) throw bad('Вставьте конспект: хотя бы пару предложений');
+  const count = Math.round(Number(b.count)) || 0;
+  await takeAiQuota(ctx, user);
+  return await aiCall(() => ai.generateCards({ text, count: count > 0 ? Math.min(count, 100) : 0, hint: str(b.hint, 500).trim() }));
+});
+
+route('POST', '/api/sets/:id/tutor', async (ctx) => {
+  const user = requireUser(ctx);
+  if (!ai.enabled()) throw new HttpError(503, 'ИИ не настроен: добавьте ANTHROPIC_API_KEY в переменные окружения.');
+  const s = await viewableSet(Number(ctx.params.id), user);
+  const b = await readJson(ctx.req);
+  // История чата: чередование ученик / репетитор, первое и последнее — от ученика.
+  const raw = (Array.isArray(b.messages) ? b.messages : []).slice(-30);
+  const history = [];
+  for (const m of raw) {
+    const role = m && m.role === 'assistant' ? 'assistant' : 'user';
+    const content = str(m && m.content, 4000).trim();
+    if (!content) continue;
+    if (history.length && history[history.length - 1].role === role) history[history.length - 1].content += '\n\n' + content;
+    else history.push({ role, content });
+  }
+  while (history.length && history[0].role !== 'user') history.shift();
+  if (!history.length || history[history.length - 1].role !== 'user') throw bad('Напишите сообщение');
+  const cards = await db.prepare('SELECT term, definition FROM cards WHERE set_id = ? ORDER BY position, id LIMIT 500').all(s.id);
+  await takeAiQuota(ctx, user);
+  const reply = await aiCall(() => ai.tutorReply({ set: { title: s.title, cards }, history }));
+  return { reply };
 });
 
 /* ============================================================ static */
