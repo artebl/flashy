@@ -17,16 +17,33 @@ export async function api(path, opts = {}) {
       init.headers['Content-Type'] = 'application/json';
     }
   }
-  const res = await fetch(path, init);
+  let res;
+  try {
+    res = await fetch(path, init);
+  } catch (e) {
+    setOffline(true);
+    const err = new Error('Нет подключения к интернету');
+    err.offline = true;
+    throw err;
+  }
+  setOffline(res.headers.get('X-Flashy-Offline') === '1');
   const ct = res.headers.get('content-type') || '';
   const data = ct.includes('json') ? await res.json() : await res.text();
   if (!res.ok) {
     const err = new Error((data && data.error) || `Ошибка ${res.status}`);
     err.status = res.status;
+    err.offline = res.headers.get('X-Flashy-Offline') === '1';
     err.code = data && data.code;
     throw err;
   }
   return data;
+}
+
+/* ------------------------------------------------------------- офлайн */
+/** Показывает полосу «нет сети», пока данные берутся из кэша. */
+export function setOffline(on) {
+  const bar = document.getElementById('offline-bar');
+  if (bar) bar.hidden = !on;
 }
 
 /* ------------------------------------------------------------- helpers */
@@ -391,9 +408,31 @@ export function sides(card, answerWith, set) {
   };
 }
 
+/*
+ * Прогресс без сети не теряется: ответы копятся в localStorage и отправляются, когда сеть вернётся.
+ */
+const OUTBOX = 'flashy:outbox';
+const readOutbox = () => { try { return JSON.parse(localStorage.getItem(OUTBOX)) || []; } catch { return []; } };
+const writeOutbox = (items) => { try { items.length ? localStorage.setItem(OUTBOX, JSON.stringify(items.slice(-5000))) : localStorage.removeItem(OUTBOX); } catch { /* ignore */ } };
+
 export function saveProgress(items) {
   if (!state.user || !items.length) return;
-  api('/api/progress', { method: 'POST', body: { items } }).catch(() => {});
+  api('/api/progress', { method: 'POST', body: { items } }).catch((e) => {
+    if (e.offline) writeOutbox([...readOutbox(), ...items]);
+  });
+}
+
+let flushing = false;
+export async function flushOutbox() {
+  const items = readOutbox();
+  if (flushing || !items.length || !state.user || !navigator.onLine) return;
+  flushing = true;
+  try {
+    await api('/api/progress', { method: 'POST', body: { items } });
+    writeOutbox(readOutbox().slice(items.length));
+  } catch { /* попробуем позже */ } finally {
+    flushing = false;
+  }
 }
 
 export function prefs(key, def) {

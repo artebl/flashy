@@ -399,3 +399,6 @@ mark { background: #fde68a; color: inherit; padding: 0 2px; border-radius: 3px; 
 .diagram-q { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
 .diagram-q .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 @media (max-width: 760px) { .diagram-study { grid-template-columns: 1fr; } }
+
+/* офлайн */
+#offline-bar { position: sticky; top: 0; z-index: 20; background: var(--learning); color: #1f1300; text-align: center; padding: 6px 12px; font-size: .9rem; font-weight: 600; }
