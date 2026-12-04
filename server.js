@@ -200,15 +200,22 @@ async function streakInfo(ctx, user) {
 
 /* ================================================================ cards */
 
+/** Координата на диаграмме: число от 0 до 1 или null. */
+const unit = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Math.min(1, Math.max(0, Number(v))));
+
 function normalizeCards(input) {
   if (!Array.isArray(input)) throw bad('cards должен быть массивом');
   const cards = input
-    .map((c) => ({ id: Number(c.id) || null, term: str(c.term, 5000), definition: str(c.definition, 10000), image: str(c.image, 2000), audio: str(c.audio, 2000) }))
+    .map((c) => ({
+      id: Number(c.id) || null, term: str(c.term, 5000), definition: str(c.definition, 10000), image: str(c.image, 2000), audio: str(c.audio, 2000),
+      dx: unit(c.dx), dy: unit(c.dy),
+    }))
     .filter((c) => c.term.trim() || c.definition.trim() || c.image.trim() || c.audio.trim());
   if (cards.length > 5000) throw bad('Не больше 5000 карточек в наборе');
   for (const c of cards) {
     if (c.image && !/^(https?:\/\/|\/uploads\/)/i.test(c.image)) c.image = '';
     if (c.audio && !/^(https?:\/\/|\/uploads\/)/i.test(c.audio)) c.audio = '';
+    if (c.dx === null || c.dy === null) c.dx = c.dy = null;
   }
   return cards;
 }
@@ -220,20 +227,22 @@ function normalizeSetMeta(b) {
   const visibility = ['public', 'unlisted', 'private'].includes(b.visibility) ? b.visibility : 'public';
   const termLang = LANGS.test(b.termLang || '') ? b.termLang || '' : '';
   const defLang = LANGS.test(b.defLang || '') ? b.defLang || '' : '';
-  return { title, description: str(b.description, 5000), visibility, termLang, defLang, sourceUrl: str(b.sourceUrl, 1000) };
+  let diagram = str(b.diagram, 2000).trim();
+  if (diagram && !/^(https?:\/\/|\/uploads\/)/i.test(diagram)) diagram = '';
+  return { title, description: str(b.description, 5000), visibility, termLang, defLang, sourceUrl: str(b.sourceUrl, 1000), diagram };
 }
 
 async function writeCards(setId, cards) {
   const existing = new Set((await db.prepare('SELECT id FROM cards WHERE set_id = ?').all(setId)).map((r) => r.id));
   const keep = new Set();
-  const upd = db.prepare('UPDATE cards SET position = ?, term = ?, definition = ?, image = ?, audio = ? WHERE id = ? AND set_id = ?');
-  const ins = db.prepare('INSERT INTO cards (set_id, position, term, definition, image, audio) VALUES (?, ?, ?, ?, ?, ?)');
+  const upd = db.prepare('UPDATE cards SET position = ?, term = ?, definition = ?, image = ?, audio = ?, dx = ?, dy = ? WHERE id = ? AND set_id = ?');
+  const ins = db.prepare('INSERT INTO cards (set_id, position, term, definition, image, audio, dx, dy) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
   for (const [i, c] of cards.entries()) {
     if (c.id && existing.has(c.id) && !keep.has(c.id)) {
-      await upd.run(i, c.term, c.definition, c.image, c.audio || '', c.id, setId);
+      await upd.run(i, c.term, c.definition, c.image, c.audio || '', c.dx ?? null, c.dy ?? null, c.id, setId);
       keep.add(c.id);
     } else {
-      await ins.run(setId, i, c.term, c.definition, c.image, c.audio || '');
+      await ins.run(setId, i, c.term, c.definition, c.image, c.audio || '', c.dx ?? null, c.dy ?? null);
     }
   }
   const del = db.prepare('DELETE FROM cards WHERE id = ?');
@@ -242,7 +251,7 @@ async function writeCards(setId, cards) {
 
 async function fullSet(id, user) {
   const s = await viewableSet(id, user);
-  const cards = (await db.prepare('SELECT id, term, definition, image, audio FROM cards WHERE set_id = ? ORDER BY position, id').all(id));
+  const cards = (await db.prepare('SELECT id, term, definition, image, audio, dx, dy FROM cards WHERE set_id = ? ORDER BY position, id').all(id));
   let starred = [];
   let progress = {};
   let dueCount = 0;
@@ -268,6 +277,7 @@ async function fullSet(id, user) {
     termLang: s.term_lang,
     defLang: s.def_lang,
     sourceUrl: s.source_url,
+    diagram: s.diagram || '',
     isOwner: !!user && user.id === s.user_id,
     cards,
     starred,
@@ -457,9 +467,9 @@ route('POST', '/api/sets', async (ctx) => {
   const id = await tx(async () => {
     const r = (await db
       .prepare(
-        'INSERT INTO sets (user_id, title, description, visibility, term_lang, def_lang, source_url, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)'
+        'INSERT INTO sets (user_id, title, description, visibility, term_lang, def_lang, source_url, diagram, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)'
       )
-      .run(user.id, meta.title, meta.description, meta.visibility, meta.termLang, meta.defLang, meta.sourceUrl, now(), now()));
+      .run(user.id, meta.title, meta.description, meta.visibility, meta.termLang, meta.defLang, meta.sourceUrl, meta.diagram, now(), now()));
     const setId = Number(r.lastInsertRowid);
     await writeCards(setId, cards);
     if (b.folderId) {
@@ -481,10 +491,11 @@ route('PUT', '/api/sets/:id', async (ctx) => {
   const cards = normalizeCards(b.cards || []);
   if (!cards.length) throw bad('Добавьте хотя бы одну карточку');
   await tx(async () => {
-    (await db.prepare('UPDATE sets SET title=?, description=?, visibility=?, term_lang=?, def_lang=?, source_url=?, updated_at=? WHERE id=?').run(
+    (await db.prepare('UPDATE sets SET title=?, description=?, visibility=?, term_lang=?, def_lang=?, source_url=?, diagram=?, updated_at=? WHERE id=?').run(
       meta.title, meta.description, meta.visibility, meta.termLang, meta.defLang,
       // пустая строка в теле запроса означает «очистить источник» (раньше поле нельзя было сбросить)
-      'sourceUrl' in b ? meta.sourceUrl : s.source_url, now(), s.id
+      'sourceUrl' in b ? meta.sourceUrl : s.source_url,
+      'diagram' in b ? meta.diagram : s.diagram || '', now(), s.id
     ));
     await writeCards(s.id, cards);
   });
@@ -511,11 +522,11 @@ route('DELETE', '/api/sets/:id', async (ctx) => {
 route('POST', '/api/sets/:id/copy', async (ctx) => {
   const user = requireUser(ctx);
   const s = await viewableSet(Number(ctx.params.id), user);
-  const cards = (await db.prepare('SELECT term, definition, image, audio FROM cards WHERE set_id = ? ORDER BY position, id').all(s.id));
+  const cards = (await db.prepare('SELECT term, definition, image, audio, dx, dy FROM cards WHERE set_id = ? ORDER BY position, id').all(s.id));
   const id = await tx(async () => {
     const r = (await db
-      .prepare('INSERT INTO sets (user_id, title, description, visibility, term_lang, def_lang, source_url, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)')
-      .run(user.id, `${s.title} (копия)`, s.description, 'private', s.term_lang, s.def_lang, s.source_url, now(), now()));
+      .prepare('INSERT INTO sets (user_id, title, description, visibility, term_lang, def_lang, source_url, diagram, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
+      .run(user.id, `${s.title} (копия)`, s.description, 'private', s.term_lang, s.def_lang, s.source_url, s.diagram || '', now(), now()));
     const setId = Number(r.lastInsertRowid);
     await writeCards(setId, cards);
     return setId;

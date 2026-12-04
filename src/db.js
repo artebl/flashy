@@ -228,6 +228,11 @@ const ready = (async () => {
   // Миграции существующих баз: новые столбцы добавляются, если их ещё нет.
   const cols = (await client.execute('PRAGMA table_info(cards)')).rows.map((r) => r[1]);
   if (!cols.includes('audio')) await client.execute("ALTER TABLE cards ADD COLUMN audio TEXT NOT NULL DEFAULT ''");
+  // Точка карточки на диаграмме набора: доли ширины и высоты картинки (0…1).
+  if (!cols.includes('dx')) await client.execute('ALTER TABLE cards ADD COLUMN dx REAL');
+  if (!cols.includes('dy')) await client.execute('ALTER TABLE cards ADD COLUMN dy REAL');
+  const setCols = (await client.execute('PRAGMA table_info(sets)')).rows.map((r) => r[1]);
+  if (!setCols.includes('diagram')) await client.execute("ALTER TABLE sets ADD COLUMN diagram TEXT NOT NULL DEFAULT ''");
 })();
 ready.catch(() => {}); // ошибку покажет обработчик запроса
 
