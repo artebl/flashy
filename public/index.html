@@ -7,10 +7,16 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='20' width='70' height='55' rx='10' fill='%2314b8a6'/><rect x='22' y='30' width='70' height='55' rx='10' fill='%230f766e'/></svg>">
   <link rel="stylesheet" href="/style.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="/icon-192.png">
-  <meta name="theme-color" content="#0f766e">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <!-- Цвет строки состояния совпадает с верхней панелью в светлой и тёмной теме -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b211e">
+  <!-- iPhone: «Поделиться → На экран „Домой“» открывает Flashy во весь экран, без панелей Safari -->
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Flashy">
+  <meta name="format-detection" content="telephone=no">
 </head>
 <body>
   <header class="nav">
@@ -25,6 +31,10 @@
     <div id="nav-right" class="row"></div>
   </header>
   <div id="offline-bar" hidden>Нет подключения к интернету: показаны сохранённые данные. Прогресс отправится, когда сеть вернётся.</div>
+  <div id="install-hint" hidden>
+    <span>Установите Flashy на iPhone: нажмите <b>Поделиться</b> <svg class="ih-share" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11M6 6l4-4 4 4M4 9v8h12V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>, затем <b>На экран «Домой»</b>.</span>
+    <button type="button" id="install-hint-close" aria-label="Скрыть">✕</button>
+  </div>
   <main id="app"></main>
   <div id="toasts"></div>
   <script type="module" src="/js/main.js"></script>

@@ -1,4 +1,4 @@
-import { api, state, esc, $, currentRoute, go, toast, editState, setOffline, flushOutbox } from './core.js';
+import { api, state, esc, $, currentRoute, go, toast, editState, setOffline, flushOutbox, prefs, setPrefs } from './core.js';
 import * as P from './pages.js';
 import * as S from './study.js';
 
@@ -138,6 +138,23 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     const m = location.hash.match(/^#\/sets\/(\d+)/);
     if (m) fetch(`/api/sets/${m[1]}`, { credentials: 'same-origin' }).catch(() => {});
   });
+}
+
+// Подсказка «На экран „Домой“» для iPhone/iPad в Safari: там нет кнопки установки, только меню «Поделиться».
+{
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/.test(ua);
+  // FlashyApp — приложение для iPhone из папки ios-app (Capacitor): оно уже установлено.
+  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || /FlashyApp/.test(ua);
+  const hint = document.getElementById('install-hint');
+  if (hint && isIOS && isSafari && !installed && !prefs('installHintHidden', false)) {
+    hint.hidden = false;
+    document.getElementById('install-hint-close').addEventListener('click', () => {
+      hint.hidden = true;
+      setPrefs('installHintHidden', true);
+    });
+  }
 }
 
 (async () => {
