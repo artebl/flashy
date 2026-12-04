@@ -3,7 +3,7 @@
  * Всё берётся из сети, а при её отсутствии — из кэша. Поэтому онлайн приложение всегда свежее,
  * а без сети открываются уже посещённые страницы и наборы.
  */
-const SHELL = 'flashy-shell-v2';
+const SHELL = 'flashy-shell-v3';
 const API = 'flashy-api';
 const SHELL_FILES = ['/', '/style.css', '/js/main.js', '/js/core.js', '/js/pages.js', '/js/study.js', '/manifest.webmanifest', '/icon.svg'];
 

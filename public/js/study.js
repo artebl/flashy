@@ -69,7 +69,7 @@ export async function flashcards(app, route, id) {
   if (!cards.length) return notEnough(app, set, 0, 1);
   const starred = new Set(set.starred);
   const opt = { front: 'term', shuffle: false, track: true, ...prefs('fc', {}) };
-  let deck, idx, flipped, known, learning, autoTimer = null, history;
+  let deck, idx, flipped, known, learning, autoTimer = null, history, entering = false, swiped = false, busy = false;
 
   function reset(list = cards) {
     deck = opt.shuffle ? shuffle(list) : [...list];
@@ -93,21 +93,23 @@ export async function flashcards(app, route, id) {
     const front = opt.front === 'both' ? (Math.random() < 0.5 ? 'term' : 'definition') : opt.front;
     const back = front === 'term' ? 'definition' : 'term';
     app.innerHTML = `${header(set, 'Карточки', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}
-      ${opt.track ? `<div class="fc-counters"><span class="cnt l">${learning.length}</span><span class="muted">ещё учу · знаю</span><span class="cnt k">${known.length}</span></div>` : ''}
-      <div class="fc-wrap"><div class="flashcard ${flipped ? 'flipped' : ''}" tabindex="0">
+      ${opt.track ? `<div class="fc-counters"><span class="cnt k" title="Знаю">${known.length}</span><span class="muted">знаю · учить ещё</span><span class="cnt l" title="Учить ещё">${learning.length}</span></div>` : ''}
+      <div class="fc-wrap"><div class="fc-swipe ${entering ? 'fc-enter' : ''}">
+        ${opt.track ? '<div class="fc-stamp know" aria-hidden="true">✓ Знаю</div><div class="fc-stamp learn" aria-hidden="true">Учить ещё ↻</div>' : ''}
+        <div class="flashcard ${flipped ? 'flipped' : ''}" tabindex="0">
         <div class="fc-face fc-front">${face(c, front)}</div>
         <div class="fc-face fc-back">${face(c, back)}</div>
         <div class="fc-tools">
           <button class="icon" data-say title="Озвучить">🔈</button>
           ${state.user ? `<button class="icon star ${starred.has(c.id) ? 'on' : ''}" data-star title="Избранное">${starred.has(c.id) ? '★' : '☆'}</button>` : ''}
-        </div></div></div>
+        </div></div></div></div>
       <div class="fc-controls">
         ${opt.track
-          ? '<button class="btn round l" data-no title="Ещё учу (←)">✗</button>'
+          ? '<div class="fc-btn"><button class="btn round k" data-yes title="Знаю (←)" aria-label="Знаю">✓</button><span>Знаю</span></div>'
           : '<button class="btn round" data-prev title="Назад (←)">←</button>'}
         <span class="fc-pos">${idx + 1} / ${deck.length}</span>
         ${opt.track
-          ? '<button class="btn round k" data-yes title="Знаю (→)">✓</button>'
+          ? '<div class="fc-btn"><button class="btn round l" data-no title="Учить ещё (→)" aria-label="Учить ещё">↻</button><span>Учить ещё</span></div>'
           : '<button class="btn round" data-next title="Вперёд (→)">→</button>'}
       </div>
       <div class="row center wrap">
@@ -116,23 +118,26 @@ export async function flashcards(app, route, id) {
         <button class="btn small ${autoTimer ? 'on' : 'ghost'}" data-auto>▶ Автовоспроизведение</button>
         <button class="btn small ghost" data-restart>⟲ Сначала</button>
       </div>
-      <p class="hint">Пробел — перевернуть · ← → — ${opt.track ? 'ещё учу / знаю' : 'листать'} · S — избранное</p>`;
+      <p class="hint">${opt.track ? 'Смахните карточку: влево — знаю, вправо — учить ещё. Нажмите, чтобы перевернуть.' : 'Смахните карточку, чтобы листать. Нажмите, чтобы перевернуть.'}</p>
+      <p class="hint kbd-hint">Пробел — перевернуть · ← → — ${opt.track ? 'знаю / учить ещё' : 'листать'} · S — избранное</p>`;
+    entering = false;
     const card = $('.flashcard', app);
-    card.onclick = (e) => { if (!e.target.closest('.fc-tools')) flip(); };
+    card.onclick = (e) => { if (!e.target.closest('.fc-tools') && !swiped) flip(); };
+    bindSwipe($('.fc-swipe', app));
     const on = (sel, fn) => { const el = $(sel, app); if (el) el.onclick = fn; };
     on('[data-say]', (e) => { e.stopPropagation(); const side = flipped ? back : front; side === 'term' ? sayTerm(c, set.termLang) : speak(c.definition, set.defLang); });
     on('[data-star]', (e) => { e.stopPropagation(); toggleStar(c); });
     on('[data-prev]', prev);
     on('[data-next]', next);
-    on('[data-yes]', () => mark(true));
-    on('[data-no]', () => mark(false));
+    on('[data-yes]', () => fling(-1));
+    on('[data-no]', () => fling(1));
     on('[data-undo]', undo);
     on('[data-shuffle]', () => { opt.shuffle = !opt.shuffle; setPrefs('fc', opt); reset(deck); draw(); });
     on('[data-auto]', toggleAuto);
     on('[data-restart]', () => { reset(); draw(); });
     on('[data-opt]', () => optionsDialog('Параметры карточек', [
       { type: 'select', name: 'front', label: 'Лицевая сторона', options: [['term', 'Термин'], ['definition', 'Определение'], ['both', 'Случайно']] },
-      { type: 'check', name: 'track', label: 'Отслеживать прогресс (знаю / ещё учу)' },
+      { type: 'check', name: 'track', label: 'Отслеживать прогресс (знаю / учить ещё)' },
       { type: 'check', name: 'shuffle', label: 'Перемешивать' },
     ], opt, (v) => { Object.assign(opt, v); setPrefs('fc', opt); reset(); draw(); }));
   }
@@ -149,7 +154,7 @@ export async function flashcards(app, route, id) {
     app.innerHTML = `${header(set, 'Карточки', { starredOnly })}<div class="center-box">
       <h2>${learning.length ? 'Хорошая работа! Продолжайте повторять.' : '🎉 Вы знаете все карточки!'}</h2>
       <div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
-      <p><b class="k-text">Знаю: ${known.length}</b> · <b class="l-text">Ещё учу: ${learning.length}</b></p>
+      <p><b class="k-text">Знаю: ${known.length}</b> · <b class="l-text">Учить ещё: ${learning.length}</b></p>
       <div class="row center wrap">
         ${learning.length ? `<button class="btn primary" data-learning>Повторить ${termsWord(learning.length)}</button>` : ''}
         <button class="btn" data-again>Начать сначала</button>
@@ -157,6 +162,95 @@ export async function flashcards(app, route, id) {
     const l = $('[data-learning]', app);
     if (l) l.onclick = () => { const rest = learning; reset(rest); draw(); };
     $('[data-again]', app).onclick = () => { reset(); draw(); };
+  }
+
+  /* ---- свайпы: карточка идёт за пальцем; влево — «Знаю», вправо — «Учить ещё» */
+  const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /** Действие для направления: -1 — влево, 1 — вправо. */
+  function act(dir) {
+    if (opt.track) mark(dir < 0);
+    else if (dir < 0) next();
+    else prev();
+  }
+
+  /** Улетает карточка (кнопкой, клавишей или после свайпа), затем выполняется действие. */
+  function fling(dir, fromX = 0, fromRot = 0) {
+    if (busy || idx >= deck.length) return;
+    if (!opt.track && dir > 0 && idx === 0) return;
+    const el = $('.fc-swipe', app);
+    if (!el || reduceMotion()) { entering = true; act(dir); return; }
+    busy = true;
+    setStamps(el, dir);
+    el.style.transition = 'none';
+    el.style.transform = `translateX(${fromX}px) rotate(${fromRot}deg)`;
+    void el.offsetWidth;
+    el.style.transition = 'transform .28s cubic-bezier(.3,.6,.4,1), opacity .28s ease-out';
+    el.style.transform = `translateX(${dir * Math.max(innerWidth, el.offsetWidth) * 1.1}px) rotate(${dir * 18}deg)`;
+    el.style.opacity = '0';
+    let done = false;
+    const finish = () => { if (done) return; done = true; busy = false; entering = true; act(dir); };
+    el.addEventListener('transitionend', finish, { once: true });
+    setTimeout(finish, 340);
+  }
+
+  function setStamps(el, p) {
+    const know = $('.fc-stamp.know', el), learn = $('.fc-stamp.learn', el);
+    if (know) know.style.opacity = String(Math.max(0, Math.min(1, -p)));
+    if (learn) learn.style.opacity = String(Math.max(0, Math.min(1, p)));
+  }
+
+  function bindSwipe(el) {
+    if (!el) return;
+    let id = null, x0 = 0, y0 = 0, dx = 0, mode = null, lastX = 0, lastT = 0, vx = 0;
+    const threshold = () => Math.min(140, Math.max(80, el.offsetWidth * 0.28));
+    const rot = (x) => (reduceMotion() ? 0 : Math.max(-14, Math.min(14, x / 14)));
+    el.addEventListener('pointerdown', (e) => {
+      if (busy || id !== null || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('.fc-tools')) return;
+      id = e.pointerId; x0 = lastX = e.clientX; y0 = e.clientY; lastT = e.timeStamp; dx = 0; vx = 0; mode = null;
+      swiped = false;
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id) return;
+      const mx = e.clientX - x0, my = e.clientY - y0;
+      if (!mode) {
+        if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+        mode = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+        if (mode === 'y') { id = null; return; } // вертикально — пусть прокручивается
+        try { el.setPointerCapture(id); } catch { /* ignore */ }
+        el.style.transition = 'none';
+        el.classList.add('dragging');
+        stopAuto();
+      }
+      e.preventDefault();
+      dx = mx;
+      const dt = e.timeStamp - lastT;
+      if (dt > 0) vx = 0.8 * ((e.clientX - lastX) / dt) + 0.2 * vx;
+      lastX = e.clientX; lastT = e.timeStamp;
+      el.style.transform = `translateX(${dx}px) rotate(${rot(dx)}deg)`;
+      setStamps(el, opt.track ? dx / threshold() : 0);
+    });
+    const end = (e) => {
+      if (e.pointerId !== id) return;
+      id = null;
+      if (mode !== 'x') return;
+      mode = null;
+      swiped = true; // клик после перетаскивания не должен переворачивать карточку
+      setTimeout(() => { swiped = false; }, 0);
+      el.classList.remove('dragging');
+      const fast = Math.abs(vx) > 0.6 && Math.abs(dx) > 30 && Math.sign(vx) === Math.sign(dx);
+      const dir = Math.sign(dx);
+      const allowed = opt.track || !(dir > 0 && idx === 0);
+      if (e.type === 'pointerup' && allowed && (Math.abs(dx) > threshold() || fast)) {
+        fling(dir, dx, rot(dx));
+        return;
+      }
+      el.style.transition = reduceMotion() ? 'none' : 'transform .35s cubic-bezier(.2,1.2,.4,1)';
+      el.style.transform = '';
+      setStamps(el, 0);
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
   }
 
   function flip() { flipped = !flipped; $('.flashcard', app)?.classList.toggle('flipped', flipped); }
@@ -197,8 +291,8 @@ export async function flashcards(app, route, id) {
   const onKey = (e) => {
     if (e.target.closest('input, textarea, select, .modal')) return;
     if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); flip(); }
-    else if (e.key === 'ArrowRight') opt.track ? idx < deck.length && mark(true) : next();
-    else if (e.key === 'ArrowLeft') opt.track ? idx < deck.length && mark(false) : prev();
+    else if (e.key === 'ArrowRight') opt.track ? fling(1) : next();
+    else if (e.key === 'ArrowLeft') opt.track ? fling(-1) : prev();
     else if (e.key.toLowerCase() === 's' && idx < deck.length && state.user) toggleStar(deck[idx]);
   };
   document.addEventListener('keydown', onKey);
@@ -986,7 +1080,9 @@ export async function review(app, route, id) {
     const left = queue.length - idx;
     app.innerHTML = `${head('Повторение')}
       <div class="fc-counters"><span class="muted">Осталось: <b>${left}</b>${c.isNew ? ' · <span class="pill">новая</span>' : ''}${!id ? ` · ${esc(c.setTitle)}` : ''}</span></div>
-      <div class="fc-wrap"><div class="flashcard ${flipped ? 'flipped' : ''}" tabindex="0">
+      <div class="fc-wrap"><div class="fc-swipe ${entering ? 'fc-enter' : ''}">
+        ${opt.track ? '<div class="fc-stamp know" aria-hidden="true">✓ Знаю</div><div class="fc-stamp learn" aria-hidden="true">Учить ещё ↻</div>' : ''}
+        <div class="flashcard ${flipped ? 'flipped' : ''}" tabindex="0">
         <div class="fc-face fc-front">${face(c, front)}</div>
         <div class="fc-face fc-back">${face(c, backSide)}</div>
         <div class="fc-tools"><button class="icon" data-say title="Озвучить">🔈</button></div>
