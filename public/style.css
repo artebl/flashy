@@ -347,3 +347,25 @@ main { max-width: 1040px; margin: 0 auto; padding: 22px 18px 80px; }
 .hm-3 { background: color-mix(in srgb, var(--accent) 80%, var(--line)); }
 .hm-4 { background: var(--accent); }
 .hard-terms { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* задания класса */
+.grow { flex: 1; }
+.assign { display: block; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; margin-bottom: 10px; color: var(--ink); }
+.assign.done { opacity: .7; }
+.assign-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.assign-title { font-weight: 700; }
+.assign-note { margin: 6px 0; white-space: pre-wrap; }
+.assign .progress-bar.mini { height: 8px; margin: 8px 0; flex: 1; min-width: 120px; }
+.assign details { margin-top: 8px; }
+.assign summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.assign-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.assign-table td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.assign-table .bar-cell { width: 40%; }
+.assign-table .bar-cell .progress-bar { margin: 0; }
+.assign-table .num { text-align: right; font-weight: 600; width: 50px; }
+.assign-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.assign.compact { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0; }
+.assign.compact:hover { border-color: var(--accent); text-decoration: none; }
+.due.over { color: var(--bad); font-weight: 600; }
+.due.soon { color: var(--learning); font-weight: 600; }
+.assign.compact > span { white-space: nowrap; }

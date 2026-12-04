@@ -350,7 +350,8 @@ route('GET', '/api/home', async (ctx) => {
   const reviewSets = await dueBySet(user);
   const tracked = (await db.prepare('SELECT COUNT(*) AS n FROM srs WHERE user_id = ?').get(user.id)).n;
   const streak = await streakInfo(ctx, user);
-  return { streak, recent, popular, review: { due: reviewSets.reduce((a, x) => a + x.due, 0), sets: reviewSets, tracked } };
+  const assignments = await myAssignments(user);
+  return { streak, assignments, recent, popular, review: { due: reviewSets.reduce((a, x) => a + x.due, 0), sets: reviewSets, tracked } };
 });
 
 route('GET', '/api/library', async (ctx) => {
@@ -954,7 +955,8 @@ route('GET', '/api/classes/:id', async (ctx) => {
   const members = (await db
     .prepare('SELECT u.id, u.username, cm.role, cm.joined_at FROM class_members cm JOIN users u ON u.id = cm.user_id WHERE cm.class_id = ? ORDER BY cm.joined_at')
     .all(c.id));
-  return { ...c, sets, members, canManage: canManageClass(c) };
+  const assignments = await classAssignments(c, user, members);
+  return { ...c, sets, members, assignments, canManage: canManageClass(c) };
 });
 
 route('PUT', '/api/classes/:id', async (ctx) => {
@@ -994,6 +996,104 @@ route('POST', '/api/classes/:id/sets', async (ctx) => {
   else (await db.prepare('INSERT OR IGNORE INTO class_sets (class_id, set_id, added_at) VALUES (?,?,?)').run(c.id, s.id, now()));
   return { ok: true };
 });
+
+/* ---- задания класса */
+
+/** Прогресс пользователей по набору: сколько терминов выучено и сколько начато. */
+async function setProgressFor(setId, userIds) {
+  if (!userIds.length) return new Map();
+  const rows = await db
+    .prepare(
+      `SELECT p.user_id, COALESCE(SUM(p.level >= 2), 0) AS mastered, COUNT(*) AS studied, MAX(p.last_seen) AS last_seen
+       FROM progress p JOIN cards c ON c.id = p.card_id
+       WHERE c.set_id = ? AND p.user_id IN (${userIds.map(() => '?').join(',')}) GROUP BY p.user_id`
+    )
+    .all(setId, ...userIds);
+  return new Map(rows.map((r) => [r.user_id, r]));
+}
+
+async function classAssignments(c, user, members) {
+  const rows = await db
+    .prepare(
+      `SELECT a.*, s.title AS set_title, (SELECT COUNT(*) FROM cards x WHERE x.set_id = a.set_id) AS term_count
+       FROM assignments a JOIN sets s ON s.id = a.set_id WHERE a.class_id = ?
+       ORDER BY CASE WHEN a.due_at = 0 THEN 1 ELSE 0 END, a.due_at, a.id DESC`
+    )
+    .all(c.id);
+  const manage = canManageClass(c);
+  const students = members.filter((m) => m.role === 'member');
+  const out = [];
+  for (const a of rows) {
+    const ids = manage ? [...new Set([user.id, ...students.map((m) => m.id)])] : [user.id];
+    const prog = await setProgressFor(a.set_id, ids);
+    const view = (uid) => {
+      const p = prog.get(uid);
+      const mastered = p ? p.mastered : 0;
+      return { mastered, studied: p ? p.studied : 0, lastSeen: p ? p.last_seen : null, done: a.term_count > 0 && mastered >= a.term_count };
+    };
+    out.push({
+      id: a.id,
+      setId: a.set_id,
+      setTitle: a.set_title,
+      termCount: a.term_count,
+      note: a.note,
+      dueAt: a.due_at || null,
+      createdAt: a.created_at,
+      my: view(user.id),
+      students: manage ? students.map((m) => ({ userId: m.id, username: m.username, ...view(m.id) })) : undefined,
+    });
+  }
+  return out;
+}
+
+route('POST', '/api/classes/:id/assignments', async (ctx) => {
+  const user = requireUser(ctx);
+  const c = await classFor(Number(ctx.params.id), user);
+  if (!canManageClass(c)) throw forbidden('Задания создаёт только преподаватель');
+  const b = await readJson(ctx.req);
+  const s = await viewableSet(Number(b.setId), user);
+  const dueAt = b.dueAt == null || b.dueAt === '' ? 0 : Math.round(Number(b.dueAt));
+  if (!Number.isFinite(dueAt) || dueAt < 0) throw bad('Некорректный срок');
+  const id = await tx(async () => {
+    // Набор задания должен быть виден ученикам класса.
+    await db.prepare('INSERT OR IGNORE INTO class_sets (class_id, set_id, added_at) VALUES (?,?,?)').run(c.id, s.id, now());
+    const r = await db
+      .prepare('INSERT INTO assignments (class_id, set_id, note, due_at, created_by, created_at) VALUES (?,?,?,?,?,?)')
+      .run(c.id, s.id, str(b.note, 1000).trim(), dueAt, user.id, now());
+    return r.lastInsertRowid;
+  });
+  return { id };
+});
+
+route('DELETE', '/api/classes/:id/assignments/:aid', async (ctx) => {
+  const user = requireUser(ctx);
+  const c = await classFor(Number(ctx.params.id), user);
+  if (!canManageClass(c)) throw forbidden('Удалять задания может только преподаватель');
+  await db.prepare('DELETE FROM assignments WHERE id = ? AND class_id = ?').run(Number(ctx.params.aid), c.id);
+  return { ok: true };
+});
+
+/** Невыполненные задания пользователя во всех его классах (для главной). */
+async function myAssignments(user) {
+  const rows = await db
+    .prepare(
+      `SELECT a.id, a.set_id, a.due_at, a.note, s.title AS set_title, cl.id AS class_id, cl.name AS class_name,
+       (SELECT COUNT(*) FROM cards x WHERE x.set_id = a.set_id) AS term_count
+       FROM assignments a JOIN class_members cm ON cm.class_id = a.class_id AND cm.user_id = ? AND cm.role = 'member'
+       JOIN classes cl ON cl.id = a.class_id JOIN sets s ON s.id = a.set_id
+       ORDER BY CASE WHEN a.due_at = 0 THEN 1 ELSE 0 END, a.due_at LIMIT 50`
+    )
+    .all(user.id);
+  const out = [];
+  for (const a of rows) {
+    const p = (await setProgressFor(a.set_id, [user.id])).get(user.id);
+    const mastered = p ? p.mastered : 0;
+    if (a.term_count > 0 && mastered >= a.term_count) continue;
+    out.push({ id: a.id, setId: a.set_id, setTitle: a.set_title, classId: a.class_id, className: a.class_name, dueAt: a.due_at || null, note: a.note, termCount: a.term_count, mastered });
+    if (out.length >= 6) break;
+  }
+  return out;
+}
 
 route('POST', '/api/classes/:id/members/:uid', async (ctx) => {
   const user = requireUser(ctx);
