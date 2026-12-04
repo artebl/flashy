@@ -14,6 +14,7 @@ const ROUTES = [
   [/^\/create$/, (g, r) => P.renderEditor(g, r, null)],
   [/^\/import$/, (g, r) => P.renderImport(g, r)],
   [/^\/settings$/, (g, r) => P.renderSettings(g, r)],
+  [/^\/stats$/, (g, r) => P.renderStats(g, r)],
   [/^\/users\/([^/]+)$/, (g, r, m) => P.renderUser(g, r, decodeURIComponent(m[1]))],
   [/^\/folders\/(\d+)$/, (g, r, m) => P.renderFolder(g, r, m[1])],
   [/^\/classes\/(\d+)$/, (g, r, m) => P.renderClass(g, r, m[1])],
@@ -101,6 +102,7 @@ function drawNav() {
        <a class="nav-user" href="#/settings" title="Настройки">${esc(u.username)}</a>`
     : '<a class="btn small ghost" href="#/login">Войти</a><a class="btn small primary" href="#/register">Регистрация</a>';
   $('#nav-lib').hidden = !u;
+  $('#nav-stats').hidden = !u;
 }
 
 $('#search-form').onsubmit = (e) => {

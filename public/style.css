@@ -325,3 +325,25 @@ main { max-width: 1040px; margin: 0 auto; padding: 22px 18px 80px; }
 .grade.good { border-color: var(--ok); color: var(--ok); }
 .grade.easy { border-color: var(--accent); color: var(--accent); }
 @media (max-width: 500px) { .grades { grid-template-columns: repeat(2, 1fr); } }
+
+/* статистика и серии */
+.streak { font-size: .95rem; vertical-align: middle; margin-left: 8px; font-weight: 700; padding: 6px 12px; border-radius: 99px; background: var(--line); color: var(--muted); }
+.streak.on { background: #fff1e0; color: #c2410c; }
+@media (prefers-color-scheme: dark) { .streak.on { background: #3b2412; color: #fdba74; } }
+.streak:hover { text-decoration: none; }
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; }
+.stat { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-direction: column; }
+.stat b { font-size: 1.7rem; }
+.stat span { color: var(--muted); font-size: .9rem; }
+.card-box { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; overflow-x: auto; }
+.heatmap { display: grid; grid-template-rows: repeat(7, 14px); gap: 3px; min-width: 460px; }
+.hm-day { grid-column: 1; font-size: .7rem; color: var(--muted); line-height: 14px; }
+.hm-cell { width: 100%; min-width: 10px; height: 14px; border-radius: 3px; display: inline-block; }
+.hm-legend { display: flex; align-items: center; gap: 4px; justify-content: flex-end; font-size: .8rem; margin-top: 8px; }
+.hm-legend .hm-cell { width: 14px; }
+.hm-0 { background: var(--line); } .hm-future { visibility: hidden; }
+.hm-1 { background: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.hm-2 { background: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.hm-3 { background: color-mix(in srgb, var(--accent) 80%, var(--line)); }
+.hm-4 { background: var(--accent); }
+.hard-terms { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

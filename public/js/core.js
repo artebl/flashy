@@ -5,8 +5,9 @@ export const state = { user: null };
 export const editState = { dirty: false };
 
 /* ----------------------------------------------------------------- API */
+const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
 export async function api(path, opts = {}) {
-  const init = { method: opts.method || 'GET', headers: { 'X-Requested-With': 'flashy' }, credentials: 'same-origin' };
+  const init = { method: opts.method || 'GET', headers: { 'X-Requested-With': 'flashy', 'X-Tz': TZ }, credentials: 'same-origin' };
   if (opts.body !== undefined) {
     if (opts.body instanceof Blob) {
       init.body = opts.body;
