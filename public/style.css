@@ -41,12 +41,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 #nav-right { margin-left: auto; flex: none; }
 body.study-mode .nav-search { visibility: hidden; }
 @media (max-width: 900px) {
-  .nav { gap: 10px; padding-left: 14px; padding-right: 14px; }
+  .nav { gap: 10px; padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
   .nav-search { display: none; }
   .nav-search-link { display: block; }
 }
 @media (max-width: 640px) {
-  .nav { flex-wrap: wrap; row-gap: 8px; padding: 8px 12px 0; padding-top: max(8px, env(safe-area-inset-top)); }
+  .nav { flex-wrap: wrap; row-gap: 8px; padding: 8px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); padding-top: max(8px, env(safe-area-inset-top)); }
   #nav-right { gap: 6px; }
   .nav-links { order: 3; width: calc(100% + 24px); gap: 0; margin: 0 -12px; padding: 0 6px; border-top: 1px solid var(--line); }
   .hide-sm { display: none; }
@@ -59,7 +59,7 @@ body.study-mode .nav-search { visibility: hidden; }
 @media (min-width: 641px) { .show-sm { display: none; } }
 @media (max-width: 380px) { .hide-xs { display: none; } }
 
-main { max-width: 1040px; margin: 0 auto; padding: 22px 18px 80px; }
+main { max-width: 1040px; margin: 0 auto; padding: 22px max(18px, env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
 .loading { padding: 60px; text-align: center; color: var(--muted); }
 
 /* buttons */
@@ -209,7 +209,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 22px 18px 80px; }
 [data-pane] ol li { margin: 8px 0; }
 
 /* modal */
-.modal-backdrop { position: fixed; inset: 0; background: rgba(10,15,13,.45); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; animation: fade .15s; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(10,15,13,.45); z-index: 100; display: flex; align-items: center; justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); animation: fade .15s; }
 .modal { position: relative; background: var(--surface); border-radius: var(--radius); padding: 22px; width: 100%; max-width: 480px; max-height: 90vh; overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
 .modal.wide { max-width: 760px; }
 .modal h2 { margin-top: 0; padding-right: 30px; }
@@ -217,7 +218,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 22px 18px 80px; }
 .confirm-text { font-size: 1.05rem; margin-top: 8px; }
 @keyframes fade { from { opacity: 0; } }
 
-#toasts { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+#toasts { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .toast { background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 10px; box-shadow: var(--shadow); transition: .4s; max-width: 90vw; }
 .toast.err { background: var(--bad); color: #fff; }
 .toast.hide { opacity: 0; transform: translateY(10px); }
@@ -503,3 +504,16 @@ img, video, iframe { max-width: 100%; }
   .hero h1 { font-size: 1.8rem; }
 }
 .search-page-form { max-width: 560px; margin: 4px 0 18px; }
+
+/* Установленное приложение (iPhone «На экран „Домой“», Android, ПК) */
+#install-hint { display: flex; align-items: center; gap: 10px; margin: 10px auto 0; max-width: 1040px; width: calc(100% - 24px);
+  padding: 10px 12px 10px 14px; background: var(--accent-soft); color: var(--ink); border-radius: 12px; font-size: .92rem; line-height: 1.35; }
+#install-hint[hidden] { display: none; }
+#install-hint span { flex: 1; }
+#install-hint button { flex: none; border: 0; background: none; color: var(--muted); font-size: 1rem; padding: 4px 6px; cursor: pointer; }
+.ih-share { width: 1.05em; height: 1.05em; vertical-align: -2px; color: var(--accent); }
+@media (display-mode: standalone) {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { overscroll-behavior-y: none; }
+  .nav, .nav-link, .logo, button, .btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
