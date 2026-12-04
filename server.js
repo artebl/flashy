@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const { db, tx, ready, DATA_DIR } = require('./src/db');
 const quizlet = require('./src/quizlet');
 const knowt = require('./src/knowt');
+const srs = require('./src/srs');
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -201,6 +202,7 @@ async function fullSet(id, user) {
   const cards = (await db.prepare('SELECT id, term, definition, image FROM cards WHERE set_id = ? ORDER BY position, id').all(id));
   let starred = [];
   let progress = {};
+  let dueCount = 0;
   if (user) {
     starred = (await db
       .prepare('SELECT st.card_id FROM stars st JOIN cards c ON c.id = st.card_id WHERE c.set_id = ? AND st.user_id = ?')
@@ -211,6 +213,9 @@ async function fullSet(id, user) {
       .all(id, user.id))) {
       progress[p.card_id] = { level: p.level, correct: p.correct, incorrect: p.incorrect };
     }
+    dueCount = (await db
+      .prepare('SELECT COUNT(*) AS n FROM srs r JOIN cards c ON c.id = r.card_id WHERE c.set_id = ? AND r.user_id = ? AND r.due <= ?')
+      .get(id, user.id, now())).n;
     (await db.prepare(
       'INSERT INTO set_views (user_id, set_id, last_viewed) VALUES (?, ?, ?) ON CONFLICT(user_id, set_id) DO UPDATE SET last_viewed = excluded.last_viewed'
     ).run(user.id, id, now()));
@@ -224,6 +229,7 @@ async function fullSet(id, user) {
     cards,
     starred,
     progress,
+    dueCount,
   };
 }
 
@@ -299,7 +305,9 @@ route('GET', '/api/home', async (ctx) => {
     )
     .all())
     .map(setSummary);
-  return { recent, popular };
+  const reviewSets = await dueBySet(user);
+  const tracked = (await db.prepare('SELECT COUNT(*) AS n FROM srs WHERE user_id = ?').get(user.id)).n;
+  return { recent, popular, review: { due: reviewSets.reduce((a, x) => a + x.due, 0), sets: reviewSets, tracked } };
 });
 
 route('GET', '/api/library', async (ctx) => {
@@ -500,6 +508,13 @@ route('POST', '/api/progress', async (ctx) => {
          ON CONFLICT(user_id, card_id) DO UPDATE SET level = excluded.level,
          correct = progress.correct + excluded.correct, incorrect = progress.incorrect + excluded.incorrect, last_seen = excluded.last_seen`
       ).run(user.id, card.id, level, it.correct ? 1 : 0, it.correct ? 0 : 1, now()));
+      // Термин выучен в другом режиме — ставим его в расписание повторений (первый повтор завтра).
+      if (level >= 2) {
+        const first = srs.schedule(null, 3, now());
+        (await db.prepare(
+          'INSERT OR IGNORE INTO srs (user_id, card_id, ease, interval_days, reps, lapses, due, last_review) VALUES (?,?,?,?,?,?,?,?)'
+        ).run(user.id, card.id, first.ease, first.interval_days, first.reps, first.lapses, first.due, now()));
+      }
     }
   });
   return { ok: true };
@@ -509,7 +524,114 @@ route('DELETE', '/api/sets/:id/progress', async (ctx) => {
   const user = requireUser(ctx);
   const s = await viewableSet(Number(ctx.params.id), user);
   (await db.prepare('DELETE FROM progress WHERE user_id = ? AND card_id IN (SELECT id FROM cards WHERE set_id = ?)').run(user.id, s.id));
+  (await db.prepare('DELETE FROM srs WHERE user_id = ? AND card_id IN (SELECT id FROM cards WHERE set_id = ?)').run(user.id, s.id));
   return { ok: true };
+});
+
+/* ---- интервальное повторение */
+
+/** Сколько карточек ждут повторения: всего и по наборам (только доступные пользователю наборы). */
+async function dueBySet(user, t = now()) {
+  const rows = await db
+    .prepare(
+      `SELECT s.*, u.username AS author, COUNT(*) AS due_count FROM srs r
+       JOIN cards c ON c.id = r.card_id JOIN sets s ON s.id = c.set_id JOIN users u ON u.id = s.user_id
+       WHERE r.user_id = ? AND r.due <= ? GROUP BY s.id ORDER BY due_count DESC`
+    )
+    .all(user.id, t);
+  return (await onlyViewable(user, rows)).map((s) => ({ id: s.id, title: s.title, due: s.due_count }));
+}
+
+route('GET', '/api/review', async (ctx) => {
+  const user = requireUser(ctx);
+  const t = now();
+  const setId = Number(ctx.query.get('set')) || null;
+  const newLimit = Math.max(0, Math.min(100, Number(ctx.query.get('new') ?? 20) || 0));
+  let set = null;
+  if (setId) set = await viewableSet(setId, user);
+
+  const due = await db
+    .prepare(
+      `SELECT c.id, c.term, c.definition, c.image, c.set_id, r.ease, r.interval_days, r.reps, r.lapses
+       FROM srs r JOIN cards c ON c.id = r.card_id
+       WHERE r.user_id = ? AND r.due <= ? ${setId ? 'AND c.set_id = ?' : ''} ORDER BY r.due LIMIT 300`
+    )
+    .all(...(setId ? [user.id, t, setId] : [user.id, t]));
+  const fresh = setId && newLimit
+    ? await db
+        .prepare(
+          `SELECT c.id, c.term, c.definition, c.image, c.set_id FROM cards c
+           WHERE c.set_id = ? AND NOT EXISTS (SELECT 1 FROM srs r WHERE r.user_id = ? AND r.card_id = c.id)
+           ORDER BY c.position, c.id LIMIT ?`
+        )
+        .all(setId, user.id, newLimit)
+    : [];
+
+  // Метаданные наборов и проверка доступа (набор мог стать приватным).
+  const sets = new Map();
+  if (set) sets.set(set.id, set);
+  const cards = [];
+  for (const [isNew, list] of [[false, due], [true, fresh]]) {
+    for (const c of list) {
+      if (!sets.has(c.set_id)) {
+        const s = await getSetRow(c.set_id);
+        sets.set(c.set_id, (await canViewSet(s, user)) ? s : null);
+      }
+      const s = sets.get(c.set_id);
+      if (!s) continue;
+      cards.push({
+        id: c.id, term: c.term, definition: c.definition, image: c.image, isNew,
+        setId: s.id, setTitle: s.title, termLang: s.term_lang, defLang: s.def_lang,
+        preview: srs.preview(isNew ? null : c, t),
+      });
+    }
+  }
+  const later = await db
+    .prepare(
+      `SELECT COUNT(*) AS n FROM srs r JOIN cards c ON c.id = r.card_id
+       WHERE r.user_id = ? AND r.due > ? AND r.due <= ? ${setId ? 'AND c.set_id = ?' : ''}`
+    )
+    .get(...(setId ? [user.id, t, t + srs.DAY, setId] : [user.id, t, t + srs.DAY]));
+  const newLeft = setId
+    ? (await db
+        .prepare('SELECT COUNT(*) AS n FROM cards c WHERE c.set_id = ? AND NOT EXISTS (SELECT 1 FROM srs r WHERE r.user_id = ? AND r.card_id = c.id)')
+        .get(setId, user.id)).n
+    : 0;
+  return {
+    set: set ? { id: set.id, title: set.title } : null,
+    cards,
+    dueNext24h: later.n,
+    newTotal: newLeft,
+  };
+});
+
+route('POST', '/api/review', async (ctx) => {
+  const user = requireUser(ctx);
+  const b = await readJson(ctx.req);
+  const grade = Math.round(Number(b.grade));
+  if (!(grade >= 1 && grade <= 4)) throw bad('Оценка должна быть от 1 до 4');
+  const card = await db.prepare('SELECT id, set_id FROM cards WHERE id = ?').get(Number(b.cardId));
+  if (!card) throw notFound('Карточка не найдена');
+  await viewableSet(card.set_id, user);
+  const t = now();
+  return await tx(async () => {
+    const prev = await db.prepare('SELECT * FROM srs WHERE user_id = ? AND card_id = ?').get(user.id, card.id);
+    const next = srs.schedule(prev || null, grade, t);
+    await db.prepare(
+      `INSERT INTO srs (user_id, card_id, ease, interval_days, reps, lapses, due, last_review) VALUES (?,?,?,?,?,?,?,?)
+       ON CONFLICT(user_id, card_id) DO UPDATE SET ease = excluded.ease, interval_days = excluded.interval_days,
+       reps = excluded.reps, lapses = excluded.lapses, due = excluded.due, last_review = excluded.last_review`
+    ).run(user.id, card.id, next.ease, next.interval_days, next.reps, next.lapses, next.due, t);
+    // Прогресс набора: «выучено» после двух успешных повторов подряд, «ещё учу» — иначе.
+    const level = grade >= 3 && next.reps >= 2 ? 2 : 1;
+    const ok = grade >= 2;
+    await db.prepare(
+      `INSERT INTO progress (user_id, card_id, level, correct, incorrect, last_seen) VALUES (?,?,?,?,?,?)
+       ON CONFLICT(user_id, card_id) DO UPDATE SET level = excluded.level,
+       correct = progress.correct + excluded.correct, incorrect = progress.incorrect + excluded.incorrect, last_seen = excluded.last_seen`
+    ).run(user.id, card.id, level, ok ? 1 : 0, ok ? 0 : 1, t);
+    return { due: next.due, intervalDays: next.interval_days, preview: srs.preview(next, t) };
+  });
 });
 
 /* ---- match leaderboard */

@@ -42,8 +42,17 @@ export async function renderHome(app) {
   const d = await api('/api/home');
   app.innerHTML = `<div class="page-head"><h1>Привет, ${esc(state.user.username)}!</h1>
       <div class="row"><a class="btn primary" href="#/create">+ Создать набор</a><a class="btn" href="#/import">Импорт из Quizlet / Knowt</a></div></div>
+    ${reviewBox(d.review)}
     <h2>Недавние</h2>${setGrid(d.recent, 'Вы ещё ничего не открывали. Создайте или импортируйте первый набор.')}
     <h2>Популярное</h2>${setGrid(d.popular, 'Пока нет публичных наборов.')}`;
+}
+
+function reviewBox(r) {
+  if (!r || (!r.due && !r.tracked)) return '';
+  if (!r.due) return '<div class="review-box done"><div><b>✅ На сегодня всё повторено</b><p class="muted">Следующие карточки подойдут к повторению позже.</p></div></div>';
+  return `<div class="review-box"><div><b>🔁 Пора повторить: ${termsWord(r.due)}</b>
+      <div class="row wrap">${r.sets.slice(0, 6).map((s) => `<a class="pill link" href="#/sets/${s.id}/review">${esc(s.title)} · ${s.due}</a>`).join('')}</div></div>
+    <a class="btn primary" href="#/review">Начать повторение</a></div>`;
 }
 
 /* =============================================================== вход */
@@ -170,6 +179,7 @@ export async function renderUser(app, route, name) {
 const MODES = [
   ['flashcards', '🃏', 'Карточки'],
   ['learn', '🧠', 'Заучивание'],
+  ['review', '🔁', 'Повторение'],
   ['write', '✍️', 'Письмо'],
   ['spell', '🔊', 'Диктант'],
   ['test', '📝', 'Тест'],
@@ -212,7 +222,7 @@ export async function renderSet(app, route, id) {
           ${set.sourceUrl ? `<span>· <a href="${esc(set.sourceUrl)}" target="_blank" rel="noopener noreferrer">источник</a></span>` : ''}
         </div>
       </div>
-      <div class="modes">${MODES.map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${q}"><span class="mode-ic">${ic}</span>${l}</a>`).join('')}</div>
+      <div class="modes">${MODES.filter(([k]) => k !== 'review' || state.user).map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${k === 'review' ? '' : q}"><span class="mode-ic">${ic}</span>${l}${k === 'review' && set.dueCount ? `<span class="badge">${set.dueCount}</span>` : ''}</a>`).join('')}</div>
       ${state.user ? `<label class="toggle"><input type="checkbox" data-starred-only ${starredOnly ? 'checked' : ''} ${starred.size ? '' : 'disabled'}>
         Учить только избранные (${starred.size})</label>` : '<p class="muted"><a href="#/login">Войдите</a>, чтобы сохранять прогресс и отмечать избранное.</p>'}
       <div class="row wrap">
