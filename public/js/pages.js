@@ -45,7 +45,7 @@ export async function renderHome(app) {
   const sk = d.streak || { streak: 0, activeToday: false };
   app.innerHTML = `<div class="page-head"><h1>Привет, ${esc(state.user.username)}!
       <a class="streak ${sk.activeToday ? 'on' : ''}" href="#/stats" title="${sk.activeToday ? 'Сегодня вы уже занимались' : 'Позанимайтесь сегодня, чтобы продлить серию'}">🔥 ${plural(sk.streak, 'день', 'дня', 'дней')}</a></h1>
-      <div class="row"><a class="btn primary" href="#/create">+ Создать набор</a><a class="btn" href="#/import">Импорт из Quizlet / Knowt</a></div></div>
+      <div class="row wrap head-actions"><a class="btn primary" href="#/create">+ Создать набор</a><a class="btn" href="#/import">Импорт из Quizlet / Knowt</a></div></div>
     ${reviewBox(d.review)}
     ${catalogBanner()}
     ${d.assignments && d.assignments.length ? `<h2>Задания</h2><div class="assign-list">${d.assignments.map((a) => `<a class="assign compact" href="#/sets/${a.setId}/learn">
@@ -177,10 +177,15 @@ export async function renderSearch(app, route) {
   const page = Number(route.query.get('page')) || 0;
   const d = await api(`/api/search?q=${encodeURIComponent(q)}&page=${page}`);
   app.innerHTML = `<div class="page-head"><h1>${q ? `Результаты: «${esc(q)}»` : 'Все публичные наборы'}</h1></div>
+    <form class="search-page-form row"><input type="search" class="grow" name="q" value="${esc(q)}" placeholder="Наборы и пользователи"><button class="btn primary">Найти</button></form>
     ${d.users.length ? `<h3>Пользователи</h3><div class="row wrap">${d.users.map((u) => `<a class="pill link" href="#/users/${encodeURIComponent(u.username)}">👤 ${esc(u.username)} · ${u.set_count}</a>`).join('')}</div>` : ''}
     ${setGrid(d.sets, 'Ничего не найдено.')}
     <div class="row center">${page > 0 ? `<a class="btn" href="#/search?q=${encodeURIComponent(q)}&page=${page - 1}">← Назад</a>` : ''}
     ${d.hasMore ? `<a class="btn" href="#/search?q=${encodeURIComponent(q)}&page=${page + 1}">Дальше →</a>` : ''}</div>`;
+  $('.search-page-form', app).onsubmit = (e) => {
+    e.preventDefault();
+    go('#/search?q=' + encodeURIComponent(e.target.q.value.trim()));
+  };
 }
 
 export async function renderUser(app, route, name) {
@@ -1341,49 +1346,138 @@ export async function renderStats(app) {
 /* ===================================================== готовые наборы */
 
 const catalogTitle = (course, s) => s.title.split(' · ').pop();
+/** Название набора без префикса курса: для результатов поиска, где наборы из разных уровней вперемешку. */
+const catalogLongTitle = (s) => s.title.split(' · ').slice(1).join(' · ') || s.title;
+/** Тема набора: название без «(1/3)», чтобы части одной темы собирались в одну кнопку. */
+const topicOf = (s) => catalogTitle(null, s).replace(/\s*\(\d+\/\d+\)\s*$/, '');
 
-/** Каталог готовых наборов: курсы → уровни/периоды → наборы. Набор создаётся в базе при первом открытии. */
+/** Делит наборы уровня на темы, если это сокращает список (английский: «Дом и вещи (1/3)…» → «Дом и вещи»). */
+function catalogTopics(group) {
+  const map = new Map();
+  for (const s of group.sets) {
+    const t = topicOf(s);
+    if (!map.has(t)) map.set(t, []);
+    map.get(t).push(s);
+  }
+  const topics = [...map].map(([title, sets]) => ({ title, sets }));
+  if (group.sets.length > 8 && topics.length < group.sets.length) return topics;
+  // Длинный уровень без тем (HSK 5–6: «часть 1…50») делим на блоки по 10 частей.
+  if (group.sets.length > 12) {
+    const blocks = [];
+    let word = 0;
+    for (let i = 0; i < group.sets.length; i += 10) {
+      const sets = group.sets.slice(i, i + 10);
+      const n = sets.reduce((a, s) => a + s.count, 0);
+      blocks.push({ title: `Слова ${word + 1}–${word + n}`, sets, plain: true });
+      word += n;
+    }
+    return blocks;
+  }
+  return null;
+}
+
+const catHref = (course, level, topic) =>
+  '#/catalog' + (course ? `?course=${encodeURIComponent(course.id)}` : '') +
+  (level != null ? `&level=${level}` : '') + (topic != null ? `&topic=${encodeURIComponent(topic)}` : '');
+
+/** Каталог готовых наборов по шагам: курс → уровень → тема → наборы. Набор создаётся в базе при первом открытии. */
 export async function renderCatalog(app, route) {
   const d = await api('/api/catalog');
   if (!d.courses.length) { app.innerHTML = '<p class="empty">Каталог пока пуст.</p>'; return; }
-  const courseId = route.query.get('course') || d.courses[0].id;
-  const course = d.courses.find((c) => c.id === courseId) || d.courses[0];
+  const course = d.courses.find((c) => c.id === route.query.get('course')) || null;
+  const levelIdx = course ? Number(route.query.get('level')) : NaN;
+  const group = course && Number.isInteger(levelIdx) && route.query.get('level') !== null ? course.groups[levelIdx] || null : null;
+  const topics = group ? catalogTopics(group) : null;
+  const topicName = group && topics ? route.query.get('topic') : null;
+  const topic = topicName != null ? topics.find((t) => t.title === topicName) || null : null;
   let q = '';
 
-  function tile(s) {
+  const progressOf = (sets) => {
+    let total = 0, done = 0;
+    for (const s of sets) {
+      total += s.count;
+      const id = d.opened[s.slug];
+      if (id && d.mastered[id]) done += Math.min(d.mastered[id].mastered, s.count);
+    }
+    return total ? Math.round((100 * done) / total) : 0;
+  };
+  const bar = (pct) => (pct ? `<div class="cat-progress"><span style="width:${pct}%"></span></div>` : '');
+  const allSets = (c) => c.groups.flatMap((g) => g.sets);
+
+  function tile(s, title) {
     const id = d.opened[s.slug];
     const m = id && d.mastered[id];
     const pct = m ? Math.round((100 * m.mastered) / s.count) : 0;
     return `<button class="tile cat-tile" data-slug="${esc(s.slug)}">
       ${s.image ? `<img class="cat-img" src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-      <div class="tile-title">${esc(catalogTitle(course, s))}</div>
+      <div class="tile-title">${esc(title || catalogTitle(course, s))}</div>
       <div class="cat-sample muted">${esc(s.sample.map(plain).join(' · '))}</div>
       <div class="tile-meta"><span class="pill">${termsWord(s.count)}</span>
         ${m ? `<span class="pill ${pct >= 100 ? 'ok' : ''}">${pct >= 100 ? '✓ выучено' : `выучено ${pct}%`}</span>` : ''}</div>
       ${m ? `<div class="cat-progress"><span style="width:${pct}%"></span></div>` : ''}</button>`;
   }
 
-  function groupsHtml() {
-    const ql = q.toLowerCase();
-    const html = course.groups.map((g) => {
-      const sets = g.sets.filter((s) => !ql || s.title.toLowerCase().includes(ql) || s.sample.some((t) => t.toLowerCase().includes(ql)));
-      if (!sets.length) return '';
-      return `<section class="cat-group"><h2>${esc(g.title)}</h2>${g.description ? `<p class="muted">${esc(g.description)}</p>` : ''}
-        <div class="grid">${sets.map(tile).join('')}</div></section>`;
-    }).join('');
-    return html || '<p class="empty">Ничего не найдено.</p>';
+  /** Большая кнопка-переход на следующий шаг каталога. */
+  function stepButton(href, icon, title, meta, desc, pct) {
+    return `<a class="cat-step" href="${href}">
+      ${icon ? `<span class="cat-step-ic">${icon}</span>` : ''}
+      <span class="cat-step-body"><b>${esc(title)}</b>${desc ? `<span class="muted cat-step-desc">${esc(desc)}</span>` : ''}
+        <span class="muted small-text">${esc(meta)}</span>${bar(pct)}</span>
+      <span class="cat-step-arrow" aria-hidden="true">›</span></a>`;
   }
 
-  app.innerHTML = `<div class="page-head"><h1>Готовые наборы</h1><a class="btn ghost" href="#/catalog/credits">Источники и лицензии</a></div>
-    <p class="muted">Наборы собраны из открытых источников и проверенных списков: учите, копируйте к себе и меняйте как угодно.</p>
-    <nav class="tabs">${d.courses.map((c) => `<a href="#/catalog?course=${c.id}" class="${c.id === course.id ? 'active' : ''}">${c.icon} ${esc(c.title)}</a>`).join('')}</nav>
-    <div class="cat-intro"><p>${esc(course.description)}</p>
-      <p class="muted small-text">${plural(course.setCount, 'набор', 'набора', 'наборов')} · ${termsWord(course.cardCount)}</p></div>
-    <input class="search-inline" placeholder="Найти набор или слово в этом курсе">
-    <div data-groups>${groupsHtml()}</div>
-    <details class="cat-sources"><summary>Откуда эти карточки</summary><ul>${course.sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></details>`;
+  const crumbs = [`<a href="#/catalog">Все курсы</a>`];
+  if (course) crumbs.push(group ? `<a href="${catHref(course)}">${esc(course.title)}</a>` : `<span>${esc(course.title)}</span>`);
+  if (group) crumbs.push(topic ? `<a href="${catHref(course, levelIdx)}">${esc(group.title)}</a>` : `<span>${esc(group.title)}</span>`);
+  if (topic) crumbs.push(`<span>${esc(topic.title)}</span>`);
+  const crumbsHtml = course ? `<nav class="crumbs">${crumbs.join('<span class="crumb-sep">›</span>')}</nav>` : '';
 
-  $('.search-inline', app).oninput = (e) => { q = e.target.value.trim(); $('[data-groups]', app).innerHTML = groupsHtml(); };
+  let heading, intro = '', body, searchable = null;
+  if (!course) {
+    heading = 'Готовые наборы';
+    intro = '<p class="muted">Выберите курс, затем уровень и тему. Наборы собраны из открытых источников: учите, копируйте к себе и меняйте как угодно.</p>';
+    body = `<div class="cat-steps courses">${d.courses.map((c) => stepButton(catHref(c), c.icon, c.title,
+      `${plural(c.groups.length, 'раздел', 'раздела', 'разделов')} · ${termsWord(c.cardCount)}`, '', progressOf(allSets(c)))).join('')}</div>
+      <p class="center-text"><a class="btn ghost small" href="#/catalog/credits">Источники и лицензии</a></p>`;
+  } else if (!group) {
+    heading = `${course.icon} ${course.title}`;
+    intro = `<p class="muted">${esc(course.description)}</p>`;
+    searchable = allSets(course);
+    body = `<div class="cat-steps">${course.groups.map((g, i) => stepButton(catHref(course, i), '', g.title,
+      `${plural(g.sets.length, 'набор', 'набора', 'наборов')} · ${termsWord(g.sets.reduce((a, s) => a + s.count, 0))}`, g.description, progressOf(g.sets))).join('')}</div>
+      <details class="cat-sources"><summary>Откуда эти карточки</summary><ul>${course.sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></details>`;
+  } else if (topics && !topic) {
+    heading = group.title;
+    intro = group.description ? `<p class="muted">${esc(group.description)}</p>` : '';
+    searchable = group.sets;
+    body = `<div class="cat-steps">${topics.map((t) => stepButton(catHref(course, levelIdx, t.title),
+      !t.plain && t.sets[0].image ? `<img src="${esc(t.sets[0].image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '', t.title,
+      `${t.sets.length > 1 ? plural(t.sets.length, 'часть', 'части', 'частей') + ' · ' : ''}${termsWord(t.sets.reduce((a, s) => a + s.count, 0))}`,
+      t.sets.flatMap((s) => s.sample).slice(0, 6).map(plain).join(' · '), progressOf(t.sets))).join('')}</div>`;
+  } else {
+    const sets = topic ? topic.sets : group.sets;
+    heading = topic ? topic.title : group.title;
+    intro = !topic && group.description ? `<p class="muted">${esc(group.description)}</p>` : '';
+    searchable = sets.length > 8 ? sets : null;
+    body = `<div class="grid">${sets.map((s) => tile(s)).join('')}</div>`;
+  }
+
+  function searchHtml() {
+    const ql = q.toLowerCase();
+    const found = searchable.filter((s) => s.title.toLowerCase().includes(ql) || s.sample.some((t) => plain(t).toLowerCase().includes(ql)));
+    return found.length ? `<div class="grid">${found.map((s) => tile(s, catalogLongTitle(s))).join('')}</div>` : '<p class="empty">Ничего не найдено.</p>';
+  }
+
+  app.innerHTML = `${crumbsHtml}<div class="page-head"><h1>${esc(heading)}</h1></div>${intro}
+    ${searchable ? '<input class="search-inline cat-search" type="search" placeholder="Найти набор или слово">' : ''}
+    <div data-groups>${body}</div>`;
+
+  if (searchable) {
+    $('.cat-search', app).oninput = (e) => {
+      q = e.target.value.trim();
+      $('[data-groups]', app).innerHTML = q ? searchHtml() : body;
+    };
+  }
   $('[data-groups]', app).onclick = async (e) => {
     const t = e.target.closest('[data-slug]');
     if (!t || t.disabled) return;
