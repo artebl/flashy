@@ -236,7 +236,7 @@ const db = {
   },
 };
 
-const ready = (async () => {
+async function init() {
   if (MISSING_DB) {
     const e = new Error('TURSO_DATABASE_URL is not set');
     e.publicMessage = 'База данных не подключена: добавьте Turso во вкладке Storage проекта на Vercel и сделайте Redeploy.';
@@ -254,8 +254,33 @@ const ready = (async () => {
   if (!cols.includes('example')) await client.execute("ALTER TABLE cards ADD COLUMN example TEXT NOT NULL DEFAULT ''");
   const setCols = (await client.execute('PRAGMA table_info(sets)')).rows.map((r) => r[1]);
   if (!setCols.includes('diagram')) await client.execute("ALTER TABLE sets ADD COLUMN diagram TEXT NOT NULL DEFAULT ''");
-})();
-ready.catch(() => {}); // ошибку покажет обработчик запроса
+}
+
+/*
+ * Подготовка базы. Если она не удалась (база была недоступна при холодном старте,
+ * гонка миграций между экземплярами функции), следующий запрос пробует заново,
+ * а не получает ту же ошибку до перезапуска экземпляра.
+ */
+let initPromise = null;
+function ready() {
+  if (!initPromise) {
+    initPromise = init().catch((e) => {
+      initPromise = null;
+      throw e;
+    });
+  }
+  return initPromise;
+}
+ready().catch(() => {}); // ошибку покажет обработчик запроса
+
+/** Краткое описание ошибки базы без адресов и ключей: для /api/health. */
+function describeDbError(e) {
+  const msg = String((e && e.message) || e)
+    .replace(/(libsql|https?|wss?):\/\/\S+/gi, '<url>')
+    .replace(/[A-Za-z0-9_-]{16,}(\.[A-Za-z0-9_-]+)*/g, '<…>')
+    .slice(0, 300);
+  return { code: (e && e.code) || null, message: msg };
+}
 
 /** Run async fn inside a transaction. */
 async function tx(fn) {
@@ -272,4 +297,4 @@ async function tx(fn) {
   }
 }
 
-module.exports = { db, tx, ready, DATA_DIR, REMOTE };
+module.exports = { db, tx, ready, describeDbError, DATA_DIR, REMOTE };
