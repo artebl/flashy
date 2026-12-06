@@ -414,6 +414,13 @@ const HAN_RE = /\p{Script=Han}/u;
 export function hanChars(s) {
   return [...new Set([...plain(s || '')].filter((ch) => HAN_RE.test(ch)))];
 }
+/** Класс крупного шрифта для текста из одних иероглифов: чем короче слово, тем крупнее. */
+export function hanziSize(s) {
+  const t = plain(s).replace(/\s+/g, '');
+  const n = [...t].filter((ch) => HAN_RE.test(ch)).length;
+  if (!n || n < [...t].length * 0.6) return '';
+  return n <= 2 ? 'hz-xl' : n <= 4 ? 'hz-l' : n <= 12 ? 'hz-m' : '';
+}
 /** На какой стороне карточек набора записаны иероглифы: 'term', 'definition' или null. */
 export function hanziSide(cards) {
   let t = 0, d = 0;

@@ -1,6 +1,6 @@
 import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, promptDialog, go, termsWord, fmtDate, img,
-  LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState, hanziSide,
+  LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState, hanziSide, hanziSize,
 } from './core.js';
 
 /* ================================================================ общие */
@@ -293,7 +293,7 @@ export async function renderSet(app, route, id) {
         const p = set.progress[c.id];
         const lvl = !p ? '' : p.level >= 2 ? '<span class="lvl m" title="Выучено"></span>' : '<span class="lvl l" title="Ещё учу"></span>';
         return `<div class="term-row" data-id="${c.id}">
-          <div class="t-term">${lvl}${set.diagram && c.dx != null ? `<span class="pin-num">${set.cards.indexOf(c) + 1}</span>` : ''}${rich(c.term)}</div>
+          <div class="t-term">${lvl}${set.diagram && c.dx != null ? `<span class="pin-num">${set.cards.indexOf(c) + 1}</span>` : ''}<span class="${hanziSize(c.term)}">${rich(c.term)}</span></div>
           <div class="t-def">${rich(c.definition)}${c.example ? `<div class="t-example">${rich(c.example)}</div>` : ''}${img(c.image, 'thumb')}</div>
           <div class="t-actions">
             <button class="icon" data-say="term" title="Озвучить термин">🔈</button>

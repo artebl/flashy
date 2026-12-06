@@ -1,7 +1,7 @@
 import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, go, shuffle, sample, termsWord, fmtTime, img,
   checkAnswer, diffHtml, speak, sayTerm, plain, diagramHtml, pinned, ttsSupported, loadStudySet, sides, saveProgress, prefs, setPrefs, plural,
-  hanChars, hanziSide,
+  hanChars, hanziSide, hanziSize,
 } from './core.js';
 
 /** Пример употребления на обороте карточки (в проверке ответов не участвует). */
@@ -85,7 +85,7 @@ export async function flashcards(app, route, id) {
   function face(card, side) {
     const text = side === 'term' ? card.term : card.definition;
     const im = side === 'definition' ? img(card.image, 'fc-img') : '';
-    return `${im}<div class="fc-text ${String(text).length > 120 ? 'long' : ''}">${rich(text)}</div>${side === 'definition' ? exampleHtml(card) : ''}`;
+    return `${im}<div class="fc-text ${String(text).length > 120 ? 'long' : hanziSize(text)}">${rich(text)}</div>${side === 'definition' ? exampleHtml(card) : ''}`;
   }
 
   function draw() {
@@ -353,7 +353,7 @@ export async function learn(app, route, id) {
       body = `<p class="q-label">Выберите правильный ответ</p><div class="mc-grid">${options.map((o, i) => `<button class="mc-opt" data-o="${i}"><span class="key">${i + 1}</span>${rich(o)}</button>`).join('')}</div>
         <div class="row center"><button class="btn small ghost" data-dunno>Не знаю</button></div>`;
       app.innerHTML = `${header(set, 'Заучивание', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}${progressBar()}
-        <div class="q-card"><div class="q-prompt">${s.image && opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div>${rich(s.prompt)}</div>
+        <div class="q-card"><div class="q-prompt">${s.image && opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div>
           <button class="icon" data-say>🔈</button></div>${body}<div data-fb></div></div>`;
       $$('.mc-opt', app).forEach((b) => (b.onclick = () => answer(options[Number(b.dataset.o)] === s.answer, b, options.indexOf(s.answer))));
       $('[data-dunno]', app).onclick = () => answer(false, null, options.indexOf(s.answer));
@@ -363,7 +363,7 @@ export async function learn(app, route, id) {
         <button class="btn primary">Ответить</button></form>${charBar(s.answerLang)}
         <div class="row center"><button class="btn small ghost" data-dunno>Не знаю</button></div>`;
       app.innerHTML = `${header(set, 'Заучивание', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}${progressBar()}
-        <div class="q-card"><div class="q-prompt">${s.image && opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div>${rich(s.prompt)}</div>
+        <div class="q-card"><div class="q-prompt">${s.image && opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div>
           <button class="icon" data-say>🔈</button></div>${body}<div data-fb></div></div>`;
       const input = $('.answer-input', app);
       bindCharBar(app, input);
@@ -516,7 +516,7 @@ export async function write(app, route, id) {
     const c = queue[0];
     const s = sides(c, opt.answerWith, set);
     app.innerHTML = `${header(set, 'Письмо', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}${bar()}
-      <div class="q-card"><div class="q-prompt">${opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div>${rich(s.prompt)}</div><button class="icon" data-say>🔈</button></div>
+      <div class="q-card"><div class="q-prompt">${opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div><button class="icon" data-say>🔈</button></div>
       <form class="write-form"><input class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введите ${opt.answerWith === 'definition' ? 'определение' : 'термин'}">
         <button class="btn primary">Ответить</button></form>${charBar(s.answerLang)}
       <div class="row center"><button class="btn small ghost" data-dunno>Не знаю</button></div><div data-fb></div></div>`;
@@ -607,7 +607,7 @@ export async function spell(app, route, id) {
       <div class="lp-bar"><span class="pb-m" style="width:${(done / total) * 100}%"></span></div><p class="muted center-text">${done} из ${total}</p>
       <div class="q-card"><div class="row center"><button class="btn round big-round" data-play title="Прослушать (Ctrl+Enter)">🔊</button>
         <button class="btn small ghost" data-slow>🐢 Медленно</button></div>
-        <div class="q-prompt small">${opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div>${rich(s.prompt)}</div></div>
+        <div class="q-prompt small">${opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div></div>
         ${ttsSupported ? '' : `<p class="muted center-text">Подсказка: ${plain(s.answer).length} символов, начинается на «${esc(plain(s.answer)[0] || '')}»</p>`}
         <form class="write-form"><input class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Напишите, что услышали">
         <button class="btn primary">Проверить</button></form>${charBar(s.answerLang)}<div data-fb></div></div>`;
@@ -1062,7 +1062,7 @@ export async function review(app, route, id) {
   function face(c, side) {
     const text = side === 'term' ? c.term : c.definition;
     const im = side === 'definition' ? img(c.image, 'fc-img') : '';
-    return `${im}<div class="fc-text ${String(text).length > 120 ? 'long' : ''}">${rich(text)}</div>${side === 'definition' ? exampleHtml(c) : ''}`;
+    return `${im}<div class="fc-text ${String(text).length > 120 ? 'long' : hanziSize(text)}">${rich(text)}</div>${side === 'definition' ? exampleHtml(c) : ''}`;
   }
 
   function bindOpt() {
@@ -1205,7 +1205,7 @@ export async function diagram(app, route, id) {
     const total = studyCards.length;
     let side;
     if (type === 'locate') {
-      side = `<p class="q-label">Найдите на картинке</p><div class="q-prompt"><div>${rich(c.term)}</div><button class="icon" data-say>🔈</button></div>
+      side = `<p class="q-label">Найдите на картинке</p><div class="q-prompt"><div class="${hanziSize(c.term)}">${rich(c.term)}</div><button class="icon" data-say>🔈</button></div>
         <p class="muted small-text">Нажмите на нужную точку</p>`;
     } else {
       const others = shuffle(all.filter((x) => x.id !== c.id && plain(x.term) !== plain(c.term))).slice(0, 3);
@@ -1466,7 +1466,7 @@ export async function hanzi(app, route, id) {
     const ch = it.chars[it.ci];
     const stage = it.stages[it.si];
     // Поле целиком помещается на экране телефона вместе с кнопками.
-    const size = Math.max(200, Math.min(320, window.innerWidth - 72, window.innerHeight - 400));
+    const size = Math.max(220, Math.min(400, window.innerWidth - 64, window.innerHeight - 430));
     const ctrl = {
       watch: `<button class="btn" data-replay title="Сначала">⟲ Заново</button><button class="btn" data-pause>⏸ Пауза</button>
         <button class="btn" data-step>По черте ⏭</button><button class="btn primary" data-next>Дальше →</button>`,

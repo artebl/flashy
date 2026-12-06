@@ -519,7 +519,7 @@ img, video, iframe { max-width: 100%; }
 .search-page-form { max-width: 560px; margin: 4px 0 18px; }
 
 /* Прописи (иероглифы) */
-.hz-card { text-align: center; max-width: 520px; }
+.hz-card { text-align: center; max-width: 560px; }
 .hz-steps { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
 .hz-step { font-size: .85rem; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--line); color: var(--muted); }
 .hz-step.active { background: var(--accent); color: #fff; }
@@ -538,3 +538,15 @@ img, video, iframe { max-width: 100%; }
 .hz-target { position: relative; width: 100%; height: 100%; }
 .hz-target svg { display: block; }
 .hz-ctrl { gap: 8px; }
+/* Иероглифы на карточках и в вопросах — крупно */
+.hz-xl, .hz-l, .hz-m { font-weight: 400; line-height: 1.15; letter-spacing: .02em; }
+.fc-text.hz-xl { font-size: clamp(5rem, 24vw, 9rem); }
+.fc-text.hz-l { font-size: clamp(3.6rem, 15vw, 6.5rem); }
+.fc-text.hz-m { font-size: clamp(2.4rem, 8vw, 3.6rem); }
+.q-prompt .hz-xl { font-size: clamp(3.6rem, 16vw, 5.5rem); }
+.q-prompt .hz-l { font-size: clamp(2.8rem, 11vw, 4.2rem); }
+.q-prompt .hz-m { font-size: clamp(2rem, 6vw, 2.8rem); }
+.q-prompt.small .hz-xl, .q-prompt.small .hz-l, .q-prompt.small .hz-m { font-size: 1.6rem; }
+.t-term .hz-xl, .t-term .hz-l { font-size: 2rem; }
+.t-term .hz-m { font-size: 1.5rem; }
+.hz-word { font-size: clamp(2.6rem, 10vw, 3.4rem); }
