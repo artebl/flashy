@@ -1,6 +1,7 @@
 import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, go, shuffle, sample, termsWord, fmtTime, img,
   checkAnswer, diffHtml, speak, sayTerm, plain, diagramHtml, pinned, ttsSupported, loadStudySet, sides, saveProgress, prefs, setPrefs, plural,
+  hanChars, hanziSide,
 } from './core.js';
 
 /** Пример употребления на обороте карточки (в проверке ответов не участвует). */
@@ -1356,4 +1357,262 @@ export async function tutor(app, route, id) {
   $$('[data-p]', app).forEach((b) => (b.onclick = () => send(TUTOR_PROMPTS[Number(b.dataset.p)][1])));
   draw();
   ta.focus();
+}
+
+/* ============================================================ Прописи */
+
+/** Библиотека hanzi-writer (public/vendor) грузится только в этом режиме. */
+let hwPromise = null;
+function loadHanziWriter() {
+  if (window.HanziWriter) return Promise.resolve(window.HanziWriter);
+  hwPromise ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = '/vendor/hanzi-writer.min.js';
+    s.onload = () => resolve(window.HanziWriter);
+    s.onerror = () => { hwPromise = null; s.remove(); reject(new Error('Не удалось загрузить прописи. Проверьте подключение к интернету.')); };
+    document.head.append(s);
+  });
+  return hwPromise;
+}
+
+const HZ_STAGES = { all: ['watch', 'trace', 'free'], practice: ['trace', 'free'], free: ['free'] };
+const HZ_LABEL = { watch: 'Смотрим', trace: 'Трафарет', free: 'Сами' };
+const HZ_GRID = `<svg class="hz-grid" viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none">
+  <line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/>
+  <line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="50" x2="100" y2="50"/></svg>`;
+
+/**
+ * Прописи: как писать иероглиф. Для каждого иероглифа термина три этапа:
+ * анимация порядка черт → обводка по трафарету → письмо по памяти с проверкой черт.
+ * Термин засчитывается, если все его иероглифы написаны по памяти почти без ошибок;
+ * иначе он возвращается через пару карточек (уже без анимации).
+ */
+export async function hanzi(app, route, id) {
+  const { set, cards: all, starredOnly } = await loadStudySet(id, route.query);
+  const side = hanziSide(all);
+  const cards = side ? all.filter((c) => hanChars(c[side]).length) : [];
+  if (!cards.length) {
+    app.innerHTML = `${header(set, 'Прописи')}<div class="center-box"><p>В этом наборе нет китайских иероглифов.</p>
+      <a class="btn primary" href="#/sets/${set.id}">Назад к набору</a></div>`;
+    return;
+  }
+  const other = side === 'term' ? 'definition' : 'term';
+  const lang = (side === 'term' ? set.termLang : set.defLang) || 'zh';
+  const opt = { stages: 'all', hints: 3, shuffle: true, ...prefs('hanzi', {}) };
+  const HW = await loadHanziWriter();
+
+  let queue, done, failedCards, total, writer = null, timer = null, onEnter = null;
+
+  function reset() {
+    const list = opt.shuffle ? shuffle(cards) : [...cards];
+    queue = list.map((c) => ({ c, chars: hanChars(c[side]), stages: HZ_STAGES[opt.stages] || HZ_STAGES.all, ci: 0, si: 0, ok: true }));
+    total = queue.length;
+    done = 0;
+    failedCards = new Set();
+  }
+
+  function stopWriter() {
+    clearTimeout(timer);
+    onEnter = null;
+    if (writer) {
+      try { writer.cancelQuiz(); writer.pauseAnimation(); } catch { /* ignore */ }
+      writer = null;
+    }
+  }
+
+  function colors() {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (n) => cs.getPropertyValue(n).trim();
+    const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+    return { ink: v('--ink'), accent: v('--accent'), outline: dark ? '#3b4642' : '#d3d9d4' };
+  }
+
+  /** Слово с отмеченным текущим иероглифом; при письме по памяти текущий и следующие скрыты. */
+  function wordHtml(it, hide) {
+    return [...plain(it.c[side])].map((ch) => {
+      const i = it.chars.indexOf(ch);
+      if (i < 0) return esc(ch);
+      if (i === it.ci) return `<span class="hz-cur">${hide ? '?' : esc(ch)}</span>`;
+      if (i > it.ci && hide) return '<span class="hz-hidden">□</span>';
+      return `<span class="${i < it.ci ? 'hz-done' : ''}">${esc(ch)}</span>`;
+    }).join('');
+  }
+
+  function advance() {
+    const it = queue[0];
+    if (it.si < it.stages.length - 1) it.si++;
+    else if (it.ci < it.chars.length - 1) { it.ci++; it.si = 0; }
+    else return finishCard();
+    draw();
+  }
+
+  function finishCard() {
+    const it = queue.shift();
+    saveProgress([{ cardId: it.c.id, correct: it.ok }]);
+    if (it.ok) done++;
+    else {
+      failedCards.add(it.c.id);
+      // Повтор — через пару карточек, уже без анимации.
+      const stages = it.stages.length > 1 ? it.stages.filter((s) => s !== 'watch') : it.stages;
+      queue.splice(Math.min(2, queue.length), 0, { ...it, stages, ci: 0, si: 0, ok: true });
+    }
+    draw();
+  }
+
+  function draw() {
+    stopWriter();
+    if (!queue.length) return drawEnd();
+    const it = queue[0];
+    const ch = it.chars[it.ci];
+    const stage = it.stages[it.si];
+    // Поле целиком помещается на экране телефона вместе с кнопками.
+    const size = Math.max(200, Math.min(320, window.innerWidth - 72, window.innerHeight - 400));
+    const ctrl = {
+      watch: `<button class="btn" data-replay title="Сначала">⟲ Заново</button><button class="btn" data-pause>⏸ Пауза</button>
+        <button class="btn" data-step>По черте ⏭</button><button class="btn primary" data-next>Дальше →</button>`,
+      trace: '<button class="btn" data-hint>💡 Подсказка</button><button class="btn" data-restart>⟲ Заново</button><button class="btn ghost" data-watch>▶ Показать</button>',
+      free: '<button class="btn" data-hint>💡 Подсказка</button><button class="btn" data-giveup>🤷 Не помню</button>',
+    }[stage];
+    app.innerHTML = `${header(set, 'Прописи', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}
+      <div class="lp-bar"><span class="pb-m" style="width:${(done / total) * 100}%"></span></div>
+      <p class="muted center-text">${done} из ${total}${it.chars.length > 1 ? ` · иероглиф ${it.ci + 1} из ${it.chars.length}` : ''}</p>
+      <div class="q-card hz-card">
+        <div class="hz-steps">${it.stages.map((s, i) => `<span class="hz-step${i === it.si ? ' active' : i < it.si ? ' done' : ''}">${it.stages.length > 1 ? `${i + 1}. ` : ''}${HZ_LABEL[s]}</span>`).join('')}</div>
+        <div class="hz-word"><span>${wordHtml(it, stage === 'free')}</span><button class="icon" data-say title="Произнести">🔈</button></div>
+        <div class="hz-meaning">${rich(it.c[other].trim().replace(/\s*\n+\s*/g, ' · '))}</div>
+        <p class="hz-info muted" data-info>Загрузка…</p>
+        <div class="hz-box" style="width:${size}px;height:${size}px">${HZ_GRID}<div class="hz-target"></div></div>
+        <div class="row center wrap hz-ctrl">${ctrl}</div>
+        <div data-fb></div>
+      </div>`;
+    const info = (t) => { const el = $('[data-info]', app); if (el) el.textContent = t; };
+    const fb = $('[data-fb]', app);
+    $('[data-say]', app).onclick = () => speak(plain(it.c[side]), lang);
+    $('[data-opt]', app).onclick = openOptions;
+
+    let strokes = 0;
+    const col = colors();
+    const w = HW.create($('.hz-target', app), ch, {
+      width: size, height: size, padding: 12, renderer: 'svg',
+      showCharacter: stage === 'watch', showOutline: stage !== 'free',
+      strokeColor: col.ink, outlineColor: col.outline, highlightColor: col.accent, drawingColor: col.accent, drawingWidth: 6,
+      strokeAnimationSpeed: 1, delayBetweenStrokes: 300, delayBetweenLoops: 1500,
+      showHintAfterMisses: stage === 'trace' ? 1 : Number(opt.hints) || false,
+      highlightOnComplete: true,
+      onLoadCharDataSuccess: (d) => {
+        strokes = d.strokes.length;
+        info({ watch: `${plural(strokes, 'черта', 'черты', 'черт')}: смотрите порядок`, trace: `${plural(strokes, 'черта', 'черты', 'черт')}: обведите по трафарету`, free: `${plural(strokes, 'черта', 'черты', 'черт')}: напишите по памяти` }[stage]);
+      },
+      onLoadCharDataError: () => {
+        if (writer !== w) return;
+        info('');
+        fb.innerHTML = `<div class="fb bad">Для «${esc(ch)}» не удалось загрузить порядок черт (нет данных или нет сети).</div>
+          <div class="row center"><button class="btn primary" data-skip>Пропустить →</button></div>`;
+        $('[data-skip]', fb).onclick = () => { it.si = it.stages.length - 1; advance(); };
+      },
+    });
+    writer = w;
+    const alive = () => writer === w;
+
+    if (stage === 'watch') {
+      let paused = false, step = -1;
+      const pauseBtn = $('[data-pause]', app);
+      const setPaused = (p) => { paused = p; pauseBtn.textContent = p ? '▶ Дальше' : '⏸ Пауза'; };
+      const loop = () => { step = -1; setPaused(false); w.loopCharacterAnimation(); };
+      loop();
+      $('[data-replay]', app).onclick = loop;
+      pauseBtn.onclick = () => {
+        if (step >= 0) return loop();
+        if (paused) w.resumeAnimation(); else w.pauseAnimation();
+        setPaused(!paused);
+      };
+      $('[data-step]', app).onclick = async () => {
+        if (!strokes) return;
+        setPaused(true);
+        if (step < 0 || step >= strokes) { step = 0; await w.hideCharacter({ duration: 0 }); }
+        if (!alive()) return;
+        info(`Черта ${step + 1} из ${strokes}`);
+        w.animateStroke(step++);
+      };
+      onEnter = advance;
+      $('[data-next]', app).onclick = advance;
+      return;
+    }
+
+    // Обводка и письмо по памяти: hanzi-writer сам сверяет каждую черту с эталоном.
+    let miss = 0, hints = 0, cur = 0;
+    const quiz = () => {
+      cur = 0;
+      w.quiz({
+        onMistake: () => { miss++; },
+        onCorrectStroke: (d) => { cur = d.strokeNum + 1; },
+        onComplete: () => alive() && complete(),
+      });
+    };
+    quiz();
+    $('[data-hint]', app).onclick = () => { if (strokes && cur < strokes) { hints++; w.highlightStroke(cur); } };
+    const restart = $('[data-restart]', app);
+    if (restart) restart.onclick = () => { w.hideCharacter({ duration: 0 }); quiz(); };
+    const watchBtn = $('[data-watch]', app);
+    if (watchBtn) watchBtn.onclick = () => w.animateCharacter({ onComplete: () => alive() && (w.hideCharacter(), quiz()) });
+    const giveUp = $('[data-giveup]', app);
+    if (giveUp) giveUp.onclick = () => {
+      it.ok = false;
+      $$('.hz-ctrl button', app).forEach((b) => (b.disabled = true));
+      w.cancelQuiz();
+      w.animateCharacter({ onComplete: () => alive() && result(false, 'Вот как он пишется. Термин вернётся ещё раз.') });
+    };
+
+    function complete() {
+      $$('.hz-ctrl button', app).forEach((b) => (b.disabled = true));
+      if (stage === 'trace') {
+        fb.innerHTML = `<div class="fb ok">Хорошо!${miss ? ` Ошибок: ${miss}.` : ''} Теперь без трафарета.</div>`;
+        timer = setTimeout(advance, 900);
+        return;
+      }
+      const errors = miss + hints;
+      const limit = Math.max(1, Math.floor(strokes / 4));
+      const ok = errors <= limit;
+      if (!ok) it.ok = false;
+      result(ok, ok ? `Верно!${errors ? ` Ошибок: ${errors}.` : ''}` : `Ошибок: ${errors}. Термин вернётся ещё раз.`);
+    }
+
+    function result(ok, text) {
+      fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">${text}</div>
+        <div class="row center">${ok ? '' : '<button class="btn" data-again>▶ Посмотреть ещё раз</button>'}<button class="btn primary" data-go>Дальше →</button></div>`;
+      const again = $('[data-again]', fb);
+      if (again) again.onclick = () => w.animateCharacter();
+      $('[data-go]', fb).onclick = advance;
+      onEnter = advance;
+      if (ok) timer = setTimeout(advance, 1200);
+    }
+  }
+
+  function drawEnd() {
+    app.innerHTML = `${header(set, 'Прописи', { starredOnly })}<div class="center-box"><h2>🎉 Прописи пройдены</h2>
+      <p>${termsWord(total)}${failedCards.size ? `, с повтором: ${failedCards.size}` : ' — всё с первого раза'}.</p>
+      <div class="row center"><button class="btn primary" data-again>Ещё раз</button><a class="btn" href="#/sets/${set.id}">К набору</a></div></div>`;
+    $('[data-again]', app).onclick = () => { reset(); draw(); };
+  }
+
+  function openOptions() {
+    optionsDialog('Параметры прописей', [
+      { type: 'select', name: 'stages', label: 'Этапы', options: [['all', 'Анимация → по трафарету → по памяти'], ['practice', 'По трафарету → по памяти'], ['free', 'Только по памяти']] },
+      { type: 'select', name: 'hints', label: 'Подсказка при письме по памяти', options: [['1', 'После 1 ошибки в черте'], ['3', 'После 3 ошибок в черте'], ['0', 'Не показывать']] },
+      { type: 'check', name: 'shuffle', label: 'Перемешать термины' },
+    ], { ...opt, hints: String(opt.hints) }, (v) => {
+      Object.assign(opt, v, { hints: Number(v.hints) });
+      setPrefs('hanzi', opt);
+      reset();
+      draw();
+    });
+  }
+
+  const onKey = (e) => {
+    if (e.key === 'Enter' && onEnter && !document.querySelector('.modal-backdrop')) { e.preventDefault(); const f = onEnter; onEnter = null; f(); }
+  };
+  document.addEventListener('keydown', onKey);
+  reset();
+  draw();
+  return () => { stopWriter(); document.removeEventListener('keydown', onKey); };
 }

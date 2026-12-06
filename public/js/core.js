@@ -408,6 +408,23 @@ export function sides(card, answerWith, set) {
   };
 }
 
+/* ------------------------------------------------- иероглифы (режим «Прописи») */
+const HAN_RE = /\p{Script=Han}/u;
+/** Иероглифы строки по порядку, без повторов: «谢谢你» → ['谢', '你']. */
+export function hanChars(s) {
+  return [...new Set([...plain(s || '')].filter((ch) => HAN_RE.test(ch)))];
+}
+/** На какой стороне карточек набора записаны иероглифы: 'term', 'definition' или null. */
+export function hanziSide(cards) {
+  let t = 0, d = 0;
+  for (const c of cards) {
+    if (hanChars(c.term).length) t++;
+    if (hanChars(c.definition).length) d++;
+  }
+  if (!t && !d) return null;
+  return t >= d ? 'term' : 'definition';
+}
+
 /*
  * Прогресс без сети не теряется: ответы копятся в localStorage и отправляются, когда сеть вернётся.
  */

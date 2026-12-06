@@ -31,6 +31,7 @@ const ROUTES = [
   [/^\/sets\/(\d+)\/match$/, (g, r, m) => S.match(g, r, m[1])],
   [/^\/sets\/(\d+)\/gravity$/, (g, r, m) => S.gravity(g, r, m[1])],
   [/^\/sets\/(\d+)\/review$/, (g, r, m) => S.review(g, r, m[1])],
+  [/^\/sets\/(\d+)\/hanzi$/, (g, r, m) => S.hanzi(g, r, m[1])],
   [/^\/sets\/(\d+)\/diagram$/, (g, r, m) => S.diagram(g, r, m[1])],
   [/^\/sets\/(\d+)\/tutor$/, (g, r, m) => S.tutor(g, r, m[1])],
   [/^\/review$/, (g, r) => S.review(g, r, null)],
@@ -68,7 +69,7 @@ async function router() {
   const r = currentRoute();
   const found = ROUTES.find(([re]) => re.test(r.path));
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', r.path === a.dataset.nav || r.path.startsWith(a.dataset.nav + '/')));
-  document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor)$/.test(r.path) || r.path === '/review');
+  document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor|hanzi)$/.test(r.path) || r.path === '/review');
   app.innerHTML = '<div class="loading">Загрузка…</div>';
   window.scrollTo(0, 0);
   const g = guardedApp();

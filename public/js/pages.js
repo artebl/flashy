@@ -1,6 +1,6 @@
 import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, promptDialog, go, termsWord, fmtDate, img,
-  LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState,
+  LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState, hanziSide,
 } from './core.js';
 
 /* ================================================================ общие */
@@ -205,6 +205,7 @@ const MODES = [
   ['test', '📝', 'Тест'],
   ['match', '🧩', 'Подбор'],
   ['gravity', '☄️', 'Гравитация'],
+  ['hanzi', '🖌', 'Прописи'],
   ['diagram', '🗺', 'Диаграмма'],
   ['tutor', '💬', 'Репетитор'],
 ];
@@ -250,7 +251,7 @@ export async function renderSet(app, route, id) {
           ${set.sourceUrl ? `<span>· <a href="${esc(set.sourceUrl)}" target="_blank" rel="noopener noreferrer">источник</a></span>` : ''}
         </div>
       </div>
-      <div class="modes">${MODES.filter(([k]) => (k !== 'review' || state.user) && (k !== 'diagram' || (set.diagram && pinned(set.cards).length >= 2)) && (k !== 'tutor' || (state.ai && state.user))).map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${k === 'review' || k === 'tutor' ? '' : q}"><span class="mode-ic">${ic}</span>${l}${k === 'review' && set.dueCount ? `<span class="badge">${set.dueCount}</span>` : ''}</a>`).join('')}</div>
+      <div class="modes">${MODES.filter(([k]) => (k !== 'review' || state.user) && (k !== 'diagram' || (set.diagram && pinned(set.cards).length >= 2)) && (k !== 'tutor' || (state.ai && state.user)) && (k !== 'hanzi' || hanziSide(set.cards))).map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${k === 'review' || k === 'tutor' ? '' : q}"><span class="mode-ic">${ic}</span>${l}${k === 'review' && set.dueCount ? `<span class="badge">${set.dueCount}</span>` : ''}</a>`).join('')}</div>
       ${state.user ? `<label class="toggle"><input type="checkbox" data-starred-only ${starredOnly ? 'checked' : ''} ${starred.size ? '' : 'disabled'}>
         Учить только избранные (${starred.size})</label>` : '<p class="muted"><a href="#/login">Войдите</a>, чтобы сохранять прогресс и отмечать избранное.</p>'}
       <div class="row wrap">

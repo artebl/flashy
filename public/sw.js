@@ -3,7 +3,8 @@
  * Всё берётся из сети, а при её отсутствии — из кэша. Поэтому онлайн приложение всегда свежее,
  * а без сети открываются уже посещённые страницы и наборы.
  */
-const SHELL = 'flashy-shell-v3';
+const SHELL = 'flashy-shell-v4';
+const HANZI = 'flashy-hanzi'; // порядок черт иероглифов (hanzi-writer-data с jsDelivr) не меняется — кэшируем навсегда
 const API = 'flashy-api';
 const SHELL_FILES = ['/', '/style.css', '/js/main.js', '/js/core.js', '/js/pages.js', '/js/study.js', '/manifest.webmanifest', '/icon.svg'];
 
@@ -18,6 +19,15 @@ self.addEventListener('activate', (e) => {
       .then(() => self.clients.claim())
   );
 });
+
+async function cacheFirst(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) cache.put(req, res.clone());
+  return res;
+}
 
 async function networkFirst(req, cacheName, fallbackUrl) {
   const cache = await caches.open(cacheName);
@@ -45,6 +55,10 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/npm/hanzi-writer-data@')) {
+    e.respondWith(cacheFirst(req, HANZI));
+    return;
+  }
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith('/api/')) {
     // Импорт и экспорт не кэшируем: это разовые запросы.
