@@ -3,7 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { db, tx, ready, DATA_DIR } = require('./src/db');
+const { db, tx, ready, describeDbError, DATA_DIR, REMOTE } = require('./src/db');
 const quizlet = require('./src/quizlet');
 const knowt = require('./src/knowt');
 const srs = require('./src/srs');
@@ -1351,7 +1351,8 @@ async function handler(req, res) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
     return serveStatic(req, res, pathname === '/' ? '/index.html' : pathname);
   }
-  await ready;
+  if (pathname === '/api/health') return health(res);
+  await ready();
   // CSRF: для изменяющих запросов требуем JSON/наш заголовок.
   if (req.method !== 'GET' && req.headers['x-requested-with'] !== 'flashy') {
     return send(res, 403, { error: 'CSRF check failed' });
@@ -1374,6 +1375,21 @@ async function handler(req, res) {
     if (status === 500) console.error(e.message);
     send(res, status, { error: status === 500 ? 'Внутренняя ошибка сервера' : e.message, code: e.code });
   }
+}
+
+/** Состояние базы: отвечает 200 даже при сбое, чтобы причину было видно снаружи. */
+async function health(res) {
+  const out = { ok: true, remote: REMOTE, vercel: !!process.env.VERCEL };
+  try {
+    await ready();
+    const t = Date.now();
+    out.sets = (await db.prepare('SELECT COUNT(*) AS n FROM sets').get()).n;
+    out.ms = Date.now() - t;
+  } catch (e) {
+    out.ok = false;
+    out.error = e.publicMessage ? { code: null, message: e.publicMessage } : describeDbError(e);
+  }
+  send(res, 200, out, { 'Cache-Control': 'no-store' });
 }
 
 function entry(req, res) {
