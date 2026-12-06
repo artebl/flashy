@@ -76,10 +76,34 @@ const I = {
   tone: '<path d="M3 17c3 0 4-10 9-10s6 10 9 10"/>',
   mic: '<rect x="8.5" y="3" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V21"/>',
   mute: '<rect x="8.5" y="3" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 11.3 5.5M19 11.5c0 .9-.2 1.8-.5 2.6M12 18.5V21M4 4l16 16"/>',
+  cap: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.5c3 2.3 8 2.3 11 0v-4.5M21.5 9.5v5"/>',
+  folder: '<path d="M3.5 7A2.5 2.5 0 0 1 6 4.5h3.5l2 2.5H18A2.5 2.5 0 0 1 20.5 9.5v8A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z"/>',
+  user: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>',
+  repeat: '<path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19M16 3l3 3-3 3"/><path d="M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5M8 21l-3-3 3-3"/>',
+  brain: '<path d="M12 5.5a3.5 3.5 0 0 0-6.5 1.3A3.5 3.5 0 0 0 4 13a3.5 3.5 0 0 0 3.5 5.5A3 3 0 0 0 12 19.5z"/><path d="M12 5.5a3.5 3.5 0 0 1 6.5 1.3A3.5 3.5 0 0 1 20 13a3.5 3.5 0 0 1-3.5 5.5A3 3 0 0 1 12 19.5"/><path d="M12 5.5v14"/>',
+  pencil: '<path d="M15.5 4.5l4 4L8.5 19.5H4.5v-4z"/><path d="M13 7l4 4"/>',
+  note: '<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>',
+  puzzle: '<path d="M5 8h3.5a2 2 0 1 1 4 0H16v3.5a2 2 0 1 1 0 4V19H5v-3.5a2 2 0 1 0 0-4z"/>',
+  comet: '<circle cx="15.5" cy="15.5" r="4.5"/><path d="M12.3 12.3L4 4M15 11l-6-7.5M11 15L3.5 9"/>',
+  map: '<path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  print: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>',
+  trash: '<path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l1 13.5h9l1-13.5"/><path d="M10 10.5v6M14 10.5v6"/>',
+  pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17.5l5-4.5 4 3.5 3-2.5 4 3.5"/>',
+  clipboard: '<rect x="5" y="5" width="14" height="16" rx="2.5"/><path d="M9 5V3.5h6V5M8.5 11h7M8.5 14.5h7"/>',
+  bookmark: '<path d="M6.5 3.5h11v17L12 16.5l-5.5 4z"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10.5 18.5h3"/>',
+  chart: '<path d="M4 20.5h16"/><path d="M6.5 16.5v-5M11 16.5V6.5M15.5 16.5V10M20 16.5V4"/>',
+  shuffle: '<path d="M3.5 7H7c4.5 0 5.5 10 10 10h3.5M18 14.5l2.5 2.5-2.5 2.5"/><path d="M3.5 17H7c1.4 0 2.4-.9 3.2-2.1M13.8 9.1C14.6 7.9 15.6 7 17 7h3.5M18 4.5L20.5 7 18 9.5"/>',
+  file: '<path d="M6 3.5h8l4.5 4.5v12.5H6z"/><path d="M13.5 3.5V8.5H18.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  download: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/>',
+  pause: '<path d="M8.5 5v14M15.5 5v14"/>',
 };
 /** Иконка из набора курса. */
 export function ic(name, cls = '') {
-  const filled = name === 'play' || name === 'bolt' || name === 'flame' || name === 'star';
+  const filled = name === 'play' || name === 'bolt' || name === 'flame' || name === 'star' || (name === 'heart' && cls.includes('on'));
   return `<svg class="ic ic-${name} ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${I[name] || ''}</svg>`;
 }
 

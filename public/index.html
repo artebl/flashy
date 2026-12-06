@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Flashy — учебные карточки</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='20' width='70' height='55' rx='10' fill='%2314b8a6'/><rect x='22' y='30' width='70' height='55' rx='10' fill='%230f766e'/></svg>">
+  <title>Flashy: учебные карточки</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <!-- Цвет строки состояния совпадает с верхней панелью в светлой и тёмной теме -->
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b211e">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFF8EF">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1A1410">
   <!-- iPhone: «Поделиться → На экран „Домой“» открывает Flashy во весь экран, без панелей Safari -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +20,7 @@
 </head>
 <body>
   <header class="nav">
-    <a class="logo" href="#/">Flashy</a>
+    <a class="logo" href="#/" aria-label="Flashy, на главную"><span class="logo-mark"></span><span class="logo-word">Flash<b>y</b></span></a>
     <nav class="nav-links">
       <a class="nav-link nav-course" href="#/course" data-nav="/course"><span class="hide-sm">Курс HSK 1</span><span class="show-sm">HSK 1</span></a>
       <a class="nav-link" href="#/catalog" data-nav="/catalog"><span class="hide-sm">Готовые наборы</span><span class="show-sm">Наборы</span></a>

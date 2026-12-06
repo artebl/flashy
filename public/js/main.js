@@ -2,8 +2,11 @@ import { api, state, esc, $, currentRoute, go, toast, editState, setOffline, flu
 import * as P from './pages.js';
 import * as S from './study.js';
 import * as K from './course.js';
+import { bao } from './bao.js';
 
 const app = $('#app');
+const logoMark = $('.logo-mark');
+if (logoMark) logoMark.innerHTML = bao('happy');
 let cleanup = null;
 
 const ROUTES = [
