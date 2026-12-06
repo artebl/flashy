@@ -126,6 +126,15 @@ CREATE TABLE IF NOT EXISTS class_sets (
   PRIMARY KEY (class_id, set_id)
 );
 
+-- Курсы (HSK 1): прогресс пути уроков, XP, серия, сердца — одним JSON на пользователя и курс.
+CREATE TABLE IF NOT EXISTS course_progress (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course TEXT NOT NULL,
+  data TEXT NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, course)
+);
+
 -- Интервальное повторение: состояние карточки для пользователя (см. src/srs.js).
 CREATE TABLE IF NOT EXISTS srs (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

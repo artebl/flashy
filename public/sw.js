@@ -3,10 +3,10 @@
  * Всё берётся из сети, а при её отсутствии — из кэша. Поэтому онлайн приложение всегда свежее,
  * а без сети открываются уже посещённые страницы и наборы.
  */
-const SHELL = 'flashy-shell-v4';
+const SHELL = 'flashy-shell-v5';
 const HANZI = 'flashy-hanzi'; // порядок черт иероглифов (hanzi-writer-data с jsDelivr) не меняется — кэшируем навсегда
 const API = 'flashy-api';
-const SHELL_FILES = ['/', '/style.css', '/js/main.js', '/js/core.js', '/js/pages.js', '/js/study.js', '/manifest.webmanifest', '/icon.svg'];
+const SHELL_FILES = ['/', '/style.css', '/js/main.js', '/js/core.js', '/js/pages.js', '/js/study.js', '/js/course.js', '/course/hsk1.json', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));

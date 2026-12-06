@@ -1363,7 +1363,7 @@ export async function tutor(app, route, id) {
 
 /** Библиотека hanzi-writer (public/vendor) грузится только в этом режиме. */
 let hwPromise = null;
-function loadHanziWriter() {
+export function loadHanziWriter() {
   if (window.HanziWriter) return Promise.resolve(window.HanziWriter);
   hwPromise ||= new Promise((resolve, reject) => {
     const s = document.createElement('script');
@@ -1377,7 +1377,7 @@ function loadHanziWriter() {
 
 const HZ_STAGES = { all: ['watch', 'trace', 'free'], practice: ['trace', 'free'], free: ['free'] };
 const HZ_LABEL = { watch: 'Смотрим', trace: 'Трафарет', free: 'Сами' };
-const HZ_GRID = `<svg class="hz-grid" viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none">
+export const HZ_GRID = `<svg class="hz-grid" viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none">
   <line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/>
   <line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="50" x2="100" y2="50"/></svg>`;
 

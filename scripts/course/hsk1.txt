@@ -1,0 +1,719 @@
+# Формат: L|n|заголовок|en|ru ; W|hanzi|pinyin|pos|en|ru ; P = имя собственное ; T|n|описание ru ; D|говорящий|hanzi|en|ru ; G|грамматика ru ; X|скороговорка/доп
+L|1|AI小语，你好！|Hello, AI Xiaoyu!|Привет, ИИ Сяоюй!
+W|你好|nǐ hǎo||hello|привет
+P|王老师|Wáng lǎoshī||Ms. Wang|учитель Ван
+W|大家|dàjiā|pron.|everybody|все
+W|好|hǎo|adj.|good; fine|хороший
+W|学生|xuésheng|n.|student|ученик, студент
+W|们|men|suf.|plural suffix|суффикс мн. числа
+W|老师|lǎoshī|n.|teacher|учитель
+W|您|nín|pron.|you (polite)|Вы (вежл.)
+W|你们|nǐmen|pron.|you (plural)|вы (мн.)
+W|谢谢|xièxie|v.|thank you|спасибо
+W|不客气|bú kèqi||you're welcome|не за что
+W|同学|tóngxué|n.|classmate|одноклассник
+W|再见|zàijiàn|v.|goodbye|до свидания
+T|1|Первый день учёбы: Ван Ифэй здоровается с ИИ-ассистентом Сяоюй.
+D|王一飞|AI小语，你好！|Hello, AI Xiaoyu!|Привет, ИИ Сяоюй!
+D|小语|王老师，你好！|Hello, Ms. Wang!|Здравствуйте, учитель Ван!
+T|2|На уроке ученики учат приветствия.
+D|王一飞|大家好！|Hello, everyone!|Всем привет!
+D|学生们|老师，您好！|Hello, teacher!|Здравствуйте, учитель!
+D|小语|你们好！|Hello, all!|Привет всем!
+D|学生们|你好，小语！|Hello, Xiaoyu!|Привет, Сяоюй!
+T|3|На уроке ученики учат слова благодарности и прощания.
+D|学生们|谢谢！|Thank you!|Спасибо!
+D|小语|不客气！|You're welcome!|Не за что!
+D|王一飞|同学们，再见！|Goodbye, class!|До свидания, ребята!
+D|学生们|老师，再见！|Goodbye, teacher!|До свидания, учитель!
+G|«您» — вежливое «Вы»: так обращаются к старшим и к тем, кого уважают.
+X|妈种麻，我放马。马吃麻，妈骂马。|Mā zhòng má, wǒ fàng mǎ. Mǎ chī má, mā mà mǎ.|Мама сеет лён, я пасу лошадь. Лошадь ест лён, мама ругает лошадь.
+L|2|我叫李文|My name is Li Wen|Меня зовут Ли Вэнь
+W|请问|qǐngwèn|v.|excuse me (may I ask)|скажите, пожалуйста
+W|你|nǐ|pron.|you|ты
+W|叫|jiào|v.|be called|звать(ся)
+W|什么|shénme|pron.|what|что, какой
+W|名字|míngzi|n.|name|имя
+W|我|wǒ|pron.|I; me|я
+W|不|bù|adv.|not; no|не, нет
+W|是|shì|v.|be|быть, являться
+W|对不起|duìbuqǐ|v.|sorry|извините
+W|没关系|méi guānxi||that's all right|ничего страшного
+W|没事|méishì|v.|it doesn't matter|ничего, всё в порядке
+W|很|hěn|adv.|very|очень
+W|高兴|gāoxìng|adj.|glad; happy|радостный, рад
+W|认识|rènshi|v.|know; meet|знать, познакомиться
+W|也|yě|adv.|also; too|тоже
+T|1|В классе Ван Ифэй знакомится с учениками.
+D|王一飞|请问，你叫什么名字？|May I ask, what's your name?|Скажи, пожалуйста, как тебя зовут?
+D|陈天中|我叫陈天中。|My name is Chen Tianzhong.|Меня зовут Чэнь Тяньчжун.
+T|2|Во дворе университета Чэнь Тяньчжун обознался.
+D|陈天中|你好，安妮！|Hello, Annie!|Привет, Анни!
+D|白家月|你好，陈天中！我不是安妮，我是白家月。|Hello, Chen Tianzhong! I'm not Annie, I'm Bai Jiayue.|Привет, Чэнь Тяньчжун! Я не Анни, я Бай Цзяюэ.
+D|陈天中|对不起！|Sorry!|Извини!
+D|白家月|没关系！|It's okay!|Ничего страшного!
+T|3|Ли Вэнь и Бай Цзяюэ впервые встречаются.
+D|李文|你好！我叫李文。|Hello! My name is Li Wen.|Привет! Меня зовут Ли Вэнь.
+D|白家月|你好！我叫白家月。|Hello! My name is Bai Jiayue.|Привет! Меня зовут Бай Цзяюэ.
+D|李文|很高兴认识你。|Nice to meet you.|Очень рад познакомиться.
+D|白家月|认识你我也很高兴。|Nice to meet you too.|Я тоже очень рада.
+G|Порядок слов в китайском: подлежащее + сказуемое + дополнение. 我 叫 陈天中.
+G|«请问» — вежливое начало вопроса. В разговоре вместо «没关系» говорят и «没事».
+G|Китайское имя: сначала фамилия, потом имя. 白 — фамилия, 家月 — имя.
+X|七加一，再减一，加完减完等于几？加完减完还是七。|Qī jiā yī, zài jiǎn yī, jiāwán jiǎnwán děngyú jǐ? Jiāwán jiǎnwán hái shì qī.|Семь плюс один, снова минус один — сколько будет? Всё равно семь.
+L|3|我是中国人|I'm Chinese|Я китаец
+W|人|rén|n.|human; person|человек
+W|的|de|part.|structural particle (possessive)|частица принадлежности
+P|中国|Zhōngguó||China|Китай
+P|法国|Fǎguó||France|Франция
+P|中文|Zhōngwén||Chinese language|китайский язык
+W|这|zhè|pron.|this|это, этот
+W|谁|shéi|pron.|who|кто
+W|女朋友|nǚpéngyou|n.|girlfriend|девушка (подруга)
+W|哪|nǎ|pron.|which|какой, который
+W|国|guó|n.|country|страна
+W|她|tā|pron.|she; her|она
+P|泰国|Tàiguó||Thailand|Таиланд
+W|喂|wèi|int.|hello (phone); hey|алло
+W|姐姐|jiějie|n.|elder sister|старшая сестра
+W|工作|gōngzuò|n.|job; work|работа
+W|还|hái|adv.|still|всё ещё
+W|忙|máng|adj.|busy|занятый
+W|吗|ma|part.|question particle|вопросительная частица
+W|对|duì|adj.|right|верно, правильно
+W|太|tài|adv.|too; excessively|слишком
+W|我们|wǒmen|pron.|we; us|мы
+W|想|xiǎng|v.|miss|скучать
+T|1|Ли Вэнь и Бай Цзяюэ продолжают знакомство.
+D|李文|我是中国人。|I'm Chinese.|Я китаец.
+D|白家月|我是法国人。我的中文老师也是中国人。|I'm French. My Chinese teacher is also Chinese.|Я француженка. Мой учитель китайского тоже китаец.
+T|2|После урока Анни смотрит фото в телефоне Чэнь Тяньчжуна.
+D|安妮|这是谁？|Who is this?|Кто это?
+D|陈天中|这是我女朋友。|This is my girlfriend.|Это моя девушка.
+D|安妮|你女朋友是哪国人？|What nationality is your girlfriend?|Из какой страны твоя девушка?
+D|陈天中|她也是泰国人。|She is also Thai.|Она тоже из Таиланда.
+T|3|Ван Исюэ звонит Ван Ифэй по видеосвязи.
+D|王一雪|喂，一飞！|Hi, Yifei!|Алло, Ифэй!
+D|王一飞|姐姐！|Sister!|Сестрёнка!
+D|王一雪|你工作还忙吗？|Are you still busy with work?|Ты всё ещё занята на работе?
+D|王一飞|对，还很忙。你也很忙吗？|Yes, I'm still very busy. Are you busy too?|Да, всё ещё очень занята. Ты тоже занята?
+D|王一雪|我不太忙。我们很想你。|I'm not too busy. We miss you a lot.|Я не очень занята. Мы очень скучаем по тебе.
+D|王一飞|我也想你们。|I miss you all too.|Я тоже скучаю по вам.
+G|«是»-предложение: A 是 B (A есть B). Отрицание — 不是: 我老师不是法国人.
+G|«的» связывает определение и слово: 白家月的中文老师. Перед родственниками и после местоимения «的» можно опустить: 我女朋友.
+G|«吗» в конце фразы делает общий вопрос (да/нет): 你是学生吗？
+G|«谁» можно читать и как shuí.
+F|你工作忙___？|吗|哪,吗,谁,中国人,想
+F|我很___你们。|想|哪,吗,谁,中国人,想
+F|你是___国人？|哪|哪,吗,谁,中国人,想
+F|她是___？|谁|哪,吗,谁,中国人,想
+X|四是四，十是十。十四是十四，四十是四十。|Sì shì sì, shí shì shí. Shísì shì shísì, sìshí shì sìshí.|Четыре — это четыре, десять — это десять. Четырнадцать — это четырнадцать, сорок — это сорок.
+L|4|我有两个孩子|I have two children|У меня двое детей
+W|有|yǒu|v.|have|иметь, есть
+W|多少|duōshao|pron.|how many/much|сколько
+W|个|gè|m.|general measure word|сч. слово (общее)
+W|零|líng|num.|zero|ноль
+W|一|yī|num.|one|один
+W|二|èr|num.|two|два
+W|三|sān|num.|three|три
+W|四|sì|num.|four|четыре
+W|五|wǔ|num.|five|пять
+W|六|liù|num.|six|шесть
+W|七|qī|num.|seven|семь
+W|八|bā|num.|eight|восемь
+W|九|jiǔ|num.|nine|девять
+W|十|shí|num.|ten|десять
+W|百|bǎi|num.|hundred|сто
+W|千|qiān|num.|thousand|тысяча
+W|两|liǎng|num.|two (before measure words)|два (перед сч. словом)
+W|哥哥|gēge|n.|elder brother|старший брат
+W|呢|ne|part.|question particle (and you?)|а ...? (частица)
+W|没有|méiyǒu|v.|not have|не иметь, нет
+W|家|jiā|n.|family; home|семья, дом
+W|几|jǐ|pron.|how many|сколько (до 10)
+W|口|kǒu|m.|measure word for family members|сч. слово для членов семьи
+W|爸爸|bàba|n.|father|папа
+W|妈妈|māma|n.|mother|мама
+W|妹妹|mèimei|n.|younger sister|младшая сестра
+W|和|hé|conj.|and|и
+W|儿子|érzi|n.|son|сын
+W|孩子|háizi|n.|child; children|ребёнок, дети
+W|女儿|nǚ'ér|n.|daughter|дочь
+W|岁|suì|m.|year (of age)|год (возраста)
+W|他|tā|pron.|he; him|он
+W|今年|jīnnián|n.|this year|в этом году
+W|多|duō|pron.|how (old/big)|насколько
+W|大|dà|adj.|old (of age); big|большой, старший (о возрасте)
+T|1|Дома Лю Мин и Ван Исюэ болтают.
+D|刘明|一飞忙吗？|Is Yifei busy?|Ифэй занята?
+D|王一雪|她很忙。|She is very busy.|Она очень занята.
+D|刘明|她有多少个学生？|How many students does she have?|Сколько у неё учеников?
+D|王一雪|她有二十个学生。|She has twenty students.|У неё двадцать учеников.
+T|2|В компании Ван Исюэ и Ян Тунлэ болтают в перерыве.
+D|王一雪|我有两个哥哥，你呢？|I have two elder brothers. How about you?|У меня два старших брата, а у тебя?
+D|杨同乐|我没有哥哥。|I don't have any elder brothers.|У меня нет старших братьев.
+D|王一雪|你家有几口人？|How many people are there in your family?|Сколько человек в твоей семье?
+D|杨同乐|我家有四口人，爸爸、妈妈、妹妹和我。|There are four people in my family: my dad, my mom, my younger sister, and me.|Нас в семье четверо: папа, мама, младшая сестра и я.
+T|3|На улице Ван Исюэ с сыном встречает Ян Тунлэ.
+D|杨同乐|这是您儿子吗？|Is this your son?|Это ваш сын?
+D|王一雪|是的。我有两个孩子，一个儿子，一个女儿。|Yes. I have two children, a son and a daughter.|Да. У меня двое детей: сын и дочь.
+D|杨同乐|您儿子几岁？|How old is your son?|Сколько лет вашему сыну?
+D|王一雪|他今年五岁。|He is five years old.|Ему пять лет.
+D|杨同乐|您女儿多大？|How old is your daughter?|А сколько лет вашей дочери?
+D|王一雪|她今年十二。|She is twelve.|Ей двенадцать.
+G|«有» — иметь. Отрицание: 没 / 没有 (не 不有!): 我没有哥哥.
+G|«A……，B呢？» — «а как насчёт B?»: 我有两个哥哥，你呢？
+G|Число + счётное слово + существительное: 两个哥哥, 四口人. Перед счётным словом «2» — это 两, а при счёте и в порядковых — 二.
+G|Возраст ребёнка до 10 лет спрашивают «几岁？», старше — «多大？».
+F|王一飞老师有___个学生。|二十|呢,二十,没,口,大
+F|杨同乐家有四___人。|口|呢,二十,没,口,大
+F|我有两个孩子，你___？|呢|呢,二十,没,口,大
+F|我___孩子。|没|呢,二十,没,口,大
+F|您女儿今年多___？|大|呢,二十,没,口,大
+L|5|今天我休息|I'm off today|Сегодня я отдыхаю
+W|今天|jīntiān|n.|today|сегодня
+W|号|hào|m.|date (day of month)|число (дата)
+W|月|yuè|n.|month|месяц
+W|日|rì|m.|day (date)|число, день
+W|星期|xīngqī|n.|week|неделя
+W|星期日|Xīngqīrì|n.|Sunday|воскресенье
+W|星期天|Xīngqītiān|n.|Sunday|воскресенье
+W|休息|xiūxi|v.|have a rest|отдыхать
+W|会|huì|mod.|can; be able to|уметь
+W|做饭|zuò fàn||cook|готовить еду
+W|做|zuò|v.|make; do|делать
+W|面条儿|miàntiáor|n.|noodles|лапша
+W|饺子|jiǎozi|n.|jiaozi (dumplings)|цзяоцзы (пельмени)
+W|一些|yìxiē|num.-m.|some|несколько, немного
+W|菜|cài|n.|dish; course|блюдо
+W|下班|xiàbān|v.|get off work|закончить работу
+W|新|xīn|adj.|new|новый
+W|电脑|diànnǎo|n.|computer|компьютер
+W|真|zhēn|adv.|really; truly|действительно
+W|好看|hǎokàn|adj.|good-looking; nice|красивый
+W|喜欢|xǐhuan|v.|like|нравиться, любить
+W|它|tā|pron.|it|оно
+T|1|Дома Лю Мин и Ван Исюэ болтают.
+D|王一雪|今天几号？|What's the date today?|Какое сегодня число?
+D|刘明|今天9月8号。|It's September 8.|Сегодня 8 сентября.
+D|王一雪|星期几？|What day is it today?|Какой день недели?
+D|刘明|星期日。今天我休息。|It's Sunday. I'm off today.|Воскресенье. Сегодня я отдыхаю.
+T|2|Ван Исюэ и Ян Тунлэ болтают в перерыве.
+D|王一雪|你会做饭吗？|Do you know how to cook?|Ты умеешь готовить?
+D|杨同乐|我会做。|Yes, I do.|Умею.
+D|王一雪|你会做什么？|What dishes can you make?|Что ты умеешь готовить?
+D|杨同乐|我会做面条儿、饺子，也会做一些菜。星期天我也做饭。|I can make noodles, jiaozi, and some other dishes. I also cook on Sundays.|Я умею делать лапшу, цзяоцзы и ещё несколько блюд. По воскресеньям я тоже готовлю.
+T|3|После работы Ван Исюэ и Ян Тунлэ болтают.
+D|王一雪|同乐，下班吗？|Tongle, are you off work?|Тунлэ, заканчиваешь работу?
+D|杨同乐|下班。|Yes, I am.|Заканчиваю.
+D|王一雪|这是你的新电脑吗？|Is this your new computer?|Это твой новый компьютер?
+D|杨同乐|是的，是我的新电脑。|Yes, it's my new computer.|Да, это мой новый компьютер.
+D|王一雪|真好看！|It looks really nice!|Очень красивый!
+D|杨同乐|我也很喜欢它。|I really like it too.|Мне он тоже очень нравится.
+G|Дата по-китайски идёт от большего к меньшему: 年 → 月 → 日/号 → 星期. 2024年10月22号，星期二.
+G|Месяцы: 一月…十二月. Дни недели: 星期一…星期六, воскресенье — 星期日 или 星期天.
+G|Именное сказуемое: время, дата, возраст можно сказать без 是: 今天9月8号. 她今年十二.
+G|«会» перед глаголом — уметь (научившись): 我会做饭. Отрицание: 不会.
+F|你会做这两个___吗？|菜|菜,喜欢,6月22号,新,真
+F|杨同乐有一个___电脑。|新|菜,喜欢,6月22号,新,真
+F|你的电脑___好看！|真|菜,喜欢,6月22号,新,真
+F|我也很___。|喜欢|菜,喜欢,6月22号,新,真
+L|6|你的手机号是多少？|What's your cell phone number?|Какой у тебя номер телефона?
+W|手机|shǒujī|n.|cell phone|мобильный телефон
+W|电话|diànhuà|n.|telephone; phone call|телефон, звонок
+W|号|hào|n.|number|номер
+W|明天|míngtiān|n.|tomorrow|завтра
+W|去|qù|v.|go to|идти, ехать
+W|哪儿|nǎr|pron.|where|где, куда
+W|想|xiǎng|mod.|want; would like|хотеть
+W|超市|chāoshì|n.|supermarket|супермаркет
+W|买|mǎi|v.|buy|покупать
+W|东西|dōngxi|n.|thing|вещь, вещи
+W|些|xiē|m.|some; a few|несколько
+W|牛奶|niúnǎi|n.|(cow's) milk|молоко
+W|吃|chī|v.|eat|есть, кушать
+W|晚饭|wǎnfàn|n.|dinner; supper|ужин
+W|那边|nàbiān|pron.|there|там
+W|包子|bāozi|n.|steamed stuffed bun|баоцзы (булочка на пару)
+W|非常|fēicháng|adv.|very; extremely|очень, чрезвычайно
+W|好吃|hǎochī|adj.|tasty; delicious|вкусный
+W|米饭|mǐfàn|n.|(cooked) rice|рис (варёный)
+W|怎么|zěnme|pron.|how|как
+W|坐|zuò|v.|take; travel by|ехать на, сидеть
+W|出租车|chūzūchē|n.|taxi|такси
+P|西安饭店|Xī'ān Fàndiàn||Xi'an Restaurant|ресторан «Сиань»
+T|1|Ли Вэнь просит у Бай Цзяюэ номер телефона.
+D|李文|家月，你的手机号是多少？|Jiayue, what's your cell phone number?|Цзяюэ, какой у тебя номер телефона?
+D|白家月|我的手机号是+33 601493190。|My cell phone number is +33 601493190.|Мой номер +33 601493190.
+D|李文|我的手机号是+86 13552721160。|My cell phone number is +86 13552721160.|Мой номер +86 13552721160.
+D|白家月|好的。|Alright.|Хорошо.
+T|2|После урока Бай Цзяюэ и Чэнь Тяньчжун болтают.
+D|陈天中|家月，明天你去哪儿？|Jiayue, where are you going tomorrow?|Цзяюэ, куда ты идёшь завтра?
+D|白家月|我想去超市买东西。|I want to go to the supermarket to buy groceries.|Хочу сходить в супермаркет за покупками.
+D|陈天中|你去超市买什么？|What are you going to buy at the supermarket?|Что ты купишь в супермаркете?
+D|白家月|我想买些牛奶。|I want to buy some milk.|Хочу купить немного молока.
+T|3|Семья Ван Исюэ обсуждает ужин в выходные.
+D|王一雪|星期天我们去哪儿吃晚饭？|Where are we going for dinner on Sunday?|Куда пойдём ужинать в воскресенье?
+D|刘明|我还想去西安饭店。|I'd like to go to Xi'an Restaurant again.|Я бы снова сходил в ресторан «Сиань».
+D|刘小雪|那边的包子非常好吃，我想吃包子。|The steamed stuffed buns there are very delicious. I'd love to eat some.|Там очень вкусные баоцзы, хочу баоцзы.
+D|刘小明|妈妈，我想吃米饭，不想吃包子。|Mom, I'd rather have rice, not steamed stuffed buns.|Мама, я хочу рис, не хочу баоцзы.
+D|王一雪|好的。我们怎么去？|Alright. How shall we get there?|Хорошо. Как поедем?
+D|刘明|坐出租车去。|Let's take a taxi.|Поедем на такси.
+G|«想» перед глаголом — хотеть, собираться: 我想去超市. Отрицание: 不想.
+G|Последовательные глаголы: цель — 去超市买东西 (пойти в магазин, чтобы купить); способ — 坐出租车去 (поехать на такси).
+G|«怎么» + глагол спрашивает способ: 我们怎么去？
+G|Номер телефона читают по цифре, а «1» произносят как yāo.
+F|我们___出租车去西安饭店吃晚饭。|坐|多少,买,米饭,坐,去
+F|妈妈：你想吃什么？孩子：我想吃___。|米饭|多少,买,米饭,坐,去
+F|你的手机号是___？|多少|多少,买,米饭,坐,去
+F|我想去超市___牛奶。|买|多少,买,米饭,坐,去
+L|7|我晚上六点半下班|I'll finish work at 6:30 in the evening|Я заканчиваю работу в 6:30 вечера
+W|现在|xiànzài|n.|now|сейчас
+W|点|diǎn|m.|o'clock|час (о времени)
+W|早上|zǎoshang|n.|(early) morning|утро
+W|上午|shàngwǔ|n.|morning (before noon)|первая половина дня
+W|分|fēn|m.|minute|минута
+W|课|kè|n.|class; lesson|урок, занятие
+W|下午|xiàwǔ|n.|afternoon|вторая половина дня
+W|见|jiàn|v.|meet; see|встречаться, видеть
+W|吧|ba|part.|suggestion particle (let's)|частица предложения (давай)
+W|电影院|diànyǐngyuàn|n.|cinema|кинотеатр
+W|看|kàn|v.|watch; see; read|смотреть, читать
+W|电影|diànyǐng|n.|movie; film|фильм
+W|事|shì|n.|thing; affair|дело
+W|上课|shàngkè|v.|attend a class|быть на занятии
+W|呢|ne|part.|marker of ongoing/confirmed fact|частица утверждения
+W|半|bàn|num.|half|половина
+W|下课|xiàkè|v.|dismiss a class|закончить урок
+W|在|zài|v.|be at/in/on|находиться
+W|家|jiā|n.|home|дом
+W|里|li|n.|inside|внутри
+W|晚上|wǎnshang|n.|evening|вечер
+W|医院|yīyuàn|n.|hospital|больница
+W|上班|shàngbān|v.|go to work|идти на работу
+W|店|diàn|n.|shop; store|магазин
+W|菜|cài|n.|vegetable; greens|овощи
+W|分钟|fēnzhōng|m.|minute (duration)|минута (длительность)
+W|后|hòu|n.|after; later|после, через
+T|1|Бай Цзяюэ и Анни говорят по телефону.
+D|白家月|现在几点？|What time is it now?|Сколько сейчас времени?
+D|安妮|早上八点四十。|It's 8:40 in the morning.|Восемь сорок утра.
+D|白家月|我上午十点十分有课。|I have a class at 10:10 in the morning.|У меня занятие в 10:10.
+D|安妮|好的，我们下午两点见吧。|Alright, let's meet at 2:00 in the afternoon.|Хорошо, давай встретимся в два часа дня.
+T|2|Ли Вэнь встречает Бай Цзяюэ в кампусе.
+D|李文|下午我想去电影院看电影，你去吗？|I want to go to the cinema to watch a movie this afternoon. Are you going?|Днём я хочу сходить в кино, пойдёшь?
+D|白家月|我不想去，下午还有事。|I don't want to go. I still have something to do this afternoon.|Не хочу, у меня днём ещё дела.
+D|李文|好的。明天呢？|Okay. How about tomorrow?|Ладно. А завтра?
+D|白家月|我明天下午两点还上课呢，四点半下课。|I have a class tomorrow afternoon at 2:00 and it finishes at 4:30.|Завтра в два у меня ещё занятие, заканчивается в половине пятого.
+T|3|Ван Исюэ звонит Лю Мину из офиса.
+D|王一雪|喂，你在哪儿呢？|Hey, where are you?|Алло, ты где?
+D|刘明|我在家里呢。|I'm at home.|Я дома.
+D|王一雪|我晚上六点半下班。|I'll finish work at 6:30 in the evening.|Я заканчиваю работу в полседьмого вечера.
+D|刘明|我八点去医院上班。|I'll go to work at the hospital at 8:00.|В восемь я иду на работу в больницу.
+D|王一雪|好的，你去店里买些菜吧。|Alright, could you go to the store to buy some vegetables?|Хорошо, сходи в магазин купи овощей.
+D|刘明|好，我十分钟后去。|Okay, I'll go in ten minutes.|Хорошо, пойду через десять минут.
+G|Время: 点 — часы, 分 — минуты. 9:00 九点, 15:40 十五点四十, 22:05 二十二点零五. Половина — 半: 六点半.
+G|Части дня ставят перед временем: 上午十点, 下午两点, 晚上九点十分.
+G|«吧» в конце фразы — предложение или просьба: 我们下午两点见吧.
+G|Наречия и слова времени стоят перед глаголом: 她上午十点半上课.
+G|«呢» в конце утверждения подчёркивает, что действие продолжается: 我在家里呢.
+F|她星期天没有___。|课|医院,十二点半,课,现在,见
+F|我们中午___下课，下午两点___吧。|十二点半|医院,十二点半,课,现在,见
+F|对不起，我___有事呢，你去吧。|现在|医院,十二点半,课,现在,见
+F|你今天晚上几点去___上班？|医院|医院,十二点半,课,现在,见
+L|8|我爸爸也在医院工作|My father also works at a hospital|Мой папа тоже работает в больнице
+W|房间|fángjiān|n.|room|комната
+W|外|wài|n.|outside|снаружи
+W|只|zhī|m.|measure word for animals|сч. слово для животных
+W|小|xiǎo|adj.|small; little|маленький
+W|猫|māo|n.|cat|кошка
+W|没|méi|adv.|not (yet)|не (в прошлом)
+W|看见|kànjiàn|v.|see; catch sight of|увидеть
+W|桌子|zhuōzi|n.|table; desk|стол
+W|下|xià|n.|under; below|под, внизу
+W|漂亮|piàoliang|adj.|pretty; beautiful|красивый
+W|在|zài|prep.|at; in|в, на (предлог)
+W|学校|xuéxiào|n.|school|школа
+W|书店|shūdiàn|n.|bookstore|книжный магазин
+W|前|qián|n.|front|перед, впереди
+W|能|néng|mod.|can; be able to|мочь
+W|到|dào|v.|arrive; reach|прибыть
+W|午饭|wǔfàn|n.|lunch|обед
+W|饭|fàn|n.|meal|еда
+W|大|dà|adj.|big; large|большой
+W|病人|bìngrén|n.|patient|пациент, больной
+W|多|duō|adj.|many; much|много
+W|医生|yīshēng|n.|doctor|врач
+W|工作|gōngzuò|v.|work|работать
+P|胡医生|Hú yīshēng||Dr. Hu|доктор Ху
+T|1|Бай Цзяюэ и Чэнь Тяньчжун в гостях у Ван Ифэй.
+D|白家月|房间外有一只小猫。|There is a little cat outside the room.|За дверью комнаты котёнок.
+D|陈天中|我没看见，它在哪儿呢？|I don't see it. Where is it?|Я не вижу, где он?
+D|白家月|它在桌子下呢。|It's under the table.|Он под столом.
+D|陈天中|这只小猫真漂亮！|This little cat is so beautiful!|Какой красивый котёнок!
+T|2|После урока Бай Цзяюэ звонит Ли Вэню.
+D|白家月|我们在哪儿见呢？|Where shall we meet?|Где встретимся?
+D|李文|在学校书店前见吧。|Let's meet in front of the school bookstore.|Давай у школьного книжного магазина.
+D|白家月|好的。下午两点你能到吗？|Okay. Can you arrive at 2:00 in the afternoon?|Хорошо. Сможешь прийти к двум часам?
+D|李文|我能到。我在学校吃午饭。|Yes, I can. I'll have lunch at school.|Смогу. Я обедаю в школе.
+T|3|В больнице Лю Мин болтает с коллегой доктором Ху.
+D|刘明|小胡，还没吃饭呢？|Xiao Hu, haven't you eaten yet?|Сяо Ху, ещё не ел?
+D|胡医生|没吃呢。|No, I haven't.|Ещё нет.
+D|刘明|大医院病人多，医生非常忙。|There are a lot of patients in big hospitals, and doctors are very busy.|В больших больницах много пациентов, врачи очень заняты.
+D|胡医生|是的。我爸爸也在医院工作，他也非常忙。|True. My father also works at a hospital, and he's extremely busy too.|Да. Мой папа тоже работает в больнице, он тоже очень занят.
+D|刘明|你家有两个医生？|So there are two doctors in your family?|Значит, у вас в семье два врача?
+D|胡医生|对。|Yes.|Да.
+G|Слова места: 上 (на), 下 (под), 里 (в), 外 (снаружи), 前 (перед), 后 (за), 外边. 它在桌子下.
+G|Предлог «在» + место стоит перед глаголом: 我在学校吃午饭.
+G|«能» — мочь (есть возможность или условия): 下午两点你能到吗？
+G|«小 + фамилия» — дружеское обращение к младшему: 小胡.
+F|胡医生的爸爸___医院工作。|在|哪儿,在,桌子,书店,能
+F|我下午两点___到学校。|能|哪儿,在,桌子,书店,能
+F|小猫在___呢？|哪儿|哪儿,在,桌子,书店,能
+F|小猫在___下。|桌子|哪儿,在,桌子,书店,能
+F|我们去___，你去吗？|书店|哪儿,在,桌子,书店,能
+L|9|我明天上午在学校学习|I'll be studying at school tomorrow morning|Завтра утром я учусь в школе
+W|前边|qiánbian|n.|front|впереди, перед
+W|边|biān|suf.|side (locality suffix)|сторона (суффикс)
+W|家|jiā|m.|measure word for families or businesses|сч. слово для заведений
+W|那个|nàge|pron.|that|тот
+W|外边|wàibian|n.|outside|снаружи
+W|椅子|yǐzi|n.|chair|стул
+W|上|shang|n.|on (position)|на (сверху)
+W|本|běn|m.|measure word for books|сч. слово для книг
+W|书|shū|n.|book|книга
+W|那|nà|pron.|that|то, тот
+W|第|dì|pref.|ordinal prefix|порядковый префикс
+W|学习|xuéxí|v.|study; learn|учиться
+W|做|zuò|v.|do; engage in|делать, заниматься
+W|白天|báitiān|n.|day; daytime|днём
+W|读书|dúshū|v.|read a book|читать книгу
+W|和|hé|prep.|with|с
+W|朋友|péngyou|n.|friend|друг
+W|唱|chàng|v.|sing|петь
+W|歌|gē|n.|song|песня
+W|好听|hǎotīng|adj.|pleasant to hear|приятный на слух
+W|电视|diànshì|n.|television|телевизор
+W|狗|gǒu|n.|dog|собака
+W|玩|wán|v.|play; have fun|играть, развлекаться
+T|1|Ли Вэнь и Бай Цзяюэ болтают в кампусе.
+D|李文|学校前边有一家电影院。|There is a cinema in front of the school.|Перед школой есть кинотеатр.
+D|白家月|对。我们晚上去那个电影院看电影吧。|Yes. Let's go to the cinema to watch a movie tonight.|Да. Давай вечером сходим в тот кинотеатр.
+D|李文|好！我们七点在电影院外边见，好吗？|Great! Let's meet outside the cinema at 7:00, okay?|Отлично! Встретимся в семь у кинотеатра, хорошо?
+D|白家月|好的，晚上七点见！|Okay, see you at 7:00 in the evening!|Хорошо, до встречи в семь вечера!
+T|2|После урока Бай Цзяюэ и Чэнь Тяньчжун разговаривают.
+D|白家月|椅子上有一本中文书，那是谁的书？|There is a Chinese book on the chair. Whose book is that?|На стуле книга на китайском. Чья она?
+D|陈天中|是我的书，谢谢。这是我的第二本中文书。|It's my book. Thank you. This is my second Chinese book.|Моя, спасибо. Это моя вторая китайская книга.
+D|白家月|不客气。你明天上午在哪儿？|You're welcome. Where will you be tomorrow morning?|Пожалуйста. Где ты будешь завтра утром?
+D|陈天中|我明天上午在学校学习。|I'll be studying at school tomorrow morning.|Завтра утром я учусь в школе.
+T|3|Ван Исюэ и Ян Тунлэ обсуждают выходные.
+D|王一雪|明天星期六，你做什么？|Tomorrow is Saturday. What are you going to do?|Завтра суббота, что будешь делать?
+D|杨同乐|我白天在家里读书，晚上和朋友们去外边唱歌。|I will read at home during the day and go out to sing with my friends in the evening.|Днём читаю дома, а вечером пойду с друзьями петь.
+D|王一雪|你唱歌很好听。|You sing very well.|Ты очень красиво поёшь.
+D|杨同乐|谢谢！您星期六做什么？|Thank you! What will you do on Saturday?|Спасибо! А вы что делаете в субботу?
+D|王一雪|我在家里做饭、看电视，和孩子们、小狗玩。|I will cook, watch TV, and play with my children and my little dog at home.|Я дома готовлю, смотрю телевизор, играю с детьми и щенком.
+D|杨同乐|我也有一只小狗。|I also have a little dog.|У меня тоже есть щенок.
+G|Предложение существования: место + 有/是 + предмет. 学校前边有一家电影院. Отрицание: 桌子上没有小猫.
+G|Если есть и время, и место, сначала время: 我们七点在电影院外边见.
+G|«第» + число = порядковое: 第一, 第二本中文书.
+G|«那个» в разговоре произносят и как nèige. «玩» часто говорят как 玩儿.
+F|___上有一只小猫，房间外___一只小狗。|椅子|是,好听,在学校,今天上午,椅子
+F|她___在家里学习。|今天上午|是,好听,在学校,今天上午,椅子
+F|你唱歌很___。|好听|是,好听,在学校,今天上午,椅子
+F|我下午还___上课。|在学校|是,好听,在学校,今天上午,椅子
+L|10|这儿的苹果真便宜！|The apples here are really affordable!|Здесь яблоки такие дешёвые!
+W|杯子|bēizi|n.|cup; glass|чашка, стакан
+W|售货员|shòuhuòyuán|n.|shop assistant|продавец
+W|这边|zhèbiān|pron.|here; this side|здесь, с этой стороны
+W|钱|qián|n.|money|деньги
+W|这些|zhèxiē|pron.|these|эти
+W|块|kuài|m.|yuan (colloquial)|юань (разг.)
+W|那些|nàxiē|pron.|those|те
+W|这儿|zhèr|pron.|here|здесь
+W|水果|shuǐguǒ|n.|fruit|фрукты
+W|少|shǎo|adj.|few; little|мало
+W|斤|jīn|m.|jin (500 g)|цзинь (500 г)
+W|苹果|píngguǒ|n.|apple|яблоко
+W|便宜|piányi|adj.|cheap; affordable|дешёвый
+W|商店|shāngdiàn|n.|shop; store|магазин
+W|衣服|yīfu|n.|clothes|одежда
+W|件|jiàn|m.|measure word for clothes|сч. слово для одежды
+W|元|yuán|m.|yuan|юань
+W|怎么样|zěnmeyàng|pron.|how (about); what do you think|как? как насчёт?
+W|贵|guì|adj.|expensive|дорогой
+W|穿|chuān|v.|wear; put on|носить, надевать
+W|女|nǚ|adj.|female|женский
+W|男|nán|adj.|male|мужской
+W|那儿|nàr|pron.|there|там
+T|1|В маленьком магазине Ван Исюэ покупает чашку.
+D|王一雪|请问，有杯子吗？|Excuse me, do you have any cups?|Скажите, у вас есть чашки?
+D|售货员|有，杯子在这边。|Yes, the cups are over here.|Есть, чашки вот здесь.
+D|王一雪|多少钱一个？|How much is one?|Сколько стоит одна?
+D|售货员|这些五块钱一个，那些十块钱一个。|These are five yuan each, and those are ten yuan each.|Эти по пять юаней, а те по десять.
+D|王一雪|我买这个吧。|I'll take this one, please.|Я возьму вот эту.
+T|2|На рынке Ван Исюэ покупает фрукты.
+D|王一雪|这儿的水果真不少！|There's so much fruit here!|Здесь столько фруктов!
+D|售货员|您想买什么？|What would you like to buy?|Что хотите купить?
+D|王一雪|我想买两斤苹果。|I'd like two jin of apples, please.|Мне два цзиня яблок.
+D|售货员|苹果三块五一斤。这些七块二，七块钱吧。|The apples are 3.5 yuan per jin. That's 7.2 yuan in total, let's round it down to 7 yuan.|Яблоки три с половиной юаня за цзинь. Тут семь двадцать, давайте семь.
+D|王一雪|好的，这儿的苹果真便宜！|Great! The apples here are really affordable!|Отлично, здесь такие дешёвые яблоки!
+T|3|Лю Мин и Ван Исюэ покупают детям одежду.
+D|王一雪|这家商店衣服真多！这件一百元，怎么样？|There are so many clothes in this store! This one is 100 yuan. What do you think?|В этом магазине столько одежды! Эта за сто юаней, как тебе?
+D|刘明|好看，也不贵。|It looks great, and it's not expensive.|Красивая и недорогая.
+D|王一雪|小雪能穿，买一件吧。|Xiaoxue can wear it. Let's get one.|Сяосюэ подойдёт, давай купим.
+D|刘明|好的。小明能穿吗？|Okay. Can Xiaoming wear it too?|Хорошо. А Сяомину подойдёт?
+D|王一雪|不能。这些是女孩子穿的衣服，男孩子的衣服在那儿。|No. These are girls' clothes. The boys' section is over there.|Нет. Это одежда для девочек, для мальчиков — вон там.
+D|刘明|好的。|Alright.|Ладно.
+G|Деньги: 元/块 → 角/毛 → 分. В разговоре 块 и 毛: 3.2元 = 三块二, 0.2元 = 两毛.
+G|Прилагательное само бывает сказуемым (без 是): 这儿的水果真不少. 我的房间不大.
+G|«……怎么样？» — спросить мнение: 这件衣服怎么样？
+F|请问，这本书___钱？|多少|杯子,怎么样,多少,这些,块
+F|这个___不便宜，六十五___钱一个。|杯子|杯子,怎么样,多少,这些,块
+F|___苹果很好吃，你买一些吧。|这些|杯子,怎么样,多少,这些,块
+F|这件衣服___？|怎么样|杯子,怎么样,多少,这些,块
+L|11|我读大学呢|I'm studying at university|Я учусь в университете
+W|时候|shíhou|n.|(a point in) time|время, момент
+W|饭店|fàndiàn|n.|restaurant|ресторан
+W|知道|zhīdào|v.|know; realize|знать
+W|正在|zhèngzài|adv.|in the process of|как раз сейчас (делать)
+W|找|zhǎo|v.|look for|искать
+W|开车|kāichē|v.|drive (a vehicle)|водить машину
+W|车|chē|n.|vehicle|машина
+W|在|zài|adv.|(action in progress)|сейчас (делать)
+W|读|dú|v.|attend school; study|учиться (в учебном заведении)
+W|大学|dàxué|n.|university; college|университет
+W|大学生|dàxuéshēng|n.|university student|студент
+W|学|xué|v.|study; learn|учить, изучать
+W|医|yī|n.|medicine|медицина
+W|弟弟|dìdi|n.|younger brother|младший брат
+W|起床|qǐchuáng|v.|get up|вставать с постели
+W|睡觉|shuìjiào|v.|sleep|спать
+W|睡|shuì|v.|sleep|спать
+W|那里|nàli|pron.|there; that place|там
+W|哪里|nǎli|pron.|where|где, куда
+W|昨天|zuótiān|n.|yesterday|вчера
+W|问|wèn|v.|ask|спрашивать
+W|对|duì|prep.|to; towards|к, по отношению к
+W|说|shuō|v.|speak; say|говорить
+W|要|yào|mod.|want; wish; be going to|хотеть, собираться
+W|小朋友|xiǎopéngyǒu|n.|child; kid|ребёнок, малыш
+T|1|Ли Вэнь ищет ресторан, Ван Ифэй ему звонит.
+D|王一飞|喂，李文，你什么时候能到饭店？|Hello, Li Wen. When will you arrive at the restaurant?|Алло, Ли Вэнь, когда ты будешь в ресторане?
+D|李文|还不知道，正在找呢。它是不是在超市后边？|Not sure yet. I'm looking for it now. Is it behind the supermarket?|Пока не знаю, как раз ищу. Он за супермаркетом?
+D|王一飞|是的。你开车没开车？|Yes, it is. Are you driving or not?|Да. Ты на машине?
+D|李文|我没开车，坐车呢。|No, I'm not driving. I'm taking a taxi.|Я не за рулём, еду на такси.
+T|2|В ресторане Ван Ифэй и Ли Вэнь болтают.
+D|王一飞|你还在读大学吗？|Are you still studying at university?|Ты всё ещё учишься в университете?
+D|李文|对，我读大学呢，还是大学生。|Yes. I'm studying at university, and I'm still an undergraduate.|Да, учусь в университете, ещё студент.
+D|王一飞|你们学习忙不忙？|Are you busy with your studies?|Учёба много времени занимает?
+D|李文|非常忙，我学医，我们的课很多。|Very busy. I major in medicine, and we have a lot of classes.|Очень, я учусь на медицинском, у нас много занятий.
+T|3|В субботу утром Лю Мин перед работой говорит с дочерью.
+D|刘明|弟弟起床没起床呢？|Has your younger brother gotten up yet?|Братишка уже встал?
+D|刘小雪|没起床呢，还在睡觉。|No, he hasn't gotten up yet. He's still sleeping.|Ещё не встал, спит.
+D|刘明|还睡呢？他今天去不去那里？|Still sleeping? Is he going there today?|Всё ещё спит? Он сегодня туда пойдёт?
+D|刘小雪|去哪里？|Where?|Куда?
+D|刘明|去超市。|To the supermarket.|В супермаркет.
+D|刘小雪|我昨天问他，他对我说，他不去，他今天要和小朋友玩。|I asked him yesterday. He told me he wasn't going. He's going to play with his friends today.|Я вчера его спрашивала, он сказал, что не пойдёт, сегодня он будет играть с друзьями.
+G|Вопрос «да-нет» без 吗: глагол + 不/没 + глагол. 你去不去？ 你开车没开车？ 这件衣服贵不贵？
+G|Действие в процессе: 在/正在 + глагол (+呢) или глагол + 呢. 学生们正在上课呢. Отрицание: 没(有).
+G|«要» перед глаголом — хотеть, собираться: 他今天要和小朋友玩.
+F|你___超市？|去不去|那里,睡觉,去不去,要,正在
+F|她没在看电视，___学习呢。|正在|那里,睡觉,去不去,要,正在
+F|姐姐，我们去___玩吧，好不好？|那里|那里,睡觉,去不去,要,正在
+F|我不去，我___读书。|要|那里,睡觉,去不去,要,正在
+F|爸爸在做什么？他在___呢。|睡觉|那里,睡觉,去不去,要,正在
+L|12|昨天下雪了|It snowed yesterday|Вчера шёл снег
+W|天气|tiānqì|n.|weather|погода
+W|这里|zhèli|pron.|here|здесь
+W|天|tiān|n.|weather; sky|погода, небо
+W|下雨|xià yǔ||rain|идёт дождь
+W|了|le|part.|change-of-state particle|частица изменения
+W|雨|yǔ|n.|rain|дождь
+W|有点儿|yǒudiǎnr|adv.|rather; a bit|немного, слегка
+W|觉得|juéde|v.|feel; think|чувствовать, считать
+W|冷|lěng|adj.|cold|холодный
+W|下|xià|v.|fall (rain, snow)|идти (о дожде, снеге)
+W|雪|xuě|n.|snow|снег
+W|来|lái|v.|come|приходить
+W|公司|gōngsī|n.|company|компания
+W|生病|shēngbìng|v.|fall ill|заболеть
+W|看病|kànbìng|v.|see a doctor|сходить к врачу
+W|病|bìng|v.|be sick|болеть
+W|一点儿|yìdiǎnr|num.-m.|some; a little|немного
+W|药|yào|n.|medicine|лекарство
+W|天|tiān|m.|day|день
+W|回|huí|v.|return; go back|возвращаться
+W|再|zài|adv.|then; only then|затем, потом
+W|喝|hē|v.|drink|пить
+W|热|rè|adj.|hot; warm|горячий, жаркий
+W|水|shuǐ|n.|water|вода
+T|1|Ван Исюэ звонит Ван Ифэй узнать, как у неё дела.
+D|王一雪|今天天气怎么样？|How's the weather today?|Какая сегодня погода?
+D|王一飞|这里的天不太好，下雨了。|It's not great here. It's raining.|Здесь не очень, пошёл дождь.
+D|王一雪|雨大吗？|Is it raining heavily?|Сильный дождь?
+D|王一飞|有点儿大，我觉得很冷。|A bit, and I feel really cold.|Довольно сильный, мне очень холодно.
+T|2|В лифте компании Ван Исюэ и Ян Тунлэ болтают.
+D|王一雪|昨天下雪了。|It snowed yesterday.|Вчера шёл снег.
+D|杨同乐|是的，太冷了。|Yes, it was so cold.|Да, было очень холодно.
+D|王一雪|你昨天没来公司，生病了？|You didn't come to the company yesterday. Were you feeling unwell?|Ты вчера не пришёл на работу, заболел?
+D|杨同乐|对，我昨天去医院看病了。|Yes, I went to the hospital to see a doctor.|Да, вчера ходил в больницу к врачу.
+T|3|Вчера в больнице врач осматривал Ян Тунлэ.
+D|杨同乐|医生，我病了。|Doctor, I'm not feeling well.|Доктор, я заболел.
+D|胡医生|我看看。你觉得怎么样？|Let me take a look. How are you feeling?|Посмотрим. Как вы себя чувствуете?
+D|杨同乐|我很冷。|I feel very cold.|Мне очень холодно.
+D|胡医生|好的，吃一点儿药，今天休息半天吧。|Alright. Take some medicine and rest for half a day today.|Хорошо, примите лекарство и сегодня полдня отдохните.
+D|杨同乐|好的。|OK.|Хорошо.
+D|胡医生|回家后再喝些热水。|Make sure to drink some warm water after you get home.|Дома попейте ещё горячей воды.
+G|Безличные предложения из одного слова или фразы: 下雨了。 下雪了。 真漂亮！
+G|«了» в конце фразы — что-то изменилось или случилось: 下雨了. Отрицание: 没 + глагол, без 了: 他没来.
+G|«太……了» — восклицание «слишком/очень»: 太冷了！
+G|«看看» — удвоенный глагол: сделать быстро, чуть-чуть. Китайцы советуют больным пить горячую воду.
+F|外边正在下___，太冷了！|雪|怎么样,雪,了,看,太
+F|他去公司工作___。|了|怎么样,雪,了,看,太
+F|你觉得___？我很冷。|怎么样|怎么样,雪,了,看,太
+F|你昨天去医院___病了吗？|看|怎么样,雪,了,看,太
+L|13|请给我一杯茶|I'll have a cup of tea, please|Дайте мне, пожалуйста, чашку чая
+W|可以|kěyǐ|mod.|can; may|можно, мочь
+W|再|zài|adv.|once more; again|ещё раз, снова
+W|问题|wèntí|n.|question; problem|вопрос, проблема
+W|卖|mài|v.|sell|продавать
+W|打电话|dǎ diànhuà||make a phone call|звонить по телефону
+W|一下|yíxià|num.-m.|(do) briefly; once|разок, немного (после глагола)
+W|服务员|fúwùyuán|n.|waiter; waitress|официант
+W|女士|nǚshì|n.|lady; madam|госпожа, женщина
+W|请|qǐng|v.|please|пожалуйста, просить
+W|坐|zuò|v.|sit|сидеть, садиться
+W|给|gěi|v.|give|давать
+W|杯|bēi|n.|cup; glass|чашка, стакан
+W|要|yào|v.|want; ask for|хотеть, просить
+W|早饭|zǎofàn|n.|breakfast|завтрак
+W|这个|zhège|pron.|this|этот
+W|面包|miànbāo|n.|bread|хлеб
+W|鸡蛋|jīdàn|n.|(hen's) egg|куриное яйцо
+W|先生|xiānsheng|n.|gentleman; sir|господин
+W|一半|yíbàn|num.|one half|половина
+W|茶|chá|n.|tea|чай
+T|1|После урока Бай Цзяюэ задаёт вопрос учителю Ван.
+D|白家月|王老师，我可以再问您一个问题吗？|Ms. Wang, may I ask you one more question?|Учитель Ван, можно задать вам ещё один вопрос?
+D|王一飞|可以。你有什么问题？|Yes, of course. What's your question?|Можно. Какой у тебя вопрос?
+D|白家月|那个小店卖不卖手机？|Does that small shop sell cell phones?|Тот магазинчик продаёт телефоны?
+D|王一飞|我不知道。你可以打电话问一下。|I'm not sure. You can call to ask.|Не знаю. Можешь позвонить и спросить.
+T|2|В кафе Ван Исюэ хочет позавтракать.
+D|服务员|女士，请坐！您喝什么？|Madam, have a seat, please! What would you like to drink?|Садитесь, пожалуйста! Что будете пить?
+D|王一雪|我看一下。请给我一杯牛奶。|Let me have a look. I'll have a glass of milk, please.|Сейчас посмотрю. Дайте, пожалуйста, стакан молока.
+D|服务员|好的。您还要什么？|Alright. Would you like anything else?|Хорошо. Что-нибудь ещё?
+D|王一雪|我还没吃早饭，再要这个面包和鸡蛋吧。|I haven't had breakfast yet, so I'll have this bread and egg.|Я ещё не завтракала, возьму ещё вот этот хлеб с яйцом.
+T|3|В ресторане Лю Мин делает заказ.
+D|服务员|先生，请坐！您要什么？|Sir, have a seat, please! What would you like to order?|Садитесь, пожалуйста! Что будете заказывать?
+D|刘明|我要一斤饺子。|I'd like one jin of jiaozi.|Мне цзинь цзяоцзы.
+D|服务员|好的。一斤饺子40个。|Alright. One jin of jiaozi has forty pieces.|Хорошо. В цзине сорок штук.
+D|刘明|40个太多了，我要一半吧。|Forty is too many. I'll have half of that.|Сорок — слишком много, давайте половину.
+D|服务员|半斤20个。您想喝什么？|Half is twenty. What would you like to drink?|Полцзиня — двадцать штук. Что будете пить?
+D|刘明|请给我一杯茶吧。|I'll have a cup of tea, please.|Дайте мне, пожалуйста, чашку чая.
+G|«可以» — можно, разрешено: 我可以坐吗？ — 可以，请坐！
+G|Глагол + 一下 — сделать быстро, попробовать: 我看一下. 你可以打电话问一下.
+G|Два дополнения: 给/问 + кому + что. 请给我一杯牛奶. 我问老师两个问题.
+F|请___我一杯热水。|给|一下,可以,给,问题,要
+F|我们___一斤饺子。|要|一下,可以,给,问题,要
+F|我___坐这儿吗？|可以|一下,可以,给,问题,要
+F|你可以去问___。|一下|一下,可以,给,问题,要
+L|14|我看了一个电影|I watched a movie|Я посмотрел фильм
+W|上|shàng|v.|go up; get on; board|садиться (в транспорт)
+W|火车|huǒchē|n.|train|поезд
+W|中午|zhōngwǔ|n.|noon|полдень
+W|开|kāi|v.|(of vehicles) depart|отправляться (о транспорте)
+W|有些|yǒuxiē|pron.|some (part)|некоторые
+W|有的|yǒude|pron.|some|некоторые
+W|了|le|part.|completed action particle|частица завершённого действия
+W|写|xiě|v.|write|писать
+W|都|dōu|adv.|all; both|все, всё
+W|听见|tīngjiàn|v.|hear|услышать
+W|不要|búyào|adv.|don't|не надо
+W|说话|shuōhuà|v.|speak; talk|разговаривать
+W|听|tīng|v.|listen to; hear|слушать
+W|哪些|nǎxiē|pron.|which (plural)|какие
+W|字|zì|n.|character; word|иероглиф
+P|汉语|Hànyǔ||Chinese language|китайский язык
+P|汉字|Hànzì||Chinese character|китайский иероглиф
+W|明年|míngnián|n.|next year|в следующем году
+W|上|shàng|v.|begin to do at a fixed time|начинать (ходить в школу)
+W|中学|zhōngxué|n.|middle school|средняя школа
+W|小学|xiǎoxué|n.|primary school|начальная школа
+W|中学生|zhōngxuéshēng|n.|middle school student|школьник (средней школы)
+W|小学生|xiǎoxuéshēng|n.|primary school pupil|младший школьник
+W|上学|shàngxué|v.|go to school|ходить в школу
+W|他们|tāmen|pron.|they; them|они
+W|她们|tāmen|pron.|they (female)|они (женщины)
+W|它们|tāmen|pron.|they (things)|они (предметы)
+W|晚|wǎn|adj.|late|поздний, поздно
+T|1|После урока Бай Цзяюэ и Чэнь Тяньчжун вспоминают школьную поездку.
+D|白家月|你们上火车后看见王老师了吗？|Did you see Ms. Wang after boarding the train?|Вы видели учителя Ван, когда сели в поезд?
+D|陈天中|没看见。中午车开后，有些人在看书，有些人睡觉了。|No, we didn't. After the train departed at noon, some people were reading, while others fell asleep.|Нет. Когда в полдень поезд тронулся, кто-то читал, а кто-то уснул.
+D|白家月|你呢？|What about you?|А ты?
+D|陈天中|我看了一个电影。|I watched a movie.|Я посмотрел фильм.
+T|2|На уроке Ван Ифэй спрашивает учеников об учёбе.
+D|王一飞|你们会说汉语了，也会写汉字了吗？|You can speak Chinese now. Can you also write Chinese characters?|Вы уже говорите по-китайски, а иероглифы писать умеете?
+D|白家月|我们都会写了。|We can all write them now.|Мы все уже умеем.
+D|陈天中|老师，我听不见。|Teacher, I can't hear you.|Учитель, я не слышу.
+D|王一飞|请大家不要说话！请听老师的问题：你们都会写哪些汉字了？|Everyone, please stop talking! Listen to my question: Which Chinese characters can you write?|Пожалуйста, не разговаривайте! Слушайте вопрос: какие иероглифы вы уже умеете писать?
+D|陈天中|我会写这些字了，您看！|I can write these characters. Look!|Я умею писать вот эти, смотрите!
+T|3|Дома Лю Мин и Ван Исюэ говорят о школе детей.
+D|刘明|明年女儿上中学。|Our daughter will start middle school next year.|В следующем году дочь пойдёт в среднюю школу.
+D|王一雪|对。儿子也上小学了。|That's right. Our son will also start primary school.|Да. И сын пойдёт в начальную.
+D|刘明|我们家有了一个中学生。|We will have a middle school student in our family.|У нас в семье будет школьник средней школы.
+D|王一雪|还有了一个小学生。|And a primary school student.|И ещё младшеклассник.
+D|刘明|上学后，他们都忙了。|Once they start school, they will both be busy.|Когда пойдут в школу, оба будут заняты.
+D|王一雪|是的。太晚了，睡觉吧。|Yes. It's too late. Let's go to bed.|Да. Уже поздно, пошли спать.
+G|«了» после глагола — действие совершилось: 我看了一个电影. Отрицание: 没 + глагол, без 了: 我昨天没去商店.
+G|«都» — все, оба; стоит после того, о ком говорят: 我们都会写了. Отрицание после 都: 同学们都没听见.
+G|Разделяемые глаголы: 睡觉, 上课, 下班, 生病, 说话 можно разделить: 睡了一觉, 上了中文课, 说了很多话.
+G|他们 — они (мужчины или смешанная группа), 她们 — они (женщины), 它们 — они (предметы, животные); читаются одинаково.
+F|我写___很多汉字。|了|上学,了,都,听见,有的
+F|他没___老师说什么。|听见|上学,了,都,听见,有的
+F|我看了一本书，___人在睡觉。|有的|上学,了,都,听见,有的
+F|明年___后，他们___忙了。|上学|上学,了,都,听见,有的
+L|15|大兴机场见！|See you at Daxing Airport!|Встретимся в аэропорту Дасин!
+W|爱|ài|v.|like; be fond of; love|любить
+W|哪个|nǎge|pron.|which|который
+W|去年|qùnián|n.|last year|в прошлом году
+W|男朋友|nánpéngyou|n.|boyfriend|парень (бойфренд)
+W|几|jǐ|num.|a few; several|несколько
+W|年|nián|n.|year|год
+W|好玩儿|hǎowánr|adj.|fun; interesting|интересный, весёлый
+P|西安|Xī'ān||Xi'an|Сиань
+P|北京|Běijīng||Beijing|Пекин
+W|飞机|fēijī|n.|plane|самолёт
+W|要|yào|v.|need; take (time)|требоваться, занимать (время)
+W|小时|xiǎoshí|n.|hour|час (длительность)
+W|家人|jiārén|n.|family (member)|родные
+W|时间|shíjiān|n.|(duration of) time|время
+W|机场|jīchǎng|n.|airport|аэропорт
+W|接|jiē|v.|meet; welcome; pick up|встречать
+W|住|zhù|v.|live; stay|жить, останавливаться
+W|早|zǎo|adj.|early|ранний, рано
+W|那|nà|conj.|then|тогда
+P|大兴机场|Dàxīng Jīchǎng||Daxing Airport|аэропорт Дасин
+T|1|Ли Вэнь угощает друзей китайской едой у себя дома.
+D|李文|你们爱吃哪个菜？|Which dish do you like?|Какое блюдо вам нравится?
+D|白家月|我喜欢这个，也喜欢那个。|I like this one, and I also like that one.|Мне нравится это, и то тоже.
+D|陈天中|这些菜都好吃，还很好看。|All of these dishes are delicious, and they look great too.|Все блюда вкусные и ещё красивые.
+D|李文|我爱吃中国菜，也喜欢做。大家多吃点儿。|I like eating Chinese food, and I also like cooking it. Everyone, please eat more.|Я люблю китайскую еду и люблю готовить. Ешьте побольше!
+T|2|У Ли Вэня все за едой обсуждают планы на каникулы.
+D|李文|你们都想去哪儿？|Where do you all want to go?|Куда вы все хотите поехать?
+D|安妮|去年我和男朋友去了西安，今年我想去北京。|My boyfriend and I went to Xi'an last year, and I want to visit Beijing this year.|В прошлом году мы с парнем ездили в Сиань, а в этом году я хочу в Пекин.
+D|白家月|前几年我去了西安，非常好玩儿。今年我也想去北京。|I went to Xi'an a few years ago, and it was really fun. This year, I want to go to Beijing too.|Несколько лет назад я была в Сиане, было очень интересно. В этом году я тоже хочу в Пекин.
+D|李文|我和王老师都是北京人，北京非常漂亮。|Ms. Wang and I are both from Beijing. Beijing is very beautiful.|Мы с учителем Ван оба из Пекина. Пекин очень красивый.
+T|3|Бай Цзяюэ, Анни и учитель Ван обсуждают поездку в Пекин.
+D|王一飞|你们的飞机到北京要几个小时？|How many hours will your flight take to get to Beijing?|Сколько часов вам лететь до Пекина?
+D|白家月|九个小时。|Nine hours.|Девять часов.
+D|王一飞|我家人都在北京，星期天我姐姐也有时间，她可以去机场接你们，你们也可以住我家。|My whole family lives in Beijing. My sister will be free on Sunday. She can pick you up at the airport, and you can stay at my home.|Вся моя семья в Пекине. В воскресенье у сестры есть время, она может встретить вас в аэропорту, а жить можете у меня дома.
+D|安妮|我们星期日早上八点到大兴机场，早不早？|We'll arrive at Daxing Airport at 8:00 on Sunday morning. Is that early?|Мы прилетаем в Дасин в воскресенье в восемь утра, это не рано?
+D|王一飞|不早。|Not early at all.|Не рано.
+D|白家月|谢谢老师！那我们和您姐姐在大兴机场见！|Thank you, teacher! Then we'll meet your sister at Daxing Airport!|Спасибо, учитель! Тогда встретимся с вашей сестрой в аэропорту Дасин!
+G|«……，还/也……» соединяет две части: 我喜欢这个，也喜欢那个. 我喜欢喝中国茶，还喜欢吃中国菜.
+G|Угощая, китайцы говорят 多吃点儿 («ешьте побольше») — это знак гостеприимства.
+F|这本书有15课，我们___学了。|都|爱,时间,早不早,都,飞机
+F|我的家人都___喝茶。|爱|爱,时间,早不早,都,飞机
+F|我们明天晚上六点到，你觉得___？|早不早|爱,时间,早不早,都,飞机
+F|她们想坐___去北京。|飞机|爱,时间,早不早,都,飞机
+F|我们没有___，不能出去玩。|时间|爱,时间,早不早,都,飞机

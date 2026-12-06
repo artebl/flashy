@@ -1,6 +1,7 @@
 import { api, state, esc, $, currentRoute, go, toast, editState, setOffline, flushOutbox } from './core.js';
 import * as P from './pages.js';
 import * as S from './study.js';
+import * as K from './course.js';
 
 const app = $('#app');
 let cleanup = null;
@@ -35,6 +36,10 @@ const ROUTES = [
   [/^\/sets\/(\d+)\/diagram$/, (g, r, m) => S.diagram(g, r, m[1])],
   [/^\/sets\/(\d+)\/tutor$/, (g, r, m) => S.tutor(g, r, m[1])],
   [/^\/review$/, (g, r) => S.review(g, r, null)],
+  [/^\/course$/, (g, r) => K.renderPath(g, r)],
+  [/^\/course\/play\/([a-z0-9]+)$/, (g, r, m) => K.renderPlay(g, r, m[1])],
+  [/^\/course\/practice$/, (g) => K.renderPractice(g)],
+  [/^\/course\/guide\/(\d+)$/, (g, r, m) => K.renderGuide(g, r, m[1])],
 ];
 
 /**
@@ -65,6 +70,7 @@ async function router() {
   }
   cleanup = null;
   editState.dirty = false;
+  document.body.classList.remove('cz-playing');
   document.querySelectorAll('.modal-backdrop').forEach((m) => m.remove());
   const r = currentRoute();
   const found = ROUTES.find(([re]) => re.test(r.path));
