@@ -1,6 +1,6 @@
 import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, promptDialog, go, termsWord, fmtDate, img,
-  LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState,
+  LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState, hanziSide, hanziSize,
 } from './core.js';
 
 /* ================================================================ общие */
@@ -205,6 +205,7 @@ const MODES = [
   ['test', '📝', 'Тест'],
   ['match', '🧩', 'Подбор'],
   ['gravity', '☄️', 'Гравитация'],
+  ['hanzi', '🖌', 'Прописи'],
   ['diagram', '🗺', 'Диаграмма'],
   ['tutor', '💬', 'Репетитор'],
 ];
@@ -250,7 +251,7 @@ export async function renderSet(app, route, id) {
           ${set.sourceUrl ? `<span>· <a href="${esc(set.sourceUrl)}" target="_blank" rel="noopener noreferrer">источник</a></span>` : ''}
         </div>
       </div>
-      <div class="modes">${MODES.filter(([k]) => (k !== 'review' || state.user) && (k !== 'diagram' || (set.diagram && pinned(set.cards).length >= 2)) && (k !== 'tutor' || (state.ai && state.user))).map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${k === 'review' || k === 'tutor' ? '' : q}"><span class="mode-ic">${ic}</span>${l}${k === 'review' && set.dueCount ? `<span class="badge">${set.dueCount}</span>` : ''}</a>`).join('')}</div>
+      <div class="modes">${MODES.filter(([k]) => (k !== 'review' || state.user) && (k !== 'diagram' || (set.diagram && pinned(set.cards).length >= 2)) && (k !== 'tutor' || (state.ai && state.user)) && (k !== 'hanzi' || hanziSide(set.cards))).map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${k === 'review' || k === 'tutor' ? '' : q}"><span class="mode-ic">${ic}</span>${l}${k === 'review' && set.dueCount ? `<span class="badge">${set.dueCount}</span>` : ''}</a>`).join('')}</div>
       ${state.user ? `<label class="toggle"><input type="checkbox" data-starred-only ${starredOnly ? 'checked' : ''} ${starred.size ? '' : 'disabled'}>
         Учить только избранные (${starred.size})</label>` : '<p class="muted"><a href="#/login">Войдите</a>, чтобы сохранять прогресс и отмечать избранное.</p>'}
       <div class="row wrap">
@@ -292,7 +293,7 @@ export async function renderSet(app, route, id) {
         const p = set.progress[c.id];
         const lvl = !p ? '' : p.level >= 2 ? '<span class="lvl m" title="Выучено"></span>' : '<span class="lvl l" title="Ещё учу"></span>';
         return `<div class="term-row" data-id="${c.id}">
-          <div class="t-term">${lvl}${set.diagram && c.dx != null ? `<span class="pin-num">${set.cards.indexOf(c) + 1}</span>` : ''}${rich(c.term)}</div>
+          <div class="t-term">${lvl}${set.diagram && c.dx != null ? `<span class="pin-num">${set.cards.indexOf(c) + 1}</span>` : ''}<span class="${hanziSize(c.term)}">${rich(c.term)}</span></div>
           <div class="t-def">${rich(c.definition)}${c.example ? `<div class="t-example">${rich(c.example)}</div>` : ''}${img(c.image, 'thumb')}</div>
           <div class="t-actions">
             <button class="icon" data-say="term" title="Озвучить термин">🔈</button>

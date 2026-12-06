@@ -1,6 +1,7 @@
-import { api, state, esc, $, currentRoute, go, toast, editState, setOffline, flushOutbox } from './core.js';
+import { api, state, esc, $, currentRoute, go, toast, editState, setOffline, flushOutbox, prefs, setPrefs } from './core.js';
 import * as P from './pages.js';
 import * as S from './study.js';
+import * as K from './course.js';
 
 const app = $('#app');
 let cleanup = null;
@@ -31,9 +32,17 @@ const ROUTES = [
   [/^\/sets\/(\d+)\/match$/, (g, r, m) => S.match(g, r, m[1])],
   [/^\/sets\/(\d+)\/gravity$/, (g, r, m) => S.gravity(g, r, m[1])],
   [/^\/sets\/(\d+)\/review$/, (g, r, m) => S.review(g, r, m[1])],
+  [/^\/sets\/(\d+)\/hanzi$/, (g, r, m) => S.hanzi(g, r, m[1])],
   [/^\/sets\/(\d+)\/diagram$/, (g, r, m) => S.diagram(g, r, m[1])],
   [/^\/sets\/(\d+)\/tutor$/, (g, r, m) => S.tutor(g, r, m[1])],
   [/^\/review$/, (g, r) => S.review(g, r, null)],
+  [/^\/course$/, (g, r) => K.renderPath(g, r)],
+  [/^\/course\/play\/([a-z0-9]+)$/, (g, r, m) => K.renderPlay(g, r, m[1])],
+  [/^\/course\/practice$/, (g) => K.renderPractice(g)],
+  [/^\/course\/guide\/(\d+)$/, (g, r, m) => K.renderGuide(g, r, m[1])],
+  [/^\/course\/words$/, (g) => K.renderWords(g)],
+  [/^\/course\/tones$/, (g) => K.renderTones(g)],
+  [/^\/course\/cards\/([ls]\d+)$/, (g, r, m) => K.renderCards(g, r, m[1])],
 ];
 
 /**
@@ -64,11 +73,12 @@ async function router() {
   }
   cleanup = null;
   editState.dirty = false;
+  document.body.classList.remove('cz-playing');
   document.querySelectorAll('.modal-backdrop').forEach((m) => m.remove());
   const r = currentRoute();
   const found = ROUTES.find(([re]) => re.test(r.path));
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', r.path === a.dataset.nav || r.path.startsWith(a.dataset.nav + '/')));
-  document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor)$/.test(r.path) || r.path === '/review');
+  document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor|hanzi)$/.test(r.path) || r.path === '/review');
   app.innerHTML = '<div class="loading">Загрузка…</div>';
   window.scrollTo(0, 0);
   const g = guardedApp();
@@ -138,6 +148,23 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     const m = location.hash.match(/^#\/sets\/(\d+)/);
     if (m) fetch(`/api/sets/${m[1]}`, { credentials: 'same-origin' }).catch(() => {});
   });
+}
+
+// Подсказка «На экран „Домой“» для iPhone/iPad в Safari: там нет кнопки установки, только меню «Поделиться».
+{
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/.test(ua);
+  // FlashyApp — приложение для iPhone из папки ios-app (Capacitor): оно уже установлено.
+  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || /FlashyApp/.test(ua);
+  const hint = document.getElementById('install-hint');
+  if (hint && isIOS && isSafari && !installed && !prefs('installHintHidden', false)) {
+    hint.hidden = false;
+    document.getElementById('install-hint-close').addEventListener('click', () => {
+      hint.hidden = true;
+      setPrefs('installHintHidden', true);
+    });
+  }
 }
 
 (async () => {

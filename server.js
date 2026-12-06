@@ -621,6 +621,32 @@ route('POST', '/api/progress', async (ctx) => {
   return { ok: true };
 });
 
+/* ============================================================ курсы */
+// Прогресс курса хранится на клиенте и синхронизируется целиком: так курс работает и без сети.
+const COURSES = new Set(['hsk1']);
+route('GET', '/api/course/:id', async (ctx) => {
+  const user = requireUser(ctx);
+  if (!COURSES.has(ctx.params.id)) throw notFound('Курс не найден');
+  const row = await db.prepare('SELECT data, updated_at FROM course_progress WHERE user_id = ? AND course = ?').get(user.id, ctx.params.id);
+  return { data: row ? JSON.parse(row.data) : null, updatedAt: row ? row.updated_at : 0 };
+});
+
+route('PUT', '/api/course/:id', async (ctx) => {
+  const user = requireUser(ctx);
+  if (!COURSES.has(ctx.params.id)) throw notFound('Курс не найден');
+  const b = await readJson(ctx.req);
+  if (!b.data || typeof b.data !== 'object' || Array.isArray(b.data)) throw bad('Нет данных прогресса');
+  const json = JSON.stringify(b.data);
+  if (json.length > 300000) throw bad('Слишком большой прогресс');
+  await db.prepare(
+    `INSERT INTO course_progress (user_id, course, data, updated_at) VALUES (?,?,?,?)
+     ON CONFLICT(user_id, course) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`
+  ).run(user.id, ctx.params.id, json, now());
+  // Ответы в уроках курса считаются в статистике и серии дней, как ответы в наборах.
+  await logActivity(ctx, user.id, Math.max(0, Math.min(500, Number(b.answers) || 0)));
+  return { ok: true };
+});
+
 route('DELETE', '/api/sets/:id/progress', async (ctx) => {
   const user = requireUser(ctx);
   const s = await viewableSet(Number(ctx.params.id), user);
