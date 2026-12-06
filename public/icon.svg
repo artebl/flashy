@@ -1,7 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0f766e"/>
-  <rect x="96" y="150" width="250" height="190" rx="32" fill="#5eead4"/>
-  <rect x="166" y="190" width="250" height="190" rx="32" fill="#ffffff"/>
-  <rect x="206" y="250" width="150" height="22" rx="11" fill="#0f766e"/>
-  <rect x="206" y="294" width="100" height="22" rx="11" fill="#99f6e4"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><style>.b-dough{fill:#FFF4E4;stroke:#3D2A1E;stroke-width:3.2;stroke-linejoin:round}.b-soft{fill:none;stroke:#F1D6B4;stroke-width:3;stroke-linecap:round}.b-pleats path{fill:none;stroke:#E0B98B;stroke-width:2.6;stroke-linecap:round}.b-knob{fill:#FFE4C2;stroke:#3D2A1E;stroke-width:2.6;stroke-linejoin:round}.b-ink{fill:#3D2A1E}.b-line{fill:none;stroke:#3D2A1E;stroke-width:3;stroke-linecap:round}.b-mouth{fill:#6B2A1E;stroke:#3D2A1E;stroke-width:2.4;stroke-linejoin:round}.b-cheek{fill:#FF8F7E;opacity:.55}.b-arm{fill:none;stroke:#3D2A1E;stroke-width:7;stroke-linecap:round}.b-shadow{fill:#3D2A1E;opacity:.18}</style><rect width="512" height="512" rx="112" fill="#FF6B2C"/><g transform="translate(56 70) scale(3.33)">
+    <ellipse cx="60" cy="106" rx="38" ry="5" class="b-shadow"/>
+    <g class="b-body">
+      <path d="M15 80 Q8 86 11 93" class="b-arm"/><path d="M105 80 Q112 86 109 93" class="b-arm"/>
+      <path d="M12 82 C10 46 34 22 60 22 C86 22 110 46 108 82 C107 98 90 103 60 103 C30 103 13 98 12 82 Z" class="b-dough"/>
+      <path d="M22 90 C30 98 46 100 60 100 C74 100 90 98 98 90" class="b-soft"/>
+      <g class="b-pleats">
+        <path d="M60 25 C52 30 44 33 35 35"/><path d="M60 25 C56 32 52 37 48 41"/><path d="M60 25 C60 33 60 38 60 42"/>
+        <path d="M60 25 C64 32 68 37 72 41"/><path d="M60 25 C68 30 76 33 85 35"/>
+      </g>
+      <path d="M53 24 C54 15 66 15 67 24 C64 21 56 21 53 24 Z" class="b-knob"/>
+      <path d="M39 66 Q45 58 51 66" class="b-line b-eye-arc"/><path d="M69 66 Q75 58 81 66" class="b-line b-eye-arc"/>
+      <ellipse cx="34" cy="76" rx="6.5" ry="4" class="b-cheek"/><ellipse cx="86" cy="76" rx="6.5" ry="4" class="b-cheek"/>
+      <path d="M51 75 Q60 88 69 75 Z" class="b-mouth"/><path d="M55.5 81.5 Q60 85 64.5 81.5" fill="#FF8C8C"/>
+    </g></g></svg>

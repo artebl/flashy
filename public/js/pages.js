@@ -2,6 +2,7 @@ import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, promptDialog, go, termsWord, fmtDate, img,
   LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState, hanziSide, hanziSize,
 } from './core.js';
+import { ic, bao } from './bao.js';
 
 /* ================================================================ общие */
 
@@ -27,45 +28,57 @@ function needLogin(app) {
 export async function renderHome(app) {
   if (!state.user) {
     app.innerHTML = `<section class="hero">
-      <h1>Учите что угодно с карточками</h1>
-      <p>Создавайте наборы, импортируйте их из Quizlet и Knowt одной ссылкой и занимайтесь в семи режимах:
-      карточки, заучивание, письмо, диктант, тест, подбор и гравитация.</p>
-      <div class="row center"><a class="btn primary big" href="#/register">Начать бесплатно</a>
-      <a class="btn big" href="#/catalog">Готовые наборы</a>
-      <a class="btn ghost big" href="#/login">У меня есть аккаунт</a></div></section>
+      <div class="hero-text">
+        <h1>Учите что угодно с карточками</h1>
+        <p>Создавайте наборы, импортируйте их из Quizlet и Knowt одной ссылкой и занимайтесь в семи режимах:
+        карточки, заучивание, письмо, диктант, тест, подбор и гравитация.</p>
+        <div class="hero-cta"><a class="btn primary big" href="#/register">Начать бесплатно</a>
+        <a class="btn big" href="#/catalog">Готовые наборы</a></div>
+        <a class="hero-login" href="#/login">У меня уже есть аккаунт</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">${bao('cheer', 'hero-bao')}
+        <span class="hero-card c1">你好</span><span class="hero-card c2">hello</span><span class="hero-card c3">谢谢</span></div></section>
+      <a class="course-promo" href="#/course">
+        <span class="cp-bao">${bao('happy')}</span>
+        <span class="cp-text"><b>Курс китайского с нуля до HSK 1</b><span>Короткие уроки, тоны, прописи и разговорные задания с голосом</span></span>
+        <span class="btn primary">Попробовать</span></a>
       ${catalogBanner()}
       <section class="features">
-        <div><b>Импорт из Quizlet и Knowt</b><p>Вставьте ссылку на набор, текст экспорта или используйте закладку-букмарклет.</p></div>
-        <div><b>Общий и приватный доступ</b><p>Публикуйте наборы всем, делитесь по ссылке или держите приватно — переключается одним кликом.</p></div>
-        <div><b>Папки и классы</b><p>Группируйте наборы и делитесь ими с учениками по коду приглашения.</p></div>
+        <div><span class="f-ic">${ic('link')}</span><b>Импорт из Quizlet и Knowt</b><p>Вставьте ссылку на набор, текст экспорта или используйте закладку-букмарклет.</p></div>
+        <div><span class="f-ic">${ic('eye')}</span><b>Общий и приватный доступ</b><p>Публикуйте наборы всем, делитесь по ссылке или держите приватно. Переключается одним кликом.</p></div>
+        <div><span class="f-ic">${ic('cap')}</span><b>Папки и классы</b><p>Группируйте наборы и делитесь ими с учениками по коду приглашения.</p></div>
       </section>`;
     return;
   }
   const d = await api('/api/home');
   const sk = d.streak || { streak: 0, activeToday: false };
   app.innerHTML = `<div class="page-head"><h1>Привет, ${esc(state.user.username)}!
-      <a class="streak ${sk.activeToday ? 'on' : ''}" href="#/stats" title="${sk.activeToday ? 'Сегодня вы уже занимались' : 'Позанимайтесь сегодня, чтобы продлить серию'}">🔥 ${plural(sk.streak, 'день', 'дня', 'дней')}</a></h1>
+      <a class="streak ${sk.activeToday ? 'on' : ''}" href="#/stats" title="${sk.activeToday ? 'Сегодня вы уже занимались' : 'Позанимайтесь сегодня, чтобы продлить серию'}">${ic('flame')} ${plural(sk.streak, 'день', 'дня', 'дней')}</a></h1>
       <div class="row wrap head-actions"><a class="btn primary" href="#/create">+ Создать набор</a><a class="btn" href="#/import">Импорт из Quizlet / Knowt</a></div></div>
     ${reviewBox(d.review)}
     ${catalogBanner()}
     ${d.assignments && d.assignments.length ? `<h2>Задания</h2><div class="assign-list">${d.assignments.map((a) => `<a class="assign compact" href="#/sets/${a.setId}/learn">
-      <div><b>${esc(a.setTitle)}</b><div class="muted small-text">🎓 ${esc(a.className)} · ${dueLabel(a.dueAt)}</div></div>
+      <div><b>${esc(a.setTitle)}</b><div class="muted small-text">${ic('cap')} ${esc(a.className)} · ${dueLabel(a.dueAt)}</div></div>
       <span class="muted small-text">${a.mastered} / ${a.termCount}</span></a>`).join('')}</div>` : ''}
     <h2>Недавние</h2>${setGrid(d.recent, 'Вы ещё ничего не открывали. Создайте или импортируйте первый набор.')}
     <h2>Популярное</h2>${setGrid(d.popular, 'Пока нет публичных наборов.')}`;
 }
 
+const COURSE_MARK = { english: ['EN', 'sky'], chinese: ['中', 'hurma'], 'ege-history': ['Ист', 'plum'], 'ege-social': ['Общ', 'jade'] };
+/** Значок курса каталога: короткая подпись на цветной плашке вместо эмодзи-флага. */
+const courseMark = (c) => { const [t, col] = COURSE_MARK[c.id] || [c.title.slice(0, 2), 'hurma']; return `<span class="course-mark ${col}">${esc(t)}</span>`; };
+
 function catalogBanner() {
   return `<a class="catalog-banner" href="#/catalog">
-    <span class="cb-icons">🇬🇧 🇨🇳 🏛️ ⚖️</span>
-    <span><b>Готовые наборы</b><br><span class="muted">Английский A1–C1, китайский HSK 1–6, ЕГЭ по истории и обществознанию — около 10 600 карточек с примерами и картинками</span></span>
+    <span class="cb-icons">${ic('cards')}</span>
+    <span><b>Готовые наборы</b><br><span class="muted">Английский A1–C1, китайский HSK 1–6, ЕГЭ по истории и обществознанию: около 10 600 карточек с примерами и картинками</span></span>
     <span class="btn primary">Открыть</span></a>`;
 }
 
 function reviewBox(r) {
   if (!r || (!r.due && !r.tracked)) return '';
-  if (!r.due) return '<div class="review-box done"><div><b>✅ На сегодня всё повторено</b><p class="muted">Следующие карточки подойдут к повторению позже.</p></div></div>';
-  return `<div class="review-box"><div><b>🔁 Пора повторить: ${termsWord(r.due)}</b>
+  if (!r.due) return '<div class="review-box done"><div><b>' + ic('check') + ' На сегодня всё повторено</b><p class="muted">Следующие карточки подойдут к повторению позже.</p></div></div>';
+  return `<div class="review-box"><div><b>${ic('repeat')} Пора повторить: ${termsWord(r.due)}</b>
       <div class="row wrap">${r.sets.slice(0, 6).map((s) => `<a class="pill link" href="#/sets/${s.id}/review">${esc(s.title)} · ${s.due}</a>`).join('')}</div></div>
     <a class="btn primary" href="#/review">Начать повторение</a></div>`;
 }
@@ -116,11 +129,11 @@ export async function renderLibrary(app, route) {
     body = setGrid(d.studied, 'Здесь появятся чужие наборы, которые вы открывали.');
   } else if (tab === 'folders') {
     body = `<button class="btn" data-new-folder>+ Новая папка</button>
-      ${d.folders.length ? `<div class="grid">${d.folders.map((f) => `<a class="tile" href="#/folders/${f.id}"><div class="tile-title">📁 ${esc(f.name)}</div>
+      ${d.folders.length ? `<div class="grid">${d.folders.map((f) => `<a class="tile" href="#/folders/${f.id}"><div class="tile-title">${ic('folder')} ${esc(f.name)}</div>
         <div class="tile-meta"><span class="pill">${plural(f.set_count, 'набор', 'набора', 'наборов')}</span></div></a>`).join('')}</div>` : '<p class="empty">Папок пока нет.</p>'}`;
   } else {
     body = `<div class="row"><button class="btn" data-new-class>+ Создать класс</button><button class="btn" data-join-class>Вступить по коду</button></div>
-      ${d.classes.length ? `<div class="grid">${d.classes.map((c) => `<a class="tile" href="#/classes/${c.id}"><div class="tile-title">🎓 ${esc(c.name)}</div>
+      ${d.classes.length ? `<div class="grid">${d.classes.map((c) => `<a class="tile" href="#/classes/${c.id}"><div class="tile-title">${ic('cap')} ${esc(c.name)}</div>
         <div class="tile-meta"><span class="pill">${plural(c.set_count, 'набор', 'набора', 'наборов')}</span><span class="pill muted">${plural(c.member_count, 'участник', 'участника', 'участников')}</span></div>
         <div class="tile-author">${c.role === 'owner' ? 'владелец' : c.role === 'teacher' ? 'преподаватель' : 'участник'}</div></a>`).join('')}</div>` : '<p class="empty">Вы не состоите ни в одном классе.</p>'}`;
   }
@@ -155,7 +168,7 @@ export async function renderLibrary(app, route) {
 }
 
 function combineDialog(sets) {
-  modal(`<h2>Объединить наборы</h2><p class="muted">Выберите наборы — будет создан новый приватный набор со всеми их карточками.</p>
+  modal(`<h2>Объединить наборы</h2><p class="muted">Выберите наборы, и будет создан новый приватный набор со всеми их карточками.</p>
     <label class="field"><span>Название</span><input name="title" value="Объединённый набор"></label>
     <div class="check-list">${sets.map((s) => `<label><input type="checkbox" value="${s.id}"> ${esc(s.title)} <span class="muted">(${s.termCount})</span></label>`).join('')}</div>
     <div class="row end"><button class="btn primary" data-go>Объединить</button></div>`, (root, close) => {
@@ -178,7 +191,7 @@ export async function renderSearch(app, route) {
   const d = await api(`/api/search?q=${encodeURIComponent(q)}&page=${page}`);
   app.innerHTML = `<div class="page-head"><h1>${q ? `Результаты: «${esc(q)}»` : 'Все публичные наборы'}</h1></div>
     <form class="search-page-form row"><input type="search" class="grow" name="q" value="${esc(q)}" placeholder="Наборы и пользователи"><button class="btn primary">Найти</button></form>
-    ${d.users.length ? `<h3>Пользователи</h3><div class="row wrap">${d.users.map((u) => `<a class="pill link" href="#/users/${encodeURIComponent(u.username)}">👤 ${esc(u.username)} · ${u.set_count}</a>`).join('')}</div>` : ''}
+    ${d.users.length ? `<h3>Пользователи</h3><div class="row wrap">${d.users.map((u) => `<a class="pill link" href="#/users/${encodeURIComponent(u.username)}">${ic('user')} ${esc(u.username)} · ${u.set_count}</a>`).join('')}</div>` : ''}
     ${setGrid(d.sets, 'Ничего не найдено.')}
     <div class="row center">${page > 0 ? `<a class="btn" href="#/search?q=${encodeURIComponent(q)}&page=${page - 1}">← Назад</a>` : ''}
     ${d.hasMore ? `<a class="btn" href="#/search?q=${encodeURIComponent(q)}&page=${page + 1}">Дальше →</a>` : ''}</div>`;
@@ -190,24 +203,24 @@ export async function renderSearch(app, route) {
 
 export async function renderUser(app, route, name) {
   const d = await api(`/api/users/${encodeURIComponent(name)}`);
-  app.innerHTML = `<div class="page-head"><h1>👤 ${esc(d.user.username)}</h1><span class="muted">с ${fmtDate(d.user.created_at)}</span></div>
+  app.innerHTML = `<div class="page-head"><h1>${ic('user')} ${esc(d.user.username)}</h1><span class="muted">с ${fmtDate(d.user.created_at)}</span></div>
     <h2>Наборы</h2>${setGrid(d.sets, 'Нет публичных наборов.')}`;
 }
 
 /* ======================================================== страница набора */
 
 const MODES = [
-  ['flashcards', '🃏', 'Карточки'],
-  ['learn', '🧠', 'Заучивание'],
-  ['review', '🔁', 'Повторение'],
-  ['write', '✍️', 'Письмо'],
-  ['spell', '🔊', 'Диктант'],
-  ['test', '📝', 'Тест'],
-  ['match', '🧩', 'Подбор'],
-  ['gravity', '☄️', 'Гравитация'],
-  ['hanzi', '🖌', 'Прописи'],
-  ['diagram', '🗺', 'Диаграмма'],
-  ['tutor', '💬', 'Репетитор'],
+  ['flashcards', ic('cards'), 'Карточки'],
+  ['learn', ic('brain'), 'Заучивание'],
+  ['review', ic('repeat'), 'Повторение'],
+  ['write', ic('pencil'), 'Письмо'],
+  ['spell', ic('speaker'), 'Диктант'],
+  ['test', ic('note'), 'Тест'],
+  ['match', ic('puzzle'), 'Подбор'],
+  ['gravity', ic('comet'), 'Гравитация'],
+  ['hanzi', ic('brush'), 'Прописи'],
+  ['diagram', ic('map'), 'Диаграмма'],
+  ['tutor', ic('chat'), 'Репетитор'],
 ];
 
 export async function renderSet(app, route, id) {
@@ -255,17 +268,17 @@ export async function renderSet(app, route, id) {
       ${state.user ? `<label class="toggle"><input type="checkbox" data-starred-only ${starredOnly ? 'checked' : ''} ${starred.size ? '' : 'disabled'}>
         Учить только избранные (${starred.size})</label>` : '<p class="muted"><a href="#/login">Войдите</a>, чтобы сохранять прогресс и отмечать избранное.</p>'}
       <div class="row wrap">
-        ${set.isOwner ? `<a class="btn" href="#/sets/${set.id}/edit">✏️ Изменить</a>` : ''}
-        ${state.user ? '<button class="btn" data-act="copy">📄 Копировать к себе</button><button class="btn" data-act="add">📁 В папку / класс</button>' : ''}
+        ${set.isOwner ? `<a class="btn" href="#/sets/${set.id}/edit">${ic('pencil')} Изменить</a>` : ''}
+        ${state.user ? '<button class="btn" data-act="copy">' + ic('file') + ' Копировать к себе</button><button class="btn" data-act="add">' + ic('folder') + ' В папку / класс</button>' : ''}
         ${set.isOwner ? `<label class="field inline vis-select"><span>Доступ:</span><select data-vis>
-          <option value="public" ${set.visibility === 'public' ? 'selected' : ''}>🌐 Общий</option>
-          <option value="unlisted" ${set.visibility === 'unlisted' ? 'selected' : ''}>🔗 По ссылке</option>
-          <option value="private" ${set.visibility === 'private' ? 'selected' : ''}>🔒 Приватный</option>
+          <option value="public" ${set.visibility === 'public' ? 'selected' : ''}>Общий</option>
+          <option value="unlisted" ${set.visibility === 'unlisted' ? 'selected' : ''}>По ссылке</option>
+          <option value="private" ${set.visibility === 'private' ? 'selected' : ''}>Приватный</option>
         </select></label>` : ''}
-        <button class="btn" data-act="share">🔗 Поделиться</button>
-        <button class="btn" data-act="export">⬇️ Экспорт</button>
-        <button class="btn" data-act="print">🖨 Печать</button>
-        ${set.isOwner ? '<button class="btn danger-ghost" data-act="delete">🗑 Удалить</button>' : ''}
+        <button class="btn" data-act="share">${ic('link')} Поделиться</button>
+        <button class="btn" data-act="export">${ic('download')} Экспорт</button>
+        <button class="btn" data-act="print">${ic('print')} Печать</button>
+        ${set.isOwner ? '<button class="btn danger-ghost" data-act="delete">' + ic('trash') + ' Удалить</button>' : ''}
       </div>
       ${state.user ? `<div class="progress-box">
         <div class="progress-bar">
@@ -296,7 +309,7 @@ export async function renderSet(app, route, id) {
           <div class="t-term">${lvl}${set.diagram && c.dx != null ? `<span class="pin-num">${set.cards.indexOf(c) + 1}</span>` : ''}<span class="${hanziSize(c.term)}">${rich(c.term)}</span></div>
           <div class="t-def">${rich(c.definition)}${c.example ? `<div class="t-example">${rich(c.example)}</div>` : ''}${img(c.image, 'thumb')}</div>
           <div class="t-actions">
-            <button class="icon" data-say="term" title="Озвучить термин">🔈</button>
+            <button class="icon" data-say="term" title="Озвучить термин">${ic('speaker')}</button>
             ${state.user ? `<button class="icon star ${starred.has(c.id) ? 'on' : ''}" data-star title="Избранное">${starred.has(c.id) ? '★' : '☆'}</button>` : ''}
           </div></div>`;
       }).join('')}</div>`;
@@ -313,9 +326,9 @@ export async function renderSet(app, route, id) {
       try {
         await api(`/api/sets/${set.id}/visibility`, { method: 'PUT', body: { visibility: v } });
         set.visibility = v;
-        toast(v === 'public' ? 'Набор опубликован — доступен всем'
+        toast(v === 'public' ? 'Набор опубликован и доступен всем'
           : v === 'unlisted' ? 'Доступ только по ссылке'
-          : 'Набор приватный — виден только вам и вашим классам');
+          : 'Набор приватный: виден только вам и вашим классам');
       } catch (e) { toast(e.message, 'err'); vis.value = set.visibility; }
     };
     $$('[data-say]', app).forEach((b) => (b.onclick = () => {
@@ -349,9 +362,9 @@ export async function renderSet(app, route, id) {
     async add() {
       const d = await api(`/api/sets/${set.id}/containers`);
       modal(`<h2>Добавить в папку или класс</h2>
-        <h3>Папки</h3><div class="check-list">${d.folders.map((f) => `<label><input type="checkbox" data-folder="${f.id}" ${f.has ? 'checked' : ''}> 📁 ${esc(f.name)}</label>`).join('') || '<p class="muted">Нет папок</p>'}</div>
+        <h3>Папки</h3><div class="check-list">${d.folders.map((f) => `<label><input type="checkbox" data-folder="${f.id}" ${f.has ? 'checked' : ''}> ${ic('folder')} ${esc(f.name)}</label>`).join('') || '<p class="muted">Нет папок</p>'}</div>
         <button class="btn small" data-new>+ Новая папка</button>
-        <h3>Классы (где вы преподаватель)</h3><div class="check-list">${d.classes.map((c) => `<label><input type="checkbox" data-class="${c.id}" ${c.has ? 'checked' : ''}> 🎓 ${esc(c.name)}</label>`).join('') || '<p class="muted">Нет классов</p>'}</div>`,
+        <h3>Классы (где вы преподаватель)</h3><div class="check-list">${d.classes.map((c) => `<label><input type="checkbox" data-class="${c.id}" ${c.has ? 'checked' : ''}> ${ic('cap')} ${esc(c.name)}</label>`).join('') || '<p class="muted">Нет классов</p>'}</div>`,
       (root, close) => {
         $$('[data-folder]', root).forEach((i) => (i.onchange = () =>
           api(`/api/folders/${i.dataset.folder}/sets`, { method: 'POST', body: { setId: set.id, remove: !i.checked } }).then(() => toast(i.checked ? 'Добавлено в папку' : 'Убрано из папки'))));
@@ -476,7 +489,7 @@ export async function renderEditor(app, route, id) {
   app.innerHTML = `<div class="page-head sticky-head"><h1>${id ? 'Редактирование набора' : 'Новый набор'}</h1>
       <div class="row">${id ? `<a class="btn ghost" href="#/sets/${id}">Отмена</a>` : ''}<button class="btn primary" data-save>${id ? 'Сохранить' : 'Создать'}</button></div></div>
     <div class="editor-meta">
-      <input class="title-input" name="title" placeholder="Название, например «Биология — глава 3»" value="${esc(data.title)}">
+      <input class="title-input" name="title" placeholder="Название, например «Биология, глава 3»" value="${esc(data.title)}">
       <textarea name="description" rows="2" placeholder="Описание (необязательно)">${esc(data.description)}</textarea>
       <div class="row wrap">
         <label class="field inline"><span>Доступ</span><select name="visibility">
@@ -490,8 +503,8 @@ export async function renderEditor(app, route, id) {
         <button class="btn" data-import>⤓ Импорт (текст / Quizlet)</button>
         <button class="btn" data-swap>⇄ Поменять термины и определения</button>
         <button class="btn ghost" data-clean>Удалить пустые</button>
-        ${state.ai ? '<button class="btn" data-ai>✨ Карточки из конспекта</button>' : ''}
-        <button class="btn" data-diagram>🗺 ${data.diagram ? 'Заменить диаграмму' : 'Добавить диаграмму'}</button>
+        ${state.ai ? '<button class="btn" data-ai>' + ic('sparkle') + ' Карточки из конспекта</button>' : ''}
+        <button class="btn" data-diagram>${ic('map')} ${data.diagram ? 'Заменить диаграмму' : 'Добавить диаграмму'}</button>
       </div>
       <div class="diagram-edit"></div>
     </div>
@@ -511,19 +524,19 @@ export async function renderEditor(app, route, id) {
     list.innerHTML = data.cards.map((c, i) => `<div class="edit-card" data-i="${i}">
       <div class="edit-card-head"><span class="num">${i + 1}</span>
         <div class="row">${data.diagram ? (c.dx != null
-          ? `<button class="icon on" data-pin-card title="Переставить точку на диаграмме">📍</button><button class="icon" data-unpin title="Убрать точку">✕</button>`
-          : `<button class="icon ${pinning === i ? 'on' : ''}" data-pin-card title="Отметить на диаграмме">📍</button>`) : ''}
+          ? `<button class="icon on" data-pin-card title="Переставить точку на диаграмме">${ic('pin')}</button><button class="icon" data-unpin title="Убрать точку">✕</button>`
+          : `<button class="icon ${pinning === i ? 'on' : ''}" data-pin-card title="Отметить на диаграмме">${ic('pin')}</button>`) : ''}
         ${c.audio
-          ? '<button class="icon" data-play title="Прослушать запись">▶️</button><button class="icon" data-rmaudio title="Удалить запись">🔇</button>'
-          : '<button class="icon" data-audio title="Записать произношение термина">🎤</button>'}
+          ? '<button class="icon" data-play title="Прослушать запись">' + ic('play') + '</button><button class="icon" data-rmaudio title="Удалить запись">' + ic('mute') + '</button>'
+          : '<button class="icon" data-audio title="Записать произношение термина">' + ic('mic') + '</button>'}
         <button class="icon" data-up title="Вверх">↑</button><button class="icon" data-down title="Вниз">↓</button>
-        <button class="icon" data-del title="Удалить">🗑</button></div></div>
+        <button class="icon" data-del title="Удалить">${ic('trash')}</button></div></div>
       <div class="edit-card-body">
         <label><textarea rows="1" data-f="term" placeholder="Термин">${esc(c.term)}</textarea><small>ТЕРМИН</small></label>
         <label><textarea rows="1" data-f="definition" placeholder="Определение">${esc(c.definition)}</textarea><small>ОПРЕДЕЛЕНИЕ</small></label>
         <label class="ex-field"><textarea rows="1" data-f="example" placeholder="Пример употребления (необязательно)">${esc(c.example || '')}</textarea><small>ПРИМЕР</small></label>
         <div class="img-slot">${c.image ? `<img src="${esc(c.image)}" referrerpolicy="no-referrer" alt=""><button class="icon" data-rmimg title="Убрать картинку">×</button>`
-          : '<button class="icon" data-img title="Добавить изображение">🖼</button>'}</div>
+          : '<button class="icon" data-img title="Добавить изображение">' + ic('image') + '</button>'}</div>
       </div></div>`).join('');
     $$('textarea', list).forEach(autosize);
     drawDiagram();
@@ -534,14 +547,14 @@ export async function renderEditor(app, route, id) {
   const dEdit = $('.diagram-edit', app);
   function drawDiagram() {
     const btn = $('[data-diagram]', app);
-    if (btn) btn.textContent = `🗺 ${data.diagram ? 'Заменить диаграмму' : 'Добавить диаграмму'}`;
+    if (btn) btn.innerHTML = `${ic('map')} ${data.diagram ? 'Заменить диаграмму' : 'Добавить диаграмму'}`;
     if (!data.diagram) { dEdit.innerHTML = ''; return; }
     const pins = data.cards.map((c, i) => ({ c, i })).filter(({ c }) => c.dx != null)
       .map(({ c, i }) => ({ key: i, x: c.dx, y: c.dy, label: i + 1, title: plain(c.term), cls: pinning === i ? 'active' : '' }));
     const target = pinning != null && data.cards[pinning];
     dEdit.innerHTML = `<div class="row wrap diagram-hint">${target
         ? `<b>Нажмите на картинку, чтобы отметить карточку ${pinning + 1}${target.term.trim() ? ` «${esc(plain(target.term))}»` : ''}</b><button class="btn small ghost" data-pin-cancel>Отмена</button>`
-        : '<span class="muted">Нажмите 📍 у карточки, затем место на картинке. Точки нумеруются как карточки.</span>'}
+        : '<span class="muted">Нажмите ' + ic('pin') + ' у карточки, затем место на картинке. Точки нумеруются как карточки.</span>'}
         <button class="btn small danger-ghost" data-diagram-rm>Убрать диаграмму</button></div>
       ${diagramHtml(data.diagram, pins, target ? 'placing' : '')}`;
     const fig = $('.diagram', dEdit);
@@ -699,9 +712,9 @@ function autosize(ta) {
 
 /** ИИ: карточки из конспекта — с предпросмотром, ничего не сохраняется до «Добавить». */
 function aiCardsDialog(onAdd) {
-  modal(`<h2>✨ Карточки из конспекта</h2>
+  modal(`<h2>${ic('sparkle')} Карточки из конспекта</h2>
     <p class="muted small-text">Вставьте конспект, параграф учебника или список слов. ИИ выделит термины и определения, а вы проверите их перед добавлением.</p>
-    <textarea data-text rows="10" placeholder="Например: Фотосинтез — процесс, при котором растения…"></textarea>
+    <textarea data-text rows="10" placeholder="Например: Фотосинтез: процесс, при котором растения…"></textarea>
     <div class="row wrap">
       <label class="field inline"><span>Сколько карточек</span><select data-count><option value="0">Сколько найдётся</option>${[5, 10, 15, 20, 30, 50].map((n) => `<option value="${n}">${n}</option>`).join('')}</select></label>
       <label class="field inline grow"><span>Пожелание (необязательно)</span><input data-hint placeholder="Например: термины на английском, определения на русском"></label>
@@ -835,12 +848,12 @@ export function importPanel(root, onResult, actionLabel = 'Создать наб
   const bookmarklet = buildBookmarklet();
   const knowtBookmarklet = buildKnowtBookmarklet();
   root.innerHTML = `<nav class="tabs small">
-      <a href="#" data-tab="link" class="active">🔗 По ссылке</a><a href="#" data-tab="text">📋 Вставить текст</a>
-      <a href="#" data-tab="bm">🔖 Букмарклет</a><a href="#" data-tab="html">📄 HTML-файл</a></nav>
+      <a href="#" data-tab="link" class="active">${ic('link')} По ссылке</a><a href="#" data-tab="text">${ic('clipboard')} Вставить текст</a>
+      <a href="#" data-tab="bm">${ic('bookmark')} Букмарклет</a><a href="#" data-tab="html">${ic('file')} HTML-файл</a></nav>
     <section data-pane="link">
       <p class="muted">Вставьте ссылку на набор Quizlet (<code>https://quizlet.com/ru/123456789/…</code>)
       или Knowt (<code>https://knowt.com/flashcards/…</code>).
-      Набор не сохраняется сразу — сначала вы увидите карточки и сможете их отредактировать.</p>
+      Набор не сохраняется сразу: сначала вы увидите карточки и сможете их отредактировать.</p>
       <div class="row"><input class="grow" data-url placeholder="https://quizlet.com/… или https://knowt.com/flashcards/…"><button class="btn primary" data-fetch>Загрузить</button></div>
       <p class="error" data-err hidden></p>
     </section>
@@ -859,15 +872,15 @@ export function importPanel(root, onResult, actionLabel = 'Создать наб
     </section>
     <section data-pane="bm" hidden>
       <p>Самый надёжный способ: закладка выполняется в вашем браузере, поэтому защита сервисов от ботов ей не мешает.</p>
-      <h3>Quizlet — карточки собираются прямо в браузере</h3>
+      <h3>Quizlet: карточки собираются прямо в браузере</h3>
       <ol><li>Перетащите кнопку на панель закладок: <a class="btn bm" href="${esc(bookmarklet)}" onclick="event.preventDefault();alert('Перетащите эту кнопку на панель закладок браузера')">⤓ В Flashy (Quizlet)</a></li>
         <li>Откройте нужный набор на quizlet.com.</li>
-        <li>Нажмите закладку — откроется новая вкладка с готовыми карточками.</li></ol>
+        <li>Нажмите закладку, и откроется новая вкладка с готовыми карточками.</li></ol>
       <details><summary>Не получается перетащить (например, на телефоне)?</summary>
         <p class="muted">Создайте любую закладку и замените её адрес этим кодом:</p>
         <textarea readonly rows="4" data-bmcode>${esc(bookmarklet)}</textarea>
         <button class="btn small" data-bmcopy>Копировать код</button></details>
-      <h3>Knowt — закладка передаёт ссылку набора</h3>
+      <h3>Knowt: закладка передаёт ссылку набора</h3>
       <ol><li>Перетащите кнопку на панель закладок: <a class="btn bm" href="${esc(knowtBookmarklet)}" onclick="event.preventDefault();alert('Перетащите эту кнопку на панель закладок браузера')">⤓ В Flashy (Knowt)</a></li>
         <li>Откройте набор на knowt.com и нажмите закладку.</li></ol>
       <details><summary>Код закладки Knowt</summary>
@@ -1034,7 +1047,7 @@ export function renderImport(app, route) {
 export async function renderFolder(app, route, id) {
   if (!state.user) return needLogin(app);
   const f = await api(`/api/folders/${id}`);
-  app.innerHTML = `<div class="page-head"><div><h1>📁 ${esc(f.name)}</h1>${f.description ? `<p class="muted">${rich(f.description)}</p>` : ''}</div>
+  app.innerHTML = `<div class="page-head"><div><h1>${ic('folder')} ${esc(f.name)}</h1>${f.description ? `<p class="muted">${rich(f.description)}</p>` : ''}</div>
     <div class="row wrap"><a class="btn primary" href="#/create?folder=${f.id}">+ Новый набор</a><button class="btn" data-add>Добавить наборы</button>
     ${f.sets.length > 1 ? '<button class="btn" data-study>Учить всё вместе</button>' : ''}
     <button class="btn ghost" data-edit>Изменить</button><button class="btn danger-ghost" data-del>Удалить</button></div></div>
@@ -1063,7 +1076,7 @@ export async function renderFolder(app, route, id) {
   };
   const st = $('[data-study]', app);
   if (st) st.onclick = async () => {
-    const r = await api('/api/sets/combine', { method: 'POST', body: { setIds: f.sets.map((s) => s.id), title: `${f.name} — все наборы` } });
+    const r = await api('/api/sets/combine', { method: 'POST', body: { setIds: f.sets.map((s) => s.id), title: `${f.name}: все наборы` } });
     toast('Создан объединённый набор для изучения');
     go(`#/sets/${r.id}`);
   };
@@ -1126,7 +1139,7 @@ function assignmentsHtml(c) {
     </div>`;
   }).join('');
   return `<div class="row"><h2 class="grow">Задания</h2>${c.canManage ? '<button class="btn small primary" data-new-assign>+ Задание</button>' : ''}</div>
-    ${items || '<p class="empty">Заданий пока нет. Задание — это набор, который ученики должны выучить к сроку.</p>'}`;
+    ${items || '<p class="empty">Заданий пока нет. Задание: это набор, который ученики должны выучить к сроку.</p>'}`;
 }
 
 async function assignmentDialog(c, done) {
@@ -1162,7 +1175,7 @@ export async function renderClass(app, route, id) {
   if (!state.user) return needLogin(app);
   const c = await api(`/api/classes/${id}`);
   const roleName = { owner: 'владелец', teacher: 'преподаватель', member: 'ученик' };
-  app.innerHTML = `<div class="page-head"><div><h1>🎓 ${esc(c.name)}</h1>${c.description ? `<p class="muted">${rich(c.description)}</p>` : ''}</div>
+  app.innerHTML = `<div class="page-head"><div><h1>${ic('cap')} ${esc(c.name)}</h1>${c.description ? `<p class="muted">${rich(c.description)}</p>` : ''}</div>
     <div class="row wrap">${c.canManage ? '<button class="btn" data-add>Добавить наборы</button><button class="btn ghost" data-edit>Изменить</button>' : ''}
     ${c.role === 'owner' ? '<button class="btn danger-ghost" data-del>Удалить класс</button>' : '<button class="btn ghost" data-leave>Покинуть класс</button>'}</div></div>
     ${c.canManage ? `<div class="invite">Код приглашения: <b class="code">${esc(c.join_code)}</b>
@@ -1258,7 +1271,7 @@ export function renderSettings(app) {
       <button class="btn primary">Сменить пароль</button></form>
     <h3>Приложение</h3>
     <p class="muted small-text">Flashy можно установить на телефон или компьютер как приложение. Открытые наборы доступны и без интернета.</p>
-    <button class="btn" data-install ${installPrompt ? '' : 'hidden'}>📲 Установить приложение</button>
+    <button class="btn" data-install ${installPrompt ? '' : 'hidden'}>${ic('phone')} Установить приложение</button>
     <p class="muted small-text" data-install-hint ${installPrompt ? 'hidden' : ''}>На iPhone: «Поделиться» → «На экран „Домой“». В Chrome и Edge: значок установки в адресной строке.</p>
     <hr><button class="btn danger-ghost" data-logout>Выйти из аккаунта</button></div>`;
   const inst = $('[data-install]', app);
@@ -1324,9 +1337,9 @@ export async function renderStats(app) {
   const d = await api('/api/stats');
   const total = d.correct + d.incorrect;
   const acc = total ? Math.round((d.correct / total) * 100) : 0;
-  app.innerHTML = `<div class="page-head"><h1>📊 Статистика</h1></div>
+  app.innerHTML = `<div class="page-head"><h1>${ic('chart')} Статистика</h1></div>
     <div class="stat-tiles">
-      <div class="stat"><b>${d.streak}</b><span>🔥 ${plural(d.streak, 'день', 'дня', 'дней').replace(/^\d+ /, '')} подряд</span></div>
+      <div class="stat"><b>${d.streak}</b><span>${ic('flame')} ${plural(d.streak, 'день', 'дня', 'дней').replace(/^\d+ /, '')} подряд</span></div>
       <div class="stat"><b>${d.bestStreak}</b><span>лучшая серия</span></div>
       <div class="stat"><b>${d.activeDays}</b><span>дней с занятиями</span></div>
       <div class="stat"><b>${d.mastered}</b><span>терминов выучено</span></div>
@@ -1437,11 +1450,11 @@ export async function renderCatalog(app, route) {
   if (!course) {
     heading = 'Готовые наборы';
     intro = '<p class="muted">Выберите курс, затем уровень и тему. Наборы собраны из открытых источников: учите, копируйте к себе и меняйте как угодно.</p>';
-    body = `<div class="cat-steps courses">${d.courses.map((c) => stepButton(catHref(c), c.icon, c.title,
+    body = `<div class="cat-steps courses">${d.courses.map((c) => stepButton(catHref(c), courseMark(c), c.title,
       `${plural(c.groups.length, 'раздел', 'раздела', 'разделов')} · ${termsWord(c.cardCount)}`, '', progressOf(allSets(c)))).join('')}</div>
       <p class="center-text"><a class="btn ghost small" href="#/catalog/credits">Источники и лицензии</a></p>`;
   } else if (!group) {
-    heading = `${course.icon} ${course.title}`;
+    heading = course.title;
     intro = `<p class="muted">${esc(course.description)}</p>`;
     searchable = allSets(course);
     body = `<div class="cat-steps">${course.groups.map((g, i) => stepButton(catHref(course, i), '', g.title,
@@ -1505,11 +1518,11 @@ export async function renderCatalogCredits(app) {
     bySet.get(c.set).push(c);
   }
   app.innerHTML = `<div class="page-head"><h1>Источники и лицензии</h1><a class="btn ghost" href="#/catalog">← К наборам</a></div>
-    ${index.courses.map((c) => `<h2>${c.icon} ${esc(c.title)}</h2><ul>${c.sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`).join('')}
+    ${index.courses.map((c) => `<h2>${esc(c.title)}</h2><ul>${c.sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`).join('')}
     <p>${esc(index.openmoji)}.</p>
     <h2>Изображения из Wikimedia Commons</h2>
     <p class="muted">Портреты, картины и фотографии в наборах по истории. Нажмите на название файла, чтобы открыть его страницу с полным описанием.</p>
     ${[...bySet].map(([set, list]) => `<details class="credits"><summary>${esc(set)} (${list.length})</summary><ul>
       ${list.map((c) => `<li><a href="${esc(c.page)}" target="_blank" rel="noopener noreferrer">${esc(c.file.replace(/_/g, ' '))}</a>
-        — ${esc(c.author || 'автор не указан')}, ${esc(c.license)}</li>`).join('')}</ul></details>`).join('')}`;
+        · ${esc(c.author || 'автор не указан')}, ${esc(c.license)}</li>`).join('')}</ul></details>`).join('')}`;
 }

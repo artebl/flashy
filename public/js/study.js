@@ -3,6 +3,7 @@ import {
   checkAnswer, diffHtml, speak, sayTerm, plain, diagramHtml, pinned, ttsSupported, loadStudySet, sides, saveProgress, prefs, setPrefs, plural,
   hanChars, hanziSide, hanziSize,
 } from './core.js';
+import { ic, bao } from './bao.js';
 
 /** Пример употребления на обороте карточки (в проверке ответов не участвует). */
 const exampleHtml = (c) => (c.example ? `<div class="fc-example">${rich(c.example)}</div>` : '');
@@ -93,7 +94,7 @@ export async function flashcards(app, route, id) {
     const c = deck[idx];
     const front = opt.front === 'both' ? (Math.random() < 0.5 ? 'term' : 'definition') : opt.front;
     const back = front === 'term' ? 'definition' : 'term';
-    app.innerHTML = `${header(set, 'Карточки', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}
+    app.innerHTML = `${header(set, 'Карточки', { starredOnly, right: '<button class="btn ghost" data-opt>' + ic('gear') + ' Параметры</button>' })}
       ${opt.track ? `<div class="fc-counters"><span class="cnt k" title="Знаю">${known.length}</span><span class="muted">знаю · учить ещё</span><span class="cnt l" title="Учить ещё">${learning.length}</span></div>` : ''}
       <div class="fc-wrap"><div class="fc-swipe ${entering ? 'fc-enter' : ''}">
         ${opt.track ? '<div class="fc-stamp know" aria-hidden="true">✓ Знаю</div><div class="fc-stamp learn" aria-hidden="true">Учить ещё ↻</div>' : ''}
@@ -101,7 +102,7 @@ export async function flashcards(app, route, id) {
         <div class="fc-face fc-front">${face(c, front)}</div>
         <div class="fc-face fc-back">${face(c, back)}</div>
         <div class="fc-tools">
-          <button class="icon" data-say title="Озвучить">🔈</button>
+          <button class="icon" data-say title="Озвучить">${ic('speaker')}</button>
           ${state.user ? `<button class="icon star ${starred.has(c.id) ? 'on' : ''}" data-star title="Избранное">${starred.has(c.id) ? '★' : '☆'}</button>` : ''}
         </div></div></div></div>
       <div class="fc-controls">
@@ -115,12 +116,12 @@ export async function flashcards(app, route, id) {
       </div>
       <div class="row center wrap">
         ${opt.track && history.length ? '<button class="btn small ghost" data-undo>↶ Отменить</button>' : ''}
-        <button class="btn small ${opt.shuffle ? 'on' : 'ghost'}" data-shuffle>🔀 Перемешать</button>
-        <button class="btn small ${autoTimer ? 'on' : 'ghost'}" data-auto>▶ Автовоспроизведение</button>
-        <button class="btn small ghost" data-restart>⟲ Сначала</button>
+        <button class="btn small ${opt.shuffle ? 'on' : 'ghost'}" data-shuffle>${ic('shuffle')} Перемешать</button>
+        <button class="btn small ${autoTimer ? 'on' : 'ghost'}" data-auto>${ic('play')} Автовоспроизведение</button>
+        <button class="btn small ghost" data-restart>${ic('replay')} Сначала</button>
       </div>
-      <p class="hint">${opt.track ? 'Смахните карточку: влево — знаю, вправо — учить ещё. Нажмите, чтобы перевернуть.' : 'Смахните карточку, чтобы листать. Нажмите, чтобы перевернуть.'}</p>
-      <p class="hint kbd-hint">Пробел — перевернуть · ← → — ${opt.track ? 'знаю / учить ещё' : 'листать'} · S — избранное</p>`;
+      <p class="hint">${opt.track ? 'Смахните карточку: влево «знаю», вправо «учить ещё». Нажмите, чтобы перевернуть.' : 'Смахните карточку, чтобы листать. Нажмите, чтобы перевернуть.'}</p>
+      <p class="hint kbd-hint">Пробел: перевернуть · ← →: ${opt.track ? 'знаю / учить ещё' : 'листать'} · S — избранное</p>`;
     entering = false;
     const card = $('.flashcard', app);
     card.onclick = (e) => { if (!e.target.closest('.fc-tools') && !swiped) flip(); };
@@ -146,14 +147,14 @@ export async function flashcards(app, route, id) {
   function drawEnd() {
     stopAuto();
     if (!opt.track) {
-      app.innerHTML = `${header(set, 'Карточки', { starredOnly })}<div class="center-box"><h2>🎉 Вы просмотрели все карточки!</h2>
+      app.innerHTML = `${header(set, 'Карточки', { starredOnly })}<div class="center-box"><h2>Вы просмотрели все карточки!</h2>
         <button class="btn primary" data-again>Начать сначала</button></div>`;
       $('[data-again]', app).onclick = () => { reset(); draw(); };
       return;
     }
     const pct = Math.round((known.length / deck.length) * 100);
     app.innerHTML = `${header(set, 'Карточки', { starredOnly })}<div class="center-box">
-      <h2>${learning.length ? 'Хорошая работа! Продолжайте повторять.' : '🎉 Вы знаете все карточки!'}</h2>
+      <h2>${learning.length ? 'Хорошая работа! Продолжайте повторять.' : 'Вы знаете все карточки!'}</h2>
       <div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
       <p><b class="k-text">Знаю: ${known.length}</b> · <b class="l-text">Учить ещё: ${learning.length}</b></p>
       <div class="row center wrap">
@@ -352,9 +353,9 @@ export async function learn(app, route, id) {
       const options = shuffle([s.answer, ...others]);
       body = `<p class="q-label">Выберите правильный ответ</p><div class="mc-grid">${options.map((o, i) => `<button class="mc-opt" data-o="${i}"><span class="key">${i + 1}</span>${rich(o)}</button>`).join('')}</div>
         <div class="row center"><button class="btn small ghost" data-dunno>Не знаю</button></div>`;
-      app.innerHTML = `${header(set, 'Заучивание', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}${progressBar()}
+      app.innerHTML = `${header(set, 'Заучивание', { starredOnly, right: '<button class="btn ghost" data-opt>' + ic('gear') + ' Параметры</button>' })}${progressBar()}
         <div class="q-card"><div class="q-prompt">${s.image && opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div>
-          <button class="icon" data-say>🔈</button></div>${body}<div data-fb></div></div>`;
+          <button class="icon" data-say>${ic('speaker')}</button></div>${body}<div data-fb></div></div>`;
       $$('.mc-opt', app).forEach((b) => (b.onclick = () => answer(options[Number(b.dataset.o)] === s.answer, b, options.indexOf(s.answer))));
       $('[data-dunno]', app).onclick = () => answer(false, null, options.indexOf(s.answer));
     } else {
@@ -362,9 +363,9 @@ export async function learn(app, route, id) {
         <form class="write-form"><input class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ваш ответ">
         <button class="btn primary">Ответить</button></form>${charBar(s.answerLang)}
         <div class="row center"><button class="btn small ghost" data-dunno>Не знаю</button></div>`;
-      app.innerHTML = `${header(set, 'Заучивание', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}${progressBar()}
+      app.innerHTML = `${header(set, 'Заучивание', { starredOnly, right: '<button class="btn ghost" data-opt>' + ic('gear') + ' Параметры</button>' })}${progressBar()}
         <div class="q-card"><div class="q-prompt">${s.image && opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div>
-          <button class="icon" data-say>🔈</button></div>${body}<div data-fb></div></div>`;
+          <button class="icon" data-say>${ic('speaker')}</button></div>${body}<div data-fb></div></div>`;
       const input = $('.answer-input', app);
       bindCharBar(app, input);
       input.focus();
@@ -442,7 +443,7 @@ export async function learn(app, route, id) {
 
   function drawDone() {
     app.innerHTML = `${header(set, 'Заучивание', { starredOnly })}<div class="center-box">
-      <h2>🎉 Все термины выучены!</h2><p>Вы освоили ${termsWord(cards.length)}.</p>
+      <h2>Все термины выучены!</h2><p>Вы освоили ${termsWord(cards.length)}.</p>
       <div class="row center wrap"><button class="btn primary" data-again>Учить заново</button>
       <a class="btn" href="#/sets/${set.id}/test${starredOnly ? '?starred=1' : ''}">Пройти тест</a>
       <a class="btn" href="#/sets/${set.id}/match">Сыграть в подбор</a></div></div>`;
@@ -515,8 +516,8 @@ export async function write(app, route, id) {
     if (!queue.length) return roundEnd();
     const c = queue[0];
     const s = sides(c, opt.answerWith, set);
-    app.innerHTML = `${header(set, 'Письмо', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}${bar()}
-      <div class="q-card"><div class="q-prompt">${opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div><button class="icon" data-say>🔈</button></div>
+    app.innerHTML = `${header(set, 'Письмо', { starredOnly, right: '<button class="btn ghost" data-opt>' + ic('gear') + ' Параметры</button>' })}${bar()}
+      <div class="q-card"><div class="q-prompt">${opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div><button class="icon" data-say>${ic('speaker')}</button></div>
       <form class="write-form"><input class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введите ${opt.answerWith === 'definition' ? 'определение' : 'термин'}">
         <button class="btn primary">Ответить</button></form>${charBar(s.answerLang)}
       <div class="row center"><button class="btn small ghost" data-dunno>Не знаю</button></div><div data-fb></div></div>`;
@@ -580,7 +581,7 @@ export async function write(app, route, id) {
       <h2>Раунд ${roundNo}: ${correctTotal} из ${roundTotal}</h2><div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
       ${wrong.length ? `<p>Ошибки:</p><div class="term-list compact left">${wrong.map((c) => `<div class="term-row"><div class="t-term">${rich(c.term)}</div><div class="t-def">${rich(c.definition)}</div></div>`).join('')}</div>
         <button class="btn primary big" data-next>Раунд ${roundNo + 1}: ${termsWord(wrong.length)}</button>`
-        : '<p>🎉 Без ошибок!</p>'}
+        : '<p>Без ошибок!</p>'}
       <button class="btn" data-restart>Начать заново</button></div>`;
     const n = $('[data-next]', app);
     if (n) { n.onclick = () => start(wrong); n.focus(); }
@@ -602,11 +603,11 @@ export async function spell(app, route, id) {
     if (!queue.length) return end();
     const c = queue[0];
     const s = sides(c, opt.answerWith, set);
-    app.innerHTML = `${header(set, 'Диктант', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}
-      ${ttsSupported ? '' : '<p class="warn">Ваш браузер не поддерживает синтез речи — в диктанте будет показана подсказка вместо звука.</p>'}
+    app.innerHTML = `${header(set, 'Диктант', { starredOnly, right: '<button class="btn ghost" data-opt>' + ic('gear') + ' Параметры</button>' })}
+      ${ttsSupported ? '' : '<p class="warn">Ваш браузер не поддерживает синтез речи, поэтому в диктанте будет показана подсказка вместо звука.</p>'}
       <div class="lp-bar"><span class="pb-m" style="width:${(done / total) * 100}%"></span></div><p class="muted center-text">${done} из ${total}</p>
-      <div class="q-card"><div class="row center"><button class="btn round big-round" data-play title="Прослушать (Ctrl+Enter)">🔊</button>
-        <button class="btn small ghost" data-slow>🐢 Медленно</button></div>
+      <div class="q-card"><div class="row center"><button class="btn round big-round" data-play title="Прослушать (Ctrl+Enter)">${ic('speaker')}</button>
+        <button class="btn small ghost" data-slow>${ic('slow')} Медленно</button></div>
         <div class="q-prompt small">${opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div></div>
         ${ttsSupported ? '' : `<p class="muted center-text">Подсказка: ${plain(s.answer).length} символов, начинается на «${esc(plain(s.answer)[0] || '')}»</p>`}
         <form class="write-form"><input class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Напишите, что услышали">
@@ -655,7 +656,7 @@ export async function spell(app, route, id) {
   }
 
   function end() {
-    app.innerHTML = `${header(set, 'Диктант', { starredOnly })}<div class="center-box"><h2>🎉 Диктант завершён</h2>
+    app.innerHTML = `${header(set, 'Диктант', { starredOnly })}<div class="center-box"><h2>Диктант завершён</h2>
       <p>${termsWord(total)}, ${plural(mistakes, 'ошибка', 'ошибки', 'ошибок')}.</p><button class="btn primary" data-again>Ещё раз</button></div>`;
     $('[data-again]', app).onclick = () => { queue = shuffle(cards); done = 0; mistakes = 0; ask(); };
   }
@@ -785,7 +786,7 @@ export async function test(app, route, id) {
       progress.push({ cardId: q.card.id, correct: ok });
       return `<div class="tq ${ok ? 'ok' : 'bad'}"><div class="tq-prompt">${rich(q.prompt)}${q.type === 'tf' ? ` = ${rich(q.shown)}` : ''}</div>
         <div>Ваш ответ: <b class="${ok ? 'k-text' : 'l-text'}">${rich(given)}</b></div>
-        ${ok ? '' : `<div>Правильно: <b>${q.type === 'tf' ? (q.truth ? 'Верно' : `Неверно — ${rich(q.answer)}`) : rich(q.answer)}</b></div>`}</div>`;
+        ${ok ? '' : `<div>Правильно: <b>${q.type === 'tf' ? (q.truth ? 'Верно' : `Неверно, ${rich(q.answer)}`) : rich(q.answer)}</b></div>`}</div>`;
     });
     if (t.matching) {
       t.matching.items.forEach((it, i) => {
@@ -802,7 +803,7 @@ export async function test(app, route, id) {
     const total = progress.length;
     const pct = Math.round((correct / total) * 100);
     const secs = Math.round((Date.now() - t.started) / 1000);
-    app.innerHTML = `${header(set, 'Тест — результаты', { starredOnly })}<div class="center-box">
+    app.innerHTML = `${header(set, 'Тест: результаты', { starredOnly })}<div class="center-box">
       <div class="ring ${pct >= 80 ? 'good' : pct >= 50 ? '' : 'poor'}" style="--p:${pct}"><span>${pct}%</span></div>
       <h2>${pct === 100 ? 'Идеально!' : pct >= 80 ? 'Отличный результат!' : pct >= 50 ? 'Неплохо, но есть что повторить.' : 'Стоит ещё позаниматься.'}</h2>
       <p>Верно ${correct} из ${total} · время ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</p>
@@ -829,7 +830,7 @@ export async function match(app, route, id) {
     let board = { top: [], best: null };
     try { board = await api(`/api/sets/${set.id}/match`); } catch { /* ignore */ }
     app.innerHTML = `${header(set, 'Подбор', { starredOnly })}<div class="center-box">
-      ${lastResult ? `<h2>${fmtTime(lastResult.ms)}</h2>${lastResult.pb ? '<p class="k-text">🏆 Новый личный рекорд!</p>' : lastResult.prev ? `<p class="muted">Ваш рекорд: ${fmtTime(lastResult.prev)}</p>` : ''}`
+      ${lastResult ? `<h2>${fmtTime(lastResult.ms)}</h2>${lastResult.pb ? '<p class="k-text">' + ic('trophy') + ' Новый личный рекорд!</p>' : lastResult.prev ? `<p class="muted">Ваш рекорд: ${fmtTime(lastResult.prev)}</p>` : ''}`
         : `<h2>Готовы играть?</h2><p>Соедините все термины с определениями как можно быстрее. За ошибку +1 секунда.</p>`}
       <button class="btn primary big" data-start>${lastResult ? 'Играть снова' : 'Начать игру'}</button>
       ${board.top.length ? `<h3>Лучшие результаты</h3><ol class="leader">${board.top.map((r) => `<li><span>${esc(r.username)}</span><b>${fmtTime(r.ms)}</b></li>`).join('')}</ol>` : ''}
@@ -895,8 +896,8 @@ export async function gravity(app, route, id) {
     cancelAnimationFrame(raf);
     const hs = prefs(hsKey, 0);
     app.innerHTML = `${header(set, 'Гравитация', { starredOnly })}<div class="center-box narrow">
-      ${result ? `<h2>Игра окончена</h2><p class="big-num">${result.score}</p><p>Уровень ${result.level} · ${result.score > hs ? '🏆 новый рекорд!' : `рекорд: ${hs}`}</p>`
-        : '<h2>☄️ Гравитация</h2><p>Защитите планету: вводите ответ, пока астероид не упал. Ошибся — перепиши правильный ответ. Три промаха — конец игры.</p>'}
+      ${result ? `<h2>Игра окончена</h2><p class="big-num">${result.score}</p><p>Уровень ${result.level} · ${result.score > hs ? ic('trophy') + ' новый рекорд!' : `рекорд: ${hs}`}</p>`
+        : '<h2>' + ic('comet') + ' Гравитация</h2><p>Защитите планету: вводите ответ, пока астероид не упал. Ошиблись? Перепишите правильный ответ. Три промаха, и игра окончена.</p>'}
       <form><label class="field"><span>Сложность</span><select name="difficulty"><option value="easy">Лёгкая</option><option value="medium">Средняя</option><option value="hard">Сложная</option></select></label>
       <label class="field"><span>Отвечать</span><select name="answerWith"><option value="term">Термином</option><option value="definition">Определением</option></select></label>
       <button class="btn primary big wide">${result ? 'Играть снова' : 'Старт'}</button></form>
@@ -920,7 +921,7 @@ export async function gravity(app, route, id) {
       <div class="gravity"><div class="g-sky"><div class="asteroid"><div class="a-text"></div></div><div class="g-overlay" hidden></div></div><div class="g-ground"></div></div>
       <form class="write-form g-form"><input class="answer-input" autocomplete="off" spellcheck="false" placeholder="Введите ответ и нажмите Enter"><button class="btn primary">→</button></form>`;
     const sky = $('.g-sky', app), ast = $('.asteroid', app), input = $('.answer-input', app), hud = $('.g-hud', app), overlay = $('.g-overlay', app);
-    const drawHud = () => (hud.innerHTML = `Счёт <b>${score}</b> · Ур. <b>${level}</b> · ${'❤️'.repeat(lives)}${'🖤'.repeat(3 - lives)}`);
+    const drawHud = () => (hud.innerHTML = `Счёт <b>${score}</b> · Ур. <b>${level}</b> · ${ic('heart', 'on').repeat(lives)}${ic('heart', 'off').repeat(3 - lives)}`);
     drawHud();
     input.focus();
 
@@ -1047,7 +1048,7 @@ export async function review(app, route, id) {
   const head = (title) => `<div class="study-head">
     <a class="btn ghost" href="${back}">← ${data.set ? esc(data.set.title) : 'На главную'}</a>
     <div class="study-title">${title}</div>
-    <div class="row">${id ? '<button class="btn ghost" data-opt>⚙ Параметры</button>' : ''}</div></div>`;
+    <div class="row">${id ? '<button class="btn ghost" data-opt>' + ic('gear') + ' Параметры</button>' : ''}</div></div>`;
 
   function reset() {
     // Сначала карточки, срок которых наступил, затем новые (перемешанные).
@@ -1086,13 +1087,13 @@ export async function review(app, route, id) {
         <div class="flashcard ${flipped ? 'flipped' : ''}" tabindex="0">
         <div class="fc-face fc-front">${face(c, front)}</div>
         <div class="fc-face fc-back">${face(c, backSide)}</div>
-        <div class="fc-tools"><button class="icon" data-say title="Озвучить">🔈</button></div>
+        <div class="fc-tools"><button class="icon" data-say title="Озвучить">${ic('speaker')}</button></div>
       </div></div>
       ${flipped
         ? `<div class="grades">${GRADES.map(([g, label, cls]) => `<button class="btn grade ${cls}" data-grade="${g}">
             <b>${label}</b><span>${fmtInterval(c.preview[g - 1])}</span></button>`).join('')}</div>`
         : '<div class="row center"><button class="btn primary big" data-show>Показать ответ</button></div>'}
-      <p class="hint">Пробел — перевернуть · 1–4 — оценка: снова, трудно, хорошо, легко</p>`;
+      <p class="hint">Пробел: перевернуть · 1–4: оценка снова, трудно, хорошо, легко</p>`;
     $('.flashcard', app).onclick = (e) => { if (!e.target.closest('.fc-tools')) flip(); };
     $('[data-say]', app).onclick = (e) => {
       e.stopPropagation();
@@ -1134,7 +1135,7 @@ export async function review(app, route, id) {
   async function drawEnd() {
     if (!data.cards.length) {
       app.innerHTML = `${head('Повторение')}<div class="center-box">
-        <h2>✅ На сегодня всё повторено</h2>
+        <h2>${ic('check')} На сегодня всё повторено</h2>
         <p>${data.dueNext24h ? `В ближайшие сутки подойдёт время повторить ещё ${termsWord(data.dueNext24h)}.` : 'Новых повторений пока нет.'}</p>
         ${id ? `<p class="muted">Термины попадают в расписание, когда вы учите их здесь или выучиваете в режиме «Заучивание».</p>
           <div class="row center wrap"><a class="btn primary" href="#/sets/${id}/learn">Заучивание</a><a class="btn" href="#/sets/${id}">К набору</a></div>`
@@ -1146,9 +1147,9 @@ export async function review(app, route, id) {
     const fresh = await load().catch(() => null);
     const next = fresh ? fresh.dueNext24h : 0;
     app.innerHTML = `${head('Повторение')}<div class="center-box">
-      <h2>🎉 Сессия завершена</h2>
+      <h2>Сессия завершена</h2>
       <p>Оценок: <b>${done}</b> · снова ${stats[1]} · трудно ${stats[2]} · хорошо ${stats[3]} · легко ${stats[4]}</p>
-      <p class="muted">${next ? `В ближайшие сутки — ещё ${termsWord(next)}.` : 'Следующие повторы будут в ближайшие дни, они появятся на главной.'}</p>
+      <p class="muted">${next ? `В ближайшие сутки ещё ${termsWord(next)}.` : 'Следующие повторы будут в ближайшие дни, они появятся на главной.'}</p>
       <div class="row center wrap">
         ${fresh && fresh.cards.length ? `<button class="btn primary" data-more>Продолжить (${fresh.cards.length})</button>` : ''}
         <a class="btn" href="${back}">${id ? 'К набору' : 'На главную'}</a></div></div>`;
@@ -1205,7 +1206,7 @@ export async function diagram(app, route, id) {
     const total = studyCards.length;
     let side;
     if (type === 'locate') {
-      side = `<p class="q-label">Найдите на картинке</p><div class="q-prompt"><div class="${hanziSize(c.term)}">${rich(c.term)}</div><button class="icon" data-say>🔈</button></div>
+      side = `<p class="q-label">Найдите на картинке</p><div class="q-prompt"><div class="${hanziSize(c.term)}">${rich(c.term)}</div><button class="icon" data-say>${ic('speaker')}</button></div>
         <p class="muted small-text">Нажмите на нужную точку</p>`;
     } else {
       const others = shuffle(all.filter((x) => x.id !== c.id && plain(x.term) !== plain(c.term))).slice(0, 3);
@@ -1269,7 +1270,7 @@ export async function diagram(app, route, id) {
     const right = total - wrong.length;
     const pct = Math.round((right / total) * 100);
     app.innerHTML = `${header(set, 'Диаграмма', { starredOnly })}<div class="center-box">
-      <h2>${wrong.length ? 'Хорошая работа!' : '🎉 Без единой ошибки!'}</h2>
+      <h2>${wrong.length ? 'Хорошая работа!' : 'Без единой ошибки!'}</h2>
       <div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
       <p>С первой попытки: <b>${right} из ${total}</b></p>
       ${wrong.length ? `<div class="term-list compact left">${wrong.map((c) => `<div class="term-row"><div class="t-term">${rich(c.term)}</div><div class="t-def">${rich(c.definition)}</div></div>`).join('')}</div>` : ''}
@@ -1289,10 +1290,10 @@ export async function diagram(app, route, id) {
 /* ======================================================== Репетитор (ИИ) */
 
 const TUTOR_PROMPTS = [
-  ['🎯 Проверь меня', 'Проверь меня по этому набору: задавай по одному вопросу и жди мой ответ.'],
-  ['💡 Объясни трудное', 'Какие термины из набора обычно путают? Объясни разницу простыми словами.'],
-  ['🧠 Придумай мнемоники', 'Придумай короткие мнемоники или ассоциации для нескольких терминов из набора.'],
-  ['📝 Примеры', 'Приведи примеры использования нескольких терминов из набора в предложениях.'],
+  [ic('target') + ' Проверь меня', 'Проверь меня по этому набору: задавай по одному вопросу и жди мой ответ.'],
+  [ic('bulb') + ' Объясни трудное', 'Какие термины из набора обычно путают? Объясни разницу простыми словами.'],
+  [ic('brain') + ' Придумай мнемоники', 'Придумай короткие мнемоники или ассоциации для нескольких терминов из набора.'],
+  [ic('note') + ' Примеры', 'Приведи примеры использования нескольких терминов из набора в предложениях.'],
 ];
 
 /** Чат с ИИ-репетитором по карточкам набора. История хранится только на этой странице. */
@@ -1326,7 +1327,7 @@ export async function tutor(app, route, id) {
   function draw() {
     log.innerHTML = messages.length
       ? messages.map((m) => `<div class="msg ${m.role}">${rich(m.content)}</div>`).join('') + (busy ? '<div class="msg assistant typing">…</div>' : '')
-      : `<div class="chat-empty"><b>💬 Репетитор по набору «${esc(set.title)}»</b><p class="muted">Он знает все ${termsWord(set.cards.length)} набора: проверит вас, объяснит непонятное и подскажет, как запомнить.</p></div>`;
+      : `<div class="chat-empty"><b>${ic('chat')} Репетитор по набору «${esc(set.title)}»</b><p class="muted">Он знает все ${termsWord(set.cards.length)} набора: проверит вас, объяснит непонятное и подскажет, как запомнить.</p></div>`;
     log.scrollTop = log.scrollHeight;
   }
 
@@ -1468,17 +1469,17 @@ export async function hanzi(app, route, id) {
     // Поле целиком помещается на экране телефона вместе с кнопками.
     const size = Math.max(220, Math.min(400, window.innerWidth - 64, window.innerHeight - 430));
     const ctrl = {
-      watch: `<button class="btn" data-replay title="Сначала">⟲ Заново</button><button class="btn" data-pause>⏸ Пауза</button>
-        <button class="btn" data-step>По черте ⏭</button><button class="btn primary" data-next>Дальше →</button>`,
-      trace: '<button class="btn" data-hint>💡 Подсказка</button><button class="btn" data-restart>⟲ Заново</button><button class="btn ghost" data-watch>▶ Показать</button>',
-      free: '<button class="btn" data-hint>💡 Подсказка</button><button class="btn" data-giveup>🤷 Не помню</button>',
+      watch: `<button class="btn" data-replay title="Сначала">${ic('replay')} Заново</button><button class="btn" data-pause>${ic('pause')} Пауза</button>
+        <button class="btn" data-step>По черте ${ic('next')}</button><button class="btn primary" data-next>Дальше →</button>`,
+      trace: '<button class="btn" data-hint>' + ic('bulb') + ' Подсказка</button><button class="btn" data-restart>' + ic('replay') + ' Заново</button><button class="btn ghost" data-watch>' + ic('play') + ' Показать</button>',
+      free: '<button class="btn" data-hint>' + ic('bulb') + ' Подсказка</button><button class="btn" data-giveup>' + ic('shrug') + ' Не помню</button>',
     }[stage];
-    app.innerHTML = `${header(set, 'Прописи', { starredOnly, right: '<button class="btn ghost" data-opt>⚙ Параметры</button>' })}
+    app.innerHTML = `${header(set, 'Прописи', { starredOnly, right: '<button class="btn ghost" data-opt>' + ic('gear') + ' Параметры</button>' })}
       <div class="lp-bar"><span class="pb-m" style="width:${(done / total) * 100}%"></span></div>
       <p class="muted center-text">${done} из ${total}${it.chars.length > 1 ? ` · иероглиф ${it.ci + 1} из ${it.chars.length}` : ''}</p>
       <div class="q-card hz-card">
         <div class="hz-steps">${it.stages.map((s, i) => `<span class="hz-step${i === it.si ? ' active' : i < it.si ? ' done' : ''}">${it.stages.length > 1 ? `${i + 1}. ` : ''}${HZ_LABEL[s]}</span>`).join('')}</div>
-        <div class="hz-word"><span>${wordHtml(it, stage === 'free')}</span><button class="icon" data-say title="Произнести">🔈</button></div>
+        <div class="hz-word"><span>${wordHtml(it, stage === 'free')}</span><button class="icon" data-say title="Произнести">${ic('speaker')}</button></div>
         <div class="hz-meaning">${rich(it.c[other].trim().replace(/\s*\n+\s*/g, ' · '))}</div>
         <p class="hz-info muted" data-info>Загрузка…</p>
         <div class="hz-box" style="width:${size}px;height:${size}px">${HZ_GRID}<div class="hz-target"></div></div>
@@ -1517,7 +1518,7 @@ export async function hanzi(app, route, id) {
     if (stage === 'watch') {
       let paused = false, step = -1;
       const pauseBtn = $('[data-pause]', app);
-      const setPaused = (p) => { paused = p; pauseBtn.textContent = p ? '▶ Дальше' : '⏸ Пауза'; };
+      const setPaused = (p) => { paused = p; pauseBtn.innerHTML = p ? ic('play') + ' Дальше' : ic('pause') + ' Пауза'; };
       const loop = () => { step = -1; setPaused(false); w.loopCharacterAnimation(); };
       loop();
       $('[data-replay]', app).onclick = loop;
@@ -1579,7 +1580,7 @@ export async function hanzi(app, route, id) {
 
     function result(ok, text) {
       fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">${text}</div>
-        <div class="row center">${ok ? '' : '<button class="btn" data-again>▶ Посмотреть ещё раз</button>'}<button class="btn primary" data-go>Дальше →</button></div>`;
+        <div class="row center">${ok ? '' : '<button class="btn" data-again>' + ic('play') + ' Посмотреть ещё раз</button>'}<button class="btn primary" data-go>Дальше →</button></div>`;
       const again = $('[data-again]', fb);
       if (again) again.onclick = () => w.animateCharacter();
       $('[data-go]', fb).onclick = advance;
@@ -1589,8 +1590,8 @@ export async function hanzi(app, route, id) {
   }
 
   function drawEnd() {
-    app.innerHTML = `${header(set, 'Прописи', { starredOnly })}<div class="center-box"><h2>🎉 Прописи пройдены</h2>
-      <p>${termsWord(total)}${failedCards.size ? `, с повтором: ${failedCards.size}` : ' — всё с первого раза'}.</p>
+    app.innerHTML = `${header(set, 'Прописи', { starredOnly })}<div class="center-box"><h2>Прописи пройдены</h2>
+      <p>${termsWord(total)}${failedCards.size ? `, с повтором: ${failedCards.size}` : ', всё с первого раза'}.</p>
       <div class="row center"><button class="btn primary" data-again>Ещё раз</button><a class="btn" href="#/sets/${set.id}">К набору</a></div></div>`;
     $('[data-again]', app).onclick = () => { reset(); draw(); };
   }
