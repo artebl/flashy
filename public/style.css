@@ -724,3 +724,4 @@ ruby rt { font-size: .5em; color: var(--muted); font-family: system-ui, sans-ser
 .guide h2 { margin-top: 26px; }
 @media (prefers-color-scheme: dark) { .cz-check:not(:disabled), .cz-btn, .cz-say.big { color: #06201c; } }
 .cz-node-wrap:has(.cz-pop-node) { z-index: 10; }
+.cz-line.playing .cz-bubble { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }

@@ -30,6 +30,7 @@ async function loadCourse() {
   const res = await fetch('/course/hsk1.json');
   if (!res.ok) throw new Error('Не удалось загрузить курс');
   COURSE = prepare(await res.json());
+  try { AUDIO = await (await fetch('/course/audio.json')).json(); } catch { AUDIO = {}; }
   return COURSE;
 }
 
@@ -194,7 +195,49 @@ function beep(ok) {
     }
   } catch { /* без звука */ }
 }
-const say = (zh, slow) => speak(zh.replace(/___/g, ''), 'zh-CN', slow ? 0.6 : 0.95);
+/*
+ * Озвучка: заранее записанные нейросетевым голосом клипы (public/course/audio, Kokoro v1.1-zh)
+ * для всех слов, иероглифов и реплик курса; мужские роли диалогов — мужским голосом.
+ * Если клипа нет (или он не загрузился), говорит лучший китайский голос браузера.
+ */
+let AUDIO = {};
+let clip = null;
+const MALE_ROLES = new Set(['李文', '陈天中', '刘明', '杨同乐', '刘小明', '胡医生']);
+function bestVoice() {
+  if (!ttsSupported) return null;
+  const zh = speechSynthesis.getVoices().filter((v) => /^(zh|cmn)/i.test(v.lang) && !/HK|TW|yue/i.test(v.lang));
+  const rank = (v) => (/Xiaoxiao|Xiaoyi|Yunxi|Yunjian|Natural|Online/i.test(v.name) ? 3 : /Google/i.test(v.name) ? 2 : /Tingting|Meijia|Lili|Premium|Enhanced/i.test(v.name) ? 1 : 0);
+  return zh.sort((a, b) => rank(b) - rank(a))[0] || null;
+}
+function sayTts(text, slow) {
+  if (!ttsSupported) return;
+  const v = bestVoice();
+  if (!v) return speak(text, 'zh-CN', slow ? 0.6 : 0.95);
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = v; u.lang = v.lang; u.rate = slow ? 0.6 : 0.95;
+  speechSynthesis.speak(u);
+}
+function clipFor(text, who) {
+  const first = who && MALE_ROLES.has(who) ? 'm' : 'f';
+  return AUDIO[`${first}|${text}`] || AUDIO[`${first === 'm' ? 'f' : 'm'}|${text}`];
+}
+function stopSay() {
+  if (clip) { clip.onended = null; clip.pause(); clip = null; }
+  if (ttsSupported) speechSynthesis.cancel();
+}
+function say(zh, slow, who, onEnd) {
+  const text = zh.replace(/___/g, '').trim();
+  stopSay();
+  const id = clipFor(text, who);
+  if (!id) { sayTts(text, slow); if (onEnd) setTimeout(onEnd, 400 + text.length * 250); return; }
+  const a = new Audio(`/course/audio/${id}.mp3`);
+  a.playbackRate = slow ? 0.7 : 1;
+  a.preservesPitch = true;
+  a.onended = () => { if (clip === a) clip = null; if (onEnd) onEnd(); };
+  clip = a;
+  a.play().catch(() => sayTts(text, slow));
+}
 
 /* ================================================================ генератор упражнений */
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -423,20 +466,20 @@ const RENDER = {
           <button class="cz-say" data-line="${i}" title="Послушать">🔊</button>
           <div class="cz-tr" hidden>${esc(ln.ru)}</div></div></div>`).join('')}</div>
       <div class="row center"><button class="btn small" data-tr>Показать перевод</button><button class="btn small" data-all>▶ Слушать весь диалог</button></div>`;
-    $$('[data-line]', host).forEach((b) => (b.onclick = () => say(t.lines[b.dataset.line].zh)));
+    $$('[data-line]', host).forEach((b) => (b.onclick = () => { const ln = t.lines[b.dataset.line]; say(ln.zh, false, ln.who); }));
     $('[data-tr]', host).onclick = (ev) => {
       const show = $$('.cz-tr', host).some((x) => x.hidden);
       $$('.cz-tr', host).forEach((x) => (x.hidden = !show));
       ev.target.textContent = show ? 'Скрыть перевод' : 'Показать перевод';
     };
     $('[data-all]', host).onclick = () => {
-      if (!ttsSupported) return;
-      speechSynthesis.cancel();
-      for (const ln of t.lines) {
-        const u = new SpeechSynthesisUtterance(ln.zh);
-        u.lang = 'zh-CN'; u.rate = 0.9;
-        speechSynthesis.speak(u);
-      }
+      const lines = $$('.cz-line', host);
+      const play = (i) => {
+        lines.forEach((x, k) => x.classList.toggle('playing', k === i));
+        if (i >= t.lines.length) return;
+        say(t.lines[i].zh, false, t.lines[i].who, () => setTimeout(() => host.isConnected && play(i + 1), 250));
+      };
+      play(0);
     };
     ctx.ready(true, 'Дальше');
     return { check: () => ({ ok: true, silent: true }) };
@@ -447,8 +490,8 @@ const RENDER = {
   pickImg(host, ctx, e) { return choice(host, ctx, e, `Выберите: «${esc(e.w.ru)}»`, '', (w) => `<div class="cz-emoji">${w.img}</div>${hzBlock(w)}`, (w) => w === e.w, () => `${esc(e.w.hz)} (${esc(e.w.py)})`, null, 'cards img'); },
   listen(host, ctx, e) { return choice(host, ctx, e, 'Что вы услышали?', `<div class="cz-prompt">${speakerBtn(true)}</div>`, (w) => `<span class="cz-hz">${esc(w.hz)}</span>`, (w) => w === e.w, () => `${esc(e.w.hz)} (${esc(e.w.py)}) — ${esc(e.w.ru)}`, () => say(e.w.hz), 'cards'); },
   pinyin(host, ctx, e) { return choice(host, ctx, e, 'Как это читается?', `<div class="cz-prompt"><span class="cz-hz big">${esc(e.w.hz)}</span>${speakerBtn()}</div>`, (py) => esc(py), (py) => py === e.w.py, () => esc(e.w.py), null); },
-  sentRu(host, ctx, e) { return choice(host, ctx, e, 'Выберите перевод', `<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, (ln) => esc(ln.ru), (ln) => ln === e.ln, () => esc(e.ln.ru), () => say(e.ln.zh)); },
-  reply(host, ctx, e) { return choice(host, ctx, e, 'Что ответить?', `<div class="cz-prompt sent"><div class="cz-who-inline">${esc(e.ln.who)}:</div>${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, (ln) => `<div class="cz-sent small">${sentenceHtml(ln.tokens, ln.zh)}</div>`, (ln) => ln === e.ans, () => `${esc(e.ans.zh)} — ${esc(e.ans.ru)}`, () => say(e.ln.zh)); },
+  sentRu(host, ctx, e) { return choice(host, ctx, e, 'Выберите перевод', `<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, (ln) => esc(ln.ru), (ln) => ln === e.ln, () => esc(e.ln.ru), () => say(e.ln.zh, false, e.ln.who)); },
+  reply(host, ctx, e) { return choice(host, ctx, e, 'Что ответить?', `<div class="cz-prompt sent"><div class="cz-who-inline">${esc(e.ln.who)}:</div>${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, (ln) => `<div class="cz-sent small">${sentenceHtml(ln.tokens, ln.zh)}</div>`, (ln) => ln === e.ans, () => `${esc(e.ans.zh)} — ${esc(e.ans.ru)}`, () => say(e.ln.zh, false, e.ln.who)); },
   fill(host, ctx, e) {
     const q = esc(e.f.q).replace('___', '<span class="cz-blank" data-blank>&nbsp;</span>');
     return choice(host, ctx, e, 'Вставьте слово', `<div class="cz-prompt sent"><div class="cz-sent fill">${q}</div></div>`,
@@ -458,8 +501,8 @@ const RENDER = {
   },
 
   buildZh(host, ctx, e) { return tiles(host, ctx, e, 'Переведите на китайский', `<div class="cz-prompt sent"><div class="cz-ru">${esc(e.ln.ru)}</div></div>`, true); },
-  listenZh(host, ctx, e) { return tiles(host, ctx, e, 'Соберите то, что услышали', `<div class="cz-prompt">${speakerBtn(true)}</div>`, true, () => say(e.ln.zh)); },
-  buildRu(host, ctx, e) { return tiles(host, ctx, e, 'Переведите на русский', `<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, false, () => say(e.ln.zh)); },
+  listenZh(host, ctx, e) { return tiles(host, ctx, e, 'Соберите то, что услышали', `<div class="cz-prompt">${speakerBtn(true)}</div>`, true, () => say(e.ln.zh, false, e.ln.who)); },
+  buildRu(host, ctx, e) { return tiles(host, ctx, e, 'Переведите на русский', `<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, false, () => say(e.ln.zh, false, e.ln.who)); },
 
   match(host, ctx, e) {
     const left = shuffle(e.ws), right = shuffle(e.ws);
@@ -499,7 +542,7 @@ function choice(host, ctx, e, label, prompt, optHtml, isRight, rightHtml, sayFn,
     if (onPick) onPick(chosen);
     ctx.ready(true);
   }));
-  if (sayFn) { sayFn(); $$('[data-say]', host).forEach((b) => (b.onclick = sayFn)); $$('[data-slow]', host).forEach((b) => (b.onclick = () => say(e.w ? e.w.hz : e.ln.zh, true))); }
+  if (sayFn) { sayFn(); $$('[data-say]', host).forEach((b) => (b.onclick = sayFn)); $$('[data-slow]', host).forEach((b) => (b.onclick = () => (e.w ? say(e.w.hz, true) : say(e.ln.zh, true, e.ln.who)))); }
   ctx.keys = (n) => { if (btns[n]) btns[n].click(); };
   return {
     check() {
@@ -528,7 +571,7 @@ function tiles(host, ctx, e, label, prompt, zh, sayFn) {
     if (zh) say(t.t);
     redraw();
   }));
-  if (sayFn) { sayFn(); $$('[data-say]', host).forEach((b) => (b.onclick = sayFn)); $$('[data-slow]', host).forEach((b) => (b.onclick = () => say(e.ln.zh, true))); }
+  if (sayFn) { sayFn(); $$('[data-say]', host).forEach((b) => (b.onclick = sayFn)); $$('[data-slow]', host).forEach((b) => (b.onclick = () => say(e.ln.zh, true, e.ln.who))); }
   return {
     check() {
       $$('.cz-tile', host).forEach((b) => (b.disabled = true));
@@ -807,7 +850,7 @@ function playSession(app, { node, exercises, practice }) {
   function cleanupAll() {
     if (ctx && ctx.cleanup) ctx.cleanup();
     document.removeEventListener('keydown', onKey);
-    if (ttsSupported) speechSynthesis.cancel();
+    stopSay();
   }
 
   btn.onclick = () => {
@@ -961,11 +1004,11 @@ export async function renderGuide(app, route, n) {
     <h2>Слова</h2><div class="cz-vocab">${L.words.map((w) => `<button class="cz-voc" data-hz="${esc(w.hz)}">${w.img ? `<i>${w.img}</i>` : ''}<span class="cz-hz">${esc(w.hz)}</span><span class="cz-py">${esc(w.py)}</span><span class="cz-vru">${esc(w.ru)}</span></button>`).join('')}</div>
     <h2>Грамматика</h2>${L.grammar.map((g) => `<div class="cz-tip">${esc(g)}</div>`).join('')}
     <h2>Тексты</h2>${L.texts.map((t) => `<h3>Текст ${t.n}</h3><p class="cz-scene">${esc(t.scene)}</p>
-      ${t.lines.map((ln) => `<div class="cz-gline"><button class="cz-say" data-zh="${esc(ln.zh)}">🔊</button><div><b>${esc(ln.who)}:</b> <span class="cz-sent small">${sentenceHtml(ln.tokens, ln.zh)}</span><div class="muted">${esc(ln.ru)}</div></div></div>`).join('')}`).join('')}
+      ${t.lines.map((ln) => `<div class="cz-gline"><button class="cz-say" data-zh="${esc(ln.zh)}" data-who="${esc(ln.who)}">🔊</button><div><b>${esc(ln.who)}:</b> <span class="cz-sent small">${sentenceHtml(ln.tokens, ln.zh)}</span><div class="muted">${esc(ln.ru)}</div></div></div>`).join('')}`).join('')}
     ${L.bonus ? `<h2>Бонус</h2><div class="cz-tip"><div class="cz-sent small">${esc(L.bonus.zh)}</div><div class="muted">${esc(L.bonus.py)}</div><div>${esc(L.bonus.ru)}</div><button class="cz-say" data-zh="${esc(L.bonus.zh)}">🔊</button></div>` : ''}
   </div>`;
   $$('[data-hz]', app).forEach((b) => (b.onclick = () => say(b.dataset.hz)));
-  $$('[data-zh]', app).forEach((b) => (b.onclick = () => say(b.dataset.zh)));
+  $$('[data-zh]', app).forEach((b) => (b.onclick = () => say(b.dataset.zh, false, b.dataset.who)));
   app.onclick = (ev) => { const t = ev.target.closest('.cz-tok'); if (t && t.dataset.tip) toast(`${t.querySelector('ruby').firstChild.textContent} — ${t.dataset.tip}`); };
   return () => { app.onclick = null; };
 }
