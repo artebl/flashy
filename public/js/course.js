@@ -1255,7 +1255,7 @@ function weekHtml(p) {
 
 /* ================================================================ страницы */
 const tabs = (on) => `<nav class="cz-tabs" aria-label="Режим">
-  <a href="#/course" class="${on === 'course' ? 'on' : ''}">${ic('path')}<span>Курс</span></a>
+  <a href="#/course" class="${on === 'course' ? 'on' : ''}">${ic('path')}<span>Уроки</span></a>
   <a href="#/course/words" class="${on === 'words' ? 'on' : ''}">${ic('cards')}<span>Слова</span></a></nav>`;
 const statsBar = (p) => `<div class="cz-stats-bar">
   <span class="cz-chip streak${streakNow(p) ? ' lit' : ''}" title="Дней подряд">${ic('flame')}<b>${streakNow(p)}</b></span>
@@ -1522,4 +1522,19 @@ export async function renderGuide(app, route, n) {
   $$('[data-zh]', app).forEach((b) => (b.onclick = () => say(b.dataset.zh, false, b.dataset.who || null, null, b)));
   app.onclick = (ev) => { const t = ev.target.closest('.cz-tok'); if (t && t.dataset.tip) toast(`${t.querySelector('ruby').firstChild.textContent}: ${t.dataset.tip}`); };
   return () => { app.onclick = null; stopSay(); };
+}
+
+/** Сводка курса для главной: где остановились, серия, цель дня и неделя. sync — подтянуть прогресс с сервера. */
+export async function courseSummary(sync = false) {
+  const C = await loadCourse();
+  let p = load();
+  if (sync && state.user) { try { p = await pull(p); } catch { /* офлайн: берём локальный */ } }
+  const current = C.nodes.find((n) => !p.done[n.id]) || null;
+  const lessonsDone = C.lessons.filter((L, i) => C.nodes.filter((x) => x.lesson === i + 1).every((x) => p.done[x.id])).length;
+  return {
+    current, doneCount: C.nodes.filter((n) => p.done[n.id]).length, total: C.nodes.length,
+    lessonsDone, lessonsTotal: C.lessons.length, lesson: current ? current.lesson : C.lessons.length,
+    lessonTitle: current && current.lesson ? C.lessons[current.lesson - 1].ru : 'Звуки и тоны',
+    streak: streakNow(p), xp: p.xp, todayXp: p.days[today()] || 0, goal: DAILY_GOAL, week: weekHtml(p),
+  };
 }

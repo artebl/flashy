@@ -3,6 +3,7 @@ import {
   LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState, hanziSide, hanziSize,
 } from './core.js';
 import { ic, bao } from './bao.js';
+import { courseSummary } from './course.js';
 
 /* ================================================================ общие */
 
@@ -25,34 +26,60 @@ function needLogin(app) {
 
 /* ============================================================= главная */
 
+/** Главная: только вход в два режима. Курс крупно, карточки вторым планом. */
 export async function renderHome(app) {
-  if (!state.user) {
-    app.innerHTML = `<section class="hero">
-      <div class="hero-text">
-        <h1>Учите что угодно с карточками</h1>
-        <p>Создавайте наборы, импортируйте их из Quizlet и Knowt одной ссылкой и занимайтесь в семи режимах:
-        карточки, заучивание, письмо, диктант, тест, подбор и гравитация.</p>
-        <div class="hero-cta"><a class="btn primary big" href="#/register">Начать бесплатно</a>
-        <a class="btn big" href="#/catalog">Готовые наборы</a></div>
-        <a class="hero-login" href="#/login">У меня уже есть аккаунт</a>
+  const [sum, home] = await Promise.all([
+    courseSummary(false).catch(() => null),
+    state.user ? api('/api/home').catch(() => null) : null,
+  ]);
+  const due = home && home.review ? home.review.due : 0;
+  const s = sum || { current: null, doneCount: 0, total: 1, lessonsDone: 0, lessonsTotal: 15, lesson: 0, lessonTitle: '', streak: 0, todayXp: 0, goal: 30, week: '' };
+  const started = s.doneCount > 0;
+  const pct = Math.round((s.doneCount / s.total) * 100);
+  const say = !started ? 'Привет! Я Бао. Научу китайскому с нуля: по пять минут в день.'
+    : !s.current ? 'Курс пройден! Повторяем слова, чтобы не забылись.'
+      : s.todayXp >= s.goal ? 'Цель дня есть! Можно ещё урок, если хочется.' : 'С возвращением! Продолжим с того места, где остановились.';
+  const cta = s.current ? `<a class="cz-btn home-go" href="#/course/play/${s.current.id}">${started ? 'Продолжить урок' : 'Попробовать первый урок'}</a>`
+    : '<a class="cz-btn home-go" href="#/course/words">Повторить слова</a>';
+  app.innerHTML = `<div class="home">
+    <section class="home-course">
+      <div class="home-bao">${bao(started ? 'happy' : 'cheer')}<p class="home-say">${esc(say)}</p></div>
+      <div class="home-main">
+        <span class="home-k">Курс · китайский с нуля</span>
+        <h1>${started && s.current ? `Урок ${s.lesson || 0}: ${esc(s.lessonTitle)}` : 'Заговори по-китайски<br>до уровня HSK 1'}</h1>
+        ${started ? `<div class="home-meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Пройдено курса"><span style="width:${Math.max(pct, 2)}%"></span></div>
+          <div class="home-stats"><span>${ic('flame')}<b>${s.streak}</b> ${plural(s.streak, 'день', 'дня', 'дней').replace(/^\d+ /, '')} подряд</span>
+            <span>${ic('bolt')}<b>${Math.min(s.todayXp, s.goal)}/${s.goal}</b> XP сегодня</span><span>${ic('book')}<b>${s.lessonsDone}/${s.lessonsTotal}</b> уроков</span></div>`
+          : `<ul class="home-points"><li>${ic('tone')}Тоны на слух, с первого дня</li><li>${ic('brush')}Прописи иероглифов</li><li>${ic('mic')}Говорите вслух, Бао проверит</li></ul>`}
+        ${cta}
+        ${started && s.week ? `<div class="cz-week home-week">${s.week}</div>` : ''}
       </div>
-      <div class="hero-art" aria-hidden="true">${bao('cheer', 'hero-bao')}
-        <span class="hero-card c1">你好</span><span class="hero-card c2">hello</span><span class="hero-card c3">谢谢</span></div></section>
-      <a class="course-promo" href="#/course">
-        <span class="cp-bao">${bao('happy')}</span>
-        <span class="cp-text"><b>Курс китайского с нуля до HSK 1</b><span>Короткие уроки, тоны, прописи и разговорные задания с голосом</span></span>
-        <span class="btn primary">Попробовать</span></a>
+    </section>
+    <a class="home-cards" href="#/cards">
+      <span class="home-cards-ic">${ic('cards')}</span>
+      <span class="home-cards-t"><b>Карточки</b><span>${due ? `К повторению: ${termsWord(due)}` : 'Готовые наборы на 10 600 слов и свои колоды'}</span></span>
+      ${ic('next', 'home-arrow')}</a>
+    ${state.user ? '' : '<p class="home-login"><a href="#/login">Войдите</a>, чтобы прогресс сохранялся на всех устройствах.</p>'}
+  </div>`;
+}
+
+/** Режим «Карточки»: повторение, свои наборы, готовые наборы. */
+export async function renderCardsHub(app) {
+  if (!state.user) {
+    app.innerHTML = `<div class="page-head"><h1>Карточки</h1></div>
+      <p class="hub-lead">Свои наборы и готовые колоды: заучивание, тест, письмо, подбор и ещё пять режимов.</p>
       ${catalogBanner()}
       <section class="features">
         <div><span class="f-ic">${ic('link')}</span><b>Импорт из Quizlet и Knowt</b><p>Вставьте ссылку на набор, текст экспорта или используйте закладку-букмарклет.</p></div>
-        <div><span class="f-ic">${ic('eye')}</span><b>Общий и приватный доступ</b><p>Публикуйте наборы всем, делитесь по ссылке или держите приватно. Переключается одним кликом.</p></div>
+        <div><span class="f-ic">${ic('eye')}</span><b>Общий и приватный доступ</b><p>Публикуйте наборы всем, делитесь по ссылке или держите приватно.</p></div>
         <div><span class="f-ic">${ic('cap')}</span><b>Папки и классы</b><p>Группируйте наборы и делитесь ими с учениками по коду приглашения.</p></div>
-      </section>`;
+      </section>
+      <div class="row center"><a class="btn primary big" href="#/register">Создать аккаунт</a><a class="btn big" href="#/login">Войти</a></div>`;
     return;
   }
   const d = await api('/api/home');
   const sk = d.streak || { streak: 0, activeToday: false };
-  app.innerHTML = `<div class="page-head"><h1>Привет, ${esc(state.user.username)}!
+  app.innerHTML = `<div class="page-head"><h1>Карточки
       <a class="streak ${sk.activeToday ? 'on' : ''}" href="#/stats" title="${sk.activeToday ? 'Сегодня вы уже занимались' : 'Позанимайтесь сегодня, чтобы продлить серию'}">${ic('flame')} ${plural(sk.streak, 'день', 'дня', 'дней')}</a></h1>
       <div class="row wrap head-actions"><a class="btn primary" href="#/create">+ Создать набор</a><a class="btn" href="#/import">Импорт из Quizlet / Knowt</a></div></div>
     ${reviewBox(d.review)}
