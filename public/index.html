@@ -21,15 +21,18 @@
 <body>
   <header class="nav">
     <a class="logo" href="#/" aria-label="Flashy, на главную"><span class="logo-mark"></span><span class="logo-word">Flash<b>y</b></span></a>
-    <nav class="nav-links">
-      <a class="nav-link nav-course" href="#/course" data-nav="/course"><span class="hide-sm">Курс HSK 1</span><span class="show-sm">HSK 1</span></a>
-      <a class="nav-link" href="#/catalog" data-nav="/catalog"><span class="hide-sm">Готовые наборы</span><span class="show-sm">Наборы</span></a>
-      <a id="nav-lib" class="nav-link" href="#/library" data-nav="/library" hidden>Библиотека</a>
-      <a id="nav-stats" class="nav-link" href="#/stats" data-nav="/stats" hidden>Статистика</a>
-      <a class="nav-link nav-search-link" href="#/search" data-nav="/search">Поиск</a>
+    <nav class="mode-switch" aria-label="Режим">
+      <a class="mode-btn course" href="#/course" data-mode="course"><span class="mode-btn-ic" data-ic="path"></span><span class="mode-btn-t"><b>Курс</b><small>уроки с Бао</small></span></a>
+      <a class="mode-btn cards" href="#/cards" data-mode="cards"><span class="mode-btn-ic" data-ic="cards"></span><span class="mode-btn-t"><b>Карточки</b><small>наборы и тесты</small></span></a>
     </nav>
-    <form id="search-form" class="nav-search"><input id="search-input" type="search" placeholder="Поиск наборов и пользователей"></form>
-    <div id="nav-right" class="row"></div>
+    <div id="nav-right"></div>
+    <nav class="subnav" id="subnav" aria-label="Карточки" hidden>
+      <a href="#/cards" data-nav="/cards">Обзор</a>
+      <a href="#/catalog" data-nav="/catalog">Готовые</a>
+      <a href="#/library" data-nav="/library" data-auth>Мои</a>
+      <a href="#/stats" data-nav="/stats" data-auth>Статистика</a>
+      <a href="#/search" data-nav="/search">Поиск</a>
+    </nav>
   </header>
   <div id="offline-bar" hidden>Нет подключения к интернету: показаны сохранённые данные. Прогресс отправится, когда сеть вернётся.</div>
   <div id="install-hint" hidden>

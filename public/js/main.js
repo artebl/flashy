@@ -2,15 +2,20 @@ import { api, state, esc, $, currentRoute, go, toast, editState, setOffline, flu
 import * as P from './pages.js';
 import * as S from './study.js';
 import * as K from './course.js';
-import { bao } from './bao.js';
+import { bao, ic } from './bao.js';
 
 const app = $('#app');
 const logoMark = $('.logo-mark');
 if (logoMark) logoMark.innerHTML = bao('happy');
+document.querySelectorAll('[data-ic]').forEach((el) => (el.innerHTML = ic(el.dataset.ic)));
+/** Режим по адресу: курс, карточки или нейтральные страницы (главная, вход, настройки). */
+const modeOf = (path) => (path.startsWith('/course') ? 'course'
+  : path === '/' || /^\/(login|register|settings)/.test(path) ? '' : 'cards');
 let cleanup = null;
 
 const ROUTES = [
   [/^\/$/, (g, r) => P.renderHome(g, r)],
+  [/^\/cards$/, (g, r) => P.renderCardsHub(g, r)],
   [/^\/login$/, (g, r) => P.renderAuth(g, r, 'login')],
   [/^\/register$/, (g, r) => P.renderAuth(g, r, 'register')],
   [/^\/library$/, (g, r) => P.renderLibrary(g, r)],
@@ -81,6 +86,9 @@ async function router() {
   const r = currentRoute();
   const found = ROUTES.find(([re]) => re.test(r.path));
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', r.path === a.dataset.nav || r.path.startsWith(a.dataset.nav + '/')));
+  const mode = modeOf(r.path);
+  document.querySelectorAll('[data-mode]').forEach((a) => { a.classList.toggle('on', a.dataset.mode === mode); if (a.dataset.mode === mode) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('#subnav').hidden = mode !== 'cards' || /^\/sets\/\d+\/\w+$/.test(r.path) || r.path === '/review';
   document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor|hanzi)$/.test(r.path) || r.path === '/review');
   app.innerHTML = '<div class="loading">Загрузка…</div>';
   window.scrollTo(0, 0);
@@ -116,17 +124,10 @@ async function onHashChange() {
 function drawNav() {
   const u = state.user;
   $('#nav-right').innerHTML = u
-    ? `<a class="btn primary small" href="#/create" title="Создать набор">+<span class="hide-xs">&nbsp;Создать</span></a><a class="btn small" href="#/import">Импорт</a>
-       <a class="nav-user" href="#/settings" title="Настройки">${esc(u.username)}</a>`
-    : '<a class="btn small ghost" href="#/login">Войти</a><a class="btn small primary" href="#/register">Регистрация</a>';
-  $('#nav-lib').hidden = !u;
-  $('#nav-stats').hidden = !u;
+    ? `<a class="nav-user" href="#/settings" title="Настройки"><span class="nav-ava">${esc(u.username.slice(0, 1).toUpperCase())}</span><span class="nav-name">${esc(u.username)}</span></a>`
+    : '<a class="btn small" href="#/login">Войти</a>';
+  document.querySelectorAll('#subnav [data-auth]').forEach((a) => (a.hidden = !u));
 }
-
-$('#search-form').onsubmit = (e) => {
-  e.preventDefault();
-  go('#/search?q=' + encodeURIComponent($('#search-input').value.trim()));
-};
 
 document.addEventListener('auth-changed', drawNav);
 // Высота шапки меняется на телефоне (две строки): липкие заголовки страниц встают сразу под ней.
