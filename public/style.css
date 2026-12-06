@@ -1325,3 +1325,20 @@ body.cz-playing .nav { display: none; }
   .subnav { gap: 2px; padding: 6px 6px; }
   .subnav a { flex: 1 0 auto; text-align: center; padding: 7px 8px; font-size: .86rem; }
 }
+
+/* ---- симметрия: кнопка-шаг вместе с нижней гранью образует круг 74×74,
+ * и кольцо текущего шага описано вокруг всего круга, а не только верхней «крышки». */
+.cz-node { position: relative; width: 74px; height: 67px; }
+.cz-node.cur { outline: none; animation: none; }
+.cz-node.cur::before { content: ""; position: absolute; inset: -11px -11px -18px; border-radius: 50%; pointer-events: none;
+  border: 6px solid color-mix(in srgb, var(--c) 30%, transparent); animation: cz-ring 2s ease-in-out infinite; }
+.cz-node.cur:active::before { inset: -17px -11px -12px; }
+.cz-node.cur.exam::before, .cz-node.cur.review::before { border-radius: 32px; }
+@keyframes cz-ring { 50% { transform: scale(1.06); border-color: color-mix(in srgb, var(--c) 15%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .cz-node.cur::before { animation: none; } }
+.cz-start { top: -54px; }
+.cz-node-wrap:has(.cz-start) { margin-top: 40px; }
+/* шапка непрозрачная: размытый контент под ней давал цветные пятна при прокрутке */
+.nav { background: var(--z-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.cz-node.cur + .cz-node-label { margin-top: 26px; }
+.cz-voc { justify-content: center; }
