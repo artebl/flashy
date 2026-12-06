@@ -359,13 +359,15 @@ function allTones(syl) {
   }
   return null;
 }
+/* Многозвучные иероглифы: отдельно голос может прочитать их не тем тоном, что в слове урока. */
+const POLY = new Set('了的得地着那哪行长还都觉要会和便少大为一不子个么们'.split(''));
 /** Иероглифы с понятным тоном и записанным клипом — для упражнений «Какой тон?». */
 function toneChars(words) {
   const out = [];
   const seen = new Set();
   for (const w of words) for (const ch of hanOf(w.hz)) {
     const syl = COURSE.charPy.get(ch);
-    if (!syl || seen.has(ch) || !toneOf(syl) || !clipFor(ch)) continue;
+    if (!syl || seen.has(ch) || POLY.has(ch) || !toneOf(syl) || !clipFor(ch)) continue;
     seen.add(ch);
     out.push({ ch, syl, w });
   }
@@ -1187,7 +1189,7 @@ export async function renderPath(app, route) {
       }
       if (sec.n) html += `<a class="cz-unit-cards" href="#/course/cards/s${sec.n}">${ic('cards')}<span>Слова раздела ${sec.n} карточками</span></a>`;
     }
-    html += '<p class="cz-foot-note">Материал курса: учебник «新HSK教程 1». Озвучка: нейросетевой голос Kokoro.</p></div>';
+    html += '<p class="cz-foot-note">Материал курса: учебник «新HSK教程 1». Озвучка: дикторский голос (Matcha-TTS, корпус Baker).</p></div>';
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     $('[data-settings]', app).onclick = () => openSettings(p, draw);
