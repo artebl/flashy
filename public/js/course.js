@@ -472,6 +472,9 @@ function buildSession(node, p) {
     const m = matchExercise(node.words.filter((w) => !w.proper));
     if (m) ex.push(m);
     for (const w of shuffle(node.words).slice(0, 6)) ex.push(wordExercise(w, pool));
+    // Говорение: одно-два новых слова вслух.
+    if (speakOn()) shuffle(node.words.filter((w) => hanOf(w.hz).length >= 2 && !w.proper)).slice(0, node.words.length >= 4 ? 2 : 1)
+      .forEach((w, i) => ex.splice(Math.min(ex.length, node.words.length * 2 + 1 + i * 3), 0, speakExercise(w)));
     // Тоны на слух: два иероглифа из новых слов.
     shuffle(toneChars(node.words)).slice(0, 2).forEach((t, i) => ex.splice(Math.min(ex.length, 6 + i * 5), 0, toneExercise(t)));
   } else if (node.kind === 'write') {
@@ -483,6 +486,7 @@ function buildSession(node, p) {
     ex.push({ type: 'story', L, t });
     for (const ln of t.lines) ex.push(lineExercise(ln, L));
     for (const ln of shuffle(t.lines).slice(0, 2)) ex.push(lineExercise(ln, L, ln.tokens.length <= 9 && !/\d/.test(ln.zh) ? 'buildZh' : 'sentRu'));
+    if (speakOn()) for (const ln of shuffle(t.lines.filter(sayable)).slice(0, 2)) ex.push(speakExercise(ln));
   } else if (node.kind === 'grammar') {
     ex.push({ type: 'tip', L });
     for (const f of L.fill) ex.push(fillExercise(f));
@@ -494,6 +498,12 @@ function buildSession(node, p) {
     for (const w of words.slice(0, 5)) ex.push(wordExercise(w, node.known));
     for (const ln of shuffle(lessonLines(L)).slice(0, 5)) ex.push(lineExercise(ln, L));
     for (const f of shuffle(L.fill).slice(0, 2)) ex.push(fillExercise(f));
+    if (speakOn()) {
+      const ln = shuffle(lessonLines(L).filter(sayable))[0];
+      if (ln) ex.push(speakExercise(ln));
+      const w = shuffle(words.filter((x) => hanOf(x.hz).length >= 2))[0];
+      if (w) ex.push(speakExercise(w));
+    }
   } else if (node.kind === 'exam') {
     const ls = node.lessons.map((n) => C.lessons[n - 1]);
     const words = weakFirst(ls.flatMap((l) => l.words.filter((w) => !w.proper)), p);
@@ -712,6 +722,7 @@ const RENDER = {
   },
 
   write(host, ctx, e) { return writeEx(host, ctx, e); },
+  speak(host, ctx, e) { return speakEx(host, ctx, e); },
 };
 
 function choice(host, ctx, e, label, prompt, optHtml, isRight, rightHtml, sayFn, cls = '', onPick) {
@@ -868,6 +879,136 @@ async function writeEx(host, ctx, e) {
   return { check: () => ({ ok: okAll, silent: true }) };
 }
 
+/* ================================================================ говорение */
+/*
+ * «Скажите вслух»: распознавание китайской речи браузером (Web Speech API, zh-CN; есть в Chrome,
+ * Edge и Safari на iPhone). Где его нет (например, во встроенном браузере приложения), — запись
+ * с микрофона: слушаем себя и образец и отмечаем, получилось ли.
+ */
+const SpeechRec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+const canRecord = typeof navigator !== 'undefined' && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+const speakOn = () => { const s = load().settings; return s.speak !== false && !(s.noSpeakUntil > Date.now()) && (SpeechRec || canRecord); };
+// Иероглифы, которые распознавание легко пишет иначе при том же звучании.
+const SAME_SOUND = [['他', '她', '它'], ['的', '得', '地'], ['在', '再'], ['哪', '那'], ['做', '作', '坐'], ['吗', '嘛', '妈'], ['呢', '哪'], ['儿', '而']];
+const soundKey = (ch) => { for (const g of SAME_SOUND) if (g.includes(ch)) return g[0]; return ch; };
+const hanOnly = (s) => hanOf(s).map(soundKey);
+/** Доля иероглифов фразы, которые прозвучали в том же порядке (наибольшая общая подпоследовательность). */
+function speechScore(target, heard) {
+  const a = hanOnly(target), b = hanOnly(heard);
+  if (!a.length) return { score: 0, hit: [] };
+  const L = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const hit = new Array(a.length).fill(false);
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
+    if (a[i] === b[j]) { hit[i] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  return { score: L[0][0] / a.length, hit };
+}
+const markHeard = (zh, hit) => { let k = 0; return [...zh].map((ch) => (isHan(ch) ? `<span class="${hit[k++] ? 'hit' : 'miss'}">${esc(ch)}</span>` : esc(ch))).join(''); };
+
+function speakExercise(item) {
+  return item.hz ? { type: 'speak', zh: item.hz, py: item.py, ru: item.ru, w: item } : { type: 'speak', zh: item.zh, ru: item.ru, ln: item, who: item.who };
+}
+/** Фразы, которые удобно произнести: короткие, без цифр и латиницы. */
+const sayable = (ln) => ln.tokens.length <= 8 && !/[0-9A-Za-z]/.test(ln.zh) && hanOf(ln.zh).length >= 2;
+
+function speakEx(host, ctx, e) {
+  const body = e.ln ? `<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div>` : `<div>${hzBlock(e.w, 'big')}</div>`;
+  host.innerHTML = `<p class="cz-label">Скажите вслух</p>
+    <div class="cz-speak-card">${bao('idle', 'sm')}<div class="cz-bubble-say cz-speak-say">${body}
+      <div class="cz-speak-ru">${esc(e.ru)}</div></div>${speakerBtn()}</div>
+    <div class="cz-mic-wrap"><button class="cz-mic" data-mic aria-label="Нажмите и говорите">${ic('mic')}<span class="cz-mic-ring"></span></button>
+      <p class="cz-mic-hint" data-hint>${SpeechRec ? 'Нажмите и скажите фразу' : 'Нажмите, скажите фразу и нажмите ещё раз'}</p>
+      <div class="cz-heard" data-heard></div><div class="cz-row" data-rec></div></div>
+    <div class="cz-row"><button class="cz-btn ghost small" data-skip>${ic('mute')} Не могу говорить сейчас</button></div>`;
+  const sayIt = (b) => say(e.zh, false, e.who || null, null, b);
+  $('[data-say]', host).onclick = (ev) => sayIt(ev.currentTarget);
+  sayIt($('[data-say]', host));
+  const mic = $('[data-mic]', host), hint = $('[data-hint]', host), heard = $('[data-heard]', host), recRow = $('[data-rec]', host);
+  let rec = null, mediaRec = null, stream = null, tries = 0, finished = false;
+  ctx.ready(false, 'Скажите фразу');
+  $('[data-skip]', host).onclick = () => {
+    const p = load(); p.settings.noSpeakUntil = Date.now() + 60 * 60 * 1000; save(p);
+    toast('Задания на говорение выключены на час');
+    ctx.skip();
+  };
+  const stopAll = () => {
+    try { rec && rec.abort(); } catch { /* ignore */ }
+    try { mediaRec && mediaRec.state !== 'inactive' && mediaRec.stop(); } catch { /* ignore */ }
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    mic.classList.remove('on');
+  };
+  ctx.cleanup = stopAll;
+
+  function judge(alts) {
+    let best = { score: -1, hit: [], text: '' };
+    for (const text of alts) { const r = speechScore(e.zh, text); if (r.score > best.score) best = { ...r, text }; }
+    tries++;
+    const ok = best.score >= (hanOf(e.zh).length <= 2 ? 0.99 : 0.7);
+    heard.innerHTML = `<span class="cz-heard-k">Я услышал:</span> <span class="cz-hz">${esc(best.text || '…')}</span>`;
+    if (ok || tries >= 3) {
+      finished = true;
+      ctx.done(ok, `<span class="cz-hz cz-heard-mark">${markHeard(e.zh, best.hit)}</span>${ok ? '' : '<br><span class="muted">Послушайте образец и попробуйте в следующий раз.</span>'}`);
+    } else {
+      hint.textContent = best.text ? `Почти! Совпало ${Math.round(best.score * 100)}%. Попробуйте ещё раз` : 'Не расслышал. Попробуйте ещё раз';
+      heard.innerHTML += `<div class="cz-hz cz-heard-mark">${markHeard(e.zh, best.hit)}</div>`;
+    }
+  }
+
+  function listen() {
+    if (finished) return;
+    if (mic.classList.contains('on')) { try { rec.stop(); } catch { /* ignore */ } return; }
+    stopSay();
+    rec = new SpeechRec();
+    rec.lang = 'zh-CN'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+    let alts = [], gotFinal = false;
+    rec.onresult = (ev) => {
+      const r = ev.results[ev.results.length - 1];
+      alts = [...r].map((x) => x.transcript);
+      heard.innerHTML = `<span class="cz-heard-k">Слышу:</span> <span class="cz-hz">${esc(alts[0] || '')}</span>`;
+      if (r.isFinal) gotFinal = true;
+    };
+    rec.onerror = (ev) => {
+      mic.classList.remove('on');
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { hint.textContent = 'Разрешите доступ к микрофону в настройках браузера'; if (canRecord) recordMode(); }
+      else if (ev.error === 'no-speech') hint.textContent = 'Не расслышал. Нажмите и говорите чуть громче';
+      else if (ev.error !== 'aborted') hint.textContent = 'Распознавание недоступно. Попробуйте ещё раз';
+    };
+    rec.onend = () => { mic.classList.remove('on'); if (alts.length && (gotFinal || alts[0])) judge(alts); };
+    try { rec.start(); mic.classList.add('on'); hint.textContent = 'Слушаю… Говорите'; heard.innerHTML = ''; }
+    catch { hint.textContent = 'Не удалось включить микрофон'; }
+  }
+
+  // Запасной режим: запись и самопроверка.
+  function recordMode() {
+    mic.onclick = async () => {
+      if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch { hint.textContent = 'Нет доступа к микрофону. Можно пропустить задание'; return; }
+      stopSay();
+      const chunks = [];
+      mediaRec = new MediaRecorder(stream);
+      mediaRec.ondataavailable = (ev) => chunks.push(ev.data);
+      mediaRec.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        mic.classList.remove('on');
+        const url = URL.createObjectURL(new Blob(chunks, { type: mediaRec.mimeType || 'audio/mp4' }));
+        hint.textContent = 'Сравните свою запись с образцом';
+        recRow.innerHTML = `<button class="cz-btn ghost small" data-mine>${ic('play')} Моя запись</button><button class="cz-btn ghost small" data-model>${ic('speaker')} Образец</button>`;
+        $('[data-mine]', recRow).onclick = () => { stopSay(); new Audio(url).play().catch(() => {}); };
+        $('[data-model]', recRow).onclick = (ev) => sayIt(ev.currentTarget);
+        ctx.ready(true, 'Похоже, дальше');
+        ctx.onContinue = () => { finished = true; ctx.onContinue = null; ctx.done(true, `<span class="cz-hz">${esc(e.zh)}</span>`); return true; };
+      };
+      mediaRec.start();
+      mic.classList.add('on');
+      hint.textContent = 'Говорите… Нажмите ещё раз, чтобы закончить';
+    };
+  }
+  if (SpeechRec) mic.onclick = listen; else recordMode();
+  return { check: () => ({ ok: true, silent: true }) };
+}
+
 /* ================================================================ плеер урока */
 const PRAISE = ['Отлично!', 'Верно!', 'Так держать!', 'Здорово!', '太好了！', '对！', 'Точно!'];
 const KIND_IC = { theory: 'bulb', tones: 'tone', words: 'star', write: 'brush', dialog: 'chat', grammar: 'book', review: 'trophy', exam: 'flag' };
@@ -881,6 +1022,7 @@ function sessionTexts(exercises) {
     if (e.ln) out.push([e.ln.zh, e.ln.who]);
     if (e.ans) out.push([e.ans.zh, e.ans.who]);
     if (e.type === 'tone') out.push([e.t.ch]);
+    if (e.type === 'speak') out.push([e.zh, e.who]);
     if (e.c) out.push([e.c.ch]);
     if (e.ws) e.ws.forEach((w) => out.push([w.hz]));
     if (e.card && e.card.ex) e.card.ex.forEach((x) => out.push([x[0]]));
@@ -934,6 +1076,7 @@ function playSession(app, { node, exercises, practice, title }) {
     ctx = {
       ready(on, label) { btn.disabled = !on; if (label) btn.textContent = label; },
       done(ok, msg) { result(ok, msg); },
+      skip() { result(true, '', true); },
     };
     bar();
     exHost.classList.remove('in'); void exHost.offsetWidth; exHost.classList.add('in');
@@ -997,7 +1140,7 @@ function playSession(app, { node, exercises, practice, title }) {
     const praise = combo >= 5 ? `${combo} подряд!` : pick(PRAISE);
     fb.innerHTML = `${bao(ok ? 'happy' : 'sad', 'fb')}<div class="cz-fb-body">${ok
       ? `<div class="cz-fb-title">${praise}</div>${cur.type === 'write' || !rightHtml ? '' : `<div class="cz-fb-text">${rightHtml}</div>`}`
-      : `<div class="cz-fb-title">${cur.type === 'write' || cur.type === 'match' ? 'Почти получилось' : 'Правильный ответ'}</div><div class="cz-fb-text">${rightHtml || ''}</div>`}</div>`;
+      : `<div class="cz-fb-title">${cur.type === 'write' || cur.type === 'match' ? 'Почти получилось' : cur.type === 'speak' ? 'Не совсем так' : 'Правильный ответ'}</div><div class="cz-fb-text">${rightHtml || ''}</div>`}</div>`;
     btn.textContent = ok ? 'Дальше' : 'Понятно';
     btn.disabled = false;
     btn.focus({ preventScroll: true });
@@ -1005,6 +1148,7 @@ function playSession(app, { node, exercises, practice, title }) {
 
   function regenerate(e) {
     if (e.type === 'tone') return toneExercise(e.t);
+    if (e.type === 'speak') return { ...e };
     if (e.type === 'tq') return { ...e, opts: shuffle(e.opts) };
     if (e.w && e.type !== 'intro') return wordExercise(e.w, node ? node.known : COURSE.allWords, e.type === 'pickImg' && !e.w.img ? 'pickRu' : e.type);
     if (e.ln) { const L = COURSE.lessons[e.ln.lesson - 1]; return lineExercise(e.ln, L, e.type); }
@@ -1129,10 +1273,11 @@ function openSettings(p, redraw) {
   bg.innerHTML = `<div class="modal cz-modal"><h2>Настройки курса</h2>
     <label class="cz-switch"><input type="checkbox" data-s="pinyin" ${s.pinyin ? 'checked' : ''}><span></span>Пиньинь над иероглифами</label>
     <label class="cz-switch"><input type="checkbox" data-s="sound" ${s.sound ? 'checked' : ''}><span></span>Звуки ответов и награды</label>
+    <label class="cz-switch"><input type="checkbox" data-s="speak" ${s.speak !== false ? 'checked' : ''}><span></span>Задания на говорение (микрофон)</label>
     <hr><button class="btn danger-ghost" data-reset>Сбросить прогресс курса</button>
     <div class="row end"><button class="cz-btn small" data-close>Готово</button></div></div>`;
   document.body.append(bg);
-  $$('[data-s]', bg).forEach((c) => (c.onchange = () => { p.settings[c.dataset.s] = c.checked; save(p); push(p); }));
+  $$('[data-s]', bg).forEach((c) => (c.onchange = () => { p.settings[c.dataset.s] = c.checked; if (c.dataset.s === 'speak') delete p.settings.noSpeakUntil; save(p); push(p); }));
   $('[data-close]', bg).onclick = () => { bg.remove(); redraw(); };
   bg.onclick = (ev) => { if (ev.target === bg) { bg.remove(); redraw(); } };
   $('[data-reset]', bg).onclick = () => {

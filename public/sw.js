@@ -5,7 +5,7 @@
  * Файлы оболочки (HTML, JS, CSS) запрашиваются с проверкой свежести (cache: 'no-cache'),
  * чтобы после деплоя не смешивались новая страница и старые скрипты из HTTP-кэша браузера.
  */
-const SHELL = 'flashy-shell-v7';
+const SHELL = 'flashy-shell-v8';
 const HANZI = 'flashy-hanzi'; // порядок черт иероглифов (hanzi-writer-data с jsDelivr) не меняется — кэшируем навсегда
 const API = 'flashy-api';
 const AUDIO_CACHE = 'flashy-course-audio'; // клипы озвучки курса: имя файла — хэш текста, содержимое не меняется

@@ -74,6 +74,8 @@ const I = {
   path: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
   sparkle: '<path d="M12 4v4M12 16v4M4 12h4M16 12h4"/>',
   tone: '<path d="M3 17c3 0 4-10 9-10s6 10 9 10"/>',
+  mic: '<rect x="8.5" y="3" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V21"/>',
+  mute: '<rect x="8.5" y="3" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 11.3 5.5M19 11.5c0 .9-.2 1.8-.5 2.6M12 18.5V21M4 4l16 16"/>',
 };
 /** Иконка из набора курса. */
 export function ic(name, cls = '') {
