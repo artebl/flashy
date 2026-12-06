@@ -1,7 +1,7 @@
 # Генерация озвучки курса (Kokoro v1.1-zh через sherpa-onnx). Модель: github.com/k2-fsa/sherpa-onnx/releases (tts-models/kokoro-multi-lang-v1_1).
 # Запуск: python3 scripts/course/gen_audio.py 3 63  (женский sid, мужской sid). Пути к модели — в переменной d.
 import sherpa_onnx, numpy as np, json, hashlib, os, re, subprocess, sys, soundfile as sf
-d='/tmp/tts/kokoro-multi-lang-v1_1/'
+d=os.environ.get('KOKORO','/tmp/tts/kokoro-multi-lang-v1_1/')
 OUT=os.path.join(os.path.dirname(__file__),'../../public/course/audio/')
 os.makedirs(OUT, exist_ok=True)
 FEM, MALE = int(sys.argv[1]), int(sys.argv[2])
@@ -28,6 +28,18 @@ for L in c['lessons']:
     for ln in t['lines']: add(ln['zh'], 'm' if ln['who'] in MALES else 'f')
   for f in L['fill']: add(f['q'].replace('___', f['a']),'f')
   if L.get('bonus'): add(L['bonus']['zh'],'f')
+  for f in L['fill']:
+    for o in f['opts']: add(o,'f')
+# Имена героев (плитки во фразах), слоги для тонов и примеры теории.
+for n in ['王一飞','小语','李文','陈天中','白家月','安妮','刘明','王一雪','杨同乐','刘小雪','刘小明','一飞','家月','同乐','小胡','小雪','小明','天中','学生们','售货员','服务员']: add(n,'f')
+for ch in '妈麻马骂': add(ch,'f')
+th=json.load(open(os.path.join(os.path.dirname(__file__),'../../public/course/theory.json')))
+HAN=re.compile(r'[\u3400-\u9fff]')
+for cards in th.values():
+  for c in cards:
+    for e in c.get('ex',[]): add(e[0],'f')
+    for o in c['q']['opts']:
+      if HAN.search(o) and not re.search(r'[А-Яа-я]', o): add(o,'f')
 manifest={}
 for i,(key,(text,v)) in enumerate(items.items()):
   h=hashlib.sha1(key.encode()).hexdigest()[:10]

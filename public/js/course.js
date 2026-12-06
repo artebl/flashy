@@ -2,16 +2,17 @@
  * Курс «HSK 1 с нуля»: путь уроков по учебнику 新HSK教程 1.
  * Каждый урок учебника — юнит пути: слова каждого текста, прописи новых иероглифов,
  * диалог, грамматика и повторение; после каждых трёх уроков — контрольная раздела.
- * Уроки состоят из коротких упражнений (выбор, картинки, аудирование, сборка фразы из плиток,
- * подбор пар, пропуски, прописи). XP, серия дней, сердца и комбо хранятся в localStorage
- * и синхронизируются с сервером, если пользователь вошёл.
+ * Перед каждым уроком короткая интерактивная теория, в самом начале юнит «Звуки и тоны».
+ * Уроки состоят из коротких упражнений (выбор, картинки, аудирование, тоны, сборка фразы из плиток,
+ * подбор пар, пропуски, прописи). Ограничений нет: все шаги открыты, сердец нет.
+ * Отдельный режим «Слова» — карточки по урокам и разделам. XP, серия дней и комбо хранятся
+ * в localStorage и синхронизируются с сервером, если пользователь вошёл.
  */
 import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural } from './core.js';
 import { loadHanziWriter, HZ_GRID } from './study.js';
+import { bao, ic, confetti } from './bao.js';
 
 const KEY = 'flashy-course-hsk1';
-const MAX_HEARTS = 5;
-const HEART_MS = 30 * 60 * 1000; // одно сердце восстанавливается за 30 минут
 const DAILY_GOAL = 30;
 const PUNCT = /[，。！？、：；,.!?:;“”"'（）()…—\s]/g;
 
@@ -29,8 +30,14 @@ async function loadCourse() {
   if (COURSE) return COURSE;
   const res = await fetch('/course/hsk1.json');
   if (!res.ok) throw new Error('Не удалось загрузить курс');
-  COURSE = prepare(await res.json());
-  try { AUDIO = await (await fetch('/course/audio.json')).json(); } catch { AUDIO = {}; }
+  const [data, audio, theory] = await Promise.all([
+    res.json(),
+    fetch('/course/audio.json').then((r) => r.json()).catch(() => ({})),
+    fetch('/course/theory.json').then((r) => r.json()).catch(() => ({})),
+  ]);
+  AUDIO = audio;
+  data.theory = theory;
+  COURSE = prepare(data);
   return COURSE;
 }
 
@@ -85,7 +92,13 @@ function prepare(c) {
   const nodes = [];
   const seenChars = new Set();
   c.sections.forEach((sec, si) => { sec.n = si + 1; for (const n of sec.lessons) c.lessons[n - 1].section = sec.n; });
+  // Юнит «Старт»: тоны и пиньинь до первого урока.
+  if (c.theory[0]) {
+    nodes.push({ id: '0t', kind: 'theory', lesson: 0, title: 'Звуки и тоны' });
+    nodes.push({ id: '0k', kind: 'tones', lesson: 0, title: 'Тоны на слух' });
+  }
   for (const L of c.lessons) {
+    if (c.theory[L.n]) nodes.push({ id: `${L.n}t`, kind: 'theory', lesson: L.n, title: 'Теория урока' });
     L.texts.forEach((t) => {
       const words = L.words.filter((w) => w.text === t.n);
       if (words.length) nodes.push({ id: `${L.n}w${t.n}`, kind: 'words', lesson: L.n, text: t.n, words, title: `Слова · текст ${t.n}` });
@@ -102,7 +115,7 @@ function prepare(c) {
     nodes.push({ id: `${L.n}g`, kind: 'grammar', lesson: L.n, title: 'Грамматика' });
     nodes.push({ id: `${L.n}r`, kind: 'review', lesson: L.n, title: 'Повторение урока' });
     const sec = c.sections[L.section - 1];
-    if (sec.lessons[sec.lessons.length - 1] === L.n) nodes.push({ id: `s${sec.n}`, kind: 'exam', lesson: L.n, lessons: sec.lessons, title: `Контрольная раздела ${sec.n}` });
+    if (sec.lessons[sec.lessons.length - 1] === L.n) nodes.push({ id: `s${sec.n}`, kind: 'exam', lesson: L.n, section: sec.n, lessons: sec.lessons, title: `Контрольная раздела ${sec.n}` });
   }
   // Слова, известные к началу каждого узла (для вариантов ответа и повторений).
   const known = [];
@@ -123,25 +136,19 @@ const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1)
 const dayBefore = (key) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() - 1); return today(d); };
 
 function blank() {
-  return { v: 1, done: {}, xp: 0, days: {}, streak: { count: 0, last: '' }, hearts: MAX_HEARTS, heartsAt: Date.now(), words: {}, settings: { pinyin: true, sound: true }, updatedAt: 0 };
+  return { v: 2, done: {}, xp: 0, days: {}, streak: { count: 0, last: '' }, words: {}, cards: {}, settings: { pinyin: true, sound: true }, updatedAt: 0 };
 }
 function load() {
   let p;
   try { p = JSON.parse(localStorage.getItem(KEY)); } catch { p = null; }
   p = { ...blank(), ...(p || {}) };
   p.settings = { ...blank().settings, ...p.settings };
-  refillHearts(p);
+  p.cards ||= {};
   return p;
 }
 function save(p) {
   p.updatedAt = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* память переполнена — прогресс останется на сервере */ }
-}
-function refillHearts(p) {
-  if (p.hearts >= MAX_HEARTS) { p.hearts = MAX_HEARTS; p.heartsAt = Date.now(); return; }
-  const add = Math.floor((Date.now() - p.heartsAt) / HEART_MS);
-  if (add > 0) { p.hearts = Math.min(MAX_HEARTS, p.hearts + add); p.heartsAt += add * HEART_MS; }
-  if (p.hearts >= MAX_HEARTS) p.heartsAt = Date.now();
 }
 /** Серия «на сегодня»: если вчера не занимались, она прервалась. */
 function streakNow(p) {
@@ -152,7 +159,7 @@ function streakNow(p) {
 /** Объединяет прогресс с двух устройств: берём лучшее из обоих. */
 function merge(a, b) {
   if (!b) return a;
-  const m = { ...a, done: { ...b.done }, days: { ...b.days }, words: { ...b.words } };
+  const m = { ...a, done: { ...b.done }, days: { ...b.days }, words: { ...b.words }, cards: { ...(b.cards || {}), ...(a.cards || {}) } };
   for (const [k, v] of Object.entries(a.done)) m.done[k] = Math.max(v, m.done[k] || 0);
   for (const [k, v] of Object.entries(a.days)) m.days[k] = Math.max(v, m.days[k] || 0);
   for (const [k, v] of Object.entries(a.words)) if (!m.words[k] || (v.last || 0) > (m.words[k].last || 0)) m.words[k] = v;
@@ -176,67 +183,138 @@ function push(p, answers = 0) {
 }
 
 /* ================================================================ звук */
-let audioCtx = null;
-function beep(ok) {
+/*
+ * Всё звучание курса идёт через один AudioContext: он «разблокируется» первым касанием
+ * (iOS и Safari иначе молча не играют звук, запущенный не из обработчика нажатия),
+ * а клипы скачиваются заранее целиком, без Range-запросов, и декодируются в память.
+ * Озвучка — заранее записанные нейросетевым голосом клипы (public/course/audio, Kokoro v1.1-zh);
+ * мужские роли диалогов — мужским голосом. Нет клипа — говорит лучший китайский голос браузера.
+ */
+let actx = null;
+function ac() {
+  if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
+  return actx;
+}
+if (typeof window !== 'undefined') {
+  const unlock = () => {
+    const c = ac();
+    if (!c) return;
+    if (c.state !== 'running') c.resume().catch(() => {});
+    // Короткая тишина — iOS считает контекст разрешённым только после реального воспроизведения.
+    try { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch { /* ignore */ }
+  };
+  ['pointerdown', 'touchend', 'keydown'].forEach((ev) => window.addEventListener(ev, unlock, { capture: true, passive: true }));
+}
+
+/** Звуки ответа: верно — мягкое восходящее арпеджио, ошибка — короткий низкий «бум». */
+function tone(freq, at, dur, type = 'sine', vol = 0.16) {
+  const c = ac();
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, at);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(vol, at + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g).connect(c.destination);
+  o.start(at); o.stop(at + dur + 0.02);
+}
+function beep(kind) {
   try {
-    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
-    const t = audioCtx.currentTime;
-    const notes = ok ? [[660, 0], [880, 0.09]] : [[300, 0], [220, 0.12]];
-    for (const [f, d] of notes) {
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = ok ? 'sine' : 'triangle';
-      o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t + d);
-      g.gain.exponentialRampToValueAtTime(0.18, t + d + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.18);
-      o.connect(g).connect(audioCtx.destination);
-      o.start(t + d);
-      o.stop(t + d + 0.2);
-    }
+    const c = ac();
+    if (!c) return;
+    const t = c.currentTime + 0.01;
+    if (kind === true || kind === 'ok') { [[784, 0], [988, 0.07], [1319, 0.14]].forEach(([f, d]) => tone(f, t + d, 0.22, 'triangle', 0.13)); }
+    else if (kind === 'win') { [[523, 0], [659, 0.1], [784, 0.2], [1047, 0.3], [1319, 0.42]].forEach(([f, d]) => tone(f, t + d, 0.35, 'triangle', 0.14)); }
+    else if (kind === 'combo') { [[1047, 0], [1568, 0.06]].forEach(([f, d]) => tone(f, t + d, 0.18, 'sine', 0.1)); }
+    else { tone(196, t, 0.22, 'triangle', 0.18); tone(147, t + 0.08, 0.26, 'triangle', 0.14); }
   } catch { /* без звука */ }
 }
-/*
- * Озвучка: заранее записанные нейросетевым голосом клипы (public/course/audio, Kokoro v1.1-zh)
- * для всех слов, иероглифов и реплик курса; мужские роли диалогов — мужским голосом.
- * Если клипа нет (или он не загрузился), говорит лучший китайский голос браузера.
- */
+
 let AUDIO = {};
-let clip = null;
 const MALE_ROLES = new Set(['李文', '陈天中', '刘明', '杨同乐', '刘小明', '胡医生']);
+const bufs = new Map(); // id → Promise<{ buf, url }>
+function clipFor(text, who) {
+  const first = who && MALE_ROLES.has(who) ? 'm' : 'f';
+  return AUDIO[`${first}|${text}`] || AUDIO[`${first === 'm' ? 'f' : 'm'}|${text}`];
+}
+function loadClip(id) {
+  if (!bufs.has(id)) {
+    const pr = fetch(`/course/audio/${id}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+      .then((ab) => {
+        const url = URL.createObjectURL(new Blob([ab.slice(0)], { type: 'audio/mpeg' }));
+        return new Promise((res, rej) => ac().decodeAudioData(ab, (buf) => res({ buf, url }), rej));
+      });
+    pr.catch(() => bufs.delete(id));
+    bufs.set(id, pr);
+  }
+  return bufs.get(id);
+}
+/** Скачать клипы заранее: озвучка в упражнении начинается без задержки. */
+function prefetch(texts) {
+  if (!ac()) return;
+  for (const [t, who] of texts) { const id = clipFor(t.replace(/___/g, '').trim(), who); if (id) loadClip(id).catch(() => {}); }
+}
+
 function bestVoice() {
   if (!ttsSupported) return null;
   const zh = speechSynthesis.getVoices().filter((v) => /^(zh|cmn)/i.test(v.lang) && !/HK|TW|yue/i.test(v.lang));
   const rank = (v) => (/Xiaoxiao|Xiaoyi|Yunxi|Yunjian|Natural|Online/i.test(v.name) ? 3 : /Google/i.test(v.name) ? 2 : /Tingting|Meijia|Lili|Premium|Enhanced/i.test(v.name) ? 1 : 0);
   return zh.sort((a, b) => rank(b) - rank(a))[0] || null;
 }
-function sayTts(text, slow) {
-  if (!ttsSupported) return;
+function sayTts(text, slow, onEnd) {
+  if (!ttsSupported) { if (onEnd) setTimeout(onEnd, 300); return; }
   const v = bestVoice();
-  if (!v) return speak(text, 'zh-CN', slow ? 0.6 : 0.95);
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.voice = v; u.lang = v.lang; u.rate = slow ? 0.6 : 0.95;
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'zh-CN';
+  u.rate = slow ? 0.6 : 0.95;
+  if (onEnd) u.onend = onEnd;
   speechSynthesis.speak(u);
 }
-function clipFor(text, who) {
-  const first = who && MALE_ROLES.has(who) ? 'm' : 'f';
-  return AUDIO[`${first}|${text}`] || AUDIO[`${first === 'm' ? 'f' : 'm'}|${text}`];
-}
+
+let playing = null; // { stop() }
+let sayBtn = null; // кнопка, нажатая для следующего say(): она подсвечивается, пока звучит
+let sayToken = 0;
 function stopSay() {
-  if (clip) { clip.onended = null; clip.pause(); clip = null; }
+  sayToken++;
+  if (playing) { try { playing.stop(); } catch { /* ignore */ } playing = null; }
   if (ttsSupported) speechSynthesis.cancel();
+  $$('.cz-say.on').forEach((b) => b.classList.remove('on'));
 }
-function say(zh, slow, who, onEnd) {
+/** Произнести фразу: клип курса или, если его нет, голос браузера. btn — кнопка, которая «пульсирует», пока звучит. */
+function say(zh, slow, who, onEnd, btn) {
   const text = zh.replace(/___/g, '').trim();
   stopSay();
+  btn ||= sayBtn; sayBtn = null;
+  const my = sayToken;
+  const done = () => { if (my !== sayToken) return; playing = null; if (btn) btn.classList.remove('on'); if (onEnd) onEnd(); };
+  if (btn) btn.classList.add('on');
   const id = clipFor(text, who);
-  if (!id) { sayTts(text, slow); if (onEnd) setTimeout(onEnd, 400 + text.length * 250); return; }
-  const a = new Audio(`/course/audio/${id}.mp3`);
-  a.playbackRate = slow ? 0.7 : 1;
-  a.preservesPitch = true;
-  a.onended = () => { if (clip === a) clip = null; if (onEnd) onEnd(); };
-  clip = a;
-  a.play().catch(() => sayTts(text, slow));
+  if (!id || !ac()) { sayTts(text, slow, done); return; }
+  loadClip(id).then(({ buf, url }) => {
+    if (my !== sayToken) return;
+    const c = ac();
+    if (slow) {
+      // Медленно — через <audio>: он замедляет, не понижая голос.
+      const a = new Audio(url);
+      a.playbackRate = 0.7; a.preservesPitch = true; a.webkitPreservesPitch = true;
+      a.onended = done;
+      playing = { stop: () => { a.onended = null; a.pause(); } };
+      a.play().catch(() => playBuf(0.78));
+      return;
+    }
+    playBuf(1);
+    function playBuf(rate) {
+      if (c.state !== 'running') c.resume().catch(() => {});
+      const src = c.createBufferSource();
+      src.buffer = buf; src.playbackRate.value = rate;
+      src.connect(c.destination);
+      src.onended = done;
+      playing = { stop: () => { src.onended = null; src.stop(); } };
+      src.start();
+    }
+  }).catch(() => { if (my === sayToken) sayTts(text, slow, done); });
 }
 
 /* ================================================================ генератор упражнений */
@@ -267,6 +345,33 @@ function toneVariants(py) {
   }
   return [...out];
 }
+
+/** Тон слога: 1–4, 0 — лёгкий (без знака). */
+function toneOf(syl) {
+  for (const set of Object.values(TONES)) for (let i = 0; i < 4; i++) if (syl.includes(set[i])) return i + 1;
+  return 0;
+}
+/** Тот же слог со всеми четырьмя тонами: [ā, á, ǎ, à]. */
+function allTones(syl) {
+  for (const [base, set] of Object.entries(TONES)) {
+    const i = [...set].findIndex((ch) => syl.includes(ch));
+    if (i >= 0) return [0, 1, 2, 3].map((k) => syl.replace(set[i], set[k]));
+  }
+  return null;
+}
+/** Иероглифы с понятным тоном и записанным клипом — для упражнений «Какой тон?». */
+function toneChars(words) {
+  const out = [];
+  const seen = new Set();
+  for (const w of words) for (const ch of hanOf(w.hz)) {
+    const syl = COURSE.charPy.get(ch);
+    if (!syl || seen.has(ch) || !toneOf(syl) || !clipFor(ch)) continue;
+    seen.add(ch);
+    out.push({ ch, syl, w });
+  }
+  return out;
+}
+function toneExercise(t) { return { type: 'tone', t, opts: allTones(t.syl) }; }
 
 function wordExercise(w, pool, type) {
   const others = pool.length >= 4 ? pool : COURSE.allWords;
@@ -343,6 +448,19 @@ function buildSession(node, p) {
   const L = C.lessons[node.lesson - 1];
   const lessonLines = (l) => l.texts.flatMap((t) => t.lines);
   const ex = [];
+  if (node.kind === 'theory') {
+    for (const card of C.theory[node.lesson] || []) ex.push({ type: 'learn', card }, { type: 'tq', card, opts: shuffle(card.q.opts.map((o, i) => ({ o, ok: i === card.q.a }))) });
+    if (node.lesson === 0) {
+      ex.push({ type: 'toneDemo' });
+      for (const t of shuffle(toneChars(C.lessons[0].words)).slice(0, 4)) ex.push(toneExercise(t));
+    }
+    return ex;
+  }
+  if (node.kind === 'tones') {
+    ex.push({ type: 'toneDemo' });
+    for (const t of shuffle(toneChars(C.lessons.slice(0, 2).flatMap((l) => l.words))).slice(0, 10)) ex.push(toneExercise(t));
+    return ex;
+  }
   if (node.kind === 'words') {
     const pool = node.known;
     node.words.forEach((w, i) => {
@@ -352,6 +470,8 @@ function buildSession(node, p) {
     const m = matchExercise(node.words.filter((w) => !w.proper));
     if (m) ex.push(m);
     for (const w of shuffle(node.words).slice(0, 6)) ex.push(wordExercise(w, pool));
+    // Тоны на слух: два иероглифа из новых слов.
+    shuffle(toneChars(node.words)).slice(0, 2).forEach((t, i) => ex.splice(Math.min(ex.length, 6 + i * 5), 0, toneExercise(t)));
   } else if (node.kind === 'write') {
     for (const c of node.chars) ex.push({ type: 'write', c });
     // Узнать написанные иероглифы в словах.
@@ -386,12 +506,18 @@ function buildSession(node, p) {
   return [...head, ...shuffle(ex.filter((e) => e && !head.includes(e)))];
 }
 
-/** Практика: слабые слова из пройденных уроков, без потери сердец. */
+/** Тренировка тонов: иероглифы из пройденных (или первых) уроков. */
+function buildTonePractice(p) {
+  const last = COURSE.nodes.filter((n) => p.done[n.id]).pop();
+  const words = last && last.known.length >= 8 ? last.known : COURSE.lessons.slice(0, 2).flatMap((l) => l.words);
+  return [{ type: 'toneDemo' }, ...shuffle(toneChars(words)).slice(0, 12).map(toneExercise)];
+}
+
+/** Практика: слабые слова из пройденных уроков. */
 function buildPractice(p) {
   const doneNodes = COURSE.nodes.filter((n) => p.done[n.id]);
   const last = doneNodes[doneNodes.length - 1];
-  const known = last ? last.known.filter((w) => !w.proper) : [];
-  if (known.length < 4) return null;
+  const known = (last && last.known.length >= 6 ? last.known : COURSE.lessons[0].words).filter((w) => !w.proper);
   const words = weakFirst(known, p).slice(0, 12);
   const ex = [];
   const m = matchExercise(words.slice(0, 6));
@@ -430,7 +556,15 @@ function sentenceHtml(tokens, zh) {
   }
   return html;
 }
-const speakerBtn = (big) => `<button class="cz-say${big ? ' big' : ''}" data-say title="Послушать">🔊</button>${big ? '<button class="cz-say slow" data-slow title="Медленно">🐢</button>' : ''}`;
+const speakerBtn = (big) => `<button class="cz-say${big ? ' big' : ''}" data-say title="Послушать" aria-label="Послушать">${ic('speaker')}</button>${big ? `<button class="cz-say slow" data-slow title="Медленно" aria-label="Послушать медленно">${ic('slow')}</button>` : ''}`;
+/** Контур тона: как движется голос. */
+const TONE_PATH = ['', 'M4 6 L28 6', 'M4 19 L28 5', 'M4 9 Q11 23 17 18 T28 6', 'M4 4 L28 20'];
+const toneSvg = (n) => `<svg class="cz-tone-svg" viewBox="0 0 32 24" aria-hidden="true"><path d="${TONE_PATH[n]}"/></svg>`;
+const TONE_NAME = ['лёгкий', 'ровный', 'вверх', 'вниз и вверх', 'вниз'];
+const hasHan = (s) => /[㐀-鿿]/.test(s) && !/[А-Яа-яЁё]/.test(s);
+/** Пример теории: фраза, чтение, перевод; нажатие — послушать. */
+const exampleHtml = ([zh, py, ru], i) => `<button class="cz-ex-line" data-exi="${i}"><span class="cz-ex-say">${ic('speaker')}</span>
+  <span><span class="cz-hz">${esc(zh)}</span><span class="cz-ex-py">${esc(py)}</span><span class="cz-ex-ru">${esc(ru)}</span></span></button>`;
 
 /**
  * Каждое упражнение: render(host, ctx) → { check() → { ok, right } }.
@@ -443,15 +577,58 @@ const RENDER = {
       <div class="cz-intro">${w.img ? `<div class="cz-emoji">${w.img}</div>` : ''}
         <div class="cz-intro-hz">${esc(w.hz)}</div><div class="cz-intro-py">${esc(w.py)}${speakerBtn()}</div>
         <div class="cz-intro-ru">${esc(w.ru)}</div>${w.pos ? `<div class="cz-pos">${esc(w.pos)} · ${esc(w.en)}</div>` : `<div class="cz-pos">${esc(w.en)}</div>`}</div>`;
-    $('[data-say]', host).onclick = () => say(w.hz);
-    say(w.hz);
+    $('[data-say]', host).onclick = (ev) => say(w.hz, false, null, null, ev.currentTarget);
+    say(w.hz, false, null, null, $('[data-say]', host));
     ctx.ready(true, 'Дальше');
     return { check: () => ({ ok: true, silent: true }) };
   },
 
+  /** Карточка теории: коротко, с примерами, которые можно послушать. */
+  learn(host, ctx, e) {
+    const c = e.card;
+    host.innerHTML = `<div class="cz-learn">
+      <div class="cz-learn-head">${bao(e.card.tones ? 'happy' : 'idle', 'sm')}<div class="cz-bubble-say"><p class="cz-learn-k">Теория</p><h2>${esc(c.t)}</h2></div></div>
+      <p class="cz-learn-text">${esc(c.text)}</p>
+      ${c.tones ? `<div class="cz-tone-grid">${['妈', '麻', '马', '骂'].map((ch, i) => `<button class="cz-tone-card t${i + 1}" data-tch="${ch}">${toneSvg(i + 1)}<b>${['mā', 'má', 'mǎ', 'mà'][i]}</b><span class="cz-hz">${ch}</span><small>${['мама', 'конопля', 'лошадь', 'ругать'][i]}</small></button>`).join('')}</div>` : ''}
+      ${c.ex ? `<div class="cz-ex-list">${c.ex.map(exampleHtml).join('')}</div>` : ''}</div>`;
+    $$('[data-exi]', host).forEach((b) => (b.onclick = () => say(c.ex[b.dataset.exi][0], false, null, null, b)));
+    $$('[data-tch]', host).forEach((b) => (b.onclick = () => say(b.dataset.tch, false, null, null, b)));
+    if (c.ex) say(c.ex[0][0], false, null, null, $('[data-exi]', host));
+    ctx.ready(true, 'Понятно');
+    return { check: () => ({ ok: true, silent: true }) };
+  },
+  /** Вопрос по карточке теории. */
+  tq(host, ctx, e) {
+    const zh = e.opts.some((x) => hasHan(x.o));
+    return choice(host, ctx, e, esc(e.card.q.ask), '', (x) => (hasHan(x.o) ? `<span class="cz-hz">${esc(x.o)}</span>` : esc(x.o)), (x) => x && x.ok,
+      () => { const r = e.opts.find((x) => x.ok).o; return hasHan(r) ? `<span class="cz-hz">${esc(r)}</span>` : esc(r); }, null, zh ? 'zh' : '',
+      (x) => { if (hasHan(x.o)) say(x.o); });
+  },
+  /** Четыре тона: послушать каждый перед упражнениями. */
+  toneDemo(host, ctx) {
+    host.innerHTML = `<p class="cz-label">Послушайте четыре тона</p>
+      <div class="cz-tone-grid">${['妈', '麻', '马', '骂'].map((ch, i) => `<button class="cz-tone-card t${i + 1}" data-tch="${ch}">${toneSvg(i + 1)}<b>${['mā', 'má', 'mǎ', 'mà'][i]}</b><span class="cz-hz">${ch}</span><small>${i + 1}-й · ${TONE_NAME[i + 1]}</small></button>`).join('')}</div>
+      <p class="muted center-text">Нажмите на каждый. Дальше будем узнавать тон на слух.</p>`;
+    const heard = new Set();
+    $$('[data-tch]', host).forEach((b) => (b.onclick = () => { say(b.dataset.tch, false, null, null, b); heard.add(b.dataset.tch); b.classList.add('heard'); }));
+    ctx.ready(true, 'Дальше');
+    return { check: () => ({ ok: true, silent: true }) };
+  },
+  /** Какой тон? Слушаем слог, выбираем его запись. */
+  tone(host, ctx, e) {
+    const t = e.t;
+    const sayIt = (b) => say(t.ch, false, null, null, b);
+    const r = choice(host, ctx, e, 'Какой тон вы слышите?', `<div class="cz-prompt">${speakerBtn(true)}</div>`,
+      (o) => { const n = toneOf(o); return `<span class="cz-tone-opt t${n}">${toneSvg(n)}<b class="cz-tone-py">${esc(o)}</b><small>${TONE_NAME[n]}</small></span>`; },
+      (o) => o === t.syl, () => `<span class="cz-hz">${esc(t.ch)}</span> ${esc(t.syl)} · ${esc(t.w.hz)} (${esc(t.w.py)}) ${esc(t.w.ru)}`,
+      () => sayIt($('[data-say]', host)), 'cards tones');
+    $$('[data-slow]', host).forEach((b) => (b.onclick = () => say(t.ch, true, null, null, b)));
+    return r;
+  },
+
   tip(host, ctx, e) {
     const L = e.L;
-    host.innerHTML = `<p class="cz-label">💡 Грамматика урока ${L.n}</p>
+    host.innerHTML = `<p class="cz-label">Грамматика урока ${L.n}</p>
       <div class="cz-tips">${L.grammar.map((g) => `<div class="cz-tip">${esc(g)}</div>`).join('')}</div>`;
     ctx.ready(true, 'Понятно');
     return { check: () => ({ ok: true, silent: true }) };
@@ -459,25 +636,25 @@ const RENDER = {
 
   story(host, ctx, e) {
     const { L, t } = e;
-    host.innerHTML = `<p class="cz-label">💬 Урок ${L.n} · текст ${t.n}</p><p class="cz-scene">${esc(t.scene)}</p>
+    host.innerHTML = `<p class="cz-label">Урок ${L.n}, текст ${t.n}</p><p class="cz-scene">${esc(t.scene)}</p>
       <div class="cz-story">${t.lines.map((ln, i) => `<div class="cz-line${i % 2 ? ' right' : ''}">
         <div class="cz-who">${esc(ln.who)}<span>${esc(NAMES[ln.who] || COURSE.dict.get(ln.who)?.py || '')}</span></div>
         <div class="cz-bubble"><div class="cz-sent">${sentenceHtml(ln.tokens, ln.zh)}</div>
-          <button class="cz-say" data-line="${i}" title="Послушать">🔊</button>
+          <button class="cz-say" data-line="${i}" title="Послушать" aria-label="Послушать">${ic('speaker')}</button>
           <div class="cz-tr" hidden>${esc(ln.ru)}</div></div></div>`).join('')}</div>
-      <div class="row center"><button class="btn small" data-tr>Показать перевод</button><button class="btn small" data-all>▶ Слушать весь диалог</button></div>`;
-    $$('[data-line]', host).forEach((b) => (b.onclick = () => { const ln = t.lines[b.dataset.line]; say(ln.zh, false, ln.who); }));
+      <div class="cz-row"><button class="cz-btn ghost small" data-all>${ic('play')} Слушать диалог</button><button class="cz-btn ghost small" data-tr>${ic('eye')} Перевод</button></div>`;
+    $$('[data-line]', host).forEach((b) => (b.onclick = () => { const ln = t.lines[b.dataset.line]; say(ln.zh, false, ln.who, null, b); }));
     $('[data-tr]', host).onclick = (ev) => {
       const show = $$('.cz-tr', host).some((x) => x.hidden);
       $$('.cz-tr', host).forEach((x) => (x.hidden = !show));
-      ev.target.textContent = show ? 'Скрыть перевод' : 'Показать перевод';
+      ev.currentTarget.classList.toggle('on', show);
     };
     $('[data-all]', host).onclick = () => {
       const lines = $$('.cz-line', host);
       const play = (i) => {
         lines.forEach((x, k) => x.classList.toggle('playing', k === i));
         if (i >= t.lines.length) return;
-        say(t.lines[i].zh, false, t.lines[i].who, () => setTimeout(() => host.isConnected && play(i + 1), 250));
+        say(t.lines[i].zh, false, t.lines[i].who, () => setTimeout(() => host.isConnected && play(i + 1), 250), $$('[data-line]', host)[i]);
       };
       play(0);
     };
@@ -489,7 +666,12 @@ const RENDER = {
   pickHz(host, ctx, e) { return choice(host, ctx, e, `Как сказать «${esc(e.w.ru)}»?`, '', (w) => hzBlock(w), (w) => w === e.w, () => `${esc(e.w.hz)} (${esc(e.w.py)})`, null, 'cards'); },
   pickImg(host, ctx, e) { return choice(host, ctx, e, `Выберите: «${esc(e.w.ru)}»`, '', (w) => `<div class="cz-emoji">${w.img}</div>${hzBlock(w)}`, (w) => w === e.w, () => `${esc(e.w.hz)} (${esc(e.w.py)})`, null, 'cards img'); },
   listen(host, ctx, e) { return choice(host, ctx, e, 'Что вы услышали?', `<div class="cz-prompt">${speakerBtn(true)}</div>`, (w) => `<span class="cz-hz">${esc(w.hz)}</span>`, (w) => w === e.w, () => `${esc(e.w.hz)} (${esc(e.w.py)}) — ${esc(e.w.ru)}`, () => say(e.w.hz), 'cards'); },
-  pinyin(host, ctx, e) { return choice(host, ctx, e, 'Как это читается?', `<div class="cz-prompt"><span class="cz-hz big">${esc(e.w.hz)}</span>${speakerBtn()}</div>`, (py) => esc(py), (py) => py === e.w.py, () => esc(e.w.py), null); },
+  pinyin(host, ctx, e) {
+    // Озвучка подсказала бы ответ, поэтому сама не играет — только по кнопке.
+    const r = choice(host, ctx, e, 'Как это читается?', `<div class="cz-prompt"><span class="cz-hz big">${esc(e.w.hz)}</span>${speakerBtn()}</div>`, (py) => esc(py), (py) => py === e.w.py, () => esc(e.w.py), null);
+    $$('[data-say]', host).forEach((b) => (b.onclick = () => say(e.w.hz, false, null, null, b)));
+    return r;
+  },
   sentRu(host, ctx, e) { return choice(host, ctx, e, 'Выберите перевод', `<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, (ln) => esc(ln.ru), (ln) => ln === e.ln, () => esc(e.ln.ru), () => say(e.ln.zh, false, e.ln.who)); },
   reply(host, ctx, e) { return choice(host, ctx, e, 'Что ответить?', `<div class="cz-prompt sent"><div class="cz-who-inline">${esc(e.ln.who)}:</div>${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, (ln) => `<div class="cz-sent small">${sentenceHtml(ln.tokens, ln.zh)}</div>`, (ln) => ln === e.ans, () => `${esc(e.ans.zh)} — ${esc(e.ans.ru)}`, () => say(e.ln.zh, false, e.ln.who)); },
   fill(host, ctx, e) {
@@ -511,6 +693,7 @@ const RENDER = {
       <div>${right.map((w) => `<button class="cz-opt" data-r="${esc(w.id)}">${esc(w.ru)}</button>`).join('')}</div></div>`;
     let sel = null, left2 = e.ws.length, misses = 0;
     const clickL = (b) => { $$('[data-l]', host).forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); sel = b; const w = e.ws.find((x) => x.id === b.dataset.l); say(w.hz); };
+    ctx.keys = null;
     $$('[data-l]', host).forEach((b) => (b.onclick = () => !b.disabled && clickL(b)));
     $$('[data-r]', host).forEach((b) => (b.onclick = () => {
       if (b.disabled || !sel) return;
@@ -542,7 +725,11 @@ function choice(host, ctx, e, label, prompt, optHtml, isRight, rightHtml, sayFn,
     if (onPick) onPick(chosen);
     ctx.ready(true);
   }));
-  if (sayFn) { sayFn(); $$('[data-say]', host).forEach((b) => (b.onclick = sayFn)); $$('[data-slow]', host).forEach((b) => (b.onclick = () => (e.w ? say(e.w.hz, true) : say(e.ln.zh, true, e.ln.who)))); }
+  if (sayFn) {
+    sayFn();
+    $$('[data-say]', host).forEach((b) => (b.onclick = () => { sayBtn = b; sayFn(); }));
+    $$('[data-slow]', host).forEach((b) => (b.onclick = () => (e.w ? say(e.w.hz, true, null, null, b) : e.ln ? say(e.ln.zh, true, e.ln.who, null, b) : null)));
+  }
   ctx.keys = (n) => { if (btns[n]) btns[n].click(); };
   return {
     check() {
@@ -571,7 +758,11 @@ function tiles(host, ctx, e, label, prompt, zh, sayFn) {
     if (zh) say(t.t);
     redraw();
   }));
-  if (sayFn) { sayFn(); $$('[data-say]', host).forEach((b) => (b.onclick = sayFn)); $$('[data-slow]', host).forEach((b) => (b.onclick = () => say(e.ln.zh, true, e.ln.who))); }
+  if (sayFn) {
+    sayFn();
+    $$('[data-say]', host).forEach((b) => (b.onclick = () => say(e.ln.zh, false, e.ln.who, null, b)));
+    $$('[data-slow]', host).forEach((b) => (b.onclick = () => say(e.ln.zh, true, e.ln.who, null, b)));
+  }
   return {
     check() {
       $$('.cz-tile', host).forEach((b) => (b.disabled = true));
@@ -598,13 +789,13 @@ async function writeEx(host, ctx, e) {
   const c = e.c;
   const word = c.word;
   const wordHtml = [...word.hz].map((ch) => (ch === c.ch ? `<b>${esc(ch)}</b>` : esc(ch))).join('');
-  host.innerHTML = `<p class="cz-label">🖌 Пропись</p>
+  host.innerHTML = `<p class="cz-label">Пропись</p>
     <div class="cz-wr-head"><span class="cz-hz big" data-big>${esc(c.ch)}</span><div><div class="cz-wr-py">${esc(c.py)}${speakerBtn()}</div>
       <div class="muted"><span data-word>${wordHtml}</span> · ${esc(word.py)} — ${esc(word.ru)}</div></div></div>
     <div class="hz-steps" data-steps></div><p class="muted center-text" data-info>Загрузка…</p>
     <div class="hz-box cz-wr-box" data-box>${HZ_GRID}<div class="hz-target"></div></div>
-    <div class="row center wrap" data-ctrl></div>`;
-  $('[data-say]', host).onclick = () => say(c.ch);
+    <div class="cz-row" data-ctrl></div>`;
+  $('[data-say]', host).onclick = (ev) => say(c.ch, false, null, null, ev.currentTarget);
   say(c.ch);
   let HW;
   try { HW = await loadHanziWriter(); } catch (err) { $('[data-info]', host).textContent = err.message; ctx.ready(true, 'Пропустить'); return { check: () => ({ ok: true, silent: true }) }; }
@@ -637,12 +828,12 @@ async function writeEx(host, ctx, e) {
       showHintAfterMisses: st === 'trace' ? 1 : 3, highlightOnComplete: true,
       charDataLoader: loadStrokes,
       onLoadCharDataSuccess: (d) => { strokes = d.strokes.length; info(`${plural(strokes, 'черта', 'черты', 'черт')}: ${{ watch: 'смотрите порядок', trace: 'обведите по контуру', free: 'напишите по памяти' }[st]}`); },
-      onLoadCharDataError: () => { info('Нет данных о чертах (проверьте интернет).'); ctx.ready(true, 'Пропустить'); },
+      onLoadCharDataError: () => { info('Нет данных о чертах. Проверьте интернет.'); ctx.ready(true, 'Пропустить'); },
     });
     writer = w;
     if (st === 'watch') {
       w.loopCharacterAnimation();
-      ctrl.innerHTML = '<button class="btn small" data-replay>⟲ Заново</button>';
+      ctrl.innerHTML = `<button class="cz-btn ghost small" data-replay>${ic('replay')} Заново</button>`;
       $('[data-replay]', ctrl).onclick = () => w.loopCharacterAnimation();
       ctx.ready(true, 'Я понял, пишу');
       ctx.onContinue = () => { si++; stage(); return true; };
@@ -651,7 +842,7 @@ async function writeEx(host, ctx, e) {
     ctx.ready(false, st === 'trace' ? 'Обведите иероглиф' : 'Напишите иероглиф');
     ctx.onContinue = null;
     let miss = 0, hints = 0, cur = 0;
-    ctrl.innerHTML = `<button class="btn small" data-hint>💡 Подсказка</button>${st === 'free' ? '<button class="btn small" data-giveup>🤷 Не помню</button>' : '<button class="btn small" data-show>▶ Показать</button>'}`;
+    ctrl.innerHTML = `<button class="cz-btn ghost small" data-hint>${ic('hint')} Подсказка</button>${st === 'free' ? `<button class="cz-btn ghost small" data-giveup>${ic('shrug')} Не помню</button>` : `<button class="cz-btn ghost small" data-show>${ic('play')} Показать</button>`}`;
     const quiz = () => w.quiz({
       onMistake: () => { miss++; },
       onCorrectStroke: (d) => { cur = d.strokeNum + 1; },
@@ -676,9 +867,31 @@ async function writeEx(host, ctx, e) {
 }
 
 /* ================================================================ плеер урока */
-function playSession(app, { node, exercises, practice }) {
+const PRAISE = ['Отлично!', 'Верно!', 'Так держать!', 'Здорово!', '太好了！', '对！', 'Точно!'];
+const KIND_IC = { theory: 'bulb', tones: 'tone', words: 'star', write: 'brush', dialog: 'chat', grammar: 'book', review: 'trophy', exam: 'flag' };
+
+/** Слова, которые звучат в упражнениях: скачать их клипы заранее. */
+function sessionTexts(exercises) {
+  const out = [];
+  for (const e of exercises) {
+    if (!e) continue;
+    if (e.w) out.push([e.w.hz]);
+    if (e.ln) out.push([e.ln.zh, e.ln.who]);
+    if (e.ans) out.push([e.ans.zh, e.ans.who]);
+    if (e.type === 'tone') out.push([e.t.ch]);
+    if (e.c) out.push([e.c.ch]);
+    if (e.ws) e.ws.forEach((w) => out.push([w.hz]));
+    if (e.card && e.card.ex) e.card.ex.forEach((x) => out.push([x[0]]));
+    if (e.type === 'toneDemo' || (e.card && e.card.tones)) '妈麻马骂'.split('').forEach((ch) => out.push([ch]));
+    if (e.type === 'story') e.t.lines.forEach((ln) => out.push([ln.zh, ln.who]));
+  }
+  return out;
+}
+
+function playSession(app, { node, exercises, practice, title }) {
   let p = load();
   const queue = exercises.filter(Boolean).map((e) => ({ ...e }));
+  prefetch(sessionTexts(queue));
   let total = queue.length, doneCount = 0, combo = 0, maxCombo = 0, right = 0, wrongN = 0, answers = 0;
   const started = Date.now();
   const retried = new Map();
@@ -686,26 +899,29 @@ function playSession(app, { node, exercises, practice }) {
 
   document.body.classList.add('cz-playing');
   app.innerHTML = `<div class="cz-play">
-    <div class="cz-top"><button class="cz-x" data-quit title="Выйти">✕</button><div class="cz-bar"><span></span></div>
-      <span class="cz-hearts" data-hearts>${practice ? '🏋️' : `❤️ ${p.hearts}`}</span></div>
-    <div class="cz-combo" data-combo></div>
+    <div class="cz-top"><button class="cz-x" data-quit title="Выйти" aria-label="Выйти">${ic('close')}</button>
+      <div class="cz-bar" role="progressbar" aria-label="Прогресс урока"><span></span></div>
+      <span class="cz-combo" data-combo aria-live="polite"></span></div>
     <div class="cz-ex" data-ex></div>
-    <div class="cz-foot" data-foot><div class="cz-fb" data-fb></div><button class="cz-check" data-check disabled>Проверить</button></div></div>`;
+    <div class="cz-foot" data-foot><div class="cz-foot-in"><div class="cz-fb" data-fb aria-live="polite"></div>
+      <button class="cz-check" data-check disabled>Проверить</button></div></div></div>`;
   const exHost = $('[data-ex]', app), foot = $('[data-foot]', app), fb = $('[data-fb]', app), btn = $('[data-check]', app);
   $('[data-quit]', app).onclick = () => {
-    if (doneCount && !window.confirm('Выйти из урока? Прогресс этого урока не сохранится.')) return;
-    go('#/course');
+    if (doneCount > 1 && !window.confirm('Выйти из урока? Прогресс этого урока не сохранится.')) return;
+    go(practice ? '#/course/words' : `#/course?at=${node.id}`);
   };
 
   function bar() {
-    $('.cz-bar span', app).style.width = `${Math.min(100, (doneCount / total) * 100)}%`;
-    $('[data-hearts]', app).textContent = practice ? '🏋️' : `❤️ ${p.hearts}`;
+    $('.cz-bar span', app).style.width = `${Math.max(3, Math.min(100, (doneCount / total) * 100))}%`;
     const cb = $('[data-combo]', app);
-    cb.innerHTML = combo >= 3 ? `<span>🔥 ${combo} подряд!</span>` : '';
+    const html = combo >= 2 ? `${ic('flame')}<b>${combo}</b>` : '';
+    if (cb.innerHTML !== html) { cb.innerHTML = html; cb.classList.remove('pop'); void cb.offsetWidth; if (html) cb.classList.add('pop'); }
+    cb.classList.toggle('hot', combo >= 5);
   }
 
   function next() {
     if (ctx && ctx.cleanup) ctx.cleanup();
+    stopSay();
     if (!queue.length) return finish();
     cur = queue.shift();
     phase = 'answer';
@@ -718,7 +934,8 @@ function playSession(app, { node, exercises, practice }) {
       done(ok, msg) { result(ok, msg); },
     };
     bar();
-    exHost.scrollTop = 0;
+    exHost.classList.remove('in'); void exHost.offsetWidth; exHost.classList.add('in');
+    window.scrollTo(0, 0);
     const r = RENDER[cur.type](exHost, ctx, cur);
     Promise.resolve(r).then((x) => { ctx.handle = x; });
     // Подсказка к слову фразы по нажатию.
@@ -747,15 +964,15 @@ function playSession(app, { node, exercises, practice }) {
   function result(ok, rightHtml, silent) {
     if (phase !== 'answer') return;
     phase = 'result';
-    const graded = !silent && !['intro', 'story', 'tip'].includes(cur.type);
+    const graded = !silent && !['intro', 'story', 'tip', 'learn', 'toneDemo'].includes(cur.type);
     if (graded || cur.type === 'write' || cur.type === 'match') {
       answers++;
-      const w = cur.w || (cur.c && cur.c.word);
+      const w = cur.w || (cur.c && cur.c.word) || (cur.t && cur.t.w);
       if (w) {
-        const s = p.words[w.hz] || { ok: 0, bad: 0 };
-        s[ok ? 'ok' : 'bad']++;
-        s.last = Date.now();
-        p.words[w.hz] = s;
+        const st = p.words[w.hz] || { ok: 0, bad: 0 };
+        st[ok ? 'ok' : 'bad']++;
+        st.last = Date.now();
+        p.words[w.hz] = st;
       }
       if (ok) { right++; combo++; maxCombo = Math.max(maxCombo, combo); } else { wrongN++; combo = 0; }
     }
@@ -763,47 +980,35 @@ function playSession(app, { node, exercises, practice }) {
     doneCount++;
     if (!ok) {
       // Ошибку повторим в конце урока (одно и то же упражнение — не больше двух раз).
-      const key = JSON.stringify([cur.type, cur.w?.hz, cur.ln?.id, cur.f?.q, cur.c?.ch]);
+      const key = JSON.stringify([cur.type, cur.w?.hz, cur.ln?.id, cur.f?.q, cur.c?.ch, cur.t?.ch, cur.card?.t]);
       const tries = retried.get(key) || 0;
       if (tries < 2) {
         retried.set(key, tries + 1);
         const again = regenerate(cur);
         if (again) { queue.push(again); total++; }
       }
-      if (!practice && cur.type !== 'write' && cur.type !== 'match') {
-        refillHearts(p);
-        if (p.hearts >= MAX_HEARTS) p.heartsAt = Date.now();
-        p.hearts = Math.max(0, p.hearts - 1);
-      }
     }
     save(p);
-    if (p.settings.sound) beep(ok);
+    if (p.settings.sound) beep(ok && combo > 0 && combo % 5 === 0 ? 'combo' : ok);
     bar();
-    foot.className = `cz-foot ${ok ? 'ok' : 'bad'}`;
-    const praise = pick(['Отлично!', 'Верно!', 'Так держать!', 'Молодец!', '太好了！', '对！']);
-    fb.innerHTML = ok
-      ? `<div class="cz-fb-title">✔ ${praise}</div>${cur.type === 'write' || !rightHtml ? '' : `<div class="cz-fb-text">${rightHtml}</div>`}`
-      : `<div class="cz-fb-title">✘ ${cur.type === 'write' || cur.type === 'match' ? 'Почти' : 'Правильный ответ:'}</div><div class="cz-fb-text">${rightHtml || ''}</div>`;
-    btn.textContent = 'Дальше';
+    foot.className = `cz-foot show ${ok ? 'ok' : 'bad'}`;
+    const praise = combo >= 5 ? `${combo} подряд!` : pick(PRAISE);
+    fb.innerHTML = `${bao(ok ? 'happy' : 'sad', 'fb')}<div class="cz-fb-body">${ok
+      ? `<div class="cz-fb-title">${praise}</div>${cur.type === 'write' || !rightHtml ? '' : `<div class="cz-fb-text">${rightHtml}</div>`}`
+      : `<div class="cz-fb-title">${cur.type === 'write' || cur.type === 'match' ? 'Почти получилось' : 'Правильный ответ'}</div><div class="cz-fb-text">${rightHtml || ''}</div>`}</div>`;
+    btn.textContent = ok ? 'Дальше' : 'Понятно';
     btn.disabled = false;
-    if (!practice && p.hearts <= 0) { btn.textContent = 'Дальше'; phase = 'dead'; }
+    btn.focus({ preventScroll: true });
   }
 
   function regenerate(e) {
+    if (e.type === 'tone') return toneExercise(e.t);
+    if (e.type === 'tq') return { ...e, opts: shuffle(e.opts) };
     if (e.w && e.type !== 'intro') return wordExercise(e.w, node ? node.known : COURSE.allWords, e.type === 'pickImg' && !e.w.img ? 'pickRu' : e.type);
     if (e.ln) { const L = COURSE.lessons[e.ln.lesson - 1]; return lineExercise(e.ln, L, e.type); }
     if (e.f) return fillExercise(e.f);
     if (e.type === 'match') return matchExercise(e.ws);
     return { ...e }; // прописи — тот же иероглиф ещё раз
-  }
-
-  function outOfHearts() {
-    cleanupAll();
-    document.body.classList.remove('cz-playing');
-    const wait = Math.ceil((HEART_MS - (Date.now() - load().heartsAt)) / 60000);
-    app.innerHTML = `<div class="cz-end"><div class="cz-end-ic">💔</div><h2>Сердца закончились</h2>
-      <p>Следующее сердце через ${plural(Math.max(1, wait), 'минуту', 'минуты', 'минут')}. Пока можно повторить слова — тренировка вернёт сердце.</p>
-      <div class="cz-end-btns"><a class="cz-btn" href="#/course/practice">🏋️ Тренировка</a><a class="cz-btn ghost" href="#/course">На путь</a></div></div>`;
   }
 
   function finish() {
@@ -813,7 +1018,7 @@ function playSession(app, { node, exercises, practice }) {
     const graded = right + wrongN;
     const acc = graded ? Math.round((right / graded) * 100) : 100;
     let xp = practice ? 5 : node.kind === 'exam' ? 20 : 10;
-    if (!wrongN && !practice) xp += 5;
+    if (!wrongN && graded) xp += 5;
     xp += Math.floor(maxCombo / 5) * 2;
     const t = today();
     const before = streakNow(p);
@@ -821,30 +1026,44 @@ function playSession(app, { node, exercises, practice }) {
     if (firstToday) p.streak = { count: before + 1, last: t };
     p.xp += xp;
     p.days[t] = (p.days[t] || 0) + xp;
-    if (practice) { p.hearts = Math.min(MAX_HEARTS, p.hearts + 1); if (p.hearts >= MAX_HEARTS) p.heartsAt = Date.now(); }
-    else p.done[node.id] = (p.done[node.id] || 0) + 1;
+    if (!practice) p.done[node.id] = (p.done[node.id] || 0) + 1;
     save(p);
     push(p, answers);
     const secs = Math.round((Date.now() - started) / 1000);
     const nextNode = !practice && COURSE.nodes.find((n) => !p.done[n.id]);
-    const title = practice ? 'Тренировка окончена!' : node.kind === 'exam' ? 'Раздел пройден!' : 'Урок пройден!';
-    app.innerHTML = `<div class="cz-end"><div class="cz-end-ic">${node && node.kind === 'exam' ? '🏆' : practice ? '💪' : '🎉'}</div><h2>${title}</h2>
-      ${practice ? '<p>+1 ❤️</p>' : ''}
+    const back = practice ? '#/course/words' : '#/course' + (nextNode ? `?at=${nextNode.id}` : '');
+    const perfect = !wrongN && graded >= 3;
+    const head = practice ? (title || 'Тренировка окончена!') : node.kind === 'exam' ? 'Раздел пройден!' : node.kind === 'theory' ? 'Теория пройдена!' : 'Урок пройден!';
+    // Карточки после юнита: слова урока (после повторения) или всего раздела (после контрольной).
+    const cards = !practice && (node.kind === 'review' ? `l${node.lesson}` : node.kind === 'exam' ? `s${node.section}` : '');
+    app.innerHTML = `<div class="cz-end">
+      <div class="cz-end-hero">${bao('cheer', 'xl')}</div>
+      <h1>${head}</h1>
+      ${perfect ? `<p class="cz-perfect">${ic('star')} Без единой ошибки</p>` : '<p class="muted">Каждое занятие приближает к HSK 1.</p>'}
       <div class="cz-stats">
-        <div class="cz-stat xp"><b>ВСЕГО XP</b><span>⚡ ${xp}</span></div>
-        <div class="cz-stat acc"><b>${acc >= 90 ? 'ОТЛИЧНО' : acc >= 70 ? 'ХОРОШО' : 'ТОЧНОСТЬ'}</b><span>🎯 ${acc}%</span></div>
-        <div class="cz-stat time"><b>${secs < 120 ? 'БЫСТРО' : 'ВРЕМЯ'}</b><span>⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span></div>
+        <div class="cz-stat xp"><b>Опыт</b><span>${ic('bolt')}<i data-count="${xp}">0</i></span></div>
+        <div class="cz-stat acc"><b>${acc >= 90 ? 'Отлично' : acc >= 70 ? 'Хорошо' : 'Точность'}</b><span>${ic('target')}<i data-count="${acc}" data-suffix="%">0</i></span></div>
+        <div class="cz-stat time"><b>${secs < 120 ? 'Быстро' : 'Время'}</b><span>${ic('clock')}<i>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</i></span></div>
       </div>
-      ${maxCombo >= 5 ? `<p class="muted">Лучшее комбо: ${maxCombo} подряд</p>` : ''}
-      <div class="cz-end-btns"><button class="cz-btn" data-go>Продолжить</button></div></div>`;
+      ${maxCombo >= 5 ? `<p class="muted">Лучшая серия ответов: ${maxCombo} подряд</p>` : ''}
+      <div class="cz-end-btns">${cards ? `<a class="cz-btn ghost" href="#/course/cards/${cards}">${ic('cards')} Закрепить слова карточками</a>` : ''}
+        <button class="cz-btn" data-go>Продолжить</button></div></div>`;
+    if (p.settings.sound) beep('win');
+    const hero = $('.cz-end-hero', app).getBoundingClientRect();
+    confetti(hero.left + hero.width / 2, hero.top + hero.height / 2);
+    countUp(app);
+    $('[data-go]', app).focus({ preventScroll: true });
     const showStreak = () => {
-      app.innerHTML = `<div class="cz-end"><div class="cz-streak-big">🔥<span>${p.streak.count}</span></div><h2>${plural(p.streak.count, 'день', 'дня', 'дней')} подряд!</h2>
+      app.innerHTML = `<div class="cz-end">
+        <div class="cz-streak-big">${ic('flame')}<span>${p.streak.count}</span></div>
+        <h1>${plural(p.streak.count, 'день', 'дня', 'дней')} подряд!</h1>
         <div class="cz-week">${weekHtml(p)}</div>
-        <p class="muted">Занимайтесь каждый день, чтобы серия не прервалась.</p>
+        <div class="cz-say-row">${bao('happy', 'md')}<p class="cz-bubble-say">Заходите завтра, и огонёк станет ещё больше.</p></div>
         <div class="cz-end-btns"><button class="cz-btn" data-go>Продолжить</button></div></div>`;
-      $('[data-go]', app).onclick = () => go('#/course' + (nextNode ? `?at=${nextNode.id}` : ''));
+      $('[data-go]', app).onclick = () => go(back);
+      $('[data-go]', app).focus({ preventScroll: true });
     };
-    $('[data-go]', app).onclick = () => (firstToday ? showStreak() : go('#/course' + (nextNode ? `?at=${nextNode.id}` : '')));
+    $('[data-go]', app).onclick = () => (firstToday ? showStreak() : go(back));
   }
 
   function cleanupAll() {
@@ -853,20 +1072,31 @@ function playSession(app, { node, exercises, practice }) {
     stopSay();
   }
 
-  btn.onclick = () => {
-    if (phase === 'answer') check();
-    else if (phase === 'dead') outOfHearts();
-    else next();
-  };
+  btn.onclick = () => { if (phase === 'answer') check(); else next(); };
   onKey = (ev) => {
     if (ev.target.closest && ev.target.closest('input, textarea')) return;
     if (ev.key === 'Enter') { ev.preventDefault(); if (!btn.disabled) btn.click(); }
     else if (phase === 'answer' && /^[1-9]$/.test(ev.key) && ctx.keys) ctx.keys(Number(ev.key) - 1);
   };
   document.addEventListener('keydown', onKey);
-  if (!practice && p.hearts <= 0) { outOfHearts(); return cleanupAll; }
   next();
   return () => { cleanupAll(); document.body.classList.remove('cz-playing'); };
+}
+
+/** Числа на экране итогов «набегают» от нуля. */
+function countUp(root) {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  $$('[data-count]', root).forEach((el) => {
+    const to = Number(el.dataset.count), suf = el.dataset.suffix || '';
+    if (reduce) { el.textContent = to + suf; return; }
+    const t0 = performance.now(), dur = 700;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(to * e) + suf;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    setTimeout(() => requestAnimationFrame(step), 250);
+  });
 }
 
 function weekHtml(p) {
@@ -874,123 +1104,255 @@ function weekHtml(p) {
   const days = [];
   for (let k = 6; k >= 0; k--) { const x = new Date(d); x.setDate(d.getDate() - k); days.push(x); }
   const names = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-  return days.map((x) => `<span class="${p.days[today(x)] ? 'on' : ''}"><b>${names[x.getDay()]}</b><i>${p.days[today(x)] ? '🔥' : '·'}</i></span>`).join('');
+  return days.map((x) => `<span class="${p.days[today(x)] ? 'on' : ''}${today(x) === today() ? ' today' : ''}"><b>${names[x.getDay()]}</b><i>${p.days[today(x)] ? ic('flame') : ''}</i></span>`).join('');
 }
 
 /* ================================================================ страницы */
-const KIND_IC = { words: '⭐', write: '🖌', dialog: '💬', grammar: '💡', review: '🏆', exam: '🏁' };
+const tabs = (on) => `<nav class="cz-tabs" aria-label="Режим">
+  <a href="#/course" class="${on === 'course' ? 'on' : ''}">${ic('path')}<span>Курс</span></a>
+  <a href="#/course/words" class="${on === 'words' ? 'on' : ''}">${ic('cards')}<span>Слова</span></a></nav>`;
+const statsBar = (p) => `<div class="cz-stats-bar">
+  <span class="cz-chip streak${streakNow(p) ? ' lit' : ''}" title="Дней подряд">${ic('flame')}<b>${streakNow(p)}</b></span>
+  <span class="cz-chip xp" title="Опыт">${ic('bolt')}<b>${p.xp}</b></span>
+  <span class="cz-grow"></span>
+  <button class="cz-icon-btn" data-settings title="Настройки курса" aria-label="Настройки курса">${ic('gear')}</button></div>`;
+const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel tabs"></div><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
+  <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div>`;
+const unitColor = (n) => (n === 0 ? 'c5' : `c${(n - 1) % 5}`);
 
-/** Путь курса: разделы → уроки → узлы. */
+function openSettings(p, redraw) {
+  const s = p.settings;
+  const bg = document.createElement('div');
+  bg.className = 'modal-backdrop';
+  bg.innerHTML = `<div class="modal cz-modal"><h2>Настройки курса</h2>
+    <label class="cz-switch"><input type="checkbox" data-s="pinyin" ${s.pinyin ? 'checked' : ''}><span></span>Пиньинь над иероглифами</label>
+    <label class="cz-switch"><input type="checkbox" data-s="sound" ${s.sound ? 'checked' : ''}><span></span>Звуки ответов и награды</label>
+    <hr><button class="btn danger-ghost" data-reset>Сбросить прогресс курса</button>
+    <div class="row end"><button class="cz-btn small" data-close>Готово</button></div></div>`;
+  document.body.append(bg);
+  $$('[data-s]', bg).forEach((c) => (c.onchange = () => { p.settings[c.dataset.s] = c.checked; save(p); push(p); }));
+  $('[data-close]', bg).onclick = () => { bg.remove(); redraw(); };
+  bg.onclick = (ev) => { if (ev.target === bg) { bg.remove(); redraw(); } };
+  $('[data-reset]', bg).onclick = () => {
+    if (!window.confirm('Сбросить весь прогресс курса HSK 1? Это нельзя отменить.')) return;
+    Object.assign(p, { ...blank(), settings: p.settings });
+    save(p); push(p);
+    bg.remove(); redraw();
+  };
+}
+
+/** Путь курса: разделы → уроки → шаги. Все шаги открыты. */
 export async function renderPath(app, route) {
+  if (!COURSE) app.innerHTML = skeleton();
   const C = await loadCourse();
   let p = load();
   const draw = () => {
-    refillHearts(p);
     const current = C.nodes.find((n) => !p.done[n.id]);
-    const streak = streakNow(p);
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
-    let html = `<div class="cz-page">
-      <div class="cz-stats-bar">
-        <span title="Серия дней">🔥 ${streak}</span><span title="Опыт">⚡ ${p.xp}</span>
-        <span title="Сердца${p.hearts < MAX_HEARTS ? ': +1 каждые 30 минут' : ''}">❤️ ${p.hearts}</span>
-        <a class="cz-guide-btn" href="#/course/practice" title="Тренировка: слабые слова, возвращает сердце">🏋️</a>
-        <button class="cz-guide-btn" data-settings title="Настройки курса">⚙</button>
-      </div>
-      <div class="cz-goal"><div class="cz-goal-ring" style="--p:${Math.min(100, (todayXp / DAILY_GOAL) * 100)}"><span>${Math.min(todayXp, DAILY_GOAL)}/${DAILY_GOAL}</span></div>
-        <div><b>Цель на день: ${DAILY_GOAL} XP</b><div class="muted">${C.source}</div>
-        <div class="cz-total"><span style="width:${(doneCount / C.nodes.length) * 100}%"></span></div><div class="muted small">${doneCount} из ${C.nodes.length} шагов курса</div></div></div>`;
-    for (const sec of C.sections) {
-      html += `<div class="cz-section-title">Раздел ${sec.n} · ${esc(sec.title)}</div>`;
+    const hello = !doneCount ? 'Привет! Я Бао. Начнём с тонов: это пять минут.'
+      : !current ? 'Курс пройден! Повторяйте слова в режиме «Слова».'
+        : todayXp >= DAILY_GOAL ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title.toLowerCase()}. Поехали?`;
+    let html = `<div class="cz-page">${tabs('course')}${statsBar(p)}
+      <div class="cz-hello">${bao(todayXp >= DAILY_GOAL ? 'happy' : 'idle', 'md')}
+        <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
+        ${current ? `<a class="cz-btn" href="#/course/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
+      <div class="cz-goal"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, DAILY_GOAL)} / ${DAILY_GOAL} XP</span></div>
+        <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / DAILY_GOAL) * 100)}%"></span></div>
+        <div class="cz-goal-sub">${doneCount} из ${C.nodes.length} шагов курса</div></div>`;
+    const startNodes = C.nodes.filter((x) => x.lesson === 0);
+    const sections = [{ n: 0, title: 'Старт', lessons: startNodes.length ? [0] : [] }, ...C.sections];
+    for (const sec of sections) {
+      if (!sec.lessons.length) continue;
+      html += `<h2 class="cz-section-title">${sec.n ? `Раздел ${sec.n}. ` : ''}${esc(sec.title)}</h2>`;
       for (const n of sec.lessons) {
         const L = C.lessons[n - 1];
         const ln = C.nodes.filter((x) => x.lesson === n);
-        html += `<div class="cz-unit c${(n - 1) % 5}" id="u${n}"><div><div class="cz-unit-k">Урок ${n}</div><div class="cz-unit-t">${esc(L.ru)}</div><div class="cz-unit-zh">${esc(L.title)}</div></div>
-          <a class="cz-guide" href="#/course/guide/${n}" title="Справочник урока">📖<span>Справочник</span></a></div><div class="cz-path">`;
+        const done = ln.filter((x) => p.done[x.id]).length;
+        html += `<section class="cz-unit-block"><div class="cz-unit ${unitColor(n)}" id="u${n}"><div class="cz-unit-txt">
+            <div class="cz-unit-k">${n ? `Урок ${n}` : 'Перед первым уроком'} · ${done}/${ln.length}</div>
+            <div class="cz-unit-t">${n ? esc(L.ru) : 'Звуки и тоны'}</div><div class="cz-unit-zh">${n ? esc(L.title) : '声调 · pīnyīn'}</div></div>
+          ${n ? `<a class="cz-guide" href="#/course/guide/${n}" title="Справочник урока" aria-label="Справочник урока ${n}">${ic('book')}</a>` : ''}</div><div class="cz-path">`;
         ln.forEach((nd, i) => {
-          const done = !!p.done[nd.id];
+          const isDone = !!p.done[nd.id];
           const isCur = current && nd.id === current.id;
-          const locked = !done && !isCur;
-          const off = Math.round(Math.sin((i * Math.PI) / 3.2) * 70);
-          html += `<div class="cz-node-wrap" style="transform:translateX(${off}px)">
-            ${isCur ? '<div class="cz-start">НАЧАТЬ</div>' : ''}
-            <button class="cz-node ${nd.kind} c${(n - 1) % 5}${done ? ' done' : ''}${isCur ? ' cur' : ''}${locked ? ' locked' : ''}" data-node="${nd.id}" id="n-${nd.id}" title="${esc(nd.title)}">
-            <span>${locked ? '🔒' : done && nd.kind !== 'exam' && nd.kind !== 'review' ? '✓' : KIND_IC[nd.kind]}</span></button>
-            <div class="cz-node-label">${esc(nd.kind === 'write' ? nd.chars.map((c) => c.ch).join('') : nd.title)}</div></div>`;
+          const off = Math.round(Math.sin((i * Math.PI) / 3.2) * 64);
+          html += `<div class="cz-node-wrap" style="--off:${off}px">
+            ${isCur ? '<div class="cz-start">Начать</div>' : ''}
+            <button class="cz-node ${nd.kind} ${unitColor(n)}${isDone ? ' done' : ''}${isCur ? ' cur' : ''}" data-node="${nd.id}" id="n-${nd.id}" aria-label="${esc(nd.title)}">
+              ${ic(isDone && !['exam', 'review'].includes(nd.kind) ? 'check' : KIND_IC[nd.kind])}</button>
+            <div class="cz-node-label">${esc(nd.kind === 'write' ? nd.chars.map((c) => c.ch).join(' ') : nd.title)}</div></div>`;
         });
-        html += '</div>';
+        html += '</div></section>';
       }
+      if (sec.n) html += `<a class="cz-unit-cards" href="#/course/cards/s${sec.n}">${ic('cards')}<span>Слова раздела ${sec.n} карточками</span></a>`;
     }
-    html += `<p class="muted center-text small">Материал курса — учебник «新HSK教程 1». Озвучка — синтез речи браузера.</p></div>`;
+    html += '<p class="cz-foot-note">Материал курса: учебник «新HSK教程 1». Озвучка: нейросетевой голос Kokoro.</p></div>';
     app.innerHTML = html;
-    $$('[data-node]', app).forEach((b) => (b.onclick = () => openNode(b.dataset.node)));
-    $('[data-settings]', app).onclick = () => openSettings();
+    $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
+    $('[data-settings]', app).onclick = () => openSettings(p, draw);
     const target = route.query.at || (current && current.id);
     const el = target && document.getElementById('n-' + target);
-    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+    if (el && (route.query.at || doneCount)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
   };
 
   function openNode(id) {
     const nd = C.byId.get(id);
     const done = !!p.done[id];
-    const current = C.nodes.find((n) => !p.done[n.id]);
-    const locked = !done && current && current.id !== id;
-    $$('.cz-pop-node', app).forEach((x) => x.remove());
+    const old = $('.cz-pop-node', app);
+    if (old) { const same = old.dataset.id === id; old.remove(); if (same) return; }
     const pop = document.createElement('div');
-    pop.className = `cz-pop-node c${(nd.lesson - 1) % 5}${locked ? ' locked' : ''}`;
-    const what = { words: `${plural(nd.words?.length || 0, 'новое слово', 'новых слова', 'новых слов')}: ${(nd.words || []).slice(0, 6).map((w) => w.hz).join('、')}${(nd.words || []).length > 6 ? '…' : ''}`,
-      write: 'Порядок черт → обводка → письмо по памяти', dialog: 'Прочитайте и соберите фразы диалога', grammar: 'Правила урока и упражнения из учебника',
+    pop.className = `cz-pop-node ${unitColor(nd.lesson)}`;
+    pop.dataset.id = id;
+    const what = { theory: nd.lesson ? 'Коротко о главном перед уроком, с примерами и вопросами' : 'Тоны и пиньинь: слушаем, повторяем, узнаём',
+      tones: 'Слушаем слог и узнаём его тон',
+      words: `${plural(nd.words?.length || 0, 'новое слово', 'новых слова', 'новых слов')}: ${(nd.words || []).slice(0, 6).map((w) => w.hz).join('、')}${(nd.words || []).length > 6 ? '…' : ''}`,
+      write: 'Порядок черт, обводка и письмо по памяти', dialog: 'Читаем, слушаем и собираем фразы диалога', grammar: 'Правила урока и упражнения из учебника',
       review: 'Все слова и фразы урока', exam: 'Повторение трёх уроков раздела' }[nd.kind];
-    pop.innerHTML = `<b>${esc(nd.title)}</b><p>${esc(what)}</p>${locked
-      ? '<p class="small">Пройдите предыдущие шаги, чтобы открыть этот.</p><button class="cz-btn small" data-jump>Всё равно начать</button>'
-      : `<button class="cz-btn small" data-start>${done ? 'Повторить +XP' : 'Начать +10 XP'}</button>`}`;
+    pop.innerHTML = `<b>${esc(nd.title)}</b><p>${esc(what)}</p><a class="cz-btn small" href="#/course/play/${id}">${done ? 'Повторить' : 'Начать'} · +${nd.kind === 'exam' ? 20 : 10} XP</a>`;
     document.getElementById('n-' + id).parentElement.append(pop);
-    const start = () => go(`#/course/play/${id}`);
-    $('[data-start]', pop)?.addEventListener('click', start);
-    $('[data-jump]', pop)?.addEventListener('click', start);
     setTimeout(() => document.addEventListener('click', function close(ev) { if (!pop.contains(ev.target)) { pop.remove(); document.removeEventListener('click', close); } }), 0);
-  }
-
-  function openSettings() {
-    const s = p.settings;
-    const bg = document.createElement('div');
-    bg.className = 'modal-backdrop';
-    bg.innerHTML = `<div class="modal"><h2>Настройки курса</h2>
-      <label class="row"><input type="checkbox" data-s="pinyin" ${s.pinyin ? 'checked' : ''}> Показывать пиньинь над иероглифами</label>
-      <label class="row"><input type="checkbox" data-s="sound" ${s.sound ? 'checked' : ''}> Звуки правильного и неправильного ответа</label>
-      <hr><button class="btn danger-ghost" data-reset>Сбросить прогресс курса</button>
-      <div class="row end"><button class="btn primary" data-close>Готово</button></div></div>`;
-    document.body.append(bg);
-    $$('[data-s]', bg).forEach((c) => (c.onchange = () => { p.settings[c.dataset.s] = c.checked; save(p); push(p); }));
-    $('[data-close]', bg).onclick = () => { bg.remove(); draw(); };
-    $('[data-reset]', bg).onclick = () => {
-      if (!window.confirm('Сбросить весь прогресс курса HSK 1? Это нельзя отменить.')) return;
-      p = { ...blank(), settings: p.settings };
-      save(p); push(p);
-      bg.remove(); draw();
-    };
   }
 
   draw();
   if (state.user) { p = await pull(p); draw(); }
 }
 
+/** Режим «Слова»: карточки по урокам и разделам, тренировки слабых слов и тонов. */
+export async function renderWords(app) {
+  if (!COURSE) app.innerHTML = skeleton();
+  const C = await loadCourse();
+  let p = load();
+  const learned = (ws) => ws.filter((w) => p.cards[w.hz]).length;
+  const draw = () => {
+    const all = C.allWords.filter((w) => !w.proper);
+    let html = `<div class="cz-page">${tabs('words')}${statsBar(p)}
+      <div class="cz-words-hero">${bao('think', 'md')}<div><h1>Слова HSK 1</h1>
+        <p class="muted">${learned(uniqBy(all, (w) => w.hz))} из ${uniqBy(all, (w) => w.hz).length} слов отмечены как выученные.</p></div></div>
+      <div class="cz-quick">
+        <a class="cz-quick-card c3" href="#/course/practice">${ic('dumbbell')}<b>Слабые слова</b><span>Те, где чаще ошибки</span></a>
+        <a class="cz-quick-card c1" href="#/course/tones">${ic('tone')}<b>Тоны на слух</b><span>Слушаем и узнаём тон</span></a>
+      </div>`;
+    for (const sec of C.sections) {
+      const ws = uniqBy(sec.lessons.flatMap((n) => C.lessons[n - 1].words.filter((w) => !w.proper)), (w) => w.hz);
+      html += `<div class="cz-wsec"><h2 class="cz-section-title">Раздел ${sec.n}. ${esc(sec.title)}</h2>
+        <a class="cz-wrow all" href="#/course/cards/s${sec.n}"><span class="cz-wrow-ic c${(sec.n - 1) % 5}">${ic('cards')}</span>
+          <span class="cz-wrow-t"><b>Все слова раздела</b><small>${ws.length} слов</small></span>${meter(learned(ws), ws.length)}<span class="cz-wrow-go">${ic('next')}</span></a>`;
+      for (const n of sec.lessons) {
+        const L = C.lessons[n - 1];
+        const lw = uniqBy(L.words.filter((w) => !w.proper), (w) => w.hz);
+        html += `<a class="cz-wrow" href="#/course/cards/l${n}"><span class="cz-wrow-n ${unitColor(n)}">${n}</span>
+          <span class="cz-wrow-t"><b>${esc(L.ru)}</b><small><span class="cz-hz">${lw.slice(0, 5).map((w) => esc(w.hz)).join(' ')}</span>${lw.length > 5 ? '…' : ''}</small></span>
+          ${meter(learned(lw), lw.length)}<span class="cz-wrow-go">${ic('next')}</span></a>`;
+      }
+      html += '</div>';
+    }
+    app.innerHTML = html + '</div>';
+    $('[data-settings]', app).onclick = () => openSettings(p, draw);
+  };
+  const meter = (a, b) => `<span class="cz-wrow-m"><span class="cz-meter sm"><span style="width:${b ? (a / b) * 100 : 0}%"></span></span><small>${a}/${b}</small></span>`;
+  draw();
+  if (state.user) { p = await pull(p); draw(); }
+}
+
+/** Карточки: лицо — иероглиф, оборот — перевод. «Знаю» убирает карточку, «Ещё учу» возвращает её позже. */
+export async function renderCards(app, route, scope) {
+  const C = await loadCourse();
+  let words = [];
+  let title = '';
+  if (scope[0] === 'l') { const L = C.lessons[Number(scope.slice(1)) - 1]; if (L) { words = L.words; title = `Урок ${L.n}. ${L.ru}`; } }
+  if (scope[0] === 's') { const sec = C.sections[Number(scope.slice(1)) - 1]; if (sec) { words = sec.lessons.flatMap((n) => C.lessons[n - 1].words); title = `Раздел ${sec.n}. ${sec.title}`; } }
+  words = uniqBy(words.filter((w) => !w.proper), (w) => w.hz);
+  if (!words.length) throw new Error('Набор слов не найден');
+  let p = load();
+  const deck = shuffle(words);
+  prefetch(deck.map((w) => [w.hz]));
+  const total = deck.length;
+  let known = 0, flipped = false, cur = null, onKey = null;
+  const lineFor = (w) => C.lessons.flatMap((L) => L.texts.flatMap((t) => t.lines)).find((ln) => ln.zh.includes(w.hz) && ln.zh.length <= 16);
+  document.body.classList.add('cz-playing');
+  app.innerHTML = `<div class="cz-play cards">
+    <div class="cz-top"><button class="cz-x" data-quit title="Выйти" aria-label="Выйти">${ic('close')}</button>
+      <div class="cz-bar"><span></span></div><span class="cz-count" data-count></span></div>
+    <p class="cz-label center-text">${esc(title)}</p>
+    <div class="cz-fc-wrap" data-wrap></div>
+    <div class="cz-fc-btns" data-btns></div></div>`;
+  $('[data-quit]', app).onclick = () => go('#/course/words');
+  const wrap = $('[data-wrap]', app), btns = $('[data-btns]', app);
+  function show() {
+    $('.cz-bar span', app).style.width = `${Math.max(3, (known / total) * 100)}%`;
+    $('[data-count]', app).textContent = `${known}/${total}`;
+    if (!deck.length) return end();
+    cur = deck[0];
+    flipped = false;
+    const ln = lineFor(cur);
+    wrap.innerHTML = `<button class="cz-fc" data-card aria-label="Перевернуть карточку"><span class="cz-fc-in">
+      <span class="cz-fc-face front">${cur.img ? `<span class="cz-emoji">${cur.img}</span>` : ''}<span class="cz-hz cz-fc-hz">${esc(cur.hz)}</span>
+        ${p.settings.pinyin ? `<span class="cz-fc-py">${esc(cur.py)}</span>` : ''}<span class="cz-fc-hint">Нажмите, чтобы перевернуть</span></span>
+      <span class="cz-fc-face back"><span class="cz-hz">${esc(cur.hz)}</span><span class="cz-fc-py">${esc(cur.py)}</span><span class="cz-fc-ru">${esc(cur.ru)}</span>
+        ${ln ? `<span class="cz-fc-line"><span class="cz-hz">${esc(ln.zh)}</span><small>${esc(ln.ru)}</small></span>` : ''}</span></span></button>
+      <button class="cz-say big" data-say aria-label="Послушать">${ic('speaker')}</button>`;
+    btns.innerHTML = '<button class="cz-btn" data-flip>Показать перевод</button>';
+    $('[data-card]', wrap).onclick = flip;
+    $('[data-flip]', btns).onclick = flip;
+    $('[data-say]', wrap).onclick = (ev) => say(cur.hz, false, null, null, ev.currentTarget);
+    say(cur.hz);
+  }
+  function flip() {
+    flipped = !flipped;
+    $('[data-card]', wrap).classList.toggle('flipped', flipped);
+    if (flipped) {
+      btns.innerHTML = `<button class="cz-btn bad" data-again>${ic('replay')} Ещё учу</button><button class="cz-btn ok" data-know>${ic('check')} Знаю</button>`;
+      $('[data-again]', btns).onclick = () => answer(false);
+      $('[data-know]', btns).onclick = () => answer(true);
+    }
+  }
+  function answer(ok) {
+    const w = deck.shift();
+    const st = p.words[w.hz] || { ok: 0, bad: 0 };
+    st[ok ? 'ok' : 'bad']++; st.last = Date.now(); p.words[w.hz] = st;
+    if (ok) { known++; p.cards[w.hz] = Date.now(); if (p.settings.sound) beep(true); }
+    else { delete p.cards[w.hz]; deck.splice(Math.min(deck.length, 3), 0, w); }
+    save(p);
+    show();
+  }
+  function end() {
+    document.removeEventListener('keydown', onKey);
+    document.body.classList.remove('cz-playing');
+    p.xp += 5; const t = today(); p.days[t] = (p.days[t] || 0) + 5;
+    if (p.streak.last !== t) p.streak = { count: streakNow(p) + 1, last: t };
+    save(p); push(p, total);
+    app.innerHTML = `<div class="cz-end"><div class="cz-end-hero">${bao('cheer', 'xl')}</div><h1>Все карточки пройдены!</h1>
+      <p class="muted">${esc(title)}: ${plural(total, 'слово', 'слова', 'слов')} выучено, +5 XP.</p>
+      <div class="cz-end-btns"><a class="cz-btn ghost" href="#/course/cards/${scope}?r=${Date.now()}">${ic('replay')} Ещё раз</a><a class="cz-btn" href="#/course/words">К словам</a></div></div>`;
+    if (p.settings.sound) beep('win');
+    confetti();
+  }
+  onKey = (ev) => {
+    if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); if (!flipped) flip(); else answer(true); }
+    else if (flipped && ev.key === '1') answer(false);
+    else if (flipped && ev.key === '2') answer(true);
+  };
+  document.addEventListener('keydown', onKey);
+  show();
+  return () => { document.removeEventListener('keydown', onKey); stopSay(); document.body.classList.remove('cz-playing'); };
+}
+
 export async function renderPlay(app, route, id) {
   const C = await loadCourse();
   const node = C.byId.get(id);
   if (!node) throw new Error('Шаг курса не найден');
-  const p = load();
-  return playSession(app, { node, exercises: buildSession(node, p) });
+  return playSession(app, { node, exercises: buildSession(node, load()) });
 }
 
 export async function renderPractice(app) {
   await loadCourse();
-  const ex = buildPractice(load());
-  if (!ex) {
-    app.innerHTML = '<div class="cz-end"><div class="cz-end-ic">🏋️</div><h2>Пока нечего повторять</h2><p>Пройдите первые шаги курса — и здесь появятся слова для тренировки.</p><div class="cz-end-btns"><a class="cz-btn" href="#/course">На путь</a></div></div>';
-    return;
-  }
-  return playSession(app, { node: null, exercises: ex, practice: true });
+  return playSession(app, { node: null, exercises: buildPractice(load()), practice: true, title: 'Тренировка окончена!' });
+}
+
+export async function renderTones(app) {
+  await loadCourse();
+  return playSession(app, { node: null, exercises: buildTonePractice(load()), practice: true, title: 'Тоны натренированы!' });
 }
 
 /** Справочник урока: слова с озвучкой, тексты, грамматика. */
@@ -998,17 +1360,19 @@ export async function renderGuide(app, route, n) {
   const C = await loadCourse();
   const L = C.lessons[Number(n) - 1];
   if (!L) throw new Error('Урок не найден');
+  prefetch(L.words.map((w) => [w.hz]));
   app.innerHTML = `<div class="cz-page guide">
-    <a class="btn ghost small" href="#/course?at=${L.n}w1">← К пути</a>
-    <div class="cz-unit c${(L.n - 1) % 5}"><div><div class="cz-unit-k">Урок ${L.n} · справочник</div><div class="cz-unit-t">${esc(L.ru)}</div><div class="cz-unit-zh">${esc(L.title)}</div></div></div>
+    <a class="cz-back" href="#/course?at=${L.n}w1">${ic('back')} К пути</a>
+    <div class="cz-unit ${unitColor(L.n)}"><div class="cz-unit-txt"><div class="cz-unit-k">Урок ${L.n} · справочник</div><div class="cz-unit-t">${esc(L.ru)}</div><div class="cz-unit-zh">${esc(L.title)}</div></div>
+      <a class="cz-guide" href="#/course/cards/l${L.n}" title="Учить слова карточками" aria-label="Учить слова карточками">${ic('cards')}</a></div>
     <h2>Слова</h2><div class="cz-vocab">${L.words.map((w) => `<button class="cz-voc" data-hz="${esc(w.hz)}">${w.img ? `<i>${w.img}</i>` : ''}<span class="cz-hz">${esc(w.hz)}</span><span class="cz-py">${esc(w.py)}</span><span class="cz-vru">${esc(w.ru)}</span></button>`).join('')}</div>
     <h2>Грамматика</h2>${L.grammar.map((g) => `<div class="cz-tip">${esc(g)}</div>`).join('')}
     <h2>Тексты</h2>${L.texts.map((t) => `<h3>Текст ${t.n}</h3><p class="cz-scene">${esc(t.scene)}</p>
-      ${t.lines.map((ln) => `<div class="cz-gline"><button class="cz-say" data-zh="${esc(ln.zh)}" data-who="${esc(ln.who)}">🔊</button><div><b>${esc(ln.who)}:</b> <span class="cz-sent small">${sentenceHtml(ln.tokens, ln.zh)}</span><div class="muted">${esc(ln.ru)}</div></div></div>`).join('')}`).join('')}
-    ${L.bonus ? `<h2>Бонус</h2><div class="cz-tip"><div class="cz-sent small">${esc(L.bonus.zh)}</div><div class="muted">${esc(L.bonus.py)}</div><div>${esc(L.bonus.ru)}</div><button class="cz-say" data-zh="${esc(L.bonus.zh)}">🔊</button></div>` : ''}
+      ${t.lines.map((ln) => `<div class="cz-gline"><button class="cz-say" data-zh="${esc(ln.zh)}" data-who="${esc(ln.who)}" aria-label="Послушать">${ic('speaker')}</button><div><b>${esc(ln.who)}:</b> <span class="cz-sent small">${sentenceHtml(ln.tokens, ln.zh)}</span><div class="muted">${esc(ln.ru)}</div></div></div>`).join('')}`).join('')}
+    ${L.bonus ? `<h2>Бонус</h2><div class="cz-tip"><div class="cz-sent small">${esc(L.bonus.zh)}</div><div class="muted">${esc(L.bonus.py)}</div><div>${esc(L.bonus.ru)}</div><button class="cz-say" data-zh="${esc(L.bonus.zh)}" aria-label="Послушать">${ic('speaker')}</button></div>` : ''}
   </div>`;
-  $$('[data-hz]', app).forEach((b) => (b.onclick = () => say(b.dataset.hz)));
-  $$('[data-zh]', app).forEach((b) => (b.onclick = () => say(b.dataset.zh, false, b.dataset.who)));
-  app.onclick = (ev) => { const t = ev.target.closest('.cz-tok'); if (t && t.dataset.tip) toast(`${t.querySelector('ruby').firstChild.textContent} — ${t.dataset.tip}`); };
-  return () => { app.onclick = null; };
+  $$('[data-hz]', app).forEach((b) => (b.onclick = () => say(b.dataset.hz, false, null, null, b)));
+  $$('[data-zh]', app).forEach((b) => (b.onclick = () => say(b.dataset.zh, false, b.dataset.who || null, null, b)));
+  app.onclick = (ev) => { const t = ev.target.closest('.cz-tok'); if (t && t.dataset.tip) toast(`${t.querySelector('ruby').firstChild.textContent}: ${t.dataset.tip}`); };
+  return () => { app.onclick = null; stopSay(); };
 }

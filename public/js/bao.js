@@ -1,0 +1,112 @@
+/*
+ * Айдентика курса: маскот Бао (паровая булочка баоцзы) и набор своих SVG-иконок.
+ * Иконки нарисованы в одной сетке 24×24, линия 2.25, скруглённые концы. Цвет — currentColor.
+ */
+
+/** Бао. mood: idle | happy | sad | cheer | think | sleep. */
+export function bao(mood = 'idle', cls = '') {
+  const mouth = {
+    idle: '<path d="M53 77 Q60 83 67 77" class="b-line"/>',
+    happy: '<path d="M51 75 Q60 88 69 75 Z" class="b-mouth"/><path d="M55.5 81.5 Q60 85 64.5 81.5" fill="#FF8C8C"/>',
+    cheer: '<path d="M49 73 Q60 94 71 73 Z" class="b-mouth"/><path d="M54 84 Q60 89.5 66 84" fill="#FF8C8C"/>',
+    sad: '<path d="M53 82 Q60 75 67 82" class="b-line"/>',
+    think: '<path d="M55 79 Q60 77 66 79" class="b-line"/>',
+    sleep: '<ellipse cx="60" cy="79" rx="3.2" ry="3.8" class="b-mouth"/>',
+  }[mood] || '';
+  const eyes = mood === 'sleep'
+    ? '<path d="M39 64 Q45 68 51 64" class="b-line"/><path d="M69 64 Q75 68 81 64" class="b-line"/>'
+    : mood === 'cheer' || mood === 'happy'
+      ? '<path d="M39 66 Q45 58 51 66" class="b-line b-eye-arc"/><path d="M69 66 Q75 58 81 66" class="b-line b-eye-arc"/>'
+      : `<g class="b-eyes"><ellipse cx="45" cy="64" rx="5.2" ry="6.6" class="b-ink"/><ellipse cx="75" cy="64" rx="5.2" ry="6.6" class="b-ink"/>
+         <circle cx="46.8" cy="61.4" r="1.9" fill="#fff"/><circle cx="76.8" cy="61.4" r="1.9" fill="#fff"/></g>`;
+  const brows = mood === 'sad' ? '<path d="M38 57 L49 53" class="b-line"/><path d="M82 57 L71 53" class="b-line"/>'
+    : mood === 'think' ? '<path d="M70 53 Q76 50 82 53" class="b-line"/>' : '';
+  const arms = mood === 'cheer'
+    ? '<path d="M16 72 Q6 60 9 46" class="b-arm"/><path d="M104 72 Q114 60 111 46" class="b-arm"/>'
+    : mood === 'think' ? '<path d="M98 82 Q92 90 82 86" class="b-arm"/>'
+      : '<path d="M15 80 Q8 86 11 93" class="b-arm"/><path d="M105 80 Q112 86 109 93" class="b-arm"/>';
+  const extra = mood === 'sad' ? '<path d="M88 50 q4 7 0 9 q-4 -2 0 -9z" fill="#7CC3FF" stroke="#3D2A1E" stroke-width="2"/>'
+    : mood === 'sleep' ? '<text x="88" y="38" class="b-z">z</text><text x="98" y="26" class="b-z small">z</text>' : '';
+  return `<svg class="bao ${mood} ${cls}" viewBox="0 0 120 112" aria-hidden="true" focusable="false">
+    <ellipse cx="60" cy="106" rx="38" ry="5" class="b-shadow"/>
+    <g class="b-body">
+      ${arms}
+      <path d="M12 82 C10 46 34 22 60 22 C86 22 110 46 108 82 C107 98 90 103 60 103 C30 103 13 98 12 82 Z" class="b-dough"/>
+      <path d="M22 90 C30 98 46 100 60 100 C74 100 90 98 98 90" class="b-soft"/>
+      <g class="b-pleats">
+        <path d="M60 25 C52 30 44 33 35 35"/><path d="M60 25 C56 32 52 37 48 41"/><path d="M60 25 C60 33 60 38 60 42"/>
+        <path d="M60 25 C64 32 68 37 72 41"/><path d="M60 25 C68 30 76 33 85 35"/>
+      </g>
+      <path d="M53 24 C54 15 66 15 67 24 C64 21 56 21 53 24 Z" class="b-knob"/>
+      ${brows}${eyes}
+      <ellipse cx="34" cy="76" rx="6.5" ry="4" class="b-cheek"/><ellipse cx="86" cy="76" rx="6.5" ry="4" class="b-cheek"/>
+      ${mouth}${extra}
+    </g></svg>`;
+}
+
+const I = {
+  speaker: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  slow: '<path d="M3 16.5c0-4.5 3.5-8 8-8s7.5 3.5 7.5 8"/><path d="M3 16.5h17.5a2.5 2.5 0 0 0 0-5h-2"/><path d="M6.5 16.5l-1 3M15 16.5l1 3"/><path d="M8 12.5l3 4 3-4"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  flame: '<path d="M12 21c-4 0-6.5-2.7-6.5-6.3 0-3.5 2.6-5.6 3.7-8.7.4 2 1.6 3.2 2.8 3.6.4-2.6 1.7-4.8 3.6-6.6.1 3.4 3.9 6.3 3.9 11.4 0 3.9-3 6.6-7.5 6.6z"/>',
+  bolt: '<path d="M13 3L5.5 13.5H11L10 21l7.5-10.5H12z"/>',
+  book: '<path d="M4 5.5C6.5 4 9.5 4 12 5.5v14c-2.5-1.5-5.5-1.5-8 0z"/><path d="M20 5.5C17.5 4 14.5 4 12 5.5v14c2.5-1.5 5.5-1.5 8 0z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+  brush: '<path d="M14.5 4.5l5 5-7.5 7.5-5-5z"/><path d="M7 12l-2.3 2.3c-1.3 1.3-1.2 3.7-.2 5.2 1.5 1 3.9 1.1 5.2-.2L12 17"/>',
+  chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 9h7M8.5 12h4"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5c0 3 1.5 4.5 3.7 4.7M16 6h3.5c0 3-1.5 4.5-3.7 4.7"/><path d="M12 13v4M8.5 20.5h7M9.5 17h5v3.5h-5z"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 11 0l2.5-1v9.5l-2.5 1c-4 2-7-2-11 0"/>',
+  cards: '<rect x="3.5" y="7" width="12" height="13" rx="2.5"/><path d="M8.5 7V5.5A2.5 2.5 0 0 1 11 3h7a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 18 18h-2.5"/>',
+  dumbbell: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+  play: '<path d="M7 4.5v15l12-7.5z"/>',
+  replay: '<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4.5V9h4.5"/>',
+  hint: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  shrug: '<circle cx="12" cy="12" r="8.5"/><path d="M9 15.5h6"/><path d="M9 10h.01M15 10h.01"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  wave: '<path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/>',
+  path: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
+  sparkle: '<path d="M12 4v4M12 16v4M4 12h4M16 12h4"/>',
+  tone: '<path d="M3 17c3 0 4-10 9-10s6 10 9 10"/>',
+};
+/** Иконка из набора курса. */
+export function ic(name, cls = '') {
+  const filled = name === 'play' || name === 'bolt' || name === 'flame' || name === 'star';
+  return `<svg class="ic ic-${name} ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${I[name] || ''}</svg>`;
+}
+
+/** Конфетти: короткий взрыв частиц из точки (x, y). Уважает prefers-reduced-motion. */
+export function confetti(x = window.innerWidth / 2, y = window.innerHeight / 3, n = 80) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas');
+  cv.className = 'cz-confetti';
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = window.innerWidth * dpr; cv.height = window.innerHeight * dpr;
+  document.body.append(cv);
+  const g = cv.getContext('2d');
+  g.scale(dpr, dpr);
+  const colors = ['#FF6B2C', '#1DB57A', '#FFB800', '#2F9BFF', '#F0567A', '#9B5CF6'];
+  const parts = Array.from({ length: n }, () => {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1, v = 7 + Math.random() * 9;
+    return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.4,
+      w: 6 + Math.random() * 6, h: 4 + Math.random() * 6, c: colors[(Math.random() * colors.length) | 0], round: Math.random() < 0.3 };
+  });
+  const t0 = performance.now();
+  (function frame(t) {
+    const k = (t - t0) / 1600;
+    g.clearRect(0, 0, cv.width, cv.height);
+    for (const p of parts) {
+      p.vy += 0.32; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      g.save(); g.globalAlpha = Math.max(0, 1 - k * k); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c;
+      if (p.round) { g.beginPath(); g.arc(0, 0, p.w / 2.4, 0, Math.PI * 2); g.fill(); } else g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2)) + 1);
+      g.restore();
+    }
+    if (k < 1) requestAnimationFrame(frame); else cv.remove();
+  })(t0);
+}

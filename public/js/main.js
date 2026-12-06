@@ -40,6 +40,9 @@ const ROUTES = [
   [/^\/course\/play\/([a-z0-9]+)$/, (g, r, m) => K.renderPlay(g, r, m[1])],
   [/^\/course\/practice$/, (g) => K.renderPractice(g)],
   [/^\/course\/guide\/(\d+)$/, (g, r, m) => K.renderGuide(g, r, m[1])],
+  [/^\/course\/words$/, (g) => K.renderWords(g)],
+  [/^\/course\/tones$/, (g) => K.renderTones(g)],
+  [/^\/course\/cards\/([ls]\d+)$/, (g, r, m) => K.renderCards(g, r, m[1])],
 ];
 
 /**

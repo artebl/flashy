@@ -3,10 +3,11 @@
  * Всё берётся из сети, а при её отсутствии — из кэша. Поэтому онлайн приложение всегда свежее,
  * а без сети открываются уже посещённые страницы и наборы.
  */
-const SHELL = 'flashy-shell-v6';
+const SHELL = 'flashy-shell-v7';
 const HANZI = 'flashy-hanzi'; // порядок черт иероглифов (hanzi-writer-data с jsDelivr) не меняется — кэшируем навсегда
 const API = 'flashy-api';
-const SHELL_FILES = ['/', '/style.css', '/js/main.js', '/js/core.js', '/js/pages.js', '/js/study.js', '/js/course.js', '/course/hsk1.json', '/course/audio.json', '/manifest.webmanifest', '/icon.svg'];
+const AUDIO_CACHE = 'flashy-course-audio'; // клипы озвучки курса: имя файла — хэш текста, содержимое не меняется
+const SHELL_FILES = ['/', '/style.css', '/js/main.js', '/js/core.js', '/js/pages.js', '/js/study.js', '/js/course.js', '/js/bao.js', '/course/hsk1.json', '/course/audio.json', '/course/theory.json', '/fonts/rubik-cyrillic-wght-normal.woff2', '/fonts/rubik-latin-wght-normal.woff2', '/fonts/rubik-latin-ext-wght-normal.woff2', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
@@ -60,6 +61,12 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (url.origin !== location.origin) return;
+  // Клипы озвучки курса не меняются (имя — хэш текста): из кэша, а в кэш — целиком, без Range.
+  if (url.pathname.startsWith('/course/audio/') && url.pathname.endsWith('.mp3')) {
+    if (req.headers.get('range')) return; // <audio> с Range-запросом — пусть идёт в сеть напрямую
+    e.respondWith(cacheFirst(new Request(url.pathname), AUDIO_CACHE));
+    return;
+  }
   if (url.pathname.startsWith('/api/')) {
     // Импорт и экспорт не кэшируем: это разовые запросы.
     if (url.pathname.startsWith('/api/import') || url.pathname.endsWith('/export')) return;

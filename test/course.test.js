@@ -49,3 +49,22 @@ test('данные курса собраны из учебника: 15 урок�
     for (const f of L.fill) assert.ok(f.opts.includes(f.a), `урок ${L.n}: ответ «${f.a}» среди вариантов`);
   }
 });
+
+test('теория курса: у каждой карточки есть вопрос с верным ответом, все примеры озвучены', () => {
+  const pub = path.join(__dirname, '..', 'public', 'course');
+  const theory = JSON.parse(fs.readFileSync(path.join(pub, 'theory.json'), 'utf8'));
+  const audio = JSON.parse(fs.readFileSync(path.join(pub, 'audio.json'), 'utf8'));
+  assert.ok(theory[0] && theory[0].length >= 3, 'есть юнит «Звуки и тоны»');
+  for (let n = 1; n <= 15; n++) assert.ok(theory[n] && theory[n].length, `теория урока ${n}`);
+  for (const cards of Object.values(theory)) {
+    for (const c of cards) {
+      assert.ok(c.t && c.text && c.q && c.q.opts[c.q.a], `карточка «${c.t}»`);
+      for (const [zh] of c.ex || []) {
+        const id = audio[`f|${zh}`];
+        assert.ok(id, `клип для «${zh}»`);
+        assert.ok(fs.existsSync(path.join(pub, 'audio', id + '.mp3')), `файл клипа для «${zh}»`);
+      }
+    }
+  }
+  for (const ch of '妈麻马骂') assert.ok(audio[`f|${ch}`], `клип тона ${ch}`);
+});
