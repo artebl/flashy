@@ -17,7 +17,8 @@ const LEVELS = {
       ['a1', 'A1', 'Знаю основы', 'Могу представиться и рассказать о себе простыми фразами'],
       ['a2', 'A2', 'Объяснюсь в поездке', 'Магазин, дорога, работа, планы на выходные'],
       ['b1', 'B1', 'Уверенно общаюсь', 'Смотрю сериалы с субтитрами, пишу письма'],
-      ['b2', 'B2', 'Свободно, B2 и выше', 'Курс пока доходит до B1: начнём с самого сложного уровня'],
+      ['b2', 'B2', 'Говорю свободно', 'Спорю, шучу, читаю новости, но ещё ошибаюсь в сложных временах'],
+      ['c1', 'C1', 'Почти как носитель', 'Инверсия, эмфаза, официальный стиль и тонкие оттенки смысла'],
     ],
   },
   hsk: {
@@ -49,6 +50,9 @@ const TEST = {
     { band: 'B2', q: 'I wish I ___ that. It was a mistake.', a: ["hadn't said", "didn't say", "wouldn't say", "haven't said"] },
     { band: 'B2', q: 'By the time we arrived, the film ___.', a: ['had already started', 'already starts', 'has already started', 'is already starting'] },
     { band: 'B2', q: 'He denied ___ the money.', a: ['taking', 'to take', 'take', 'that he take'] },
+    { band: 'C1', q: 'Never ___ such a beautiful view.', a: ['have I seen', 'I have seen', 'I saw', 'did I saw'] },
+    { band: 'C1', q: '___ I known, I would have helped.', a: ['Had', 'If', 'Have', 'Should'] },
+    { band: 'C1', q: 'What I need ___ a long holiday.', a: ['is', 'it is', 'are', 'that is'] },
   ],
   hsk: [
     { band: 'Пиньинь', q: 'Как читается 你好?', zh: true, a: ['nǐ hǎo', 'nì hào', 'ní hāo', 'nī hǎo'] },
@@ -70,7 +74,7 @@ const TEST = {
 };
 /** Сколько ступеней сдано → с какого уровня начать. */
 const RESULT = {
-  en: (passed, firstScore) => (passed === 0 ? (firstScore ? 'a1' : 's') : ['a2', 'b1', 'b2', 'b2'][passed - 1]),
+  en: (passed, firstScore) => (passed === 0 ? (firstScore ? 'a1' : 's') : ['a2', 'b1', 'b2', 'c1', 'c1'][passed - 1]),
   hsk: (passed, firstScore) => (passed === 0 ? 'zero' : ['tones', 'half', 'hsk2', 'hsk3', 'hsk4'][passed - 1]),
 };
 

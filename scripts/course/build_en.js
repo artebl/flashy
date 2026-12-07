@@ -25,13 +25,13 @@ const path = require('path');
 
 const DIR = path.join(__dirname, 'en');
 const OUT = path.join(__dirname, '..', '..', 'public', 'course', 'en.json');
-const FILES = ['start.txt', 'a1.txt', 'a2.txt', 'b1.txt'];
+const FILES = ['start.txt', 'a1.txt', 'a2.txt', 'b1.txt', 'b2.txt', 'c1.txt'];
 const split = (s) => s.split('|').map((x) => x.trim());
 const errors = [];
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 const toks = (s) => s.toLowerCase().replace(/[.,!?;:«»"]/g, ' ').split(/\s+/).filter(Boolean);
 
-const course = { id: 'en', title: 'Английский с нуля до B1', levels: [], verbs: [] };
+const course = { id: 'en', title: 'Английский с нуля до C1', levels: [], verbs: [] };
 for (const file of FILES) {
   const lines = fs.readFileSync(path.join(DIR, file), 'utf8').split('\n');
   let level = null, unit = null, sec = null, card = null;

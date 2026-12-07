@@ -1,0 +1,676 @@
+# Курс английского, уровень C1. Свой текст по программе уровня Advanced.
+
+= C1 | Advanced | Свободно | Инверсия, эмфаза, тонкие модальности и стиль: говорить как носитель.
+
+# 1 | Creatures of habit | Сила привычки
+can: Описывать характер и привычки людей тонко и с оттенками
+theory: Will и would о привычках
+Will + глагол описывает типичное поведение сейчас: He'll sit for hours without saying a word. Would — то же о прошлом: As a child, I would spend every summer at my grandmother's. Would не используют с глаголами состояния: не «I would live in Kazan», а I used to live.
+> She'll always offer to help, even when she's busy. | Она всегда вызовется помочь, даже когда занята.
+> My grandfather would tell us stories every evening. | Дедушка, бывало, каждый вечер рассказывал нам истории.
+? «В детстве у меня была собака» (состояние): | I used to have a dog as a child. | I would have a dog as a child. | I was having a dog as a child.
+theory: Раздражающие привычки
+Will (с ударением) и be always + -ing выражают раздражение: He WILL leave his phone on the table! She's always borrowing my things. Keep + -ing — то же, «всё время»: He keeps interrupting me.
+> You're always losing your keys! | Ты вечно теряешь ключи!
+> He keeps asking the same question. | Он всё задаёт один и тот же вопрос.
+? «Она вечно опаздывает» (раздражение): | She's always turning up late. | She always is turning up late. | She's always turn up late.
+theory: Be used to и get used to
+Be used to + -ing: привыкший (это нормально для меня). Get used to + -ing: привыкать. Used to + глагол — совсем другое (раньше бывало). I'm used to getting up early. I can't get used to driving on the left.
+> She's used to working under pressure. | Она привыкла работать под давлением.
+> It took me a year to get used to the weather. | Мне понадобился год, чтобы привыкнуть к погоде.
+? «Я никак не привыкну к шуму»: | I can't get used to the noise. | I can't use to the noise. | I can't get used the noise.
+words:
+outgoing | общительный | 🗣️ | She's outgoing and loves parties. | Она общительная и обожает вечеринки.
+self-conscious | стеснительный, неуверенный в себе | 😳 | He's self-conscious about his accent. | Он стесняется своего акцента.
+down-to-earth | приземлённый, простой в общении | 🌍 | Despite her fame, she's very down-to-earth. | Несмотря на славу, она очень простая.
+stubborn | упрямый | 🐐 | He's too stubborn to admit he's wrong. | Он слишком упрям, чтобы признать ошибку.
+easy-going | лёгкий в общении | 😌 | Tom is very easy-going. | Том очень лёгкий человек.
+sensible | благоразумный | 🧠 | That's a sensible decision. | Это разумное решение.
+sensitive | чувствительный, ранимый | 🌸 | Don't be so sensitive! | Не будь таким ранимым!
+quirk | причуда | 🌀 | Everyone has their quirks. | У каждого свои причуды.
+trait | черта (характера) | 🧬 | Patience is a rare trait. | Терпение — редкая черта.
+introvert | интроверт | 📚 | As an introvert, I need time alone. | Как интроверту, мне нужно время наедине с собой.
+deep down | в глубине души | 💗 | Deep down, he's very kind. | В глубине души он очень добрый.
+get on someone's nerves | действовать на нервы | 😬 | His humming gets on my nerves. | Его мурлыканье действует мне на нервы.
+dialog: Анна теперь арт-директор. Она обсуждает с Сэмом нового стажёра.
+Sam: The new intern's nice, but he will keep humming while he works. | Новый стажёр милый, но вечно мурлычет за работой.
+Anna: I know! He keeps asking me if I'm used to working in silence. | Знаю! Всё спрашивает, привыкла ли я работать в тишине.
+~ I know! He keeps to ask me if I'm used to work in silence. / I know! He keeps asking me if I use to working in silence.
+Sam: He's very down-to-earth, though. And he'll always stay late to help. | Зато он очень простой. И всегда останется допоздна, чтобы помочь.
+Anna: True. When I started, I would stay late every night too. | Правда. Когда я начинала, я тоже каждый вечер задерживалась.
+~ True. When I started, I was used to stay late every night too. / True. When I started, I would to stay late every night too.
+Sam: And now you're used to leaving at six! | А теперь ты привыкла уходить в шесть!
+Anna: Deep down, I'm an introvert. I need my evenings. | В глубине души я интроверт. Мне нужны мои вечера.
+fill:
+When we were kids, we ___ spend hours building dens in the woods. | would | will, are used to | В детстве мы, бывало, часами строили шалаши в лесу.
+He ___ interrupting people. It's so annoying! | keeps | is keeping, keep | Он всё время перебивает людей. Это так раздражает!
+I'm not used to ___ so early. | getting up | get up, got up | Я не привыкла вставать так рано.
+I ___ live in a tiny village. | used to | would, was used to | Раньше я жила в крохотной деревне.
+She's ___ forgetting her umbrella! | always | ever, usually | Она вечно забывает зонт!
+It took me ages to get ___ the food. | used to | use to, using | Мне долго пришлось привыкать к еде.
+fix:
+As a child I would have long hair. | would | As a child I used to have long hair. | Состояние — used to, не would.
+I'm used to work at night. | work | I'm used to working at night. | Be used to + -ing.
+He keeps to call me at midnight. | to | He keeps calling me at midnight. | Keep + -ing.
+read: Утренние жаворонки
+Some people will happily get up at five, go for a run and answer twenty emails before breakfast. Others would rather do anything than face the morning. Scientists say this is not just a quirk: our body clock is partly genetic. So if your partner keeps waking you up at dawn, it might not be their fault. Getting used to a different rhythm, however, is possible.
+ru: Кто-то с удовольствием встанет в пять, пробежится и ответит на двадцать писем до завтрака. Другие что угодно сделают, лишь бы не встречать утро. Учёные говорят, что это не просто причуда: наши внутренние часы отчасти заложены генетически. Так что если партнёр всё время будит вас на рассвете, возможно, он не виноват. Впрочем, привыкнуть к другому ритму можно.
+? Что говорят учёные? | Внутренние часы отчасти генетические | Все люди одинаковы | Рано вставать вредно
+? Можно ли изменить ритм? | Да, к другому ритму можно привыкнуть | Нет, никогда | Только в детстве
+
+# 2 | Against all odds | Вопреки всему
+can: Подчёркивать необычность событий с помощью инверсии
+theory: Инверсия после отрицательных слов
+После never, rarely, seldom, not only, little в начале фразы порядок как в вопросе: Never have I seen such a crowd. Rarely does she complain. Это книжный, эмоциональный стиль.
+> Never had I felt so nervous. | Никогда я так не волновалась.
+> Not only did she win, but she also broke the record. | Она не только победила, но и побила рекорд.
+? «Редко встретишь такого щедрого человека»: | Rarely do you meet such a generous person. | Rarely you meet such a generous person. | Rarely meet you such a generous person.
+theory: Hardly… when, no sooner… than
+«Едва… как»: Hardly had I sat down when the phone rang. No sooner had we arrived than it started to rain. Обычно в прошлом с Past Perfect.
+> Hardly had the race started when it began to snow. | Едва гонка началась, как пошёл снег.
+> No sooner had she left than he called. | Не успела она уйти, как он позвонил.
+? «Не успели мы выйти, как пошёл дождь»: | No sooner had we gone out than it started to rain. | No sooner we had gone out than it started to rain. | No sooner had we gone out when it started to rain.
+theory: Only then, not until, under no circumstances
+Only when / only after / not until + часть фразы, затем инверсия: Only when I got home did I realise. Not until the end did we understand. Under no circumstances / On no account should you open this door.
+> Only later did I understand what she meant. | Лишь позже я поняла, что она имела в виду.
+> Under no circumstances should you give your password. | Ни при каких обстоятельствах не сообщайте пароль.
+? «Лишь дома я заметила ошибку»: | Only when I got home did I notice the mistake. | Only when I got home I noticed the mistake did. | Only when did I get home I noticed the mistake.
+words:
+against all odds | вопреки всему | 🍀 | Against all odds, they survived. | Вопреки всему, они выжили.
+setback | неудача, препятствие | 🧱 | It was only a temporary setback. | Это была лишь временная неудача.
+overcome | преодолеть | 🧗 | She overcame many obstacles. | Она преодолела много препятствий.
+determined | решительный, целеустремлённый | 💪 | He was determined to finish. | Он был твёрдо намерен закончить.
+persevere | упорствовать | 🐢 | If you persevere, you'll succeed. | Если будешь упорствовать, добьёшься.
+resilient | стойкий, жизнестойкий | 🌱 | Children are remarkably resilient. | Дети удивительно стойкие.
+breakthrough | прорыв | 🚀 | It was a scientific breakthrough. | Это был научный прорыв.
+odds | шансы | 🎲 | The odds were against us. | Шансы были не в нашу пользу.
+underdog | аутсайдер, тот, на кого не ставят | 🐕 | Everyone loves an underdog. | Все любят аутсайдеров.
+give it your all | выложиться полностью | 🔥 | Just give it your all. | Просто выложись по полной.
+hit rock bottom | достичь дна | 🪨 | After he lost his job, he hit rock bottom. | Потеряв работу, он оказался на самом дне.
+milestone | веха | 🪧 | This is an important milestone. | Это важная веха.
+dialog: Агентство выиграло крупный конкурс. Хелен поздравляет Анну.
+Helen: Never have I seen a pitch like yours, Anna. Congratulations! | Никогда не видела такой презентации, Анна. Поздравляю!
+Anna: Thank you! Not only did we win, but they also want two more projects. | Спасибо! Мы не только выиграли, они хотят ещё два проекта.
+~ Thank you! Not only we won, but they also want two more projects. / Thank you! Not only did we won, but they also want two more projects.
+Helen: Against all odds. We were the underdogs. | Вопреки всему. На нас никто не ставил.
+Anna: Hardly had I started the presentation when the projector broke! | Едва я начала презентацию, как сломался проектор!
+~ Hardly I had started the presentation when the projector broke! / Hardly had I started the presentation than the projector broke!
+Helen: Only afterwards did I realise you'd done it all from memory. | Лишь потом я поняла, что ты всё рассказала по памяти.
+Anna: Well, I did give it my all. | Ну, я действительно выложилась по полной.
+fill:
+Never ___ I been so embarrassed. | have | did, was | Никогда мне не было так неловко.
+Rarely ___ he admit he's wrong. | does | is, has | Он редко признаёт, что неправ.
+No sooner had the film started ___ the lights came on. | than | when, that | Не успел начаться фильм, как зажёгся свет.
+Hardly had I closed my eyes ___ the alarm went off. | when | than, then | Едва я закрыла глаза, как зазвонил будильник.
+Not until the next morning ___ we find out the truth. | did | had, were | Лишь на следующее утро мы узнали правду.
+Under no circumstances ___ you leave the building. | should | you should, do | Ни при каких обстоятельствах не покидайте здание.
+fix:
+Never I have seen such a beautiful sunset. | I | Never have I seen such a beautiful sunset. | После never в начале — инверсия.
+Not only she sings, but she also dances. | she | Not only does she sing, but she also dances. | Not only в начале — нужен does.
+No sooner had I sat down when the bell rang. | when | No sooner had I sat down than the bell rang. | No sooner… than.
+read: Аутсайдер
+In 2016, a small football club that had been given odds of 5,000 to 1 won the English league. Rarely had such a thing happened in the history of sport. Not only were the players unknown, but the club had nearly been relegated the year before. Only when the final whistle blew did the fans truly believe it.
+ru: В 2016 году маленький футбольный клуб, на победу которого ставили 5000 к 1, выиграл чемпионат Англии. Редко такое случалось в истории спорта. Игроки были не только неизвестны: годом раньше клуб чуть не вылетел из лиги. Лишь когда прозвучал финальный свисток, болельщики по-настоящему поверили.
+? Какие шансы давали клубу? | 5000 к 1 | 50 к 1 | Один к одному
+? Что было годом раньше? | Клуб чуть не вылетел | Клуб тоже победил | Клуб купили
+
+# 3 | What I need is… | Главное — это…
+can: Расставлять акценты в речи: выделять главное, не повышая голоса
+theory: What-конструкция
+Чтобы выделить главное, начните с What: I need a holiday → What I need is a holiday. Такая фраза звучит увереннее и сразу показывает, что важно. Глагол после What-части обычно is: What I loved was the music.
+> What I really want is a bit of peace and quiet. | Чего я по-настоящему хочу, так это немного тишины.
+> What surprised me was how calm she was. | Меня удивило то, насколько она была спокойна.
+? Как выделить «мне нужно время»? | What I need is time. | What I need it is time. | That I need is time.
+theory: It is… that
+It + be + выделенное слово + that/who: It was Sam who found the mistake (а не кто-то другой). It was in Paris that they met (а не в Риме). Так исправляют чужие слова: It isn't the price that worries me, it's the quality.
+> It was Helen who suggested the idea. | Это Хелен предложила идею.
+> It's not the money that matters, it's the experience. | Важны не деньги, а опыт.
+? «Именно в пятницу всё и сломалось»: | It was on Friday that everything broke. | It was on Friday when everything was broke. | Was it on Friday everything broke.
+theory: All и the thing
+All I… значит «всё, что» и звучит как «только лишь»: All I want is a coffee. The thing that / The reason why / The place where работают как What: The thing that annoys me is the noise. The reason why I left is simple.
+> All I did was ask a question! | Я всего лишь задала вопрос!
+> The reason why I called is to say thank you. | Я звоню, чтобы сказать спасибо.
+? «Я всего лишь хотела помочь»: | All I wanted was to help. | All what I wanted was to help. | All I wanted it was help.
+words:
+emphasis | акцент, выделение | 🔦 | Put the emphasis on the benefits. | Сделайте акцент на преимуществах.
+priority | приоритет | 🥇 | Our top priority is the client. | Наш главный приоритет — клиент.
+point out | указать, обратить внимание | 👉 | She pointed out a small mistake. | Она указала на маленькую ошибку.
+misunderstanding | недоразумение | 🤷 | It was just a misunderstanding. | Это было просто недоразумение.
+clarify | прояснить, уточнить | 💡 | Could you clarify what you mean? | Не могли бы вы уточнить, что имеете в виду?
+straightforward | простой, понятный | ➡️ | The process is fairly straightforward. | Процесс довольно простой.
+the bottom line | суть, главное | 📌 | The bottom line is we need more time. | Суть в том, что нам нужно больше времени.
+take for granted | принимать как должное | 🎁 | Don't take your team for granted. | Не принимай свою команду как должное.
+blunt | прямолинейный, резкий | 🔨 | Sorry to be blunt, but it isn't working. | Простите за прямоту, но это не работает.
+tactful | тактичный | 🕊️ | She gave a tactful answer. | Она ответила тактично.
+feedback | отзыв, обратная связь | 💬 | Thanks for the feedback. | Спасибо за отзыв.
+get to the point | перейти к сути | 🎯 | Let me get to the point. | Позвольте перейти к сути.
+dialog: Клиент недоволен макетом. Анна созванивается с ним и потом обсуждает разговор с Сэмом.
+Sam: So what did he say? Does he hate it? | Ну что он сказал? Ему не нравится?
+Anna: No. What he doesn't like is the colour. The layout is fine. | Нет. Ему не нравится цвет. С макетом всё в порядке.
+~ No. What he doesn't like it is the colour. The layout is fine. / No. That he doesn't like is the colour. The layout is fine.
+Sam: Really? It was his assistant who chose that colour! | Серьёзно? Этот цвет выбрал как раз его ассистент!
+Anna: I know. All I did was point that out, very tactfully. | Знаю. Я всего лишь очень тактично на это указала.
+~ I know. All what I did was point that out, very tactfully. / I know. All I did it was point that out, very tactfully.
+Sam: And? What's the bottom line? | И? В чём итог?
+Anna: The bottom line is that it's a misunderstanding. What we need is one new version by Monday. | Итог: это недоразумение. Нам нужна одна новая версия к понедельнику.
+fill:
+___ I love about this city is the parks. | What | That, Which | Что я люблю в этом городе, так это парки.
+It was my sister ___ told me the news. | who | which, what | Это сестра рассказала мне новость.
+All I want ___ a good night's sleep. | is | it is, are | Всё, чего я хочу, — это выспаться.
+It wasn't until midnight ___ we finished. | that | when it, what | Мы закончили только в полночь.
+The thing ___ worries me is the deadline. | that | what, who | Меня беспокоит срок.
+What happened ___ that the train broke down. | was | it was, did | Случилось то, что поезд сломался.
+fix:
+What I need it is a holiday. | it | What I need is a holiday. | После What-части лишнее it не нужно.
+All what I said was hello. | what | All I said was hello. | После all слово what не ставится.
+It was Tom which called you. | which | It was Tom who called you. | О человеке в It-конструкции — who или that.
+read: Сила интонации
+What makes English emphasis tricky for many learners is that it often depends on word order rather than volume. It isn't shouting that gets attention, it's structure. A speaker who says "What we need is a plan" sounds calm and in control. All you have to do is move the important idea to the end of the sentence, where listeners naturally expect new information.
+ru: Сложность английского выделения для многих учеников в том, что оно часто зависит от порядка слов, а не от громкости. Внимание привлекает не крик, а структура. Тот, кто говорит «Что нам нужно, так это план», звучит спокойно и уверенно. Нужно всего лишь перенести важную мысль в конец предложения, где слушатели и ждут новой информации.
+? От чего зависит выделение в английском? | От порядка слов | От громкости | От скорости речи
+? Куда ставят важную мысль? | В конец предложения | В самое начало | В скобки
+
+# 4 | Having said that | При этом
+can: Сжимать мысли в одну фразу с помощью причастных оборотов
+theory: Оборот с -ing
+Два действия одного человека можно соединить оборотом: She opened the letter and smiled → Opening the letter, she smiled. Оборот может значить «когда», «так как» или «и при этом»: Feeling tired, I went to bed early (так как устала).
+> Walking home, I saw an old friend. | Идя домой, я встретила старого друга.
+> Not knowing what to say, he just nodded. | Не зная, что сказать, он просто кивнул.
+? «Так как я не знала адреса, я позвонила»: | Not knowing the address, I called. | Not know the address, I called. | Knowing not the address, I called.
+theory: Having done
+Having + третья форма показывает, что одно действие закончилось до другого: Having finished the report, she went home. Это короче, чем After she had finished… Подлежащее у обеих частей должно быть одно.
+> Having lived abroad, he understands other cultures. | Пожив за границей, он понимает другие культуры.
+> Having missed the bus, we had to walk. | Мы опоздали на автобус, и пришлось идти пешком.
+? «Прочитав отзывы, мы выбрали другой отель»: | Having read the reviews, we chose another hotel. | Having reading the reviews, we chose another hotel. | Had read the reviews, we chose another hotel.
+theory: Оборот с третьей формой
+Третья форма в начале фразы — пассивный смысл: Built in 1890, the bridge is still in use (мост был построен). Given the time, we should leave (учитывая время). Такие обороты часто встречаются в новостях и письмах.
+> Written in a hurry, the email was full of mistakes. | Письмо, написанное второпях, было полно ошибок.
+> Asked about her plans, she just smiled. | Когда её спросили о планах, она лишь улыбнулась.
+? «Сделанный вручную, каждый предмет уникален»: | Made by hand, each item is unique. | Making by hand, each item is unique. | Having made by hand, each item is unique.
+words:
+consequently | следовательно | ➡️ | The flight was cancelled; consequently, we stayed. | Рейс отменили; поэтому мы остались.
+reluctant | неохотный | 😒 | She was reluctant to leave. | Ей не хотелось уходить.
+overwhelmed | ошеломлённый, перегруженный | 🌊 | I felt overwhelmed by all the emails. | Меня завалило письмами.
+relieved | испытывающий облегчение | 😮‍💨 | I was relieved to hear the news. | Я с облегчением услышала новость.
+hesitate | колебаться | ⏸️ | Don't hesitate to ask. | Не стесняйтесь спрашивать.
+acknowledge | признавать | 🙋 | He acknowledged his mistake. | Он признал свою ошибку.
+on reflection | поразмыслив | 🪞 | On reflection, I think you're right. | Поразмыслив, я думаю, что ты права.
+having said that | при этом, тем не менее | ⚖️ | It's expensive. Having said that, it's worth it. | Это дорого. При этом оно того стоит.
+weigh up | взвешивать | ⚖️ | We weighed up the pros and cons. | Мы взвесили все за и против.
+setback | неудача, задержка | 🚧 | The project had a few setbacks. | У проекта было несколько неудач.
+turn down | отклонить | 👎 | She turned down the offer. | Она отклонила предложение.
+on balance | в целом, взвесив всё | 🧮 | On balance, it was a good year. | В целом это был хороший год.
+dialog: Анне предложили работу в Нью-Йорке. Она советуется с Мией.
+Mia: So? Having thought about it all week, what have you decided? | Ну? Ты думала об этом всю неделю. Что решила?
+Anna: Honestly, I'm overwhelmed. Having worked so hard here, I'm reluctant to leave. | Честно, я в смятении. Столько работала здесь, что мне не хочется уезжать.
+~ Honestly, I'm overwhelmed. Having work so hard here, I'm reluctant to leave. / Honestly, I'm overwhelmed. Worked so hard here, I'm reluctant to leave.
+Mia: But it's New York! Having said that, Tom would hate it. | Но это же Нью-Йорк! При этом Тому бы там не понравилось.
+Anna: Exactly. Asked about it, he just went quiet. | Вот именно. Когда я спросила, он просто замолчал.
+~ Exactly. Asking about it, he just went quiet. / Exactly. Having asked about it, he just went quiet.
+Mia: On balance, then? | Так что в итоге?
+Anna: On reflection, I'm going to turn it down. And I feel relieved already. | Поразмыслив, я откажусь. И мне уже легче.
+fill:
+___ the door, she heard a strange noise. | Opening | Opened, Having open | Открывая дверь, она услышала странный шум.
+Having ___ the film, I didn't want to read the book. | seen | saw, seeing | Посмотрев фильм, я не захотела читать книгу.
+___ in 1920, the hotel has a lot of history. | Opened | Opening, Having opening | Отель, открытый в 1920 году, хранит много истории.
+Not ___ anyone at the party, I left early. | knowing | knew, to know | Никого не зная на вечеринке, я ушла рано.
+___ finished her coffee, she paid and left. | Having | Had, Being | Допив кофе, она расплатилась и ушла.
+___ by the reviews, we booked a table. | Impressed | Impressing, Having impress | Впечатлённые отзывами, мы забронировали столик.
+fix:
+Having finish the work, I went home. | finish | Having finished the work, I went home. | После having — третья форма.
+Not know what to do, she called her mum. | know | Not knowing what to do, she called her mum. | В обороте нужна форма -ing.
+Writing in 1850, the novel is still popular. | writing | Written in 1850, the novel is still popular. | Роман написали — пассив, третья форма.
+read: Решение
+Having spent ten years in London, Anna knew the city better than her home town. Offered a job abroad, she spent a week weighing up the pros and cons. Not wanting to make a decision she might regret, she made two lists. On balance, the list of reasons to stay was longer. Having turned the offer down, she felt, for the first time in months, completely calm.
+ru: Прожив десять лет в Лондоне, Анна знала город лучше, чем родной. Получив предложение работы за границей, она неделю взвешивала за и против. Не желая принять решение, о котором может пожалеть, она составила два списка. В целом список причин остаться оказался длиннее. Отказавшись от предложения, она впервые за много месяцев почувствовала полное спокойствие.
+? Что сделала Анна, чтобы решить? | Составила два списка | Подбросила монетку | Спросила начальницу
+? Что она почувствовала в конце? | Спокойствие | Сожаление | Злость
+
+# 5 | Bound to happen | Обязательно случится
+can: Точно говорить о вероятности будущего: от «наверняка» до «вряд ли»
+theory: Bound to и sure to
+Be bound to + глагол: «обязательно, наверняка». It's bound to rain at the weekend. Be sure to / be certain to — почти то же. Это про будущее, хотя глагол be стоит в настоящем.
+> He's bound to be late. He always is. | Он наверняка опоздает. Как всегда.
+> The film is sure to be a hit. | Фильм наверняка станет хитом.
+? «Они обязательно выиграют»: | They're bound to win. | They're bound win. | They bound to win.
+theory: Likely и unlikely
+Be likely to: «вероятно», be unlikely to: «вряд ли». It's likely to snow. Prices are unlikely to fall. Можно и через that: It's unlikely that she'll come. В речи часто добавляют highly: highly unlikely.
+> Prices are likely to rise next year. | Цены, вероятно, вырастут в следующем году.
+> She's unlikely to change her mind. | Вряд ли она передумает.
+? «Вряд ли он позвонит»: | He's unlikely to call. | He's unlikely calling. | He's not likely call.
+theory: On the verge of и about to
+Be about to: вот-вот. Be on the verge of + -ing / существительное: на грани. Be due to: должно случиться по плану: The train is due to arrive at six.
+> We were about to leave when it started to rain. | Мы уже собирались уходить, когда пошёл дождь.
+> The company is on the verge of closing. | Компания на грани закрытия.
+? «Самолёт должен приземлиться в семь» (по расписанию): | The plane is due to land at seven. | The plane is due landing at seven. | The plane is about landing at seven.
+words:
+inevitable | неизбежный | ⛓️ | Change is inevitable. | Перемены неизбежны.
+forecast | прогноз | 🌦️ | The forecast is for heavy rain. | Обещают сильный дождь.
+trend | тенденция | 📈 | It's a growing trend. | Это растущая тенденция.
+predict | предсказывать | 🔮 | Nobody predicted the result. | Никто не предсказал результат.
+odds are | скорее всего | 🎲 | The odds are he won't come. | Скорее всего, он не придёт.
+in the long run | в долгосрочной перспективе | 🛤️ | It will save money in the long run. | В долгосрочной перспективе это сэкономит деньги.
+breakthrough | прорыв | 💥 | Scientists have made a breakthrough. | Учёные совершили прорыв.
+foresee | предвидеть | 🔭 | We couldn't foresee the problem. | Мы не могли предвидеть проблему.
+uncertain | неопределённый | ❓ | The future is uncertain. | Будущее неопределённо.
+on the horizon | на горизонте, скоро | 🌅 | There are big changes on the horizon. | Нас ждут большие перемены.
+far-fetched | надуманный, маловероятный | 🦄 | The idea seems far-fetched. | Идея кажется надуманной.
+in all likelihood | по всей вероятности | 📊 | In all likelihood, they'll agree. | По всей вероятности, они согласятся.
+dialog: Анна и Том выбирают дату свадьбы. Мия помогает с планами.
+Mia: June is bound to be expensive. Everyone gets married in June! | Июнь наверняка будет дорогим. Все женятся в июне!
+Tom: And it's likely to rain anyway. This is England. | И, скорее всего, всё равно будет дождь. Это Англия.
+~ And it's likely raining anyway. This is England. / And it's likely rain anyway. This is England.
+Anna: What about September? The venue is unlikely to be busy then. | А сентябрь? Тогда площадка вряд ли будет занята.
+~ What about September? The venue is unlikely be busy then. / What about September? The venue is unlikely being busy then.
+Mia: Good idea. In all likelihood, it'll be warmer too. | Хорошая идея. По всей вероятности, и теплее будет.
+Tom: My brother is due to come back from Canada in August. Perfect. | Мой брат должен вернуться из Канады в августе. Идеально.
+Anna: Then we're about to make a decision. September it is! | Значит, мы вот-вот примем решение. Пусть будет сентябрь!
+fill:
+Don't worry, she's ___ to call you back. | bound | binding, bounded | Не волнуйся, она обязательно перезвонит.
+The meeting is ___ to start at nine. | due | about, verge | Встреча должна начаться в девять.
+I was just ___ to call you! | about | due, likely | Я как раз собиралась тебе позвонить!
+They're highly ___ to agree. It's too expensive. | unlikely | likely, sure | Они вряд ли согласятся. Это слишком дорого.
+The two countries are on the verge ___ an agreement. | of | to, about | Две страны на грани соглашения.
+Prices are likely ___ again. | to rise | rising, rise | Цены, вероятно, снова вырастут.
+fix:
+He's bound being late again. | being | He's bound to be late again. | Be bound to + глагол.
+The shop is on the verge to closing. | to | The shop is on the verge of closing. | On the verge of + -ing.
+The train is due arriving at six. | arriving | The train is due to arrive at six. | Be due to + глагол.
+read: Предсказания
+In 1900, one engineer predicted that by 2000 there would be no letters C, X or Q in the alphabet because they were unnecessary. Some forecasts are bound to look far-fetched later. Others turn out to be surprisingly accurate: mobile phones were imagined long before the technology existed. In the long run, the odds are that most of today's predictions will look just as strange.
+ru: В 1900 году один инженер предсказал, что к 2000 году в алфавите не будет букв C, X и Q, потому что они не нужны. Некоторые прогнозы со временем обязательно кажутся надуманными. Другие оказываются удивительно точными: мобильные телефоны придумали задолго до появления технологии. В долгосрочной перспективе, скорее всего, большинство сегодняшних прогнозов покажутся такими же странными.
+? Что предсказал инженер? | Что исчезнут три буквы | Что появятся телефоны | Что не будет писем
+? Что скорее всего ждёт сегодняшние прогнозы? | Они покажутся странными | Все сбудутся | Их забудут сразу
+
+# 6 | It would seem | Похоже, что
+can: Говорить осторожно: смягчать утверждения и дистанцироваться от слухов
+theory: Seem и appear
+Seem / appear + to: «кажется, похоже». She seems to be busy. They appear to have left (похоже, уже ушли). Have + третья форма — о прошлом. It seems that… — то же через that.
+> The printer seems to be broken again. | Похоже, принтер опять сломался.
+> He appears to have forgotten the meeting. | Кажется, он забыл о встрече.
+? «Похоже, они уже ушли»: | They seem to have left. | They seem to left. | They seem having left.
+theory: Смягчение
+В деловой речи утверждения смягчают: It would seem that…, I would say…, There may be a slight problem. Tend to: «как правило». Слова слегка, довольно, отчасти: slightly, somewhat, to some extent.
+> It would appear that there's been a mistake. | Похоже, произошла ошибка.
+> Clients tend to prefer simple designs. | Клиенты, как правило, предпочитают простой дизайн.
+? Как мягче сказать «Это неправильно»? | I'm not sure that's quite right. | That's totally wrong. | You are wrong.
+theory: Слухи и чужие слова
+Чтобы показать, что это не ваше мнение: supposedly, allegedly, apparently (говорят, якобы). According to… — «по словам». Apparently, the CEO is leaving. The suspect allegedly stole the car.
+> Apparently, they're getting divorced. | Говорят, они разводятся.
+> The restaurant is supposedly the best in town. | Ресторан якобы лучший в городе.
+? «По словам Сэма, клиент доволен»: | According to Sam, the client is happy. | According Sam, the client is happy. | According to Sam's opinion, the client is happy.
+words:
+apparently | судя по всему, говорят | 🗞️ | Apparently, it's going to snow. | Говорят, пойдёт снег.
+allegedly | якобы | 🕵️ | He allegedly lied to the police. | Он якобы солгал полиции.
+rumour | слух | 👂 | It's just a rumour. | Это просто слух.
+evidence | доказательства | 🔍 | There's no evidence for that. | Этому нет доказательств.
+somewhat | отчасти, несколько | 🤏 | I was somewhat surprised. | Я была несколько удивлена.
+to some extent | в какой-то степени | 📏 | I agree to some extent. | В какой-то степени я согласна.
+tend to | обычно, как правило | 🔁 | I tend to work late. | Я обычно работаю допоздна.
+arguably | пожалуй, можно утверждать | 🗣️ | It's arguably his best film. | Пожалуй, это его лучший фильм.
+claim | утверждать | 📢 | She claims she saw a ghost. | Она утверждает, что видела призрака.
+gossip | сплетни | 🫢 | Don't listen to office gossip. | Не слушай офисные сплетни.
+reliable source | надёжный источник | ✅ | I heard it from a reliable source. | Я слышала это от надёжного источника.
+take with a pinch of salt | относиться скептически | 🧂 | Take his stories with a pinch of salt. | К его рассказам относись скептически.
+dialog: В агентстве ходят слухи. Прия делится новостью с Анной.
+Priya: Have you heard? Apparently, Helen is selling the agency! | Слышала? Говорят, Хелен продаёт агентство!
+Anna: Really? According to whom? | Правда? Кто сказал?
+~ Really? According whom? / Really? According to who's opinion?
+Priya: Sam. He seems to have seen some papers on her desk. | Сэм. Похоже, он видел какие-то бумаги у неё на столе.
+Anna: I'd take that with a pinch of salt. Sam tends to exaggerate. | Я бы отнеслась к этому скептически. Сэм обычно преувеличивает.
+~ I'd take that with a pinch of salt. Sam tends exaggerating. / I'd take that with a pinch of salt. Sam is tend to exaggerate.
+Priya: To some extent, yes. But she does seem somewhat stressed. | В какой-то степени да. Но она и правда кажется несколько напряжённой.
+Anna: Let's not spread gossip. I'll just ask her. | Давай не будем распускать сплетни. Я просто её спрошу.
+fill:
+The neighbours ___ to be away. | seem | seems, seeming | Соседи, похоже, в отъезде.
+She appears to ___ the keys at home. | have left | left, leaving | Кажется, она оставила ключи дома.
+___, the new manager is very strict. | Apparently | Apparent, Appear | Говорят, новый менеджер очень строгий.
+I ___ to get up late at weekends. | tend | trend, am tend | По выходным я обычно встаю поздно.
+It would ___ that nobody told him. | seem | seems, seeming | Похоже, ему никто не сказал.
+According ___ the report, sales are falling. | to | by, for | Согласно отчёту, продажи падают.
+fix:
+He seems to forgot his wallet. | forgot | He seems to have forgotten his wallet. | О прошлом: seem to have + третья форма.
+According to me, it's a good idea. | according | In my opinion, it's a good idea. | According to — о чужих словах, не о своём мнении.
+She is tend to worry too much. | is | She tends to worry too much. | Tend — обычный глагол, без is.
+read: Фейк или правда?
+A photo of a shark swimming down a flooded motorway appears every time there is a big storm. It seems to show a real event, but it has allegedly been edited many times. Experts tend to agree that such images spread faster than corrections. So before sharing a story, it would seem sensible to check whether it comes from a reliable source.
+ru: Фото акулы, плывущей по затопленному шоссе, появляется при каждом сильном шторме. Кажется, что на нём настоящее событие, но его якобы много раз редактировали. Эксперты, как правило, сходятся во мнении, что такие картинки распространяются быстрее опровержений. Так что прежде чем делиться историей, разумно проверить, из надёжного ли она источника.
+? Когда появляется фото акулы? | При каждом сильном шторме | Каждое лето | Один раз в год
+? Что советует текст? | Проверять источник | Не смотреть новости | Делиться быстрее
+
+# 7 | I hope so | Надеюсь, что да
+can: Говорить естественно, не повторяя одно и то же: so, not, do so и другие «заменители»
+theory: So и not
+После think, hope, expect, suppose, I'm afraid вместо целой фразы ставят so или not: Will it rain? I hope not. Is she coming? I think so. Отрицание: I don't think so или I hope not (не «I don't hope so»).
+> Are we late? I'm afraid so. | Мы опоздали? Боюсь, что да.
+> Will it be expensive? I hope not. | Это будет дорого? Надеюсь, нет.
+? «Они придут? — Думаю, нет»: | I don't think so. | I think not so. | I don't think it.
+theory: Вспомогательный глагол вместо фразы
+Чтобы не повторять глагол, оставляют только вспомогательный: I've never been to Japan, but Sam has. She said she'd help, and she did. С to: Do you want to come? I'd love to. Формально: do so.
+> I can't swim, but my sister can. | Я не умею плавать, а сестра умеет.
+> You don't have to come, but I'd like you to. | Ты не обязан приходить, но я бы хотела.
+? «Я не была в Париже, а Том был»: | I haven't been to Paris, but Tom has. | I haven't been to Paris, but Tom did. | I haven't been to Paris, but Tom has been it.
+theory: One, ones, that
+One / ones заменяют исчисляемое существительное: I don't like this jacket, I prefer the blue one. That / those заменяют слово в сравнении: The prices here are higher than those in Paris.
+> Which cake do you want? The big one. | Какой торт ты хочешь? Большой.
+> Her laptop is lighter than the one I have. | Её ноутбук легче, чем мой.
+? «Эти туфли или те красные?»: | These shoes or the red ones? | These shoes or the red one? | These shoes or the reds?
+words:
+repetition | повторение | 🔁 | Avoid repetition in your writing. | Избегайте повторов в тексте.
+assume | предполагать | 🤔 | I assume you've heard the news. | Полагаю, ты слышал новость.
+suppose | полагать | 💭 | I suppose so. | Полагаю, что так.
+reckon | считать (разг.) | 🧮 | Do you reckon they'll win? | Как думаешь, они выиграют?
+hardly ever | почти никогда | 🫥 | We hardly ever argue. | Мы почти никогда не спорим.
+let alone | не говоря уже о | 🚫 | I can't boil an egg, let alone cook dinner. | Я не могу сварить яйцо, не говоря уже об ужине.
+as far as I know | насколько я знаю | 🗺️ | As far as I know, she's still in Rome. | Насколько я знаю, она всё ещё в Риме.
+likewise | взаимно, так же | 🤝 | Nice to meet you. Likewise. | Приятно познакомиться. Взаимно.
+the same goes for | то же касается | ↔️ | The same goes for you! | То же касается и тебя!
+vice versa | наоборот | 🔄 | He helps me and vice versa. | Он помогает мне, и наоборот.
+neither do I | я тоже нет | 🙅 | I don't eat meat. Neither do I. | Я не ем мясо. Я тоже.
+so do I | я тоже | 🙋 | I love jazz. So do I! | Я люблю джаз. Я тоже!
+dialog: Анна и Том выбирают квартиру побольше. Риелтор показала две, они обсуждают.
+Tom: Which one did you like? The flat by the river or the one near the park? | Какая тебе понравилась? У реки или та, что у парка?
+Anna: The one near the park. I think the kitchen was bigger. Didn't you? | Та, что у парка. По-моему, кухня там больше. Тебе не показалось?
+~ The ones near the park. I think the kitchen was bigger. Didn't you? / The one near the park. I think so the kitchen was bigger. Didn't you?
+Tom: I did. Is it more expensive? | Показалось. Она дороже?
+Anna: I'm afraid so. But the bills are lower than those in our flat. | Боюсь, что да. Но счета ниже, чем в нашей квартире.
+~ I'm afraid it. But the bills are lower than those in our flat. / I'm afraid yes. But the bills are lower than those in our flat.
+Tom: Will they accept a lower offer, do you reckon? | Как думаешь, согласятся на меньшую цену?
+Anna: I hope so. I've never bargained for a flat, but my mum has. Let's ask her! | Надеюсь. Я никогда не торговалась за квартиру, а мама торговалась. Спросим её!
+fill:
+Is the shop still open? I don't think ___. | so | it, that | Магазин ещё открыт? Думаю, нет.
+Will he be angry? I hope ___. | not | no, don't | Он рассердится? Надеюсь, нет.
+I can't drive, but my brother ___. | can | does, drives it | Я не умею водить, а брат умеет.
+I don't like the green dress. I prefer the black ___. | one | ones, it | Мне не нравится зелёное платье. Мне больше нравится чёрное.
+Would you like to join us? I'd love ___. | to | it, so | Хочешь присоединиться? С удовольствием.
+I don't like horror films. ___ do I. | Neither | So, Either | Я не люблю ужастики. Я тоже.
+fix:
+Will it rain? I don't hope so. | don't | Will it rain? I hope not. | С hope отрицание — I hope not.
+I love these boots, especially the brown one. | one | I love these boots, especially the brown ones. | Boots — множественное, значит ones.
+She hasn't finished, but I did. | did | She hasn't finished, but I have. | Вспомогательный глагол повторяет время: have.
+read: Экономия слов
+Native speakers rarely repeat themselves. Asked "Are you coming tonight?", they're far more likely to say "I hope so" than "I hope that I am coming tonight". The same goes for short answers like "I'd love to" or "Neither do I". Learners who use these forms tend to sound more natural, and vice versa: full repetition can sound robotic, even when it's perfectly correct.
+ru: Носители языка редко повторяются. На вопрос «Ты придёшь вечером?» они скорее скажут «Надеюсь», чем «Я надеюсь, что приду вечером». То же касается коротких ответов вроде «С удовольствием» или «Я тоже нет». Ученики, которые пользуются такими формами, обычно звучат естественнее, и наоборот: полное повторение может звучать как у робота, даже если оно совершенно правильно.
+? Как звучат полные повторы? | Как у робота | Очень вежливо | Неправильно
+? Что чаще скажет носитель? | I hope so | I hope that I am coming | Yes, I am coming tonight
+
+# 8 | Whatever happens | Что бы ни случилось
+can: Говорить «что бы ни», «где бы ни», «как бы ни» и ставить условия
+theory: Слова на -ever
+Whatever, whoever, wherever, whenever, however значат «что бы ни, кто бы ни…»: Whatever you decide, I'll support you. Call me whenever you want. However hard I try, I can't remember names.
+> Sit wherever you like. | Садитесь где хотите.
+> However tired she is, she always reads before bed. | Как бы она ни устала, перед сном всегда читает.
+? «Как бы дорого это ни было, мы это купим»: | However expensive it is, we'll buy it. | How expensive it is, we'll buy it. | Whatever expensive it is, we'll buy it.
+theory: No matter
+No matter + what / who / where / how — то же, что -ever, но звучит сильнее: No matter what happens, don't panic. No matter how hard it is, keep going.
+> No matter where you go, I'll find you. | Куда бы ты ни пошёл, я тебя найду.
+> No matter what people say, follow your dream. | Что бы ни говорили люди, следуй за мечтой.
+? «Что бы ты ни делал, не говори ей»: | No matter what you do, don't tell her. | No matter you do, don't tell her. | Not matter what you do, don't tell her.
+theory: Whether or not
+Whether… or not: «независимо от того, … или нет». Whether you like it or not, we're leaving. Whether it rains or not, the match will go ahead. Нельзя заменить на if в начале фразы.
+> Whether or not you agree, it's my decision. | Согласен ты или нет, это моё решение.
+> I'll go, whether he comes or not. | Я пойду, придёт он или нет.
+? «Хочешь ты или нет, тебе придётся»: | Whether you want to or not, you'll have to. | If you want or not, you'll have to. | Whatever you want or not, you'll have to.
+words:
+regardless | невзирая, всё равно | 🛡️ | We'll go regardless of the weather. | Мы пойдём невзирая на погоду.
+determined | решительный, полный решимости | 💪 | She's determined to win. | Она полна решимости победить.
+commitment | обязательство, преданность | 💍 | Marriage is a big commitment. | Брак — большое обязательство.
+vow | клятва | 📜 | They wrote their own vows. | Они сами написали свои клятвы.
+for better or worse | в радости и в горе | 💞 | For better or worse, we're a team. | В радости и в горе мы команда.
+stand by | поддерживать, не бросать | 🫂 | I'll stand by you. | Я буду рядом.
+through thick and thin | несмотря ни на что | 🌧️ | They stayed friends through thick and thin. | Они остались друзьями несмотря ни на что.
+unconditional | безусловный | ♾️ | A mother's love is unconditional. | Материнская любовь безусловна.
+toast | тост | 🥂 | Let's raise a toast to the couple! | Поднимем тост за пару!
+speechless | потерявший дар речи | 😶 | I was speechless. | Я потеряла дар речи.
+guest of honour | почётный гость | 🎖️ | She was the guest of honour. | Она была почётной гостьей.
+heartfelt | искренний | ❤️ | Thank you for your heartfelt words. | Спасибо за искренние слова.
+dialog: Свадьба Анны и Тома. Они произносят клятвы.
+Tom: Anna, whatever happens, I'll stand by you. | Анна, что бы ни случилось, я буду рядом.
+Anna: Tom, wherever we live, it'll feel like home with you. | Том, где бы мы ни жили, с тобой мне будет как дома.
+~ Tom, where we live, it'll feel like home with you. / Tom, whatever we live, it'll feel like home with you.
+Tom: No matter how hard things get, we'll get through them. | Как бы тяжело ни было, мы справимся.
+Anna: Whether it rains or shines, I'll make you coffee every morning. | В дождь или солнце я буду варить тебе кофе каждое утро.
+~ If it rains or shines, I'll make you coffee every morning. / Whatever it rains or shines, I'll make you coffee every morning.
+Tom: Even when I'm grumpy? | Даже когда я ворчу?
+Anna: However grumpy you are. For better or worse. | Как бы ты ни ворчал. В радости и в горе.
+fill:
+___ you do, don't forget your passport. | Whatever | However, Whoever | Что бы ты ни делал, не забудь паспорт.
+Call me ___ you need help. | whenever | however, whatever | Звони, когда понадобится помощь.
+___ hard I try, I can't learn this song. | However | Whatever, No matter | Как бы я ни старалась, не могу выучить эту песню.
+No matter ___ you go, take a jacket. | where | wherever, what | Куда бы ты ни пошёл, возьми куртку.
+___ you like it or not, the rules are the rules. | Whether | If, Whatever | Нравится тебе или нет, правила есть правила.
+___ wins, we'll celebrate. | Whoever | Whatever, However | Кто бы ни выиграл, мы отпразднуем.
+fix:
+No matter you say, I won't change my mind. | matter | No matter what you say, I won't change my mind. | После no matter нужен what.
+If you like it or not, we're leaving. | if | Whether you like it or not, we're leaving. | «Или нет» в начале — whether.
+How hard I work, I never finish on time. | how | However hard I work, I never finish on time. | «Как бы ни» — however.
+read: Клятвы
+Wedding vows haven't always been romantic. For centuries, they were mostly about duty and property. Nowadays, however, many couples write their own. Whatever they say, the best vows tend to be short and heartfelt. No matter how nervous the speaker is, a single honest sentence can leave a whole room speechless.
+ru: Свадебные клятвы не всегда были романтичными. Веками они говорили в основном о долге и имуществе. Однако сегодня многие пары пишут их сами. Что бы ни говорилось, лучшие клятвы обычно короткие и искренние. Как бы ни волновался говорящий, одна честная фраза может заставить замолчать весь зал.
+? О чём раньше были клятвы? | О долге и имуществе | О любви | О детях
+? Какие клятвы лучшие? | Короткие и искренние | Длинные и смешные | Заученные наизусть
+
+# 9 | Had I known | Знай я тогда
+can: Строить условия по-книжному: без if, с инверсией и с but for
+theory: Инверсия в условии
+В официальной речи if убирают и меняют порядок слов. Had I known = If I had known. Were I you = If I were you. Should you need help = If you need help (вдруг понадобится).
+> Had I known, I would have called. | Знай я, я бы позвонила.
+> Should you have any questions, please contact us. | Если у вас возникнут вопросы, пожалуйста, свяжитесь с нами.
+? «Если бы я знала, что ты придёшь…» (официально): | Had I known you were coming… | Had I know you were coming… | If had I known you were coming…
+theory: But for и if it weren't for
+But for + существительное = If it hadn't been for: «если бы не». But for your help, we would have failed. Were it not for = If it weren't for, о настоящем: Were it not for the rain, we'd go out.
+> But for the traffic, we'd have arrived on time. | Если бы не пробки, мы приехали бы вовремя.
+> If it weren't for you, I'd never have met Tom. | Если бы не ты, я бы никогда не встретила Тома.
+? «Если бы не его поддержка, я бы сдалась»: | But for his support, I would have given up. | But for his support, I gave up. | But his support, I would have given up.
+theory: Provided, supposing, otherwise
+Provided / providing / as long as: «при условии, что». Supposing / suppose: «а что если». Otherwise: «иначе». Leave now, otherwise you'll miss the train.
+> You can borrow it, provided you bring it back. | Можешь взять, при условии что вернёшь.
+> Supposing you won the lottery, what would you do? | А что если бы ты выиграл в лотерею?
+? «Поторопись, иначе опоздаем»: | Hurry up, otherwise we'll be late. | Hurry up, unless we'll be late. | Hurry up, provided we'll be late.
+words:
+provided that | при условии что | 📝 | I'll come, provided that I finish work. | Я приду, при условии что закончу работу.
+supposing | а что если | 🤔 | Supposing it rains? | А что если пойдёт дождь?
+otherwise | иначе | ↪️ | Write it down, otherwise you'll forget. | Запиши, иначе забудешь.
+in hindsight | задним числом, оглядываясь назад | 🔙 | In hindsight, it was a mistake. | Оглядываясь назад, это была ошибка.
+turning point | поворотный момент | 🔀 | That job was a turning point. | Та работа стала поворотным моментом.
+by chance | случайно | 🍀 | We met by chance. | Мы встретились случайно.
+twist of fate | поворот судьбы | 🌀 | By a twist of fate, they met again. | По воле судьбы они встретились снова.
+grateful | благодарный | 🙏 | I'm grateful for your help. | Я благодарна за помощь.
+fortunate | удачливый, везучий | 🌟 | We were fortunate to find it. | Нам повезло его найти.
+miss out on | упустить | 🚪 | Don't miss out on this chance. | Не упусти этот шанс.
+on the off chance | на всякий случай, в надежде | 🎯 | I called on the off chance you were free. | Я позвонила в надежде, что ты свободна.
+narrowly | едва, чуть-чуть | 🤏 | They narrowly avoided an accident. | Они едва избежали аварии.
+dialog: Годовщина свадьбы. Анна и Том вспоминают, как могли бы и не встретиться.
+Tom: Had I missed that train, we'd never have met. | Опоздай я на тот поезд, мы бы никогда не встретились.
+Anna: And but for my broken umbrella, I wouldn't have asked to share yours! | А если бы не мой сломанный зонт, я бы не попросила встать под твой!
+~ And but for my broken umbrella, I didn't ask to share yours! / And but my broken umbrella, I wouldn't have asked to share yours!
+Tom: Supposing it hadn't rained that day? | А если бы в тот день не было дождя?
+Anna: Then I suppose I'd have found you some other way, provided you were on the same train. | Тогда, наверное, я бы нашла тебя как-то по-другому, при условии что ты был бы в том же поезде.
+~ Then I suppose I'd have found you some other way, providing you are on the same train. / Then I suppose I'd have found you some other way, otherwise you were on the same train.
+Tom: In hindsight, it was a twist of fate. | Оглядываясь назад, это был поворот судьбы.
+Anna: Or the British weather. Should it ever stop raining, I'll be worried! | Или британская погода. Если дождь когда-нибудь прекратится, я забеспокоюсь!
+fill:
+___ I known about the party, I'd have come. | Had | If, Have | Знай я о вечеринке, я бы пришла.
+___ you need anything, just call reception. | Should | Would, Had | Если вам что-нибудь понадобится, звоните на ресепшен.
+___ for the map, we'd have got lost. | But | Except, Without | Если бы не карта, мы бы заблудились.
+You can stay, ___ you keep quiet. | provided | otherwise, unless | Можешь остаться, при условии что будешь вести себя тихо.
+Take an umbrella, ___ you'll get wet. | otherwise | provided, unless | Возьми зонт, иначе промокнешь.
+___ it not for the noise, it would be a perfect flat. | Were | Was, Had | Если бы не шум, квартира была бы идеальной.
+fix:
+Had I knew, I would have helped. | knew | Had I known, I would have helped. | Had + третья форма.
+But for your advice, I make a big mistake. | make | But for your advice, I would have made a big mistake. | После but for — would have.
+Should you will need help, call me. | will | Should you need help, call me. | После should глагол без will.
+read: Если бы не…
+In 1928, Alexander Fleming returned from holiday to find mould growing on one of his dishes. Had he cleaned his lab before leaving, he would never have noticed that the bacteria around the mould had died. But for this lucky accident, penicillin might have been discovered years later. In hindsight, it was one of the most fortunate mistakes in the history of science.
+ru: В 1928 году Александр Флеминг вернулся из отпуска и увидел плесень на одной из чашек. Убери он лабораторию перед отъездом, он бы никогда не заметил, что бактерии вокруг плесени погибли. Если бы не эта счастливая случайность, пенициллин, возможно, открыли бы на годы позже. Оглядываясь назад, это одна из самых удачных ошибок в истории науки.
+? Что увидел Флеминг после отпуска? | Плесень на чашке | Новую лабораторию | Мёртвую мышь
+? Почему он это заметил? | Не убрал лабораторию перед отъездом | Ему сказал коллега | Он искал плесень специально
+
+# 10 | I do apologise | Я искренне прошу прощения
+can: Усиливать слова: искренне, совершенно, на порядок, именно тот
+theory: Усилительное do
+Do / does / did перед глаголом в утвердительной фразе усиливают его: I do apologise (искренне прошу прощения). She did call, I promise! Так спорят, извиняются или настаивают. Do под ударением.
+> I do like your new haircut. | Мне правда нравится твоя новая стрижка.
+> He did warn us, but we didn't listen. | Он ведь предупреждал нас, но мы не послушали.
+? «Я правда закрыла дверь!»: | I did lock the door! | I did locked the door! | I locked did the door!
+theory: Absolutely или very
+Обычные прилагательные усиливают very, extremely: very cold. «Крайние» (freezing, exhausted, amazing) — только absolutely, totally, utterly: absolutely freezing (не «very freezing»). Really подходит к обоим.
+> The view was absolutely stunning. | Вид был совершенно потрясающий.
+> I'm extremely tired. Actually, I'm completely exhausted. | Я очень устала. Вернее, я совершенно без сил.
+? Как правильно? | The film was absolutely brilliant. | The film was very brilliant. | The film was absolutely good.
+theory: The very, by far, far
+The very: «тот самый, самый»: This is the very place where we met. By far + превосходная степень: by far the best. Far / much + сравнительная: far better, much more expensive.
+> That's the very first song I learnt. | Это самая первая песня, которую я выучила.
+> She's by far the best student in the class. | Она безусловно лучшая в классе.
+? «Это гораздо лучше»: | It's far better. | It's very better. | It's by far better.
+words:
+apologise | извиняться | 🙇 | I apologise for the delay. | Прошу прощения за задержку.
+inconvenience | неудобство | 😣 | Sorry for any inconvenience. | Извините за неудобства.
+utterly | совершенно, абсолютно | 💯 | I was utterly confused. | Я была совершенно сбита с толку.
+outstanding | выдающийся | 🌟 | It was an outstanding performance. | Это было выдающееся выступление.
+furious | разъярённый | 😡 | The client was furious. | Клиент был в ярости.
+exhausted | измотанный | 🥱 | I'm absolutely exhausted. | Я совершенно вымотана.
+appalling | ужасный | 😱 | The service was appalling. | Обслуживание было ужасным.
+complaint | жалоба | 📮 | We received a complaint. | Мы получили жалобу.
+compensate | возмещать, компенсировать | 💰 | We'll compensate you for the cost. | Мы возместим вам расходы.
+make up for | загладить, восполнить | 🩹 | How can I make up for it? | Как мне это загладить?
+genuinely | искренне, по-настоящему | 💗 | I'm genuinely sorry. | Мне искренне жаль.
+go the extra mile | сделать больше, чем нужно | 🏃 | She always goes the extra mile. | Она всегда делает больше, чем нужно.
+dialog: Агентство сорвало срок. Анна только что извинилась перед клиентом по телефону, Том слышал разговор.
+Tom: Who was that? You sounded so polite! | Кто это был? Ты говорила так вежливо!
+Anna: Mr Green. I did apologise, but he was absolutely furious. | Мистер Грин. Я искренне извинилась, но он был просто в ярости.
+~ Mr Green. I did apologised, but he was absolutely furious. / Mr Green. I did apologise, but he was very furious.
+Tom: Was it your fault? | Это ты виновата?
+Anna: Not really, but we'll go the extra mile to make up for it. | Не совсем, но мы сделаем всё, чтобы это загладить.
+Tom: You look utterly exhausted. | Ты выглядишь совершенно вымотанной.
+Anna: I am. This is by far the worst week of the year. | Так и есть. Это безусловно худшая неделя года.
+~ I am. This is very far the worst week of the year. / I am. This is by far the worse week of the year.
+Tom: Then I'll cook tonight. You did say you wanted pasta. | Тогда сегодня готовлю я. Ты ведь говорила, что хочешь пасту.
+fill:
+I ___ hope you can come to the party. | do | am, did to | Я очень надеюсь, что ты придёшь на вечеринку.
+It was ___ freezing outside. | absolutely | very, a bit | На улице было ужасно холодно.
+This is by ___ the best pizza in town. | far | much, very | Это безусловно лучшая пицца в городе.
+The new version is ___ better than the old one. | much | very, by far | Новая версия гораздо лучше старой.
+This is the ___ room where the king slept. | very | same, much | Это та самая комната, где спал король.
+She ___ say she'd be late. Don't you remember? | did | does, was | Она же говорила, что опоздает. Не помнишь?
+fix:
+The concert was very amazing. | very | The concert was absolutely amazing. | Amazing — крайнее прилагательное: absolutely.
+I did sent you the email yesterday. | sent | I did send you the email yesterday. | После did — глагол без окончания.
+This is very better than last year. | very | This is much better than last year. | Сравнительную степень усиливают much или far.
+read: Искусство извинения
+A study of complaints found that customers are far more forgiving than companies expect. What they want is not money but a genuine apology. "We do apologise for any inconvenience" sounds absolutely fine on paper, but it is by far the least effective phrase. People respond much better when a real person admits the mistake and explains how they will make up for it.
+ru: Исследование жалоб показало, что клиенты гораздо снисходительнее, чем думают компании. Им нужны не деньги, а искреннее извинение. «Приносим извинения за неудобства» на бумаге звучит вполне нормально, но это безусловно наименее действенная фраза. Люди реагируют гораздо лучше, когда живой человек признаёт ошибку и объясняет, как её загладит.
+? Чего хотят клиенты? | Искреннего извинения | Денег | Скидку на будущее
+? Какая фраза наименее действенная? | We do apologise for any inconvenience | I made a mistake | Here's how we'll fix it
+
+# 11 | Formal or friendly | Официально или по-дружески
+can: Переключаться между деловым и разговорным стилем в письме и речи
+theory: Существительное вместо глагола
+В официальном стиле действие часто превращают в существительное: We decided to close the office → The decision was made to close the office. They arrived late → Their late arrival. Так текст звучит безличнее и строже.
+> The introduction of the new rules caused confusion. | Введение новых правил вызвало путаницу.
+> There has been a significant increase in sales. | Произошёл значительный рост продаж.
+? Официальнее: «Мы закрываем отдел» → | The closure of the department… | The closing department… | We are closure the department…
+theory: Слова для письма
+У многих простых слов есть официальная пара: get → receive, help → assist, need → require, ask → enquire, enough → sufficient, start → commence, but → however. Фразовые глаголы в официальном письме часто заменяют одним словом: find out → discover.
+> Please find attached the documents you requested. | Во вложении документы, которые вы запрашивали.
+> We regret to inform you that the event has been cancelled. | С сожалением сообщаем, что мероприятие отменено.
+? Официально «Нам нужна дополнительная информация»: | We require further information. | We need more info. | We are needing more information.
+theory: Разговорный стиль
+В неформальной речи наоборот: фразовые глаголы, сокращения, подлежащее иногда пропускают: Sounds good! Got it. See you later. Вместо however — but или though в конце: It's expensive. Worth it, though.
+> Can't make it tonight, sorry! | Сегодня не получится, прости!
+> Fancy a coffee later? | Хочешь кофе попозже?
+? Разговорный вариант «Я получила ваше письмо»: | Got your email! | I have received your correspondence. | Your email was received by me.
+words:
+formal | официальный | 🎩 | Use a formal style in the letter. | Пишите письмо в официальном стиле.
+informal | неофициальный | 👕 | It was an informal meeting. | Это была неофициальная встреча.
+register | стиль речи | 🎚️ | Choose the right register. | Выберите правильный стиль.
+enquire | осведомиться | ❔ | I'm writing to enquire about the course. | Пишу, чтобы узнать о курсе.
+assist | помогать (офиц.) | 🤲 | How may I assist you? | Чем могу помочь?
+require | требовать, нуждаться | 📋 | Do you require any assistance? | Вам требуется помощь?
+regarding | относительно | 📎 | I'm calling regarding your order. | Я звоню насчёт вашего заказа.
+sufficient | достаточный | 🆗 | We don't have sufficient time. | У нас недостаточно времени.
+commence | начинаться (офиц.) | 🏁 | The ceremony will commence at noon. | Церемония начнётся в полдень.
+look forward to | с нетерпением ждать | 👀 | I look forward to hearing from you. | С нетерпением жду вашего ответа.
+fancy | хотеть (разг.) | ☕ | Do you fancy a drink? | Хочешь выпить чего-нибудь?
+cheers | спасибо, пока (разг.) | 🍻 | Cheers for your help! | Спасибо за помощь!
+dialog: Анна учит нового стажёра Лео писать письма клиентам.
+Leo: Is this OK? «Hi! Got your email. Need more info about the logo. Cheers!» | Так нормально? «Привет! Получил письмо. Нужно больше инфы про логотип. Спасибо!»
+Anna: For Mia, yes. For a new client, it's far too informal. | Для Мии да. Для нового клиента слишком неформально.
+Leo: So what should I write? | А что написать?
+Anna: «Thank you for your email. We require some further information regarding the logo.» | «Благодарим за ваше письмо. Нам требуется дополнительная информация относительно логотипа».
+~ «Thank you for your email. We are require some further information regarding the logo.» / «Thank you for your email. We require some further informations regarding the logo.»
+Leo: And at the end? Not «cheers»? | А в конце? Не «cheers»?
+Anna: No. «I look forward to hearing from you.» Then you can text Mia: fancy lunch? | Нет. «С нетерпением жду вашего ответа». А потом можешь написать Мие: пообедаем?
+~ No. «I look forward to hear from you.» Then you can text Mia: fancy lunch? / No. «I look forward for hearing from you.» Then you can text Mia: fancy lunch?
+fill:
+I'm writing to ___ about the job advertised on your website. | enquire | ask about, asking | Пишу, чтобы узнать о вакансии на вашем сайте.
+I look forward to ___ from you. | hearing | hear, heard | С нетерпением жду вашего ответа.
+Please do not hesitate to contact us should you ___ any further assistance. | require | needing, requiring | Обращайтесь, если вам потребуется дополнительная помощь.
+There has been a sharp ___ in prices. | rise | rised, rising up | Произошёл резкий рост цен.
+Do you ___ going to the cinema tonight? | fancy | like to, want | Хочешь сходить в кино сегодня?
+The meeting will ___ at 10 a.m. | commence | commencing, begun | Встреча начнётся в 10 утра.
+fix:
+I look forward to meet you. | meet | I look forward to meeting you. | Look forward to + -ing.
+We are needing more information. | needing | We need more information. | Need — глагол состояния, без -ing.
+I am writing to enquire for the course. | for | I am writing to enquire about the course. | Enquire about.
+read: Как писать коллегам
+A survey of office workers found that emails that are too formal can seem cold, while emails that are too informal can seem careless. The secret is matching the register of the person you're writing to. If a client writes "Hi Anna", a reply beginning "Dear Ms Smith" may sound distant. Nevertheless, it is generally safer to start formally and relax once the other person does.
+ru: Опрос офисных работников показал, что слишком официальные письма могут казаться холодными, а слишком неформальные — небрежными. Секрет в том, чтобы подстроиться под стиль собеседника. Если клиент пишет «Привет, Анна», ответ «Уважаемая госпожа Смит» может прозвучать отстранённо. Тем не менее обычно безопаснее начинать официально и расслабиться, когда это сделает собеседник.
+? Как кажутся слишком официальные письма? | Холодными | Смешными | Небрежными
+? Какой совет даёт текст? | Начинать официально | Всегда писать неформально | Не отвечать на письма
+
+# 12 | A new chapter | Новая глава
+can: Связно излагать мысль: противопоставлять, объяснять причину и делать выводы
+theory: Противопоставление
+Whereas / while сравнивают две части: I love the city, whereas Tom prefers the countryside. Although, even though — «хотя». Despite / in spite of + существительное или -ing: Despite the rain, we went out. Nevertheless, however — в начале новой фразы.
+> Despite feeling nervous, she gave a brilliant talk. | Несмотря на волнение, она прекрасно выступила.
+> It was risky. Nevertheless, we decided to try. | Это было рискованно. Тем не менее мы решили попробовать.
+? «Несмотря на то что шёл дождь…»: | Despite the rain… | Despite it was raining… | Despite of the rain…
+theory: Причина и следствие
+Причина: due to, owing to, because of + существительное: The flight was delayed due to fog. Given that + предложение: Given that it's late, let's stop. Следствие: as a result, therefore, consequently, hence.
+> Owing to high demand, tickets sold out in an hour. | Из-за высокого спроса билеты раскупили за час.
+> We lost the client. As a result, we had to cut costs. | Мы потеряли клиента. В результате пришлось сократить расходы.
+? «Из-за забастовки поезда не ходят»: | Due to the strike, there are no trains. | Due to there is a strike, there are no trains. | Due the strike, there are no trains.
+theory: Цель и уступка в одном слове
+So as to / in order to: чтобы (официальнее, чем to). In order not to / so as not to: чтобы не. Albeit: «хотя и», перед прилагательным: It was a success, albeit a small one.
+> We left early so as not to miss the train. | Мы ушли рано, чтобы не опоздать на поезд.
+> She agreed, albeit reluctantly. | Она согласилась, хотя и неохотно.
+? «Чтобы не разбудить ребёнка, мы говорили шёпотом»: | We whispered so as not to wake the baby. | We whispered so as to not wake up baby. | We whispered for not waking the baby.
+words:
+venture | предприятие, рискованное дело | 🚀 | It's an exciting new venture. | Это новое захватывающее дело.
+take the plunge | решиться | 🏊 | She finally took the plunge and quit. | Она наконец решилась и уволилась.
+self-employed | работающий на себя | 🧑‍💻 | I've been self-employed for a year. | Я работаю на себя уже год.
+whereas | тогда как | ⚖️ | I'm a morning person, whereas Tom is not. | Я жаворонок, тогда как Том нет.
+nevertheless | тем не менее | 🔁 | It was hard. Nevertheless, we did it. | Было тяжело. Тем не менее мы справились.
+owing to | из-за, благодаря | 🔗 | Owing to the weather, the event was moved. | Из-за погоды мероприятие перенесли.
+albeit | хотя и | 🪶 | It worked, albeit slowly. | Это сработало, хотя и медленно.
+hence | отсюда, поэтому | ➰ | It's new, hence the high price. | Это новинка, отсюда высокая цена.
+launch | запуск, запускать | 🎉 | The launch is next week. | Запуск на следующей неделе.
+mentor | наставник | 🧑‍🏫 | Helen has been my mentor for years. | Хелен много лет была моей наставницей.
+look back | оглядываться назад | 🔙 | Looking back, I wouldn't change a thing. | Оглядываясь назад, я ничего бы не поменяла.
+new chapter | новая глава | 📖 | This is a new chapter in my life. | Это новая глава в моей жизни.
+dialog: Анна открывает свою студию. Хелен приходит на открытие.
+Helen: So you finally took the plunge! I'm proud of you, albeit a little sad to lose you. | Ты всё-таки решилась! Я тобой горжусь, хотя и немного грустно тебя терять.
+Anna: You were my mentor. Despite everything, you always believed in me. | Вы были моей наставницей. Несмотря ни на что, вы всегда в меня верили.
+~ You were my mentor. Despite of everything, you always believed in me. / You were my mentor. Although everything, you always believed in me.
+Helen: Well, you worked hard. Hence the success. | Ну, ты много работала. Отсюда и успех.
+Anna: Owing to you, I've already got three clients. Nevertheless, I'm terrified. | Благодаря вам у меня уже три клиента. Тем не менее мне страшно.
+~ Owing to you, I've already got three clients. Despite, I'm terrified. / Owing that you helped, I've already got three clients. Nevertheless, I'm terrified.
+Helen: Good. That means it matters. Whereas when nothing scares you, you stop growing. | Это хорошо. Значит, это важно. А когда ничего не страшно, перестаёшь расти.
+Anna: Looking back, I can't believe I came to London with one suitcase and A1 English. | Оглядываясь назад, не верится, что я приехала в Лондон с одним чемоданом и английским на уровне A1.
+fill:
+___ the bad weather, the festival was a success. | Despite | Although, Despite of | Несмотря на плохую погоду, фестиваль удался.
+I like tea, ___ my husband drinks only coffee. | whereas | despite, owing to | Я люблю чай, тогда как муж пьёт только кофе.
+The match was cancelled ___ to heavy snow. | owing | because, given | Матч отменили из-за сильного снегопада.
+We took a taxi so as ___ to be late. | not | no, don't | Мы взяли такси, чтобы не опоздать.
+The plan worked, ___ not perfectly. | albeit | despite, whereas | План сработал, хотя и не идеально.
+It's a limited edition, ___ the price. | hence | therefore, so that | Это ограниченный тираж, отсюда и цена.
+fix:
+Despite of the noise, I slept well. | of | Despite the noise, I slept well. | Despite без of.
+Due to it was late, we went home. | due | Because it was late, we went home. | Due to + существительное, не предложение.
+Although the rain, we went for a walk. | although | Despite the rain, we went for a walk. | Перед существительным — despite.
+read: Анна. Десять лет спустя
+Ten years ago, Anna arrived in London with one suitcase and very little English. Despite countless mistakes and misunderstandings, she kept going. Whereas at first she could barely order a coffee, she now runs her own design studio. Owing to hard work, good friends and, admittedly, a broken umbrella, her life took a direction she never expected. Looking back, she wouldn't change a thing.
+ru: Десять лет назад Анна приехала в Лондон с одним чемоданом и почти без английского. Несмотря на бесчисленные ошибки и недоразумения, она не сдавалась. Если поначалу она едва могла заказать кофе, то теперь руководит собственной дизайн-студией. Благодаря упорному труду, хорошим друзьям и, надо признать, сломанному зонту её жизнь пошла в направлении, которого она никогда не ожидала. Оглядываясь назад, она ничего бы не поменяла.
+? Чем теперь занимается Анна? | Руководит своей студией | Работает в отеле | Учит английский
+? Что сыграло роль в её судьбе? | Сломанный зонт | Выигрыш в лотерею | Переезд в Нью-Йорк

@@ -1,0 +1,676 @@
+# Курс английского, уровень B2. Свой текст по программе уровня Upper-Intermediate.
+
+= B2 | Upper-Intermediate | Увереннее | Сложные формы глагола, тонкие оттенки смысла и разговор на равных.
+
+# 1 | New job | Новая работа
+can: Задавать точные вопросы на собеседовании и в разговоре с новыми коллегами
+theory: Вопросы к подлежащему
+Если вопрос задаётся к подлежащему (кто? что?), вспомогательный do не нужен и порядок слов прямой: Who called you? What happened? Сравните вопрос к дополнению: Who did you call? What did you see?
+> Who designed this logo? | Кто нарисовал этот логотип?
+> Who did you meet at the interview? | С кем ты встретилась на собеседовании?
+? «Что случилось вчера?» | What happened yesterday? | What did happen yesterday? | What did it happen yesterday?
+theory: Косвенные вопросы
+Вежливый вопрос начинается с Could you tell me…, Do you know…, I was wondering… После такого начала порядок слов как в утверждении, без do: Could you tell me where the office is? (не «where is the office»).
+> Do you know what time the meeting starts? | Не знаете, во сколько начинается встреча?
+> I was wondering if you could help me. | Я хотела узнать, не могли бы вы помочь.
+? Как правильно? | Could you tell me how much it costs? | Could you tell me how much does it cost? | Could you tell me how much costs it?
+theory: Предлог в конце вопроса
+В английском предлог обычно стоит в конце вопроса: Who are you working with? What are you looking for? Where are you from? Формально звучит With whom…, но в разговоре так почти не говорят.
+> What is this project about? | О чём этот проект?
+> Who did you get the job through? | Через кого ты нашла работу?
+? «С кем ты будешь работать?» | Who will you be working with? | With who will you working? | Who will you be working?
+words:
+applicant | кандидат, соискатель | 🧑‍💼 | There were fifty applicants for the job. | На вакансию было пятьдесят кандидатов.
+interview | собеседование | 🤝 | How did the interview go? | Как прошло собеседование?
+skills | навыки | 🛠️ | What skills do you need for this role? | Какие навыки нужны для этой должности?
+experience | опыт | 📈 | I have five years' experience in design. | У меня пять лет опыта в дизайне.
+salary | зарплата (оклад) | 💷 | The salary is better than in my last job. | Зарплата выше, чем на прошлой работе.
+colleague | коллега | 👥 | My colleagues are very friendly. | Мои коллеги очень дружелюбные.
+deadline | срок сдачи | ⏰ | The deadline is on Friday. | Срок сдачи в пятницу.
+in charge of | отвечающий за | 🧭 | Who is in charge of this project? | Кто отвечает за этот проект?
+reliable | надёжный | 🪨 | We need someone reliable. | Нам нужен надёжный человек.
+apply for | подавать заявку на | 📝 | She applied for a job at an agency. | Она подала заявку на работу в агентстве.
+take on | брать (на работу, на себя) | 🧳 | The agency is taking on new staff. | Агентство набирает новых сотрудников.
+challenge | вызов, трудная задача | 🧗 | I'm looking for a new challenge. | Я ищу новую трудную задачу.
+dialog: Анна проходит собеседование в дизайн-агентстве. Её собеседует руководитель студии Хелен.
+Helen: So, Anna, what made you apply for this job? | Итак, Анна, что заставило вас откликнуться на эту вакансию?
+Anna: I'm looking for a new challenge, and I love your work. | Я ищу новую задачу, и мне нравится то, что вы делаете.
+Helen: Who did you work for before? | На кого вы работали раньше?
+Anna: A hotel. I was in charge of their website. Could you tell me who I would be working with? | На отель. Я отвечала за их сайт. Не могли бы вы сказать, с кем я буду работать?
+~ A hotel. I was in charge of their website. Could you tell me who would I be working with? / A hotel. I was in charge of their website. Could you tell me who I would be working?
+Helen: With Sam and Priya. Who designed your portfolio, by the way? | С Сэмом и Прией. А кто, кстати, оформил ваше портфолио?
+Anna: I did it myself. Do you know when you'll make a decision? | Я сама. Не знаете, когда вы примете решение?
+~ I did it myself. Do you know when will you make a decision? / I did it myself. Do you know when do you make a decision?
+Helen: By Friday. Thank you for coming in. | До пятницы. Спасибо, что пришли.
+fill:
+Who ___ the window? It's freezing! | opened | did open, did you open | Кто открыл окно? Холодно!
+Could you tell me where the station ___? | is | is it, does | Не подскажете, где вокзал?
+What are you looking ___? | for | at the, about it | Что вы ищете?
+I was wondering ___ you could send me the file. | if | that, what | Я хотела спросить, не могли бы вы прислать файл.
+Who ___ you call last night? | did | do, were | Кому ты звонила вчера вечером?
+Do you know what time the shop ___? | closes | does close, close it | Не знаете, во сколько закрывается магазин?
+fix:
+Who did win the game? | did | Who won the game? | Вопрос к подлежащему: без did.
+Can you tell me where is the bank? | is | Can you tell me where the bank is? | В косвенном вопросе прямой порядок слов.
+Do you know what does she want? | does | Do you know what she wants? | После Do you know вспомогательный глагол не нужен.
+read: Первый день
+On her first day at Brightside, Anna couldn't stop asking questions. Who chose these colours? What happened to the old logo? Who are we working with this month? By lunchtime her colleague Sam joked that she had asked more questions than the last applicant. But Helen was pleased: curiosity is one of the skills a designer needs most.
+ru: В первый день в «Брайтсайд» Анна не могла перестать задавать вопросы. Кто выбрал эти цвета? Что случилось со старым логотипом? С кем мы работаем в этом месяце? К обеду её коллега Сэм пошутил, что она задала больше вопросов, чем прошлый кандидат. Но Хелен была довольна: любопытство — один из самых нужных дизайнеру навыков.
+? Что делала Анна в первый день? | Задавала много вопросов | Молчала весь день | Опоздала на работу
+? Как Хелен отнеслась к этому? | Была довольна | Рассердилась | Ничего не заметила
+
+# 2 | Busy lives | Занятые люди
+can: Рассказать, чем вы заняты в последнее время и чего уже успели добиться
+theory: Простой или длительный перфект
+Present Perfect Simple отвечает на вопрос «сколько / что сделано»: I've written three emails. Present Perfect Continuous — на вопрос «чем занят, как долго»: I've been writing emails all morning. Результат против процесса.
+> I've read two chapters. | Я прочитала две главы.
+> I've been reading all afternoon. | Я читаю весь день.
+? «Я уже позвонила пяти клиентам»: | I've called five clients. | I've been calling five clients. | I'm calling five clients already.
+theory: Видимый результат
+Continuous часто объясняет то, что видно сейчас: Your eyes are red. Have you been crying? — The floor is wet. Someone has been cleaning it. Само действие могло уже закончиться.
+> You're out of breath. Have you been running? | Ты запыхался. Ты бегал?
+> Sorry I'm so dirty, I've been painting the kitchen. | Прости, я вся грязная, красила кухню.
+? Ты видишь краску на руках друга. Что спросить? | Have you been painting? | Have you painted? | Did you paint now?
+theory: Lately и recently
+Слова lately, recently, these days, all week сочетаются с перфектом, когда речь о недавнем периоде до сейчас: I've been working late lately. I haven't seen Mia recently.
+> I've been feeling tired recently. | В последнее время я чувствую усталость.
+> Have you been sleeping well lately? | Ты в последнее время хорошо спишь?
+? «Я много работаю в последнее время»: | I've been working a lot lately. | I work a lot lately. | I was working a lot lately.
+words:
+overworked | перегруженный работой | 😩 | Everyone in the team feels overworked. | Вся команда перегружена.
+workload | объём работы | 📚 | My workload has doubled this month. | Мой объём работы в этом месяце удвоился.
+juggle | совмещать, жонглировать | 🤹 | She juggles work and study. | Она совмещает работу и учёбу.
+burnout | выгорание | 🔥 | He's been working too hard and is close to burnout. | Он слишком много работает и близок к выгоранию.
+catch up on | наверстать | 🧾 | I need to catch up on my emails. | Мне надо разобрать почту.
+keep up with | поспевать за | 🏃 | I can't keep up with all the messages. | Я не успеваю за всеми сообщениями.
+take a break | сделать перерыв | ☕ | Let's take a break. | Давай сделаем перерыв.
+lately | в последнее время | 🗓️ | What have you been doing lately? | Чем ты занимаешься в последнее время?
+exhausted | вымотанный | 🥱 | I'm absolutely exhausted. | Я совершенно вымотана.
+achieve | достигать | 🏆 | We've achieved a lot this year. | Мы многого добились в этом году.
+productive | продуктивный | ⚙️ | It's been a productive week. | Это была продуктивная неделя.
+priority | приоритет | 🥇 | Sleep should be a priority. | Сон должен быть в приоритете.
+dialog: Вечер пятницы. Том встречает Анну дома после тяжёлой недели.
+Tom: You look exhausted. Have you been working late again? | Ты выглядишь вымотанной. Опять задерживалась на работе?
+Anna: Yes, I've been designing a new website all week. | Да, всю неделю делаю новый сайт.
+~ Yes, I've designed a new website all week. / Yes, I'm designing a new website since Monday.
+Tom: How many pages have you finished? | Сколько страниц ты закончила?
+Anna: I've finished six, but there are ten more. | Закончила шесть, но осталось ещё десять.
+~ I've been finishing six, but there are ten more. / I finish six, but there are ten more.
+Tom: You should take a break this weekend. | Тебе стоит отдохнуть на выходных.
+Anna: You're right. Sleep is my priority now. | Ты прав. Теперь сон в приоритете.
+fill:
+I ___ three cups of coffee today. | 've had | 've been having, have | Я сегодня выпила три чашки кофе.
+Your hands are dirty. Have you ___ in the garden? | been working | worked, work | У тебя грязные руки. Ты работал в саду?
+She's ___ for the exam since January. | been studying | studied, studying | Она готовится к экзамену с января.
+How many books have you ___ this year? | read | been reading, reading | Сколько книг ты прочитала в этом году?
+I need to catch ___ on my sleep. | up | out, off | Мне нужно отоспаться.
+It's ___ raining all day. | been | being, be | Весь день идёт дождь.
+fix:
+I've been writing four emails this morning. | writing | I've written four emails this morning. | Есть количество — нужен Present Perfect Simple.
+I'm living here since 2019. | living | I've been living here since 2019. | С since нужен перфект.
+How long are you waiting? | are | How long have you been waiting? | «Как долго» до сейчас — перфект.
+read: Слишком много дел
+Sam has been looking stressed lately. He's been juggling three projects, and he hasn't taken a day off for two months. Yesterday Helen asked him how many hours he had worked that week. The answer shocked her. Now the agency has decided that nobody can send work emails after seven in the evening.
+ru: Сэм в последнее время выглядит напряжённым. Он совмещает три проекта и не брал выходной два месяца. Вчера Хелен спросила, сколько часов он отработал за неделю. Ответ её потряс. Теперь агентство решило, что после семи вечера никто не может отправлять рабочие письма.
+? Почему Сэм напряжён? | Он ведёт три проекта без выходных | Его уволили | Он переезжает
+? Что решило агентство? | Не писать рабочие письма после семи | Уволить Сэма | Работать по субботам
+
+# 3 | Stories | Истории
+can: Рассказать историю с предысторией: что происходило и что случилось до этого
+theory: Past Perfect Continuous
+Had been + -ing: процесс, который длился до момента в прошлом. She was tired because she had been working all night. Это «предыстория в процессе», как Present Perfect Continuous, только сдвинутый в прошлое.
+> We had been walking for hours when we found the village. | Мы шли уже несколько часов, когда нашли деревню.
+> His eyes were red because he had been crying. | Глаза у него были красные, потому что он плакал.
+? «Он ждал час, когда она наконец пришла»: | He had been waiting for an hour when she finally arrived. | He was waiting for an hour when she finally arrived. | He has been waiting for an hour when she finally arrived.
+theory: Четыре прошедших времени
+В рассказе работают вместе: Past Simple (события по порядку), Past Continuous (фон), Past Perfect (что случилось раньше), Past Perfect Continuous (что длилось до того). It was raining. I had been driving for hours. Suddenly I saw a light. Someone had left the door open.
+> When I got home, I realised I had lost my keys. | Придя домой, я поняла, что потеряла ключи.
+> The sun was shining and birds were singing. | Светило солнце, пели птицы.
+? «Когда мы приехали, фильм уже начался»: | When we arrived, the film had already started. | When we arrived, the film already started. | When we had arrived, the film was starting already.
+theory: Слова рассказа
+Чтобы история звучала живо: suddenly, all of a sudden, at first, eventually (в конце концов), in the end, just then, meanwhile (тем временем). Eventually не значит «в конце концов» в смысле «вообще-то» — это «со временем, наконец».
+> At first I was scared, but eventually I relaxed. | Сначала я боялась, но со временем успокоилась.
+> Meanwhile, Tom was waiting at the station. | Тем временем Том ждал на вокзале.
+? Как сказать «в конце концов мы нашли дорогу»? | Eventually we found the way. | Actually we found the way. | At first we found the way.
+words:
+plot | сюжет | 🧵 | The plot was hard to follow. | За сюжетом было трудно уследить.
+character | персонаж | 🎭 | The main character is a detective. | Главный герой — детектив.
+twist | неожиданный поворот | 🌀 | There's a great twist at the end. | В конце классный поворот.
+setting | место действия | 🏞️ | The setting is a small Scottish island. | Действие происходит на маленьком шотландском острове.
+gripping | захватывающий | 📖 | It's a gripping story. | Это захватывающая история.
+eventually | в итоге, со временем | ⌛ | Eventually they found the way out. | В итоге они нашли выход.
+meanwhile | тем временем | 🔀 | Meanwhile, the police were on their way. | Тем временем полиция была уже в пути.
+realise | осознать | 💡 | I suddenly realised what had happened. | Я вдруг поняла, что произошло.
+notice | заметить | 👀 | Did you notice anything strange? | Ты заметил что-нибудь странное?
+scream | кричать (от страха) | 😱 | Someone screamed in the dark. | Кто-то закричал в темноте.
+whisper | шептать | 🤫 | She whispered something in his ear. | Она что-то прошептала ему на ухо.
+get lost | заблудиться | 🧭 | We got lost in the forest. | Мы заблудились в лесу.
+dialog: Выходные в Шотландии. Анна и Том рассказывают друзьям, как заблудились в горах.
+Leo: So what happened in Scotland? Mia said you got lost! | Так что случилось в Шотландии? Мия сказала, вы заблудились!
+Tom: We had been walking for five hours when the fog came down. | Мы шли уже пять часов, когда опустился туман.
+~ We were walking for five hours when the fog came down. / We have been walking for five hours when the fog came down.
+Anna: And we realised that we had left the map in the car! | И тут мы поняли, что оставили карту в машине!
+~ And we realised that we left the map in the car before! / And we had realised that we were leaving the map in the car!
+Leo: No way! What did you do? | Не может быть! И что вы сделали?
+Tom: Eventually we heard a dog barking and found a farm. | В итоге мы услышали лай собаки и нашли ферму.
+Anna: The farmer had been watching us through the window the whole time! | Фермер всё это время наблюдал за нами из окна!
+fill:
+She was out of breath because she ___ running. | had been | has been, was been | Она запыхалась, потому что бежала.
+When I got to the station, the train ___ left. | had already | has already, already had | Когда я добралась до вокзала, поезд уже ушёл.
+It ___ raining, so the streets were wet. | had been | has been, was been | Шёл дождь, поэтому улицы были мокрыми.
+I ___ TV when the lights went out. | was watching | had watched, watched | Я смотрела телевизор, когда погас свет.
+At first I didn't like the book, but ___ I loved it. | eventually | actually, at first | Сначала мне не понравилась книга, но в итоге я её полюбила.
+We got ___ in the old town. | lost | lose, losing | Мы заблудились в старом городе.
+fix:
+He was tired because he has been working all day. | has | He was tired because he had been working all day. | Рассказ в прошлом — нужен had been.
+When we arrived, everyone already left. | left | When we arrived, everyone had already left. | Что случилось раньше — Past Perfect.
+Actually we found the hotel after midnight. | actually | Eventually we found the hotel after midnight. | Actually = на самом деле; «в итоге» — eventually.
+read: Странная находка
+Kate had been living in the old house for a month when she noticed a small door behind the bookcase. She had never seen it before. Meanwhile, the wind was getting stronger outside. She opened the door and found a box of letters. Somebody had been writing to the house's owner for forty years, but nobody had ever opened the letters.
+ru: Кейт жила в старом доме уже месяц, когда заметила маленькую дверь за книжным шкафом. Раньше она её никогда не видела. Тем временем ветер на улице усиливался. Она открыла дверь и нашла коробку писем. Кто-то писал владельцу дома сорок лет, но никто ни разу не открыл эти письма.
+? Где была дверь? | За книжным шкафом | Под лестницей | В саду
+? Что было в коробке? | Нераспечатанные письма | Деньги | Старые фотографии
+
+# 4 | This time next year | В это время через год
+can: Говорить о планах и прогнозах точно: что будет в процессе и что уже будет сделано
+theory: Future Continuous
+Will be + -ing: действие будет в процессе в определённый момент будущего. This time tomorrow I'll be flying to Rome. Ещё это вежливый вопрос о планах: Will you be using the car tonight?
+> At eight o'clock I'll be having dinner. | В восемь я буду ужинать.
+> Will you be coming to the party? | Ты придёшь на вечеринку?
+? «В это время завтра я буду лежать на пляже»: | This time tomorrow I'll be lying on the beach. | This time tomorrow I'll lie on the beach. | This time tomorrow I'm lying on the beach now.
+theory: Future Perfect
+Will have + третья форма: к моменту в будущем действие уже будет завершено. By June I'll have finished the course. Часто с by (к) и by the time (к тому времени, как).
+> By 2030 they will have built a new airport. | К 2030 году построят новый аэропорт.
+> By the time you arrive, I'll have cooked dinner. | К твоему приезду я приготовлю ужин.
+? «К пятнице я закончу отчёт»: | By Friday I'll have finished the report. | By Friday I'll be finished the report. | Until Friday I'll finish the report.
+theory: By и until
+By = не позже чем (к пятнице). Until = вплоть до, всё время до (до пятницы). I'll be here until six (буду находиться до шести). I'll be back by six (вернусь не позже шести). После by the time и when в будущем — настоящее время: by the time you get here.
+> I'll work until midnight. | Буду работать до полуночи.
+> Please reply by Monday. | Пожалуйста, ответьте до понедельника.
+? «Верни книгу до пятницы (не позже)»: | Return the book by Friday. | Return the book until Friday. | Return the book for Friday.
+words:
+forecast | прогноз | 📊 | The forecast for next year is good. | Прогноз на следующий год хороший.
+predict | предсказывать | 🔮 | Nobody can predict the future. | Никто не может предсказать будущее.
+likely | вероятный | 🎲 | Prices are likely to rise. | Цены, вероятно, вырастут.
+by then | к тому времени | ⏳ | By then we'll have moved house. | К тому времени мы переедем.
+career | карьера | 🪜 | She wants a career in design. | Она хочет карьеру в дизайне.
+promotion | повышение | ⬆️ | He's hoping for a promotion. | Он надеется на повышение.
+retire | выйти на пенсию | 🏖️ | My dad will retire next year. | Мой папа выходит на пенсию в следующем году.
+settle down | остепениться, обосноваться | 🏡 | They want to settle down in the country. | Они хотят осесть за городом.
+mortgage | ипотека | 🏦 | We've just got a mortgage. | Мы только что взяли ипотеку.
+goal | цель | 🎯 | What are your goals for next year? | Какие у тебя цели на следующий год?
+in the long run | в долгосрочной перспективе | 🛤️ | In the long run it will save money. | В долгосрочной перспективе это сэкономит деньги.
+look ahead | смотреть вперёд | 🔭 | It's time to look ahead. | Пора смотреть вперёд.
+dialog: Новогодняя ночь. Анна и Том на крыше смотрят салют и строят планы.
+Tom: This time next year, where do you think we'll be? | Как думаешь, где мы будем в это время через год?
+Anna: I'll probably be working on my own projects. | Наверное, буду работать над своими проектами.
+~ I'll probably work on my own projects at this moment. / I'm probably being working on my own projects.
+Tom: And I hope we'll have bought a flat by then. | А я надеюсь, к тому времени мы купим квартиру.
+Anna: With a mortgage? By the time we've saved enough, we'll be fifty! | В ипотеку? Пока мы накопим, нам будет по пятьдесят!
+~ With a mortgage? By the time we'll have saved enough, we'll be fifty! / With a mortgage? Until we save enough, we're fifty!
+Tom: In the long run, it's cheaper than renting. | В долгосрочной перспективе это дешевле аренды.
+Anna: OK. Happy New Year, future homeowner! | Ладно. С Новым годом, будущий домовладелец!
+fill:
+By next summer I ___ finished university. | 'll have | 'll be, 'm | К следующему лету я окончу университет.
+Don't call at nine, I ___ be driving. | 'll | 'll have, 'm | Не звони в девять, я буду за рулём.
+Please send the report ___ Friday. | by | until, for | Пожалуйста, пришлите отчёт до пятницы.
+I'll wait here ___ you come back. | until | by, by the time | Я подожду здесь, пока ты не вернёшься.
+By the time you ___, I'll have left. | arrive | will arrive, 'll have arrived | К твоему приезду я уже уйду.
+Prices are ___ to rise next year. | likely | like, probably | Цены, вероятно, вырастут в следующем году.
+fix:
+By the time you will get home, I'll have cooked dinner. | will | By the time you get home, I'll have cooked dinner. | После by the time — настоящее время.
+I'll finish the report until Friday. | until | I'll finish the report by Friday. | «Не позже» — by.
+This time tomorrow I'll lie on the beach. | lie | This time tomorrow I'll be lying on the beach. | Процесс в момент будущего — will be + -ing.
+read: Город в 2050 году
+Experts predict that by 2050 most cars in London will have become electric, and many people will be working from home three days a week. Some think we will be growing vegetables on the roofs of office buildings. Others are less optimistic: by then, they say, house prices will have doubled again.
+ru: Эксперты предсказывают, что к 2050 году большинство машин в Лондоне станут электрическими, а многие люди будут работать из дома три дня в неделю. Некоторые думают, что мы будем выращивать овощи на крышах офисов. Другие настроены менее оптимистично: к тому времени, говорят они, цены на жильё снова удвоятся.
+? Какими станут машины? | Электрическими | Летающими | Бесплатными
+? Чего боятся пессимисты? | Что цены на жильё удвоятся | Что все уедут | Что исчезнут офисы
+
+# 5 | Remember to… | Не забудь…
+can: Использовать глаголы, которые меняют смысл с to и с -ing
+theory: Remember и forget
+Remember / forget + to: не забыть сделать (в будущем, обязанность). Remember / forget + -ing: помнить то, что уже было. Remember to lock the door! I'll never forget seeing the sea for the first time.
+> Did you remember to buy milk? | Ты не забыл купить молоко?
+> I remember meeting him at a concert. | Помню, как познакомилась с ним на концерте.
+? «Я помню, как пела в хоре в детстве»: | I remember singing in a choir as a child. | I remember to sing in a choir as a child. | I remember sing in a choir as a child.
+theory: Stop и try
+Stop + -ing: прекратить. Stop + to: остановиться, чтобы сделать. He stopped smoking. He stopped to smoke. Try + to: стараться (трудно). Try + -ing: попробовать как способ. Try to relax. Try drinking some tea.
+> We stopped to look at the view. | Мы остановились посмотреть на вид.
+> If you can't sleep, try reading. | Если не спится, попробуй почитать.
+? «Он бросил пить кофе»: | He stopped drinking coffee. | He stopped to drink coffee. | He stopped drink coffee.
+theory: Regret, need и go on
+Regret + -ing: жалеть о сделанном. Regret + to: с сожалением сообщить (официально). Go on + -ing: продолжить то же; go on + to: перейти к следующему. The car needs washing = машину нужно помыть (пассивный смысл).
+> I regret not learning the piano. | Жалею, что не училась играть на пианино.
+> We regret to inform you that the flight is cancelled. | С сожалением сообщаем, что рейс отменён.
+? «Мне жаль, что я это сказала»: | I regret saying that. | I regret to say that. | I regret say that.
+words:
+choir | хор | 🎶 | She sings in a choir. | Она поёт в хоре.
+lyrics | слова песни | 📝 | I don't know the lyrics. | Я не знаю слов песни.
+tune | мелодия | 🎵 | It's a catchy tune. | Привязчивая мелодия.
+catchy | привязчивый | 🧲 | The song is really catchy. | Песня очень привязчивая.
+gig | концерт (небольшой) | 🎸 | We went to a gig last night. | Вчера мы ходили на концерт.
+live | вживую | 🎤 | I prefer live music. | Я предпочитаю живую музыку.
+audience | публика, зрители | 👏 | The audience loved it. | Публике очень понравилось.
+memory | воспоминание, память | 🧠 | This song brings back memories. | Эта песня навевает воспоминания.
+remind | напоминать | 🔔 | Remind me to call Mum. | Напомни мне позвонить маме.
+regret | сожалеть | 😔 | I don't regret anything. | Я ни о чём не жалею.
+go on | продолжать | ▶️ | She went on talking for an hour. | Она продолжала говорить целый час.
+by heart | наизусть | 💯 | I know this song by heart. | Я знаю эту песню наизусть.
+dialog: Анна и Мия едут на концерт любимой группы юности.
+Mia: Did you remember to bring the tickets? | Ты не забыла взять билеты?
+Anna: Yes, they're on my phone. I remember seeing this band when I was fifteen! | Да, в телефоне. Помню, как видела эту группу, когда мне было пятнадцать!
+~ Yes, they're on my phone. I remember to see this band when I was fifteen! / Yes, they're on my phone. I remember see this band when I was fifteen!
+Mia: Let's stop to get some water before we go in. | Давай остановимся купить воды перед входом.
+Anna: Good idea. I've stopped drinking fizzy drinks anyway. | Хорошая идея. Я всё равно бросила пить газировку.
+~ Good idea. I've stopped to drink fizzy drinks anyway. / Good idea. I've stopped drink fizzy drinks anyway.
+Mia: I'll never forget singing all the lyrics at the top of my voice. | Никогда не забуду, как мы орали все слова песни.
+Anna: Me neither. I still know them by heart. | Я тоже. До сих пор знаю их наизусть.
+fill:
+Don't forget ___ the lights off. | to turn | turning, turn | Не забудь выключить свет.
+I'll never forget ___ the Eiffel Tower for the first time. | seeing | to see, see | Никогда не забуду, как впервые увидела Эйфелеву башню.
+We stopped ___ a coffee on the way. | to have | having, have | По дороге мы остановились выпить кофе.
+If the door won't open, try ___ it harder. | pushing | to push, push | Если дверь не открывается, попробуй толкнуть сильнее.
+I regret ___ him my password. | telling | to tell, tell | Жалею, что сказала ему свой пароль.
+The plants need ___. | watering | to water, water | Растения нужно полить.
+fix:
+I remember to visit this museum as a child. | to | I remember visiting this museum as a child. | Воспоминание о прошлом — remember + -ing.
+He stopped to smoke ten years ago, and he feels great. | to | He stopped smoking ten years ago, and he feels great. | Бросить — stop + -ing.
+Please remember locking the door. | locking | Please remember to lock the door. | Не забыть сделать — remember + to.
+read: Музыка и память
+Scientists have found that music helps people remember. Patients who had stopped recognising their families started singing along to songs from their youth. One woman, who couldn't remember eating breakfast, still knew every word of a song she had learnt seventy years earlier. Doctors now try using music in many care homes.
+ru: Учёные выяснили, что музыка помогает вспоминать. Пациенты, переставшие узнавать родных, начинали подпевать песням своей юности. Одна женщина, которая не могла вспомнить, завтракала ли, всё ещё знала каждое слово песни, выученной семьдесят лет назад. Теперь врачи пробуют использовать музыку во многих домах престарелых.
+? Что выяснили учёные? | Музыка помогает вспоминать | Музыка мешает спать | Пожилые не любят музыку
+? Что помнила женщина? | Слова старой песни | Свой завтрак | Имена врачей
+
+# 6 | What happened? | Что же случилось?
+can: Строить догадки о прошлом: должно быть, не может быть, возможно
+theory: Must have done
+Must have + третья форма: почти уверены, что так было. The streets are wet. It must have rained. Это вывод из фактов, а не обязанность.
+> You must have been tired after the flight. | Ты, должно быть, устала после перелёта.
+> She must have forgotten about the meeting. | Она, должно быть, забыла о встрече.
+? «Он, должно быть, потерял ключи»: | He must have lost his keys. | He must lose his keys. | He must had lost his keys.
+theory: Can't have и might have
+Can't / couldn't have + третья форма: уверены, что этого не было. He can't have seen me, it was dark. Might / may / could have: возможно, было. She might have missed the bus. Mustn't have для догадок не используют.
+> They can't have finished already! | Не может быть, что они уже закончили!
+> He might have taken the wrong train. | Возможно, он сел не на тот поезд.
+? «Не может быть, что она это сказала»: | She can't have said that. | She mustn't have said that. | She can't said that.
+theory: Should have и could have
+Should have done: следовало (но не сделали) — упрёк или сожаление. You should have told me! Could have done: мог бы (была возможность, но не случилось). You could have hurt yourself!
+> We should have left earlier. | Надо было выйти раньше.
+> You could have called me! | Мог бы и позвонить!
+? «Надо было взять зонт»: | I should have taken an umbrella. | I must have taken an umbrella. | I should take an umbrella before.
+words:
+evidence | улики, доказательства | 🔎 | There's no evidence. | Доказательств нет.
+clue | подсказка, улика | 🧩 | The police found an important clue. | Полиция нашла важную улику.
+suspect | подозреваемый; подозревать | 🕵️ | I suspect he's lying. | Подозреваю, что он лжёт.
+witness | свидетель | 👁️ | Were there any witnesses? | Были ли свидетели?
+missing | пропавший | ❓ | My wallet is missing. | Мой кошелёк пропал.
+disappear | исчезнуть | 💨 | The cake has disappeared! | Торт исчез!
+mystery | загадка | 🗝️ | It's still a mystery. | Это до сих пор загадка.
+explanation | объяснение | 🗣️ | There must be an explanation. | Должно быть объяснение.
+blame | винить | 👉 | Don't blame me! | Не вини меня!
+footprint | след ноги | 👣 | There were footprints in the snow. | На снегу были следы.
+break in | вломиться | 🚪 | Someone broke in last night. | Кто-то вломился ночью.
+apparently | судя по всему | 🤷 | Apparently, nobody saw anything. | Судя по всему, никто ничего не видел.
+dialog: Утром в офисе пропал торт на день рождения Хелен. Анна и Сэм ведут «расследование».
+Sam: The cake has disappeared! Someone must have eaten it. | Торт исчез! Кто-то, должно быть, его съел.
+Anna: It can't have been Priya. She's been in meetings all morning. | Это не может быть Прия. Она всё утро на встречах.
+~ It mustn't have been Priya. She's been in meetings all morning. / It can't be Priya yesterday. She's been in meetings all morning.
+Sam: Look, chocolate footprints! A dog might have got in. | Смотри, шоколадные следы! Может, забежала собака.
+Anna: The cleaner's dog! She must have left the door open. | Собака уборщицы! Она, должно быть, оставила дверь открытой.
+~ The cleaner's dog! She must leave the door open. / The cleaner's dog! She should have left the door open.
+Sam: We should have put the cake in the fridge. | Надо было убрать торт в холодильник.
+Anna: Well, we could have bought two! | Ну, могли бы купить два!
+fill:
+The ground is wet. It ___ have rained. | must | can't, should | Земля мокрая. Наверное, был дождь.
+He ___ have stolen it, he was with me all evening. | can't | must, should | Не мог он это украсть, он весь вечер был со мной.
+I'm not sure. She ___ have gone home. | might | must, can't | Не уверена. Может, она ушла домой.
+You ___ have told me earlier! | should | must, can't | Надо было сказать мне раньше!
+You were lucky. You could have ___ killed. | been | be, being | Тебе повезло. Тебя могли убить.
+There must be a logical ___. | explanation | explain, explained | Должно быть логическое объяснение.
+fix:
+He must had forgotten. | had | He must have forgotten. | После модального глагола — have, не had.
+She mustn't have seen us, she didn't wave. | mustn't | She can't have seen us, she didn't wave. | Уверенное «не могло быть» — can't have.
+I should took a taxi. | took | I should have taken a taxi. | Should have + третья форма.
+read: Пропавший художник
+In 1926 a famous writer disappeared for eleven days. Her car was found near a lake, and the police suspected the worst. Eventually she was found in a hotel, apparently with no memory of how she had got there. She might have been ill, or she might have wanted to escape. She never explained, and it remains a mystery.
+ru: В 1926 году известная писательница исчезла на одиннадцать дней. Её машину нашли у озера, и полиция подозревала худшее. В итоге её нашли в отеле, судя по всему, без воспоминаний о том, как она туда попала. Возможно, она была больна, а возможно, хотела сбежать. Она так и не объяснила, и это до сих пор загадка.
+? Где нашли машину? | У озера | В отеле | В гараже
+? Что известно о причине? | Ничего точно, это загадка | Её похитили | Она уехала в отпуск
+
+# 7 | If only I had… | Если бы я тогда…
+can: Говорить о том, как прошлое влияет на настоящее, и наоборот
+theory: Третий и второй условный вместе
+Смешанное условное: условие в прошлом, результат сейчас. If I had taken that job, I would be rich now. (если бы тогда взяла — сейчас была бы). If-часть: had + третья форма, вторая часть: would + глагол.
+> If I hadn't met Tom, I wouldn't live in London now. | Если бы я не встретила Тома, я бы сейчас не жила в Лондоне.
+> If you had listened, you would know the answer. | Если бы ты слушал, ты бы знал ответ.
+? «Если бы я тогда выспалась, я бы сейчас не была уставшей»: | If I had slept well, I wouldn't be tired now. | If I slept well, I wouldn't have been tired now. | If I would sleep well, I wasn't tired now.
+theory: Обратный вариант
+Условие сейчас (постоянное), результат в прошлом: If I were braver, I would have said something. (если бы я была смелее вообще — я бы тогда сказала). If-часть: прошедшее, вторая: would have + третья форма.
+> If he weren't so shy, he would have asked her out. | Не будь он таким застенчивым, он бы её пригласил.
+> If I spoke French, I would have understood the film. | Если бы я знала французский, я бы поняла фильм.
+? «Если бы я не боялась высоты, я бы тогда залезла наверх»: | If I weren't afraid of heights, I would have climbed up. | If I hadn't been afraid of heights, I would climb up now. | If I wasn't afraid of heights, I will have climbed up.
+theory: Без if
+Вместо if можно: otherwise (иначе), without (без), but for (если бы не). Without your help I would have failed. Hurry up, otherwise we'll miss the train.
+> Without the map, we would have got lost. | Без карты мы бы заблудились.
+> I'm glad you called, otherwise I would have forgotten. | Хорошо, что ты позвонил, иначе я бы забыла.
+? «Если бы не твоя помощь, я бы не справилась»: | Without your help, I wouldn't have managed. | Without your help, I didn't manage. | Without your help, I won't manage.
+words:
+decision | решение | ⚖️ | It was a difficult decision. | Это было трудное решение.
+turning point | поворотный момент | ↪️ | That trip was a turning point. | Та поездка стала поворотным моментом.
+chance | шанс | 🎟️ | I missed my chance. | Я упустила свой шанс.
+consequence | последствие | 🧨 | Every choice has consequences. | У каждого выбора есть последствия.
+lucky | везучий | 🍀 | You were lucky to get that job. | Тебе повезло получить эту работу.
+otherwise | иначе | 🔁 | Wear a coat, otherwise you'll get cold. | Надень пальто, иначе замёрзнешь.
+shy | застенчивый | 🙈 | He's too shy to speak in public. | Он слишком застенчив, чтобы выступать.
+take a risk | рискнуть | 🎲 | Sometimes you have to take a risk. | Иногда надо рискнуть.
+change your mind | передумать | 🔄 | I almost changed my mind. | Я чуть не передумала.
+look back | оглядываться назад | 🔙 | When I look back, I'm happy. | Оглядываясь назад, я счастлива.
+career path | профессиональный путь | 🛣️ | She chose a different career path. | Она выбрала другой профессиональный путь.
+fate | судьба | ✨ | Maybe it was fate. | Может, это была судьба.
+dialog: Анна и Том вспоминают, как всё начиналось.
+Tom: Do you ever think about what would have happened if you hadn't come to London? | Ты думаешь иногда, что было бы, если бы ты не приехала в Лондон?
+Anna: Sometimes. If I hadn't come, I would be working in Moscow now. | Иногда. Если бы я не приехала, я бы сейчас работала в Москве.
+~ Sometimes. If I didn't come, I would have worked in Moscow now. / Sometimes. If I hadn't come, I will work in Moscow now.
+Tom: And if I weren't a teacher, we would never have met. | А если бы я не был учителем, мы бы никогда не встретились.
+Anna: Without that English course, I wouldn't have met you. Maybe it was fate. | Без того курса я бы тебя не встретила. Может, это судьба.
+~ Without that English course, I don't meet you. Maybe it was fate. / Without that English course, I won't have met you. Maybe it was fate.
+Tom: Or maybe you were just lucky! | Или тебе просто повезло!
+Anna: We both were. | Нам обоим.
+fill:
+If I had saved money, I ___ be on holiday now. | would | will, had | Если бы я копила деньги, я бы сейчас была в отпуске.
+If she ___ so busy, she would have come to the party. | weren't | hadn't, wouldn't be | Не будь она так занята, она бы пришла на вечеринку.
+Take your keys, ___ you won't get in. | otherwise | without, unless not | Возьми ключи, иначе не попадёшь домой.
+___ your advice, I would have made a mistake. | Without | Otherwise, If | Без твоего совета я бы ошиблась.
+If I had studied medicine, I would ___ a doctor now. | be | have been, being | Если бы я выучилась на врача, я бы сейчас была врачом.
+I almost changed my ___. | mind | mood, idea | Я чуть не передумала.
+fix:
+If I had got that job, I would have been rich now. | have | If I had got that job, I would be rich now. | Результат сейчас — would + глагол.
+If I would have known, I would have helped. | would | If I had known, I would have helped. | В if-части не бывает would.
+Without you I didn't manage. | didn't | Without you I wouldn't have managed. | Нереальное прошлое — would have.
+read: Одно решение
+Twenty years ago, Raj turned down a job at a small internet company because the salary was too low. That company is now one of the biggest in the world. "If I had accepted, I would be a millionaire now," he laughs. "But if I had gone there, I wouldn't have met my wife at my next job. So I don't regret it."
+ru: Двадцать лет назад Радж отказался от работы в маленькой интернет-компании, потому что зарплата была слишком низкой. Теперь эта компания — одна из крупнейших в мире. «Если бы я согласился, я бы сейчас был миллионером, — смеётся он. — Но если бы я пошёл туда, я бы не встретил жену на следующей работе. Так что я не жалею».
+? Почему Радж отказался? | Зарплата была низкой | Компания была далеко | Он заболел
+? Почему он не жалеет? | Иначе не встретил бы жену | Он стал миллионером | Компания разорилась
+
+# 8 | In the news | В новостях
+can: Понимать и пересказывать новости с безличными пассивными оборотами
+theory: It is said that…
+Безличный пассив делает новость отстранённой: It is said that…, It is believed that…, It is reported that… (говорят, считается, сообщается). Это типично для новостей и официального стиля.
+> It is believed that the painting is worth millions. | Считается, что картина стоит миллионы.
+> It was reported that two people were injured. | Сообщалось, что пострадали два человека.
+? «Говорят, что он очень богат»: | It is said that he is very rich. | It says that he is very rich. | He says that it is very rich.
+theory: He is said to…
+Тот же смысл с человеком в начале: He is said to be very rich. The thief is believed to have escaped (to have + третья форма — если речь о прошлом). Сравните: It is believed that the thief escaped.
+> She is thought to be the best player in the team. | Её считают лучшей игроком команды.
+> The ship is reported to have sunk. | Сообщается, что корабль затонул.
+? «Считается, что пожар начался на кухне»: | The fire is thought to have started in the kitchen. | The fire is thought to start in the kitchen yesterday. | The fire thinks to have started in the kitchen.
+theory: Пассив в разных временах
+Пассив = be в нужном времени + третья форма. The bridge is being repaired (сейчас). The road has been closed (уже). The results will be announced tomorrow. The tickets must be bought online.
+> The museum has been closed for repairs. | Музей закрыт на ремонт.
+> The new station is being built. | Новая станция строится.
+? «Результаты объявят завтра»: | The results will be announced tomorrow. | The results will announce tomorrow. | The results are announcing tomorrow.
+words:
+headline | заголовок | 📰 | Did you see the headline? | Ты видел заголовок?
+journalist | журналист | 🎙️ | She works as a journalist. | Она работает журналистом.
+report | сообщать; репортаж | 📡 | The accident was reported on TV. | Об аварии сообщили по телевизору.
+injured | раненый, пострадавший | 🩹 | Nobody was injured. | Никто не пострадал.
+arrest | арестовать | 🚓 | Two men have been arrested. | Двое мужчин арестованы.
+investigate | расследовать | 🔦 | The police are investigating. | Полиция ведёт расследование.
+rescue | спасать | 🛟 | The climbers were rescued. | Альпинистов спасли.
+damage | ущерб, повредить | 🏚️ | The storm caused a lot of damage. | Шторм нанёс большой ущерб.
+announce | объявить | 📢 | The winner will be announced tonight. | Победителя объявят сегодня вечером.
+claim | утверждать | 🗯️ | He claims to have seen a ghost. | Он утверждает, что видел призрака.
+reliable source | надёжный источник | ✅ | Is this a reliable source? | Это надёжный источник?
+fake news | фейковые новости | 🤥 | Don't share fake news. | Не распространяй фейки.
+dialog: Утро в агентстве. Прия читает новости вслух, пока все пьют кофе.
+Priya: Listen to this: "A rare painting is said to have been found in a London attic." | Послушайте: «Говорят, что на чердаке в Лондоне нашли редкую картину».
+Sam: Really? Who is it by? | Правда? Чья она?
+Priya: It is believed to be by Turner. It's being examined by experts now. | Считается, что это Тёрнер. Сейчас её изучают эксперты.
+~ It is believed to being by Turner. It's examining by experts now. / It believes to be by Turner. It's been examining by experts now.
+Anna: Is that a reliable source, or is it fake news? | Это надёжный источник или фейк?
+Priya: It's been reported by the BBC, so I think it's true. | Об этом сообщила Би-би-си, так что, думаю, это правда.
+~ It's reported by the BBC yesterday, so I think it's true. / It has reported by the BBC, so I think it's true.
+Sam: I'm going to check our attic tonight! | Сегодня же проверю наш чердак!
+fill:
+It is ___ that the castle is haunted. | said | saying, say | Говорят, что в замке водятся привидения.
+The thief is believed ___ escaped through the window. | to have | to, have | Считается, что вор сбежал через окно.
+The road ___ been closed because of the snow. | has | is, have | Дорогу закрыли из-за снега.
+A new hospital is ___ built in the town. | being | been, be | В городе строится новая больница.
+The winners will ___ announced on Monday. | be | been, being | Победителей объявят в понедельник.
+Nobody was ___ in the accident. | injured | injury, injure | В аварии никто не пострадал.
+fix:
+It says that the hotel is excellent. | says | It is said that the hotel is excellent. | «Говорят» безлично — it is said.
+The bridge is building now. | building | The bridge is being built now. | Пассив в процессе — is being + третья форма.
+He is thought to steal the money last year. | steal | He is thought to have stolen the money last year. | Про прошлое — to have + третья форма.
+read: Спасение в горах
+Three hikers who had been missing for two days were rescued yesterday in Wales. They are thought to have got lost in heavy fog. It is reported that they survived by sheltering in an old farm building. None of them was seriously injured, and they are expected to leave hospital today.
+ru: Трое туристов, пропавших два дня назад, были вчера спасены в Уэльсе. Считается, что они заблудились в густом тумане. Сообщается, что они выжили, укрывшись в старой постройке на ферме. Никто из них серьёзно не пострадал, и сегодня их, как ожидается, выпишут из больницы.
+? Почему туристы заблудились? | Из-за густого тумана | Из-за снега | Они потеряли телефоны
+? Где они укрылись? | В старой постройке на ферме | В пещере | В машине
+
+# 9 | Get it done | Сделать руками мастера
+can: Рассказать, что вы делаете сами, а что вам делают другие
+theory: Have something done
+Have + предмет + третья форма: вам что-то делают (не вы сами). I cut my hair = сама подстриглась. I had my hair cut = меня подстригли. По-русски часто просто «я подстриглась», а в английском важно, кто делал.
+> We're having the kitchen painted. | Нам красят кухню.
+> I need to have my eyes tested. | Мне надо проверить зрение.
+? «Я завтра чиню машину (в сервисе)»: | I'm having my car repaired tomorrow. | I'm repairing my car tomorrow by the mechanic. | I have repaired my car tomorrow.
+theory: Get something done
+Get something done — то же, но разговорнее: I got my phone fixed. Ещё have something done говорят о неприятном, что с вами случилось: She had her bag stolen (у неё украли сумку).
+> Where did you get your nails done? | Где ты делала маникюр?
+> He had his bike stolen last week. | У него на прошлой неделе украли велосипед.
+? «У меня украли кошелёк»: | I had my wallet stolen. | I stole my wallet. | My wallet had stolen me.
+theory: Get someone to do
+Get + человек + to + глагол: уговорить, добиться, чтобы человек сделал. Have + человек + глагол (без to): поручить. I got Tom to fix the shelf. I'll have my assistant call you.
+> I finally got the landlord to repair the heating. | Я наконец добилась, чтобы хозяин починил отопление.
+> I'll have someone check it. | Я поручу кому-нибудь это проверить.
+? «Я уговорила Тома приготовить ужин»: | I got Tom to cook dinner. | I got Tom cook dinner. | I got cooked dinner by Tom.
+words:
+plumber | сантехник | 🔧 | We need to call a plumber. | Надо вызвать сантехника.
+electrician | электрик | 💡 | The electrician is coming at ten. | Электрик придёт в десять.
+landlord | арендодатель | 🏠 | Our landlord is very helpful. | Наш арендодатель очень отзывчивый.
+leak | протечка, течь | 💧 | There's a leak under the sink. | Под раковиной течь.
+repair | ремонтировать | 🛠️ | How much will it cost to repair? | Сколько будет стоить починка?
+decorate | делать ремонт (отделку) | 🎨 | We're decorating the bedroom. | Мы делаем ремонт в спальне.
+install | установить | 📦 | They installed a new boiler. | Им установили новый котёл.
+broken | сломанный | 💔 | The washing machine is broken. | Стиральная машина сломалась.
+estimate | смета, оценка | 🧮 | Can you give me an estimate? | Можете сделать смету?
+DIY | сделай сам, ремонт своими руками | 🪚 | Tom isn't very good at DIY. | Том не очень умеет чинить своими руками.
+service | обслуживать (технику) | 🚗 | I'm having the car serviced. | Я сдаю машину на обслуживание.
+deliver | доставлять | 🚚 | The sofa will be delivered on Monday. | Диван доставят в понедельник.
+dialog: Анна и Том наконец купили квартиру. Первые выходные: всё сломано.
+Anna: There's a leak in the bathroom. Can you fix it? | В ванной течёт. Ты можешь починить?
+Tom: You know I'm terrible at DIY. Let's have it fixed by a plumber. | Ты же знаешь, я ужасен в ремонте. Давай вызовем сантехника.
+~ You know I'm terrible at DIY. Let's have fixed it by a plumber. / You know I'm terrible at DIY. Let's fix it by a plumber.
+Anna: Fine. And we need to get the kitchen painted. | Ладно. И надо покрасить кухню.
+Tom: Maybe I can get my brother to help us. He loves decorating. | Может, уговорю брата помочь. Он обожает ремонт.
+~ Maybe I can get my brother help us. He loves decorating. / Maybe I can get help my brother us. He loves decorating.
+Anna: Great. When is the sofa being delivered? | Отлично. Когда доставят диван?
+Tom: Monday. If they don't lose it! | В понедельник. Если не потеряют!
+fill:
+I'm going to have my hair ___ tomorrow. | cut | cutting, to cut | Завтра пойду стричься.
+We had our house ___ into last year. | broken | break, breaking | В прошлом году в наш дом вломились.
+Where did you get your car ___? | repaired | repair, repairing | Где тебе чинили машину?
+I can't get my son ___ his homework. | to do | do, doing | Не могу заставить сына сделать уроки.
+I'll have my assistant ___ you back. | call | to call, called | Мой ассистент вам перезвонит.
+There's a ___ under the sink. | leak | leek, leaking | Под раковиной протечка.
+fix:
+I cut my hair at the hairdresser's yesterday. | cut | I had my hair cut at the hairdresser's yesterday. | Делал мастер — have something done.
+She had stolen her phone on the bus. | stolen | She had her phone stolen on the bus. | Предмет между had и третьей формой.
+I got him fix the TV. | fix | I got him to fix the TV. | Get someone to do — с to.
+read: Мастер на час
+More and more Londoners are paying to have simple jobs done. You can have your furniture assembled, your shelves put up and your shopping delivered, all through an app. Some people say we are losing practical skills. Others reply that they would rather spend their weekends with friends than in a DIY shop.
+ru: Всё больше лондонцев платят за то, чтобы им сделали простую работу. Через приложение можно заказать сборку мебели, установку полок и доставку покупок. Одни говорят, что мы теряем практические навыки. Другие отвечают, что лучше проведут выходные с друзьями, чем в строительном магазине.
+? Как заказывают такие услуги? | Через приложение | По почте | Через соседей
+? Что говорят критики? | Люди теряют практические навыки | Это слишком дёшево | Мастера плохо работают
+
+# 10 | He denied it | Он это отрицал
+can: Пересказывать чужие слова глаголами вроде advise, deny, refuse, suggest
+theory: Глагол + to
+Agree, refuse, promise, offer, threaten + to + глагол: He refused to answer. She promised to call. Ask, tell, advise, remind, warn, persuade + человек + to: The doctor advised me to rest.
+> He offered to drive me home. | Он предложил отвезти меня домой.
+> She warned us not to touch it. | Она предупредила нас ничего не трогать.
+? «Он пообещал не опаздывать»: | He promised not to be late. | He promised to not being late. | He promised that not to be late.
+theory: Глагол + -ing
+Deny, admit, suggest, recommend + -ing: He denied stealing the money. She admitted making a mistake. Suggest нельзя с инфинитивом: I suggested going out (не «suggested to go»).
+> The player admitted breaking the rules. | Игрок признал, что нарушил правила.
+> She suggested taking a taxi. | Она предложила взять такси.
+? «Он отрицал, что брал машину»: | He denied taking the car. | He denied to take the car. | He denied that taking the car.
+theory: Глагол + предлог + -ing
+Apologise for, accuse someone of, blame someone for, congratulate someone on, insist on + -ing. He apologised for being late. They accused him of cheating.
+> She congratulated me on winning. | Она поздравила меня с победой.
+> He insisted on paying. | Он настоял на том, чтобы заплатить.
+? «Он извинился за грубость»: | He apologised for being rude. | He apologised to be rude. | He apologised for be rude.
+words:
+deny | отрицать | 🙅 | He denies everything. | Он всё отрицает.
+admit | признать | 🙋 | She admitted that she was wrong. | Она признала, что была неправа.
+refuse | отказываться | ✋ | He refused to give an interview. | Он отказался давать интервью.
+accuse | обвинять | ☝️ | They accused him of lying. | Его обвинили во лжи.
+apologise | извиняться | 🙏 | You should apologise to her. | Тебе стоит перед ней извиниться.
+persuade | убедить | 🗨️ | I persuaded her to come. | Я убедила её прийти.
+threaten | угрожать | ⚠️ | He threatened to leave the team. | Он пригрозил уйти из команды.
+coach | тренер | 📋 | The coach was furious. | Тренер был в ярости.
+referee | судья (в спорте) | 🟨 | The referee gave him a red card. | Судья показал ему красную карточку.
+cheat | жульничать | 🃏 | Nobody likes people who cheat. | Никто не любит жуликов.
+fan | болельщик | 📣 | The fans were singing. | Болельщики пели.
+press conference | пресс-конференция | 🎤 | He spoke at a press conference. | Он выступил на пресс-конференции.
+dialog: Агентство делает сайт для футбольного клуба. Сэм пересказывает Анне скандальную пресс-конференцию.
+Anna: What happened at the press conference? | Что случилось на пресс-конференции?
+Sam: The player denied cheating, but the coach accused him of lying. | Игрок отрицал жульничество, но тренер обвинил его во лжи.
+~ The player denied to cheat, but the coach accused him for lying. / The player denied cheat, but the coach accused him to lie.
+Anna: Did he apologise? | Он извинился?
+Sam: No, he refused to answer any more questions. | Нет, он отказался отвечать на вопросы.
+~ No, he refused answering any more questions. / No, he refused answer any more questions.
+Anna: So what should we do with the website? | И что нам делать с сайтом?
+Sam: Helen suggested waiting until next week. | Хелен предложила подождать до следующей недели.
+fill:
+He refused ___ the form. | to sign | signing, sign | Он отказался подписать форму.
+She admitted ___ the window. | breaking | to break, break | Она призналась, что разбила окно.
+They accused him ___ stealing. | of | for, in | Его обвинили в краже.
+I suggest ___ a break. | taking | to take, take | Предлагаю сделать перерыв.
+The doctor advised me ___ more water. | to drink | drinking, drink | Врач посоветовал мне пить больше воды.
+He apologised ___ the mistake. | for | of, about | Он извинился за ошибку.
+fix:
+She suggested to go to the cinema. | to | She suggested going to the cinema. | Suggest + -ing.
+He denied to take the money. | to | He denied taking the money. | Deny + -ing.
+They congratulated me for passing the exam. | for | They congratulated me on passing the exam. | Congratulate on.
+read: Скандал на поле
+After the match, the referee was accused of making a terrible mistake. The home team's coach refused to shake his hand and threatened to complain to the league. The referee later admitted missing the foul and apologised for it. The fans, however, insisted on watching the replay again and again.
+ru: После матча судью обвинили в ужасной ошибке. Тренер хозяев отказался пожать ему руку и пригрозил пожаловаться в лигу. Позже судья признал, что пропустил нарушение, и извинился за это. Болельщики, впрочем, настояли на том, чтобы пересматривать повтор снова и снова.
+? Что сделал тренер? | Отказался пожать руку судье | Извинился | Ушёл из клуба
+? Что признал судья? | Что пропустил нарушение | Что подкуплен | Что ошибся тренер
+
+# 11 | The more, the better | Чем больше, тем лучше
+can: Сравнивать тонко: гораздо, чуть-чуть, чем… тем…
+theory: Чем… тем…
+The + сравнительная степень, the + сравнительная степень: The more you practise, the better you get. The sooner, the better. Порядок слов в обеих частях прямой.
+> The older I get, the less I sleep. | Чем старше я становлюсь, тем меньше сплю.
+> The bigger the city, the higher the rent. | Чем больше город, тем выше аренда.
+? «Чем раньше, тем лучше»: | The sooner, the better. | More sooner, more better. | The soon, the good.
+theory: Насколько сильнее
+Сильно: much, far, a lot, considerably. Немного: slightly, a bit, a little. Far more expensive, slightly cheaper. Не very с сравнительной степенью: не «very bigger», а much bigger.
+> London is far more expensive than Manchester. | Лондон гораздо дороже Манчестера.
+> This flat is slightly bigger. | Эта квартира чуть больше.
+? «Гораздо интереснее»: | far more interesting | very more interesting | much interestinger
+theory: So, such, too, enough
+So + прилагательное: so busy. Such + (a) + прилагательное + существительное: such a busy city, such nice people. Too = слишком (плохо): too crowded to live in. Enough после прилагательного: big enough, но перед существительным: enough space.
+> It was such a beautiful day that we walked home. | День был такой чудесный, что мы пошли домой пешком.
+> The flat isn't big enough for us. | Квартира недостаточно большая для нас.
+? «Это такой шумный город»: | It's such a noisy city. | It's so noisy city. | It's such noisy a city.
+words:
+crowded | людный, переполненный | 👥 | The underground is always crowded. | В метро всегда толпа.
+rent | аренда, арендная плата | 🧾 | The rent is going up again. | Аренда снова растёт.
+suburbs | пригород | 🏘️ | They moved to the suburbs. | Они переехали в пригород.
+commute | дорога на работу; ездить на работу | 🚆 | My commute takes an hour. | Дорога до работы занимает час.
+cost of living | стоимость жизни | 💸 | The cost of living is very high here. | Стоимость жизни здесь очень высокая.
+vibrant | яркий, живой | 🎆 | It's a vibrant city. | Это живой, яркий город.
+pollution | загрязнение | 🏭 | Air pollution is a big problem. | Загрязнение воздуха — большая проблема.
+neighbourhood | район, округа | 🏡 | It's a friendly neighbourhood. | Это дружелюбный район.
+considerably | значительно | 📏 | Prices are considerably lower. | Цены значительно ниже.
+slightly | слегка | 🤏 | I'm slightly worried. | Я немного беспокоюсь.
+overcrowded | перенаселённый | 🧍‍♂️ | The city centre is overcrowded. | Центр перенаселён.
+quality of life | качество жизни | 🌿 | Quality of life is better in small towns. | В маленьких городах качество жизни выше.
+dialog: Мия думает переехать из Лондона. Обсуждает с Анной плюсы и минусы.
+Mia: The longer I live in London, the more tired I feel. | Чем дольше я живу в Лондоне, тем больше устаю.
+Anna: But Bristol is so much quieter. Won't you be bored? | Но Бристоль гораздо тише. Тебе не будет скучно?
+~ But Bristol is so very quieter. Won't you be bored? / But Bristol is such quieter. Won't you be bored?
+Mia: It's such a vibrant city! And the rent is far lower. | Это такой живой город! И аренда гораздо ниже.
+~ It's so vibrant city! And the rent is very lower. / It's such vibrant a city! And the rent is far more low.
+Anna: True. My commute is too long to enjoy anything. | Правда. Моя дорога на работу слишком долгая, чтобы чему-то радоваться.
+Mia: Exactly. The sooner I move, the better. | Вот именно. Чем раньше перееду, тем лучше.
+Anna: I'll miss you, though. | Но я буду скучать.
+fill:
+The more you read, the ___ you learn. | more | most, much | Чем больше читаешь, тем больше узнаёшь.
+Manchester is ___ cheaper than London. | much | very, so | Манчестер гораздо дешевле Лондона.
+It was ___ a long journey that we slept all the way. | such | so, too | Дорога была такой долгой, что мы спали всю дорогу.
+The room isn't big ___ for a party. | enough | too, so | Комната недостаточно большая для вечеринки.
+The coffee is ___ hot to drink. | too | enough, such | Кофе слишком горячий, чтобы пить.
+This version is ___ better, but not much. | slightly | far, considerably | Эта версия чуть лучше, но ненамного.
+fix:
+This flat is very bigger than ours. | very | This flat is much bigger than ours. | Перед сравнительной степенью — much, не very.
+It's so beautiful city. | so | It's such a beautiful city. | С существительным — such a.
+The more you practise, the more good you become. | good | The more you practise, the better you become. | Сравнительная степень good — better.
+read: Маленькие города
+A survey has found that people in smaller towns are considerably happier than those in big cities. The shorter the commute, the more time people have for family and hobbies. However, young people often find small towns too quiet. The ideal, many say, is a town that is small enough to feel friendly but big enough to have a good cinema.
+ru: Опрос показал, что жители небольших городов значительно счастливее жителей мегаполисов. Чем короче дорога на работу, тем больше времени остаётся на семью и хобби. Однако молодёжь часто находит маленькие города слишком тихими. Идеал, говорят многие, — город достаточно маленький, чтобы чувствовать себя своим, но достаточно большой, чтобы в нём был хороший кинотеатр.
+? Кто счастливее по опросу? | Жители небольших городов | Жители столиц | Одинаково
+? Что не нравится молодёжи? | Слишком тихо | Слишком дорого | Плохой транспорт
+
+# 12 | I wish… | Если бы…
+can: Говорить о желаниях, сожалениях и раздражении: wish, if only, would rather, it's time
+theory: Wish о настоящем и прошлом
+Wish + прошедшее: сожаление о настоящем. I wish I had more time (жаль, что у меня мало времени). Wish + had + третья форма: сожаление о прошлом. I wish I had studied harder.
+> I wish I lived closer to the sea. | Жаль, что я не живу ближе к морю.
+> I wish I hadn't said that. | Жаль, что я это сказала.
+? «Жаль, что я не пошла на вечеринку»: | I wish I had gone to the party. | I wish I went to the party yesterday. | I wish I would go to the party.
+theory: Wish… would
+Wish + would: раздражение чужим поведением или желание, чтобы что-то изменилось. I wish you would stop interrupting. I wish it would stop raining. О себе так не говорят: не «I wish I would».
+> I wish the neighbours would turn the music down. | Хоть бы соседи сделали музыку потише.
+> I wish you wouldn't leave your socks everywhere. | Хоть бы ты не разбрасывал носки повсюду.
+? «Хоть бы ты перестал опаздывать»: | I wish you would stop being late. | I wish you stopped being late yesterday. | I wish you will stop being late.
+theory: Would rather и it's time
+Would rather + глагол: предпочёл бы (сам): I'd rather stay in. Would rather + человек + прошедшее: хотел бы, чтобы другой: I'd rather you didn't smoke. It's (high) time + прошедшее: давно пора. It's time we went home.
+> I'd rather walk than take the bus. | Я лучше пройдусь, чем поеду на автобусе.
+> It's high time you got a job. | Тебе давно пора найти работу.
+? «Я бы предпочла, чтобы ты мне не звонил на работу»: | I'd rather you didn't call me at work. | I'd rather you don't call me at work. | I'd rather you not to call me at work.
+words:
+wish | желание; желать | 🌠 | Make a wish! | Загадай желание!
+if only | если бы только | 🙏 | If only I had more time! | Если бы только у меня было больше времени!
+annoying | раздражающий | 😤 | It's so annoying! | Это так раздражает!
+habit | привычка | 🔁 | It's a bad habit. | Это плохая привычка.
+interrupt | перебивать | ✋ | Please don't interrupt me. | Пожалуйста, не перебивай меня.
+complain | жаловаться | 🗣️ | He's always complaining. | Он вечно жалуется.
+it's about time | давно пора | ⏰ | It's about time you called! | Давно пора было позвонить!
+would rather | предпочёл бы | 🤔 | I'd rather not talk about it. | Я бы предпочла об этом не говорить.
+apart from | кроме | ➖ | Apart from that, everything is fine. | Кроме этого, всё хорошо.
+appreciate | ценить | 💝 | I really appreciate your help. | Я очень ценю твою помощь.
+miss | скучать | 💭 | I miss my family. | Я скучаю по семье.
+make up for | возместить, наверстать | 🧩 | I'll make up for it, I promise. | Я заглажу вину, обещаю.
+dialog: Вечер. Анна скучает по маме и делится с Томом.
+Anna: I wish my mum lived closer. I really miss her. | Жаль, что мама живёт не ближе. Я очень по ней скучаю.
+Tom: It's time we invited her to stay with us. | Пора нам пригласить её пожить у нас.
+~ It's time we invite her to stay with us. / It's time we will invite her to stay with us.
+Anna: Really? I wish I had asked her last summer. | Правда? Жаль, что я не позвала её прошлым летом.
+~ Really? I wish I asked her last summer before. / Really? I wish I would ask her last summer.
+Tom: Well, you can make up for it now. Apart from one thing… | Ну, сейчас можешь наверстать. Кроме одного…
+Anna: What? | Чего?
+Tom: I'd rather she didn't see my DIY in the bathroom! | Я бы предпочёл, чтобы она не видела мой ремонт в ванной!
+fill:
+I wish I ___ speak Japanese. | could | can, would | Жаль, что я не говорю по-японски.
+I wish I ___ eaten so much cake. | hadn't | didn't, wouldn't | Зря я съела столько торта.
+I wish you ___ stop shouting! | would | will, had | Хоть бы ты перестал кричать!
+It's time we ___ home. | went | go, will go | Пора нам идти домой.
+I'd rather you ___ tell anyone. | didn't | don't, won't | Я бы предпочла, чтобы ты никому не говорил.
+If ___ I had listened to you! | only | wish, just | Если бы только я тебя послушала!
+fix:
+I wish I would have a car. | would | I wish I had a car. | О себе — wish + прошедшее, без would.
+I wish I didn't go to that party yesterday. | didn't | I wish I hadn't gone to that party yesterday. | Сожаление о прошлом — had + третья форма.
+It's time you go to bed. | go | It's time you went to bed. | После it's time — прошедшее.
+read: Список сожалений
+A nurse who worked with elderly people wrote down what they regretted most. Many said: "I wish I hadn't worked so hard." Others wished they had stayed in touch with old friends. Almost nobody wished they had bought a bigger house. "It's time we listened to them," she writes, "before we have the same regrets."
+ru: Медсестра, работавшая с пожилыми людьми, записала, о чём они жалели больше всего. Многие говорили: «Жаль, что я столько работал». Другие жалели, что не поддерживали связь со старыми друзьями. Почти никто не жалел, что не купил дом побольше. «Пора нам их услышать, — пишет она, — пока у нас не появились те же сожаления».
+? О чём жалели многие? | Что слишком много работали | Что мало путешествовали | Что не купили дом
+? Чего почти никто не жалел? | Что не купил дом побольше | Что не завёл друзей | Что не учился

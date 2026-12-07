@@ -1,5 +1,5 @@
 /*
- * Курс английского с нуля до B1. Тот же мир, что у HSK 1: путь шагов, Бао, Мао и Лун, XP, серия,
+ * Курс английского с нуля до C1. Тот же мир, что у HSK 1: путь шагов, Бао, Мао и Лун, XP, серия,
  * цель дня, заморозки, комбо, праздник в конце урока, повторение слов по интервалам.
  *
  * Материал: public/course/en.json (собирается из scripts/course/en/*.txt). Порядок тем идёт за
@@ -30,7 +30,7 @@ const CHUNK = 7;
 const KIND_IC = { theory: 'bulb', sounds: 'tone', words: 'star', chat: 'chat', grammar: 'puzzle', read: 'book', review: 'repeat', blitz: 'bolt', exam: 'flag' };
 const KIND_NAME = { theory: 'Теория', sounds: 'Звуки на слух', words: 'Слова', chat: 'Переписка', grammar: 'Грамматика', read: 'Чтение и аудирование', review: 'Повторение', blitz: 'Блиц', exam: 'Тест уровня' };
 const PRAISE = ['Отлично!', 'Верно!', 'Так держать!', 'Здорово!', 'Great!', 'Well done!', 'Точно!'];
-const MALE = new Set(['Tom', 'Leo', 'Marco', 'Tourist', 'Guest', 'Daniel']);
+const MALE = new Set(['Tom', 'Leo', 'Marco', 'Tourist', 'Guest', 'Daniel', 'Sam']);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const uniqBy = (arr, f) => { const s = new Set(); return arr.filter((x) => { const k = f(x); if (s.has(k)) return false; s.add(k); return true; }); };
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -1091,8 +1091,8 @@ const tabs = (on) => `<nav class="cz-tabs" aria-label="Режим">
   <a href="#/en/gym" class="${on === 'gym' ? 'on' : ''}">${ic('dumbbell')}<span>Тренировки</span></a></nav>`;
 const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel tabs"></div><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
   <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div>`;
-const LEVEL_COLOR = { s: 'c5', a1: 'c0', a2: 'c1', b1: 'c3' };
-const unitColor = (L, u) => (L.key === 's' ? 'c5' : `c${(['a1', 'a2', 'b1'].indexOf(L.key) * 2 + (u.n - 1) % 2) % 5}`);
+const LEVEL_COLOR = { s: 'c5', a1: 'c0', a2: 'c1', b1: 'c3', b2: 'c2', c1: 'c4' };
+const unitColor = (L, u) => (L.key === 's' ? 'c5' : `c${(['a1', 'a2', 'b1', 'b2', 'c1'].indexOf(L.key) * 2 + (u.n - 1) % 2) % 5}`);
 const dueCard = (n) => `<a class="cz-due" href="#/en/train/due"><span class="cz-due-ic">${ic('repeat')}</span>
   <span class="cz-due-t"><b>Пора повторить</b><small>${plural(n, 'слово ждёт', 'слова ждут', 'слов ждут')} повторения</small></span><span class="cz-due-go">Повторить</span><span class="cz-due-arr">${ic('next')}</span></a>`;
 
@@ -1156,7 +1156,7 @@ export async function renderPath(app, route) {
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
     const fromL = p.from && p.from !== 's' ? C.levels.find((L) => L.key === p.from) : null;
     const hello = !doneCount && fromL ? `Hi! Начинаем с уровня ${fromL.code}. Шаги ниже открыты, к ним можно вернуться в любой момент.`
-      : !doneCount ? 'Hi! Я Бао. Начнём со звуков, а потом шаг за шагом дойдём до свободных разговоров уровня B1.'
+      : !doneCount ? 'Hi! Я Бао. Начнём со звуков, а потом шаг за шагом дойдём до свободных разговоров уровня C1.'
       : !current ? 'Курс пройден! Well done! Повторяйте слова и проходите тесты уровней ещё раз.'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title}${current.u ? ` · ${current.u.ru}` : ''}. Let's go?`;
     let html = `<div class="cz-page en-page">${tabs('path')}
@@ -1211,7 +1211,7 @@ export async function renderPath(app, route) {
     const curL = current ? C.levels.find((L) => L.key === current.level) : C.levels[C.levels.length - 1];
     const lvNodes = C.nodes.filter((n) => n.level === curL.key);
     const nextL = C.levels[C.levels.indexOf(curL) + 1];
-    setCourse('en', { onSettings: () => openSettings(p, draw), info: { label: curL.key === 's' ? 'A0' : curL.code, from: curL.key === 's' ? 'A0' : curL.code, to: nextL ? nextL.code : 'B2', pct: (lvNodes.filter((n) => p.done[n.id]).length / lvNodes.length) * 100 } });
+    setCourse('en', { onSettings: () => openSettings(p, draw), info: { label: curL.key === 's' ? 'A0' : curL.code, from: curL.key === 's' ? 'A0' : curL.code, to: nextL ? nextL.code : 'C2', pct: (lvNodes.filter((n) => p.done[n.id]).length / lvNodes.length) * 100 } });
     const target = qv(route, 'at') || (current && current.id);
     const el = target && document.getElementById('n-' + target);
     if (el && (qv(route, 'at') || doneCount || fromL)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
@@ -1310,7 +1310,7 @@ const levelChosen = () => { try { return !!localStorage.getItem('flashy-level-en
 export async function placeAt(level) {
   const C = await loadCourse();
   const p = load();
-  p.from = level === 'b2' ? 'b1' : level;
+  p.from = C.levels.some((L) => L.key === level) ? level : 's';
   save(p); push(p);
   try { localStorage.setItem('flashy-level-en', level); } catch { /* ignore */ }
   const first = C.nodes[startIdx(C, p)];

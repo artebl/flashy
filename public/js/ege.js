@@ -1155,7 +1155,7 @@ export async function renderCourses(app) {
   let last = '';
   try { last = localStorage.getItem('flashy-last-course') || ''; } catch { /* ignore */ }
   const epct = en && en.done ? Math.max(1, Math.round((en.done / en.total) * 100)) : 0;
-  const lastS = last === 'en' ? (en && en.done ? { t: 'Английский · A1–B1', href: '#/en' } : null) : last === 'hsk' ? (hsk && hsk.doneCount ? { t: `Китайский · HSK ${hsk.level || 1}`, href: '#/course' } : null)
+  const lastS = last === 'en' ? (en && en.done ? { t: 'Английский · A1–C1', href: '#/en' } : null) : last === 'hsk' ? (hsk && hsk.doneCount ? { t: `Китайский · HSK ${hsk.level || 1}`, href: '#/course' } : null)
     : sums.find((s) => s && s.key === last && s.done) ? { t: EGE[last].title, href: `#/ege/${last}` } : null;
   app.innerHTML = `<div class="cz-page eg-hub">
     <h1 class="eg-cat-h">Курсы</h1>
@@ -1163,7 +1163,7 @@ export async function renderCourses(app) {
     <section class="eg-cat"><h2>${ic('chat')} Языки</h2>
       <div class="eg-hub-list"><a class="eg-hub-card c1" href="#/en">
         <span class="eg-hub-m">${mascot('mao', en && en.done ? 'happy' : 'idle')}</span>
-        <span class="eg-hub-t"><b>Английский с нуля до B1</b><span>Звуки, слова, грамматика и живые диалоги: от «Hello!» до свободных разговоров. Переписка с героями, диктанты, блиц на неправильные глаголы.</span>
+        <span class="eg-hub-t"><b>Английский с нуля до C1</b><span>Звуки, слова, грамматика и живые диалоги: от «Hello!» до свободных разговоров. Переписка с героями, диктанты, блиц на неправильные глаголы.</span>
           <span class="eg-hub-meta">${en ? `${en.units} юнитов · ${en.words} слов${en.done ? ` · пройдено ${epct}%` : ''}${en.due ? ` · к повторению ${en.due}` : ''}` : '36 юнитов'}</span>
           ${en && en.done ? meter(epct) : ''}</span>${ic('next', 'home-arrow')}</a>
       <a class="eg-hub-card c0" href="#/course">

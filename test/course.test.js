@@ -101,7 +101,7 @@ test('курс английского: прогресс сохраняется, 
   assert.equal((await call(cookie, 'PUT', '/api/course/en', { data, answers: 3 })).status, 200);
   assert.deepEqual((await call(cookie, 'GET', '/api/course/en')).data.data, data);
   const c = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'course', 'en.json'), 'utf8'));
-  assert.deepEqual(c.levels.map((L) => L.code), ['0', 'A1', 'A2', 'B1']);
+  assert.deepEqual(c.levels.map((L) => L.code), ['0', 'A1', 'A2', 'B1', 'B2', 'C1']);
   assert.ok(c.verbs.length >= 50);
   for (const L of c.levels.slice(1)) {
     assert.equal(L.units.length, 12);
