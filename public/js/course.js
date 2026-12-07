@@ -1031,7 +1031,7 @@ async function writeEx(host, ctx, e) {
   box.style.width = box.style.height = size + 'px';
   const cs = getComputedStyle(document.documentElement);
   const v = (n) => cs.getPropertyValue(n).trim();
-  const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  const dark = document.documentElement.classList.contains('dark');
   const stages = ['watch', 'trace', 'free'];
   const LABEL = { watch: 'Смотрим', trace: 'Трафарет', free: 'Сами' };
   let si = 0, writer = null, strokes = 0, okAll = true;

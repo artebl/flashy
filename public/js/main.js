@@ -124,9 +124,18 @@ async function onHashChange() {
 
 function drawNav() {
   const u = state.user;
-  $('#nav-right').innerHTML = u
+  const dark = document.documentElement.classList.contains('dark');
+  $('#nav-right').innerHTML = `<button class="theme-btn" type="button" data-theme-toggle title="${dark ? 'Светлая тема' : 'Тёмная тема'}" aria-label="${dark ? 'Включить светлую тему' : 'Включить тёмную тему'}">${ic(dark ? 'sun' : 'moon')}</button>` + (u
     ? `<a class="nav-user" href="#/settings" title="Настройки"><span class="nav-ava">${esc(u.username.slice(0, 1).toUpperCase())}</span><span class="nav-name">${esc(u.username)}</span></a>`
-    : '<a class="btn small" href="#/login">Войти</a>';
+    : '<a class="btn small" href="#/login">Войти</a>');
+  $('[data-theme-toggle]').onclick = () => {
+    const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+    try { localStorage.setItem('flashy-theme', next); } catch { /* приватный режим */ }
+    document.documentElement.classList.add('theme-anim');
+    window.__applyTheme();
+    setTimeout(() => document.documentElement.classList.remove('theme-anim'), 400);
+    drawNav();
+  };
   document.querySelectorAll('#subnav [data-auth]').forEach((a) => (a.hidden = !u));
 }
 

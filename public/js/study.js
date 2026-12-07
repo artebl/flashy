@@ -1424,7 +1424,7 @@ export async function hanzi(app, route, id) {
   function colors() {
     const cs = getComputedStyle(document.documentElement);
     const v = (n) => cs.getPropertyValue(n).trim();
-    const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+    const dark = document.documentElement.classList.contains('dark');
     return { ink: v('--ink'), accent: v('--accent'), outline: dark ? '#3b4642' : '#d3d9d4' };
   }
 
