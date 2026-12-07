@@ -1680,3 +1680,52 @@ html.dark .cz-seg button.on { background: #3A2216; }
 @media (prefers-reduced-motion: reduce) {
   :where(.cz-ex.in) > *, :where(.cz-ex.in .cz-opts) > .cz-opt, #app.page-in > *, #app.page-in-up > * { animation: none; }
 }
+
+/* ================================================================ недельные лиги */
+.cz-quick-card.c4 { --c: var(--z-jade); --cd: var(--z-jade-d); }
+.cz-chip.league { color: var(--z-gold-d); padding: 6px 9px; text-decoration: none; }
+html.dark .cz-chip.league { color: var(--z-gold); }
+.cz-chip.league:active { transform: scale(.94); }
+.cz-lg-badge { width: 44px; height: 50px; flex: none; }
+.cz-lg-badge.xl { width: 96px; height: 108px; }
+.cz-lg-empty { text-align: center; padding: 20px 4px; display: grid; justify-items: center; gap: 4px; }
+.cz-lg-empty .cz-btn { max-width: 320px; margin-top: 10px; }
+.cz-lg-head { text-align: center; padding: 6px 0 8px; }
+.cz-lg-head h1 { margin: 6px 0 4px; color: var(--ld); }
+html.dark .cz-lg-head h1 { color: var(--lc); }
+.cz-lg-head p { margin: 0 auto; max-width: 420px; }
+.cz-lg-tiers { display: flex; justify-content: center; align-items: center; gap: 6px; height: 92px; }
+.cz-lg-tiers .cz-lg-badge { width: 40px; height: 45px; opacity: .9; }
+.cz-lg-tiers .cz-lg-badge.cur { width: 76px; height: 86px; opacity: 1; animation: cz-lg-badge-in .6s var(--z-ease) both; filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .12)); }
+@keyframes cz-lg-badge-in { 0% { transform: scale(.5) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.1) rotate(4deg); opacity: 1; } 100% { transform: none; } }
+.cz-lg-moved { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--z-r-m); margin: 8px 0; font-weight: 600; }
+.cz-lg-moved .ic { flex: none; width: 26px; height: 26px; }
+.cz-lg-moved.up { background: var(--z-jade-s); color: var(--z-jade-t); }
+.cz-lg-moved.down { background: var(--z-hurma-s); color: var(--z-hurma-d); }
+html.dark .cz-lg-moved.up { background: #123A29; color: var(--z-jade); }
+html.dark .cz-lg-moved.down { background: #3A2216; color: var(--z-hurma); }
+.cz-lg-list { list-style: none; margin: 12px 0 8px; padding: 0; border: 2px solid var(--z-line); border-radius: var(--z-r-l); background: var(--z-card); overflow: hidden; }
+.cz-lg-row { display: grid; grid-template-columns: 30px 40px 1fr auto; align-items: center; gap: 10px; padding: 10px 14px; border-top: 2px solid var(--z-line);
+  animation: cz-lg-row .42s var(--z-out) both; animation-delay: var(--d, 0ms); }
+.cz-lg-list > :first-child { border-top: 0; }
+@keyframes cz-lg-row { from { opacity: 0; transform: translateY(12px); } }
+.cz-lg-row.me { background: var(--z-hurma-s); }
+html.dark .cz-lg-row.me { background: #3A2216; }
+.cz-lg-rank { text-align: center; font-weight: 800; color: var(--z-ink-2); font-variant-numeric: tabular-nums; }
+.cz-lg-row.up .cz-lg-rank { color: var(--z-jade); }
+.cz-lg-row.down .cz-lg-rank { color: var(--z-cherry, #E5484D); }
+.cz-lg-rank i { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-style: normal; color: #fff; font-size: .9rem; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .15); }
+.cz-lg-rank i.m0 { background: #F5A700; } .cz-lg-rank i.m1 { background: #A9B4BF; } .cz-lg-rank i.m2 { background: #C9824A; }
+.cz-lg-ava { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; background: var(--a); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .15); }
+.cz-lg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cz-lg-name small { font-weight: 600; color: var(--z-hurma-d); font-size: .78rem; margin-left: 4px; }
+html.dark .cz-lg-name small { color: var(--z-hurma); }
+.cz-lg-xp { font-weight: 700; color: var(--z-ink-2); font-variant-numeric: tabular-nums; }
+.cz-lg-sep { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; border-top: 2px solid var(--z-line); }
+.cz-lg-sep .ic { width: 15px; height: 15px; }
+.cz-lg-sep.up { color: var(--z-jade); background: var(--z-jade-s); }
+.cz-lg-sep.up .ic { transform: rotate(-90deg); }
+.cz-lg-sep.down { color: var(--z-cherry, #E5484D); background: var(--z-cherry-s, #FDE8E8); }
+.cz-lg-sep.down .ic { transform: rotate(90deg); }
+html.dark .cz-lg-sep.up { background: #123A29; } html.dark .cz-lg-sep.down { background: #3A1A1C; }
+@media (prefers-reduced-motion: reduce) { .cz-lg-row, .cz-lg-tiers .cz-lg-badge.cur { animation: none; } }

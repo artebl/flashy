@@ -135,6 +135,16 @@ CREATE TABLE IF NOT EXISTS course_progress (
   PRIMARY KEY (user_id, course)
 );
 
+-- Недельные лиги курса: в какой лиге (tier) и группе (grp) пользователь на неделе (week = понедельник, YYYY-MM-DD).
+CREATE TABLE IF NOT EXISTS league (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  week TEXT NOT NULL,
+  tier INTEGER NOT NULL DEFAULT 0,
+  grp INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, week)
+);
+CREATE INDEX IF NOT EXISTS idx_league_week ON league(week, tier, grp);
+
 -- Интервальное повторение: состояние карточки для пользователя (см. src/srs.js).
 CREATE TABLE IF NOT EXISTS srs (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

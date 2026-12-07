@@ -52,6 +52,7 @@ const ROUTES = [
   [/^\/course\/tones$/, (g) => K.renderTones(g)],
   [/^\/course\/review$/, (g) => K.renderReview(g)],
   [/^\/course\/mock$/, (g) => K.renderMock(g)],
+  [/^\/course\/league$/, (g) => K.renderLeague(g)],
   [/^\/course\/cards\/([ls]\d+)$/, (g, r, m) => K.renderCards(g, r, m[1])],
 ];
 
