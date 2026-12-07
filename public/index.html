@@ -8,9 +8,24 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <!-- Цвет строки состояния совпадает с верхней панелью в светлой и тёмной теме -->
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFF8EF">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1A1410">
+  <!-- Тема: светлая, тёмная или как в системе. Ставится до отрисовки, чтобы не мигало. -->
+  <meta name="theme-color" content="#FFF8EF">
+  <script>
+    (function () {
+      var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      function apply() {
+        var t = null;
+        try { t = localStorage.getItem('flashy-theme'); } catch (e) {}
+        var dark = t === 'dark' || (t !== 'light' && !!(mq && mq.matches));
+        document.documentElement.classList.toggle('dark', dark);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', dark ? '#1A1410' : '#FFF8EF');
+      }
+      window.__applyTheme = apply;
+      apply();
+      if (mq && mq.addEventListener) mq.addEventListener('change', apply);
+    })();
+  </script>
   <!-- iPhone: «Поделиться → На экран „Домой“» открывает Flashy во весь экран, без панелей Safari -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
