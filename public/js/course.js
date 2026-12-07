@@ -137,7 +137,7 @@ const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1)
 const dayBefore = (key) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() - 1); return today(d); };
 
 function blank() {
-  return { v: 2, done: {}, xp: 0, days: {}, streak: { count: 0, last: '' }, words: {}, cards: {}, srs: {}, settings: { pinyin: true, sound: true }, updatedAt: 0 };
+  return { v: 2, done: {}, xp: 0, days: {}, streak: { count: 0, last: '' }, words: {}, cards: {}, srs: {}, chests: {}, settings: { pinyin: true, sound: true }, updatedAt: 0 };
 }
 function load() {
   let p;
@@ -146,6 +146,7 @@ function load() {
   p.settings = { ...blank().settings, ...p.settings };
   p.cards ||= {};
   p.srs ||= {};
+  p.chests ||= {};
   fxPrefs.sound = p.settings.sound !== false;
   fxPrefs.haptics = p.settings.haptics !== false;
   return p;
@@ -167,6 +168,7 @@ function merge(a, b) {
   for (const [k, v] of Object.entries(a.done)) m.done[k] = Math.max(v, m.done[k] || 0);
   for (const [k, v] of Object.entries(a.days)) m.days[k] = Math.max(v, m.days[k] || 0);
   for (const [k, v] of Object.entries(a.words)) if (!m.words[k] || (v.last || 0) > (m.words[k].last || 0)) m.words[k] = v;
+  m.chests = { ...(b.chests || {}), ...(a.chests || {}) };
   m.srs = { ...(b.srs || {}) };
   for (const [k, v] of Object.entries(a.srs || {})) if (!m.srs[k] || (v.t || 0) > (m.srs[k].t || 0)) m.srs[k] = v;
   m.xp = Math.max(a.xp || 0, b.xp || 0);
@@ -1546,6 +1548,35 @@ function openSettings(p, redraw) {
 }
 
 /** Путь курса: разделы → уроки → шаги. Все шаги открыты. */
+/** Сундук на дорожке: свой рисунок, закрытый и открытый. */
+function chestSvg(open) {
+  return `<svg class="cz-chest-svg" viewBox="0 0 96 84" aria-hidden="true">
+    <ellipse cx="48" cy="80" rx="34" ry="4" class="ch-shadow"/>
+    <rect x="12" y="38" width="72" height="38" rx="8" class="ch-body"/>
+    <rect x="12" y="38" width="72" height="9" class="ch-band"/>
+    <rect x="22" y="38" width="9" height="38" class="ch-strap"/><rect x="65" y="38" width="9" height="38" class="ch-strap"/>
+    <rect x="12" y="38" width="72" height="38" rx="8" class="ch-line"/>
+    ${open
+    ? `<path d="M16 38 L22 10 Q48 2 74 10 L80 38 Z" class="ch-inside"/><path d="M14 12 Q48 0 82 12 L80 20 Q48 9 16 20 Z" class="ch-lid"/><circle cx="34" cy="30" r="4" class="ch-gem"/><circle cx="50" cy="26" r="5" class="ch-gem b"/><circle cx="64" cy="31" r="4" class="ch-gem"/>`
+    : `<path d="M12 40 C12 20 26 14 48 14 C70 14 84 20 84 40 Z" class="ch-lid"/><path d="M22 18 L22 40 M74 18 L74 40" class="ch-strap-l"/><path d="M12 40 C12 20 26 14 48 14 C70 14 84 20 84 40 Z" class="ch-line"/>`}
+    <rect x="40" y="38" width="16" height="18" rx="4" class="ch-lock"/><circle cx="48" cy="46" r="3" class="ch-key"/>
+  </svg>`;
+}
+/** Иллюстрации у дорожки: маскот с предметом. */
+const VIGNETTES = [['bao', 'happy', 'book'], ['mao', 'idle', 'tea'], ['lun', 'happy', 'ball'], ['bao', 'idle', 'brush'], ['mao', 'happy', 'phone'], ['lun', 'idle', 'lantern']];
+const PROPS = {
+  book: '<g transform="translate(34 74)"><path d="M0 4 Q13 -2 26 4 L26 28 Q13 22 0 28 Z" fill="#2B8FF0" stroke="#3D2A1E" stroke-width="3" stroke-linejoin="round"/><path d="M26 4 Q39 -2 52 4 L52 28 Q39 22 26 28 Z" fill="#5AA8F5" stroke="#3D2A1E" stroke-width="3" stroke-linejoin="round"/><path d="M6 10 Q13 7 20 10 M32 10 Q39 7 46 10 M6 16 Q13 13 20 16" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>',
+  tea: '<g transform="translate(42 76)"><path d="M0 4 H30 L27 24 Q15 30 3 24 Z" fill="#fff" stroke="#3D2A1E" stroke-width="3" stroke-linejoin="round"/><path d="M30 9 Q40 10 36 18 Q33 21 28 20" fill="none" stroke="#3D2A1E" stroke-width="3"/><path d="M5 12 H25" stroke="#18A86F" stroke-width="3"/><path d="M10 -2 Q6 -8 10 -13 M19 -2 Q15 -8 19 -13" stroke="#B5A699" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>',
+  ball: '<g transform="translate(60 92)"><circle r="15" fill="#FF6B2C" stroke="#3D2A1E" stroke-width="3"/><path d="M-15 0 H15 M0 -15 Q-8 0 0 15 M0 -15 Q8 0 0 15" stroke="#3D2A1E" stroke-width="2.4" fill="none"/></g>',
+  brush: '<g transform="translate(78 58) rotate(28)"><rect x="-3" y="0" width="6" height="34" rx="3" fill="#C26A00" stroke="#3D2A1E" stroke-width="2.6"/><path d="M-5 34 H5 L3 46 Q0 50 -3 46 Z" fill="#2B211A"/></g>',
+  phone: '<g transform="translate(46 70)"><rect width="28" height="40" rx="6" fill="#2B211A"/><rect x="3" y="5" width="22" height="28" rx="2" fill="#7CC3FF"/><rect x="6" y="9" width="12" height="4" rx="2" fill="#fff"/><rect x="9" y="16" width="13" height="4" rx="2" fill="#fff"/></g>',
+  lantern: '<g transform="translate(86 50)"><path d="M0 0 V8" stroke="#3D2A1E" stroke-width="2.4"/><rect x="-7" y="6" width="14" height="5" rx="2" fill="#FFC21A" stroke="#3D2A1E" stroke-width="2"/><ellipse cy="22" rx="13" ry="13" fill="#F0483E" stroke="#3D2A1E" stroke-width="2.6"/><rect x="-7" y="33" width="14" height="5" rx="2" fill="#FFC21A" stroke="#3D2A1E" stroke-width="2"/></g>',
+};
+function vignette([who, mood, prop]) {
+  const svg = mascot(who, mood, 'cz-vig-m');
+  return `<div class="cz-vig-in">${svg.replace('</svg>', `${PROPS[prop] || ''}</svg>`).replace('viewBox="0 0 120 112"', 'viewBox="0 0 120 124"')}</div>`;
+}
+
 export async function renderPath(app, route) {
   if (!COURSE) app.innerHTML = skeleton();
   const C = await loadCourse();
@@ -1580,15 +1611,35 @@ export async function renderPath(app, route) {
             <div class="cz-unit-k">${n ? `Урок ${n}` : 'Перед первым уроком'} · ${done}/${ln.length}</div>
             <div class="cz-unit-t">${n ? esc(L.ru) : 'Звуки и тоны'}</div><div class="cz-unit-zh">${n ? esc(L.title) : '声调 · pīnyīn'}</div></div>
           ${n ? `<a class="cz-guide" href="#/course/guide/${n}" title="Справочник урока" aria-label="Справочник урока ${n}">${ic('book')}</a>` : ''}</div><div class="cz-path">`;
-        ln.forEach((nd, i) => {
-          const isDone = !!p.done[nd.id];
-          const isCur = current && nd.id === current.id;
+        // Шаги, сундук в середине урока и маскоты-иллюстрации по сторонам дорожки.
+        const items = ln.map((nd) => ({ nd }));
+        if (ln.length >= 4) items.splice(Math.ceil(ln.length / 2) + 1, 0, { chest: `c${n}`, after: ln[Math.ceil(ln.length / 2)] });
+        const lessonOpen = ln.some((x) => p.done[x.id]) || (current && current.lesson === n) || !current;
+        const stars = Math.round((done / ln.length) * 3);
+        items.forEach((it, i) => {
           const off = Math.round(Math.sin((i * Math.PI) / 3.2) * 64);
-          html += `<div class="cz-node-wrap" style="--off:${off}px">
-            ${isCur ? '<div class="cz-start">Начать</div>' : ''}
-            <button class="cz-node ${nd.kind} ${unitColor(n)}${isDone ? ' done' : ''}${isCur ? ' cur' : ''}" data-node="${nd.id}" id="n-${nd.id}" aria-label="${esc(nd.title)}">
-              ${ic(isDone && !['exam', 'review'].includes(nd.kind) ? 'check' : KIND_IC[nd.kind])}</button>
-            <div class="cz-node-label">${esc(nd.kind === 'write' ? nd.chars.map((c) => c.ch).join(' ') : nd.title)}</div></div>`;
+          if (it.chest) {
+            const opened = !!p.chests[it.chest];
+            const ready = !opened && !!p.done[it.after.id];
+            html += `<div class="cz-node-wrap chest-wrap" style="--off:${off}px"><button class="cz-chest ${opened ? 'open' : ready ? 'ready' : 'lock'}" data-chest="${it.chest}" aria-label="${opened ? 'Сундук открыт' : ready ? 'Открыть сундук' : 'Сундук откроется после шагов выше'}">${chestSvg(opened)}</button></div>`;
+          } else {
+            const nd = it.nd;
+            const isDone = !!p.done[nd.id];
+            const isCur = current && nd.id === current.id;
+            const locked = !isDone && !isCur;
+            html += `<div class="cz-node-wrap" style="--off:${off}px">
+              ${isCur ? '<div class="cz-start">Начать</div>' : ''}
+              <button class="cz-node ${nd.kind} ${unitColor(n)}${isDone ? ' done' : ''}${isCur ? ' cur' : ''}${locked ? ' lock' : ''}" data-node="${nd.id}" id="n-${nd.id}" aria-label="${esc(nd.title)}${locked ? ', ещё закрыт' : ''}">
+                ${ic(locked ? 'lock' : isDone && !['exam', 'review'].includes(nd.kind) ? 'check' : KIND_IC[nd.kind])}</button>
+              ${isCur ? `<div class="cz-node-label">${esc(nd.kind === 'write' ? nd.chars.map((c) => c.ch).join(' ') : nd.title)}</div>` : ''}</div>`;
+          }
+          // иллюстрации: там, где дорожка уходит в другую сторону
+          if (i === 1 || (i === 4 && items.length >= 8)) {
+            const side = i === 1 ? -1 : 1;
+            const v = VIGNETTES[(n * 2 + (i === 4 ? 1 : 0)) % VIGNETTES.length];
+            html += `<div class="cz-vig${lessonOpen ? '' : ' lock'}" style="--side:${side}">${vignette(v)}
+              ${i === 1 ? `<div class="cz-vig-stars" aria-label="${stars} из 3 звёзд">${[0, 1, 2].map((k) => `<span class="${k < stars ? 'on' : ''}">${ic('star')}</span>`).join('')}</div>` : ''}</div>`;
+          }
         });
         html += '</div></section>';
       }
@@ -1597,11 +1648,53 @@ export async function renderPath(app, route) {
     html += '<p class="cz-foot-note">Материал курса: учебник «新HSK教程 1». Озвучка: дикторский голос (Matcha-TTS, корпус Baker).</p></div>';
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
+    $$('[data-chest]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openChest(b); }));
+    const curEl = current && document.getElementById('n-' + current.id);
+    if (curEl && 'IntersectionObserver' in window) {
+      const jump = document.createElement('button');
+      jump.className = 'cz-jump';
+      jump.setAttribute('aria-label', 'К текущему шагу');
+      jump.innerHTML = ic('next');
+      app.querySelector('.cz-page').append(jump);
+      jump.onclick = () => curEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const io = new IntersectionObserver(([e]) => {
+        jump.classList.toggle('show', !e.isIntersecting);
+        jump.classList.toggle('up', e.boundingClientRect.top < 0);
+      });
+      io.observe(curEl);
+    }
     $('[data-settings]', app).onclick = () => openSettings(p, draw);
     const target = route.query.at || (current && current.id);
     const el = target && document.getElementById('n-' + target);
     if (el && (route.query.at || doneCount)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
   };
+
+  function openChest(b) {
+    const id = b.dataset.chest;
+    if (b.classList.contains('lock')) { toast('Сундук откроется, когда пройдёте шаги выше'); return; }
+    if (p.chests[id]) return;
+    const gain = 5;
+    p.chests[id] = Date.now();
+    p.xp += gain;
+    const t = today();
+    p.days[t] = (p.days[t] || 0) + gain;
+    save(p);
+    push(p);
+    b.classList.remove('ready');
+    b.classList.add('opening');
+    sfx('combo'); haptic('combo');
+    setTimeout(() => {
+      b.innerHTML = chestSvg(true);
+      b.classList.add('open');
+      const r = b.getBoundingClientRect();
+      confetti(r.left + r.width / 2, r.top + r.height / 3);
+      const tag = document.createElement('span');
+      tag.className = 'cz-chest-gain';
+      tag.innerHTML = `${ic('bolt')}+${gain} XP`;
+      b.parentElement.append(tag);
+      setTimeout(() => { tag.remove(); draw(); }, 1300);
+    }, 420);
+  }
 
   function openNode(id) {
     const nd = C.byId.get(id);
