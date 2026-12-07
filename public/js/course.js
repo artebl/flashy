@@ -722,10 +722,35 @@ const RENDER = {
   },
   /** Прочитать фразу и ответить на вопрос о ней. */
   bookRead(host, ctx, e) {
-    return choice(host, ctx, e, 'Прочитайте и ответьте', `<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.text.tokens, e.text.zh)}</div></div>
+    return choice(host, ctx, e, e.listen ? 'Послушайте и ответьте' : 'Прочитайте и ответьте', e.listen ? `<div class="cz-prompt">${speakerBtn(true)}</div>` : `<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.text.tokens, e.text.zh)}</div></div>
       <p class="cz-book-ask"><span class="cz-hz">★ ${COURSE.tokenize(e.ask).map((t) => (pyOn() && t.py ? `<ruby>${esc(t.t)}<rt>${esc(t.py)}</rt></ruby>` : esc(t.t))).join('')}${/[：:]$/.test(e.ask) ? '' : ''}</span><small>${esc(e.askRu)}</small></p>`,
       (x) => `<span class="cz-hz">${COURSE.tokenize(x.o).map((t) => (pyOn() && t.py ? `<ruby>${esc(t.t)}<rt>${esc(t.py)}</rt></ruby>` : esc(t.t))).join('')}</span>`,
-      (x) => x && x.ok, () => `${esc(e.opts.find((x) => x.ok).o)}<br><span class="muted">${esc(e.text.ru)}</span>`, () => say(e.text.zh), 'cards');
+      (x) => x && x.ok, () => `${esc(e.text.zh)}<br>${esc(e.ask)} <b>${esc(e.opts.find((x) => x.ok).o)}</b><br><span class="muted">${esc(e.text.ru)}</span>`, () => say(e.text.zh), 'cards');
+  },
+
+  /** Экзамен: верно ли подпись (или услышанное слово) описывает картинку. */
+  judge(host, ctx, e) {
+    const prompt = `<div class="cz-judge"><div class="cz-emoji huge">${e.img}</div>${e.listen ? speakerBtn(true) : hzBlock(e.w, 'big')}</div>`;
+    e.opts = [true, false];
+    const r = choice(host, ctx, e, e.listen ? 'Слово совпадает с картинкой?' : 'Подпись совпадает с картинкой?', prompt,
+      (v) => `<span class="cz-judge-opt">${ic(v ? 'check' : 'close')}<b>${v ? 'Да' : 'Нет'}</b></span>`, (v) => v === e.ok, () => `${esc(e.w.hz)} (${esc(e.w.py)}) — ${esc(e.w.ru)}`,
+      e.listen ? () => say(e.w.hz) : null, 'cards judge');
+    return r;
+  },
+  /** Экзамен: услышать слово и выбрать картинку. */
+  listenImg(host, ctx, e) {
+    return choice(host, ctx, e, 'Какая картинка подходит?', `<div class="cz-prompt">${speakerBtn(true)}</div>`, (w) => `<div class="cz-emoji">${w.img}</div>`,
+      (w) => w === e.w, () => `${esc(e.w.hz)} (${esc(e.w.py)}) — ${esc(e.w.ru)}`, () => say(e.w.hz), 'cards img');
+  },
+  /** Экзамен: прочитать слово и выбрать картинку. */
+  readImg(host, ctx, e) {
+    return choice(host, ctx, e, 'Какая картинка подходит?', `<div class="cz-prompt">${hzBlock(e.w, 'big')}</div>`, (w) => `<div class="cz-emoji">${w.img}</div>`,
+      (w) => w === e.w, () => `${esc(e.w.hz)} (${esc(e.w.py)}) — ${esc(e.w.ru)}`, null, 'cards img');
+  },
+  /** Экзамен: услышать фразу и выбрать, какая из записанных прозвучала. */
+  listenPick(host, ctx, e) {
+    return choice(host, ctx, e, 'Что прозвучало?', `<div class="cz-prompt">${speakerBtn(true)}</div>`, (ln) => `<div class="cz-sent small">${plainSent(ln.zh)}</div>`,
+      (ln) => ln === e.ln, () => `${esc(e.ln.zh)}<br><span class="muted">${esc(e.ln.ru)}</span>`, () => say(e.ln.zh, false, e.ln.who));
   },
 
   tip(host, ctx, e) {
@@ -947,6 +972,10 @@ function explain(e, picked, ok) {
       if (L) html += sec('Правило урока', notes(grammarFor(e.f.a, L.n).map(esc)));
       return html;
     }
+    case 'judge': case 'listenImg': case 'readImg':
+      return sec('Слово', wordBlock(e.w) + (e.type === 'judge' ? `<p class="cz-why-note">На картинке ${e.img}: ${e.ok ? 'это и есть' : 'это не'} «${esc(e.w.ru)}».</p>` : ''));
+    case 'listenPick':
+      return sec('Прозвучало', glossTable(e.ln) + `<p class="cz-why-note"><b>${esc(e.ln.zh)}</b> — ${esc(e.ln.ru)}</p>`);
     case 'bookMatch': {
       let html = sec('Вопрос', glossTable(e.q) + `<p class="cz-why-note">${esc(e.q.ru)}</p>`);
       html += sec('Ответ', glossTable(e.ans) + `<p class="cz-why-note">${esc(e.ans.ru)}</p>`);
@@ -1792,6 +1821,7 @@ export async function renderWords(app) {
       <div class="cz-quick">
         <a class="cz-quick-card c3" href="#/course/practice">${ic('dumbbell')}<b>Слабые слова</b><span>Те, где чаще ошибки</span></a>
         <a class="cz-quick-card c1" href="#/course/tones">${ic('tone')}<b>Тоны на слух</b><span>Слушаем и узнаём тон</span></a>
+        <a class="cz-quick-card c2 wide" href="#/course/mock">${ic('flag')}<b>Пробный экзамен HSK 1</b><span>${p.mock && p.mock.best ? `Лучший результат ${p.mock.best} из 200` : '40 заданий, как на настоящем экзамене'}</span></a>
       </div>`;
     for (const sec of C.sections) {
       const ws = uniqBy(sec.lessons.flatMap((n) => C.lessons[n - 1].words.filter((w) => !w.proper)), (w) => w.hz);
@@ -1917,6 +1947,146 @@ export async function renderReview(app) {
   const ex = buildSrs(p);
   if (!ex.length) { go('#/course/words'); return; }
   return playSession(app, { node: null, exercises: ex, practice: true, title: 'Слова повторены!', home: '#/course' });
+}
+
+/* ================================================================ пробный экзамен HSK 1 */
+/*
+ * Формат как на HSK 1: аудирование (20 заданий) и чтение (20), по 5 баллов за задание,
+ * максимум 200, порог — 120. Подсказок по ходу нет, разбор ошибок в конце.
+ */
+const MOCK_PASS = 120;
+function buildMock() {
+  const C = COURSE;
+  const pics = uniqBy(C.allWords.filter((w) => w.img && !w.proper && !/[0-9]️?⃣|🔟|💯/.test(w.img)), (w) => w.img);
+  const picOpts = (w, n = 3) => shuffle([w, ...shuffle(pics.filter((x) => x !== w && x.img !== w.img && x.hz !== w.hz)).slice(0, n - 1)]);
+  const judgeEx = (listen) => {
+    const w = pick(pics);
+    const ok = Math.random() < 0.5;
+    const other = pick(pics.filter((x) => x.img !== w.img));
+    return { type: 'judge', listen, w, img: ok ? w.img : other.img, ok };
+  };
+  const lines = C.lessons.flatMap((L) => L.texts.flatMap((t) => t.lines)).filter((ln) => ln.zh.length <= 16 && !/\d/.test(ln.zh));
+  const books = Object.values(C.book);
+  const reads = shuffle(books.flatMap((B) => B.read));
+  const matches = shuffle(books.flatMap((B) => B.match.items.map((it) => ({ it, B }))));
+  const fills = shuffle(books.flatMap((B) => B.fill));
+  const tok = (zh, ru) => ({ zh, ru, tokens: C.tokenize(zh) });
+  const L = [], R = [];
+  const p1 = shuffle(pics).slice(0, 5), p2 = shuffle(pics).slice(0, 5);
+  for (let i = 0; i < 5; i++) L.push(judgeEx(true));
+  for (const w of p1) L.push({ type: 'listenImg', w, opts: picOpts(w) });
+  for (const ln of shuffle(lines).slice(0, 5)) L.push({ type: 'listenPick', ln, opts: shuffle([ln, ...shuffle(lines.filter((x) => x.zh !== ln.zh)).slice(0, 2)]) });
+  for (const [zh, ru, ask, askRu, opts, a] of reads.slice(0, 5)) L.push({ type: 'bookRead', listen: true, text: tok(zh, ru), ask, askRu, opts: shuffle(opts.map((o, i) => ({ o, ok: i === a }))) });
+  for (let i = 0; i < 5; i++) R.push(judgeEx(false));
+  for (const w of p2) R.push({ type: 'readImg', w, opts: picOpts(w) });
+  for (const { it: [zh, ru, a], B } of matches.slice(0, 5)) {
+    const mopts = B.match.opts.map(([z, r]) => tok(z, r));
+    R.push({ type: 'bookMatch', q: tok(zh, ru), ans: mopts[a], opts: shuffle(mopts) });
+  }
+  for (const [q, a, opts, ru] of fills.slice(0, 5)) R.push({ type: 'fill', f: { q, a, opts, ru, tokens: C.tokenize(q.replace('___', '')) }, opts: shuffle(opts) });
+  L.forEach((e) => (e.part = 'listen'));
+  R.forEach((e) => (e.part = 'read'));
+  return [...L, ...R];
+}
+
+export async function renderMock(app) {
+  await loadCourse();
+  const p = load();
+  const best = p.mock && p.mock.best;
+  app.innerHTML = `<div class="cz-page"><a class="cz-back" href="#/course/words">${ic('back')} Назад</a>
+    <div class="cz-mock-hero">${mascot('lun', 'happy', 'md')}<div><p class="cz-learn-k">Пробный экзамен</p><h1>HSK 1, как настоящий</h1>
+      <p class="muted">40 заданий: аудирование и чтение, по 5 баллов. Порог сдачи — 120 из 200. Подсказок по ходу не будет, разбор ошибок в конце.</p></div></div>
+    <div class="cz-mock-parts">
+      <div class="cz-mock-part">${ic('speaker')}<b>Аудирование</b><span>20 заданий · слова, картинки, короткие фразы</span></div>
+      <div class="cz-mock-part">${ic('book')}<b>Чтение</b><span>20 заданий · подписи, ответы на вопросы, пропуски</span></div>
+    </div>
+    ${best ? `<p class="cz-mock-best">${ic('trophy')} Лучший результат: <b>${best}</b> из 200${best >= MOCK_PASS ? ' · сдано' : ''}</p>` : ''}
+    <button class="cz-btn" data-start>Начать экзамен</button></div>`;
+  $('[data-start]', app).onclick = () => runMock(app);
+}
+
+function runMock(app) {
+  const queue = buildMock();
+  prefetch(sessionTexts(queue));
+  loadSfx();
+  const answers = [];
+  let i = 0, handle = null;
+  const started = Date.now();
+  document.body.classList.add('cz-playing');
+  app.innerHTML = `<div class="cz-play exam">
+    <div class="cz-top"><button class="cz-x" data-quit title="Выйти" aria-label="Выйти">${ic('close')}</button>
+      <div class="cz-bar" role="progressbar" aria-label="Прогресс экзамена"><span></span></div><span class="cz-exam-part" data-part></span></div>
+    <div class="cz-ex" data-ex></div>
+    <div class="cz-foot" data-foot><div class="cz-foot-in"><div class="cz-fb" data-fb></div><button class="cz-check" data-check disabled>Дальше</button></div></div></div>`;
+  const exHost = $('[data-ex]', app), btn = $('[data-check]', app), barEl = $('.cz-bar span', app), partEl = $('[data-part]', app);
+  $('[data-quit]', app).onclick = () => { if (i < 2 || window.confirm('Выйти из экзамена? Результат не сохранится.')) { stopSay(); document.body.classList.remove('cz-playing'); go('#/course/mock'); } };
+  const ctx = { ready(on) { btn.disabled = !on; }, done() { advance(); }, skip() { advance(true); } };
+  const show = () => {
+    const e = queue[i];
+    barEl.style.width = `${(i / queue.length) * 100}%`;
+    partEl.textContent = `${e.part === 'listen' ? 'Аудирование' : 'Чтение'} · ${i + 1}/${queue.length}`;
+    btn.disabled = true;
+    btn.textContent = i === queue.length - 1 ? 'Завершить' : 'Дальше';
+    exHost.classList.remove('in'); void exHost.offsetWidth; exHost.classList.add('in');
+    window.scrollTo(0, 0);
+    ctx.keys = null;
+    handle = RENDER[e.type](exHost, ctx, e);
+  };
+  const advance = (skipped) => {
+    const e = queue[i];
+    let res = { ok: false };
+    try { if (!skipped && handle && handle.check) res = handle.check(); } catch { /* пустой ответ */ }
+    answers.push({ e, ok: !!res.ok, picked: res.picked, right: res.right });
+    haptic('tap');
+    i++;
+    if (i >= queue.length) return finishMock();
+    show();
+  };
+  btn.onclick = () => advance();
+  const onKey = (ev) => {
+    if (ev.key === 'Enter' && !btn.disabled) { ev.preventDefault(); btn.click(); }
+    else if (/^[1-9]$/.test(ev.key) && ctx.keys) ctx.keys(Number(ev.key) - 1);
+  };
+  document.addEventListener('keydown', onKey);
+
+  async function finishMock() {
+    document.removeEventListener('keydown', onKey);
+    stopSay();
+    document.body.classList.remove('cz-playing');
+    const score = (part) => answers.filter((a) => a.e.part === part && a.ok).length * 5;
+    const ls = score('listen'), rs = score('read'), total = ls + rs, pass = total >= MOCK_PASS;
+    const secs = Math.round((Date.now() - started) / 1000);
+    const p = load();
+    p.mock = { best: Math.max(total, (p.mock && p.mock.best) || 0), last: total, at: Date.now(), n: ((p.mock && p.mock.n) || 0) + 1 };
+    const gain = pass ? 30 : 10;
+    p.xp += gain;
+    p.days[today()] = (p.days[today()] || 0) + gain;
+    save(p); push(p, answers.length);
+    const wrong = answers.filter((a) => !a.ok);
+    app.innerHTML = `<div class="cz-end intro">
+      <div class="cz-end-hero">${mascot('lun', 'star', 'xl')}</div>
+      <h1>${pass ? 'Экзамен сдан!' : 'Почти получилось'}</h1>
+      <p class="muted">${pass ? 'С таким результатом HSK 1 вам по силам.' : `До порога не хватило ${MOCK_PASS - total} баллов. Разбор ошибок ниже.`}</p>
+      <div class="cz-mock-score ${pass ? 'pass' : ''}"><b data-count="${total}">0</b><span>из 200</span></div>
+      <div class="cz-stats">
+        <div class="cz-stat acc"><b>Аудирование</b><span>${ic('speaker')}<i data-count="${ls}">0</i></span></div>
+        <div class="cz-stat xp"><b>Чтение</b><span>${ic('book')}<i data-count="${rs}">0</i></span></div>
+        <div class="cz-stat time"><b>Время</b><span>${ic('clock')}<i>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</i></span></div>
+      </div>
+      ${wrong.length ? `<div class="cz-mock-wrong"><h2>Ошибки · ${wrong.length}</h2>${wrong.map((a, k) => `<button class="cz-mock-err" data-err="${k}"><span>${a.e.part === 'listen' ? ic('speaker') : ic('book')}</span><span class="cz-mock-err-t">${a.right || ''}</span>${ic('next')}</button>`).join('')}</div>` : ''}
+      <div class="cz-end-btns"><button class="cz-btn ghost" data-again>${ic('replay')} Пройти ещё раз</button><a class="cz-btn" href="#/course">К курсу</a></div></div>`;
+    const endEl = $('.cz-end', app);
+    await lessonIntro({ who: 'lun', title: pass ? 'Экзамен сдан!' : `${total} из 200`, perfect: pass, target: $('.cz-end-hero .bao', app) });
+    if (!endEl.isConnected) return;
+    endEl.classList.remove('intro'); endEl.classList.add('reveal');
+    countUp($('.cz-mock-score', app), 100);
+    $$('.cz-stat', app).forEach((st, k) => setTimeout(() => { st.classList.add('in'); sfx('tap'); haptic('tap'); countUp(st, 0); }, 300 + k * 240));
+    if (pass) { const r = $('.cz-end-hero', app).getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2); }
+    $$('[data-err]', app).forEach((b) => (b.onclick = () => { const a = wrong[Number(b.dataset.err)]; let h = ''; try { h = explain(a.e, a.picked, false); } catch { h = ''; } openWhy(h || `<p class="cz-why-note">${a.right || ''}</p>`); }));
+    $('[data-again]', app).onclick = () => runMock(app);
+  }
+  show();
+  return () => { document.removeEventListener('keydown', onKey); stopSay(); document.body.classList.remove('cz-playing'); };
 }
 
 export async function renderTones(app) {
