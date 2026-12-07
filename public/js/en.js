@@ -335,6 +335,8 @@ function cardEx(card) {
 
 function buildSession(C, node, p) {
   const ex = [];
+  if (node.kind === 'exam') return buildExam(C, node.L, p);
+  if (node.kind === 'blitz') return [{ type: 'blitz' }];
   const u = node.u;
   if (node.kind === 'theory') {
     for (const card of u.theory) ex.push({ type: 'learn', card, u }, cardEx(card));
@@ -392,8 +394,6 @@ function buildSession(C, node, p) {
     if (speakOn()) { const s = shuffle(sents.filter((x) => wordsOf(x.en).length <= 7))[0]; if (s) ex.push(speakEx(s)); }
     return shuffle(ex.filter(Boolean));
   }
-  if (node.kind === 'blitz') return [{ type: 'blitz' }];
-  if (node.kind === 'exam') return buildExam(C, node.L, p);
   return ex;
 }
 /** Тест уровня: слова, грамматика, ошибки, чтение и аудирование по всем юнитам, без подсказок. */

@@ -1662,6 +1662,8 @@ html.dark .cz-seg button.on { background: #3A2216; }
 .cz-chest-gain .ice { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; color: var(--z-ice-d); }
 @media (prefers-reduced-motion: reduce) { .cz-goal-ring .rg-fg { animation: none; stroke-dashoffset: calc(100 - 100 * var(--k)); } .cz-goal-ring-in, .cz-freeze-got, .cz-freeze-ic { animation: none; } }
 .cz-unit-block > .cz-unit::before { height: 40px; }
+/* Плашка над липкой шапкой (40px) не должна закрывать последний шаг предыдущего урока: под дорожкой запас больше её высоты с тенью шага. */
+.cz-path { padding-bottom: 36px; }
 
 /* ================================================================ движение v3: задания и переходы страниц */
 /* задание въезжает по частям: вопрос, подсказка, затем варианты один за другим (доводка, без постоянной скорости) */
