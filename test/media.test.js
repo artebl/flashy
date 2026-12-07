@@ -37,6 +37,7 @@ test('миграция старой базы и аудио у карточек',
   const up = await call('POST', '/api/upload', Buffer.from('OggS fake audio'), 'audio/ogg; codecs=opus');
   assert.equal(up.status, 200);
   assert.match(up.data.url, /^\/uploads\/[0-9a-f]+\.ogg$/);
+  assert.equal((await call('POST', '/api/upload', Buffer.from('OggS fake audio'), 'image/png')).status, 400, 'подмена MIME-типа отклоняется');
   assert.equal((await call('POST', '/api/upload', Buffer.from('x'), 'application/zip')).status, 400);
 
   const cards = [

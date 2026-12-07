@@ -84,7 +84,8 @@ function hashPassword(password, salt) {
 async function createSession(res, userId) {
   const token = crypto.randomBytes(32).toString('hex');
   (await db.prepare('INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)').run(token, userId, now()));
-  res.setHeader('Set-Cookie', `sid=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${60 * 60 * 24 * 90}`);
+  const secure = process.env.VERCEL || process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `sid=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${60 * 60 * 24 * 90}${secure}`);
 }
 
 async function currentUser(req) {
@@ -346,7 +347,8 @@ route('POST', '/api/auth/login', async (ctx) => {
 route('POST', '/api/auth/logout', async (ctx) => {
   const sid = parseCookies(ctx.req).sid;
   if (sid) (await db.prepare('DELETE FROM sessions WHERE token = ?').run(sid));
-  ctx.res.setHeader('Set-Cookie', 'sid=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0');
+  const secure = process.env.VERCEL || process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  ctx.res.setHeader('Set-Cookie', `sid=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${secure}`);
   return { ok: true };
 });
 
@@ -966,12 +968,26 @@ route('POST', '/api/import/knowt-html', async (ctx) => {
 /* ---- uploads (картинки) */
 const IMG_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
 const AUDIO_TYPES = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/wav': 'wav', 'audio/x-wav': 'wav' };
+function matchesUploadType(type, buf) {
+  if (!buf.length) return false;
+  if (type === 'image/png') return buf.length >= 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  if (type === 'image/jpeg') return buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  if (type === 'image/gif') return buf.subarray(0, 6).toString('ascii').match(/^GIF8[79]a$/) !== null;
+  if (type === 'image/webp') return buf.length >= 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP';
+  if (type === 'audio/webm') return buf.length >= 4 && buf.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+  if (type === 'audio/ogg') return buf.length >= 4 && buf.toString('ascii', 0, 4) === 'OggS';
+  if (type === 'audio/mpeg') return buf.length >= 3 && (buf.toString('ascii', 0, 3) === 'ID3' || (buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0));
+  if (type === 'audio/mp4' || type === 'audio/x-m4a') return buf.length >= 12 && buf.toString('ascii', 4, 8) === 'ftyp';
+  if (type === 'audio/wav' || type === 'audio/x-wav') return buf.length >= 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WAVE';
+  return false;
+}
 route('POST', '/api/upload', async (ctx) => {
   requireUser(ctx);
   const type = (ctx.req.headers['content-type'] || '').split(';')[0];
   const ext = IMG_TYPES[type] || AUDIO_TYPES[type];
   if (!ext) throw bad('Поддерживаются картинки PNG, JPEG, GIF, WEBP и аудио WEBM, OGG, MP3, M4A, WAV');
   const buf = await readBody(ctx.req, 5 * 1024 * 1024);
+  if (!matchesUploadType(type, buf)) throw bad('Содержимое файла не соответствует заявленному типу');
   const name = `${crypto.randomBytes(12).toString('hex')}.${ext}`;
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     // На Vercel картинки хранятся в Vercel Blob (диск сервера там не сохраняется).
