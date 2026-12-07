@@ -56,7 +56,7 @@ export async function renderHome(app) {
         ${started && s.week ? `<div class="cz-week home-week">${s.week}</div>` : ''}
       </div>
     </section>
-    <a class="home-cards ege" href="#/ege">
+    <a class="home-cards ege" href="#/courses">
       <span class="home-cards-ic">${ic('cap')}</span>
       <span class="home-cards-t"><b>ЕГЭ: история и обществознание</b><span>С нуля до высокого балла: даты, личности, культура, понятия и контрольные по кодификатору ФИПИ</span></span>
       ${ic('next', 'home-arrow')}</a>

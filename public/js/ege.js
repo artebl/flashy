@@ -13,6 +13,8 @@
  */
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
+import { courseSummary } from './course.js';
+import { wikiImage, cachedImage, figure, hasPicture } from './ege-media.js';
 import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce } from './fx.js';
 
 export const EGE = {
@@ -718,7 +720,7 @@ const tabs = (key, on) => `<nav class="cz-tabs" aria-label="Режим">
   <a href="#/ege/${key}" class="${on === 'path' ? 'on' : ''}">${ic('path')}<span>Уроки</span></a>
   <a href="#/ege/${key}/ref" class="${on === 'ref' ? 'on' : ''}">${ic(key === 'hist' ? 'clock' : 'book')}<span>${key === 'hist' ? 'Даты и факты' : 'Понятия'}</span></a></nav>`;
 const statsBar = (key, p) => `<div class="cz-stats-bar">
-  <a class="cz-chip eg-switch" href="#/ege" title="Другой предмет">${ic('back')}<b>${EGE[key].short}</b></a>
+  <a class="cz-chip eg-switch" href="#/courses" title="Все курсы">${ic('back')}<b>${EGE[key].short}</b></a>
   <span class="cz-chip streak${streakNow(p) ? ' lit' : ''}" title="Дней подряд">${ic('flame')}<b>${streakNow(p)}</b></span>
   <span class="cz-chip xp" title="Опыт">${ic('bolt')}<b>${p.xp}</b></span>
   <a class="cz-chip league" href="#/course/league" title="Недельная лига" aria-label="Недельная лига">${ic('trophy')}</a>
@@ -867,45 +869,150 @@ export async function renderTrain(app, route, key, what) {
   return playSession(app, EGE[key], C, { exercises: ex, practice: true, title });
 }
 
-const qv = (route, n) => { const q = route && route.query; return q ? (typeof q.get === 'function' ? q.get(n) : q[n]) || '' : ''; };
+/** Абзацы конспекта, где упоминается факт: так карточка даёт больше, чем одна строка. */
+function notesFor(C, it) {
+  const keys = [];
+  if (it.kind === 'date') { const m = String(it.y).match(/\d{3,4}/); if (m) keys.push(m[0]); }
+  const name = it.kind === 'date' ? '' : factText(it);
+  if (it.kind === 'person') {
+    const ws = name.replace(/\(.*?\)/g, '').split(/\s+/).filter((w) => /^[А-ЯЁ][а-яё-]{3,}$/.test(w));
+    if (ws.length) keys.push(ws[ws.length > 1 && /(ович|евич|ична|овна)$/.test(ws[1]) ? 0 : ws.length - 1].slice(0, 6));
+  } else if (it.kind === 'culture') {
+    const w = name.replace(/[«»]/g, '').split(/\s+/).filter((x) => x.length >= 4)[0];
+    if (w) keys.push(w.slice(0, 6));
+  } else if (it.kind === 'term') {
+    keys.push(name.split(/[\s(]/)[0].slice(0, Math.max(5, Math.min(7, name.length - 2))));
+  }
+  if (!keys.length) return [];
+  const re = new RegExp(keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i');
+  const out = [];
+  const scan = (blocks) => {
+    for (const b of blocks) for (const u of b.units) for (const card of u.cards || []) {
+      for (const par of card.text.split('\n')) {
+        if (out.length >= 3) return;
+        if (re.test(par.replace(/\*\*/g, '')) && !out.some((o) => o.text === par)) out.push({ t: card.t, text: par });
+      }
+    }
+  };
+  scan(C.blocks.filter((b) => b.n === it.block));
+  if (!out.length) scan(C.blocks.filter((b) => b.n !== it.block));
+  return out;
+}
 
-/** Справочник: даты, личности, понятия и культура по блокам, с тренировкой каждого списка. */
+const KIND_WORD = { date: 'Дата', person: 'Личность', term: 'Понятие', culture: 'Культура', judg: 'Суждение' };
+/** Подробная карточка факта: шторка снизу на телефоне, окно на компьютере. */
+export function openFact(C, key, it, p) {
+  document.querySelectorAll('.eg-sheet-bg').forEach((x) => x.remove());
+  const bg = document.createElement('div');
+  bg.className = 'modal-backdrop eg-sheet-bg';
+  const b = C.blocks.find((x) => x.n === it.block);
+  const u = b && b.units.find((x) => x.n === it.unit);
+  const draw = (it) => {
+    const notes = notesFor(C, it);
+    const sameUnit = C.items.filter((x) => x.block === it.block && x.unit === it.unit && x !== it && x.kind !== 'judg' && x.kind !== 'q');
+    let near = [];
+    if (it.kind === 'date') {
+      const ds = C.items.filter((x) => x.kind === 'date').sort((a, c) => a.yn - c.yn);
+      const i = ds.indexOf(it);
+      near = [ds[i - 1], ds[i + 1]].filter(Boolean);
+    }
+    const st = p && p.srs[it.id];
+    const title = it.kind === 'date' ? it.y : factText(it);
+    const body = it.kind === 'date' ? it.ev : factInfo(it);
+    const im = cachedImage(it);
+    bg.innerHTML = `<div class="modal eg-sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="eg-sheet-grab" aria-hidden="true"></div>
+      <div class="eg-sheet-top"><span class="eg-sheet-k ${it.kind}">${KIND_WORD[it.kind] || ''}${it.type ? ` · ${esc(it.type)}` : ''}</span>
+        <button class="cz-icon-btn" data-close aria-label="Закрыть">${ic('close')}</button></div>
+      <h2 class="eg-sheet-h ${it.kind}">${esc(title)}</h2>
+      <p class="eg-sheet-main">${esc(body)}</p>
+      ${it.hint ? `<p class="eg-sheet-hint">${ic('bulb')}<span>${esc(it.hint)}</span></p>` : ''}
+      <div class="eg-sheet-pic" data-pic>${im ? figure(im, title) : hasPicture(it) ? '<div class="eg-fig-skel" aria-hidden="true"></div>' : ''}</div>
+      ${notes.length ? `<section class="eg-sheet-sec"><h3>Из конспекта</h3>${notes.map((n) => `<div class="eg-note"><b>${esc(n.t)}</b>${md(n.text)}</div>`).join('')}</section>` : ''}
+      ${near.length ? `<section class="eg-sheet-sec"><h3>До и после</h3><div class="eg-near">${near.map((x) => `<button class="eg-near-i" data-id="${x.id}"><b>${esc(x.y)}</b><span>${esc(x.ev)}</span></button>`).join('')}</div></section>` : ''}
+      ${sameUnit.length ? `<section class="eg-sheet-sec"><h3>В этой теме${u ? `: ${esc(u.title)}` : ''}</h3><div class="eg-rel">${sameUnit.slice(0, 14).map((x) => `<button class="eg-rel-i ${x.kind}" data-id="${x.id}">${esc(x.kind === 'date' ? `${x.y} · ${x.ev}` : factText(x))}</button>`).join('')}</div></section>` : ''}
+      <div class="eg-sheet-foot"><span class="muted">${b ? `${b.intro ? '' : `Блок ${b.n}. `}${esc(b.title)}` : ''}${st ? ` · ${st.b >= 3 ? 'держится в памяти' : 'уже отвечали'}` : ''}</span>
+        ${b && !b.intro ? `<a class="cz-btn small ghost" href="#/ege/${key}/train/${({ date: 'dates', person: 'persons', term: 'terms', culture: 'culture' })[it.kind] || 'terms'}-${b.n}">${ic('dumbbell')} Тренировать блок</a>` : ''}</div></div>`;
+    $$('[data-id]', bg).forEach((x) => (x.onclick = () => { draw(C.byItem.get(x.dataset.id)); $('.eg-sheet', bg).scrollTop = 0; }));
+    $('[data-close]', bg).onclick = close;
+    $$('.eg-sheet a', bg).forEach((a) => { if (a.getAttribute('href') && a.getAttribute('href').startsWith('#')) a.addEventListener('click', () => bg.remove()); });
+    if (hasPicture(it) && !im) {
+      wikiImage(it).then((got) => {
+        const slot = $('[data-pic]', bg);
+        if (!slot || !bg.isConnected || bg.dataset.cur !== it.id) return;
+        slot.innerHTML = got ? figure(got, title) : '';
+      });
+    }
+    bg.dataset.cur = it.id;
+  };
+  const close = () => { bg.classList.add('out'); setTimeout(() => bg.remove(), 180); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  bg.addEventListener('click', (e) => { if (e.target === bg) close(); });
+  draw(it);
+  document.body.append(bg);
+  requestAnimationFrame(() => { const x = $('[data-close]', bg); if (x) x.focus({ preventScroll: true }); });
+}
+
+const qv = (route, n) => { const q = route && route.query; return q ? (typeof q.get === 'function' ? q.get(n) : q[n]) || '' : ''; };
+const OPEN_KEY = 'flashy-ege-ref-open';
+const openSet = () => { try { return new Set(JSON.parse(sessionStorage.getItem(OPEN_KEY) || '[]')); } catch { return new Set(); } };
+
+/** Справочник: периоды свёрнуты, по нажатию раскрываются, факт открывается подробной карточкой. */
 export async function renderRef(app, route, key) {
-  const K = EGE[key];
   if (!CACHE[key]) app.innerHTML = skeleton();
   const C = await loadCourse(key);
   const p = load(key);
   const kinds = key === 'hist'
     ? [['dates', 'Даты'], ['persons', 'Личности'], ['terms', 'Понятия'], ['culture', 'Культура']]
     : [['terms', 'Понятия'], ['judg', 'Суждения']];
-  const kindQ = qv(route, 'k') && kinds.some((k) => k[0] === qv(route, 'k')) ? qv(route, 'k') : kinds[0][0];
+  const kindQ = kinds.some((k) => k[0] === qv(route, 'k')) ? qv(route, 'k') : kinds[0][0];
   const kind = KIND_OF[kindQ];
-  const q = (qv(route, 'q') || '').toLowerCase();
+  const q = qv(route, 'q').toLowerCase().replace(/ё/g, 'е');
   const due = srsDue(C, p).length;
   const learned = (it) => { const s = p.srs[it.id]; return s ? (s.b >= 3 ? 'm' : 'l') : ''; };
+  const opened = openSet();
+  const word = { date: ['дата', 'даты', 'дат'], person: ['личность', 'личности', 'личностей'], term: ['понятие', 'понятия', 'понятий'], culture: ['памятник', 'памятника', 'памятников'], judg: ['суждение', 'суждения', 'суждений'] }[kind];
   let html = `<div class="cz-page eg-page">${tabs(key, 'ref')}${statsBar(key, p)}
     ${due ? dueCard(key, due) : ''}
     <div class="eg-ref-kinds" role="tablist">${kinds.map(([k, t]) => `<a role="tab" aria-selected="${k === kindQ}" class="${k === kindQ ? 'on' : ''}" href="#/ege/${key}/ref?k=${k}">${t}<small>${C.items.filter((x) => x.kind === KIND_OF[k]).length}</small></a>`).join('')}</div>
-    <div class="eg-ref-tools"><input class="eg-search" type="search" placeholder="Поиск" value="${esc(qv(route, 'q') || '')}" aria-label="Поиск по справочнику" data-q>
+    <div class="eg-ref-tools"><input class="eg-search" type="search" placeholder="Поиск по всем периодам" value="${esc(qv(route, 'q'))}" aria-label="Поиск по справочнику" data-q>
       <a class="cz-btn small" href="#/ege/${key}/train/${kindQ}">${ic('dumbbell')} Тренировать всё</a></div>`;
+  let found = 0;
   for (const b of C.blocks) {
     const items = C.items.filter((x) => x.block === b.n && x.kind === kind)
-      .filter((x) => !q || JSON.stringify([x.y, x.ev, x.name, x.info, x.term, x.def, x.s]).toLowerCase().includes(q));
+      .filter((x) => !q || JSON.stringify([x.y, x.ev, x.name, x.info, x.term, x.def, x.s, x.hint]).toLowerCase().replace(/ё/g, 'е').includes(q));
     if (!items.length) continue;
+    found += items.length;
     if (kind === 'date') items.sort((a, c) => a.yn - c.yn);
-    html += `<section class="eg-ref-block"><div class="eg-ref-h"><h2>${b.intro ? '' : `${b.n}. `}${esc(b.title)}</h2>
-      ${items.length >= 3 && !q ? `<a class="cz-btn ghost small" href="#/ege/${key}/train/${kindQ}-${b.n}">${ic('dumbbell')} Тренировать</a>` : ''}</div><ul class="eg-ref-list ${kind}">`;
+    const lr = items.filter((x) => p.srs[x.id]).length;
+    const isOpen = q || opened.has(`${key}-${kindQ}-${b.n}`);
+    html += `<details class="eg-acc" data-b="${b.n}"${isOpen ? ' open' : ''}><summary>
+      <span class="eg-acc-n">${b.intro ? ic('cap') : b.n}</span>
+      <span class="eg-acc-t"><b>${esc(b.title)}</b><small>${b.sub ? `${esc(b.sub)} · ` : ''}${plural(items.length, ...word)}${lr ? ` · отвечали ${lr}` : ''}</small></span>
+      <span class="eg-acc-ar" aria-hidden="true">${ic('next')}</span></summary>
+      <div class="eg-acc-body">
+      ${items.length >= 3 && !q && kind !== 'judg' ? `<a class="cz-btn ghost small eg-acc-train" href="#/ege/${key}/train/${kindQ}-${b.n}">${ic('dumbbell')} Тренировать этот период</a>` : ''}
+      <ul class="eg-ref-list ${kind}">`;
     for (const it of items) {
       const st = learned(it);
       html += kind === 'judg'
         ? `<li class="${it.ok ? 'yes' : 'no'}"><span class="eg-tf">${it.ok ? 'Верно' : 'Неверно'}</span><span>${esc(it.s)}${it.why ? `<small>${esc(it.why)}</small>` : ''}</span></li>`
-        : `<li${st ? ` class="${st}"` : ''}><b>${esc(kind === 'date' ? it.y : factText(it))}</b><span>${esc(kind === 'date' ? it.ev : factInfo(it))}${it.hint ? `<small>${esc(it.hint)}</small>` : ''}${it.type ? `<small>${esc(it.type)}</small>` : ''}</span></li>`;
+        : `<li${st ? ` class="${st}"` : ''}><button class="eg-ref-i" data-id="${it.id}"><b>${esc(kind === 'date' ? it.y : factText(it))}</b><span>${esc(kind === 'date' ? it.ev : factInfo(it))}${it.type ? `<small>${esc(it.type)}</small>` : ''}</span>${ic('next', 'eg-ref-ar')}</button></li>`;
     }
-    html += '</ul></section>';
+    html += '</ul></div></details>';
   }
-  html += `<p class="cz-foot-note">Зелёная точка у факта: вы его уже отвечали; двойная: держится в памяти больше недели.</p></div>`;
+  if (!found) html += `<p class="eg-empty">Ничего не нашлось. Попробуйте другое слово или год.</p>`;
+  html += `<p class="cz-foot-note">Нажмите на период, чтобы раскрыть список, и на факт, чтобы открыть подробную карточку. Зелёная точка: вы уже отвечали; двойная: держится в памяти больше недели.</p></div>`;
   app.innerHTML = html;
   $('[data-settings]', app).onclick = () => openSettings(key, p, () => renderRef(app, route, key));
+  $$('.eg-acc', app).forEach((d) => d.addEventListener('toggle', () => {
+    if (q) return;
+    const s = openSet(), id = `${key}-${kindQ}-${d.dataset.b}`;
+    if (d.open) s.add(id); else s.delete(id);
+    try { sessionStorage.setItem(OPEN_KEY, JSON.stringify([...s])); } catch { /* приватный режим */ }
+  }));
+  $$('[data-id]', app).forEach((x) => (x.onclick = () => openFact(C, key, C.byItem.get(x.dataset.id), p)));
   const inp = $('[data-q]', app);
   let tm;
   inp.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { history.replaceState(null, '', `#/ege/${key}/ref?k=${kindQ}${inp.value ? `&q=${encodeURIComponent(inp.value)}` : ''}`); renderRef(app, { ...route, query: new URLSearchParams({ k: kindQ, q: inp.value }) }, key).then(() => { const i = $('[data-q]', app); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); }, 250); };
@@ -919,23 +1026,39 @@ export async function egeSummary(key) {
   return { key, title: EGE[key].title, done: C.nodes.filter((n) => p.done[n.id]).length, total: C.nodes.length, current: cur, xp: p.xp, streak: streakNow(p), facts: C.items.length, blocks: C.blocks.filter((b) => !b.intro).length, due: srsDue(C, p).length };
 }
 
-export async function renderHub(app) {
+/** Каталог курсов: «Языки» и «ЕГЭ», внутри предметы. Сверху «Продолжить» последний курс. */
+export async function renderCourses(app) {
   app.innerHTML = skeleton();
-  const sums = await Promise.all(Object.keys(EGE).map((k) => egeSummary(k).catch(() => null)));
+  const [hsk, ...sums] = await Promise.all([courseSummary(false).catch(() => null), ...Object.keys(EGE).map((k) => egeSummary(k).catch(() => null))]);
   const desc = {
-    hist: 'История России от Древней Руси до наших дней по кодификатору ФИПИ: даты, личности, понятия, культура, хронология и мини-контрольные после каждого периода.',
-    soc: 'Все пять разделов кодификатора: человек и общество, экономика, социальные отношения, политика, право. Понятия, суждения как в заданиях ЕГЭ, контрольные по блокам.',
+    hist: 'История России от Древней Руси до наших дней: даты, личности, культура с иллюстрациями, атлас, вторая часть и пробники.',
+    soc: 'Человек и общество, экономика, социальные отношения, политика, право. Понятия, суждения, задания второй части и пробники.',
   };
-  app.innerHTML = `<div class="cz-page eg-hub">
-    <div class="cz-hello">${mascot('mao', 'happy', 'md')}<div class="cz-hello-body"><p class="cz-bubble-say">Готовимся к ЕГЭ с нуля до высокого балла. Выберите предмет: прогресс у каждого свой, опыт идёт в общую лигу.</p></div></div>
-    <div class="eg-hub-list">${sums.filter(Boolean).map((s) => {
+  const meter = (pct) => `<span class="home-meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.max(pct, 2)}%"></span></span>`;
+  const egeCard = (s) => {
     const pct = Math.round((s.done / s.total) * 100);
     return `<a class="eg-hub-card ${EGE[s.key].color}" href="#/ege/${s.key}">
       <span class="eg-hub-m">${mascot(EGE[s.key].who, s.done ? 'happy' : 'idle')}</span>
-      <span class="eg-hub-t"><b>${esc(s.title)}</b><span>${esc(desc[s.key])}</span>
+      <span class="eg-hub-t"><b>${esc(EGE[s.key].short)}</b><span>${esc(desc[s.key])}</span>
         <span class="eg-hub-meta">${plural(s.blocks, 'блок', 'блока', 'блоков')} · ${plural(s.facts, 'факт', 'факта', 'фактов')}${s.done ? ` · пройдено ${pct}%` : ''}${s.due ? ` · к повторению ${s.due}` : ''}</span>
-        ${s.done ? `<span class="home-meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.max(pct, 2)}%"></span></span>` : ''}</span>
-      ${ic('next', 'home-arrow')}</a>`;
-  }).join('')}</div>
-    <p class="cz-foot-note">Материал курсов написан для Flashy по кодификатору ФИПИ. Прогресс хранится в браузере и в аккаунте, если вы вошли.</p></div>`;
+        ${s.done ? meter(pct) : ''}</span>${ic('next', 'home-arrow')}</a>`;
+  };
+  const hpct = hsk ? Math.round((hsk.doneCount / hsk.total) * 100) : 0;
+  let last = '';
+  try { last = localStorage.getItem('flashy-last-course') || ''; } catch { /* ignore */ }
+  const lastS = last === 'hsk' ? (hsk && hsk.doneCount ? { t: 'Китайский · HSK 1', href: '#/course' } : null)
+    : sums.find((s) => s && s.key === last && s.done) ? { t: EGE[last].title, href: `#/ege/${last}` } : null;
+  app.innerHTML = `<div class="cz-page eg-hub">
+    <h1 class="eg-cat-h">Курсы</h1>
+    ${lastS ? `<a class="eg-cat-last" href="${lastS.href}">${ic('play')}<span><small>Продолжить</small><b>${esc(lastS.t)}</b></span>${ic('next')}</a>` : ''}
+    <section class="eg-cat"><h2>${ic('chat')} Языки</h2>
+      <div class="eg-hub-list"><a class="eg-hub-card c0" href="#/course">
+        <span class="eg-hub-m">${mascot('bao', hsk && hsk.doneCount ? 'happy' : 'idle')}</span>
+        <span class="eg-hub-t"><b>Китайский с нуля · HSK 1</b><span>Тоны, иероглифы, слова и фразы первого уровня HSK с Бао, по пять минут в день.</span>
+          <span class="eg-hub-meta">${hsk ? `${hsk.lessonsTotal} уроков${hsk.doneCount ? ` · пройдено ${hpct}%` : ''}${hsk.due ? ` · к повторению ${hsk.due}` : ''}` : '15 уроков'}</span>
+          ${hsk && hsk.doneCount ? meter(hpct) : ''}</span>${ic('next', 'home-arrow')}</a></div></section>
+    <section class="eg-cat"><h2>${ic('cap')} ЕГЭ</h2>
+      <div class="eg-hub-list">${sums.filter(Boolean).map(egeCard).join('')}</div></section>
+    <p class="cz-foot-note">Прогресс у каждого курса свой, опыт идёт в общую недельную лигу.</p></div>`;
 }
+export const renderHub = renderCourses;

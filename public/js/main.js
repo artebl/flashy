@@ -10,7 +10,7 @@ const logoMark = $('.logo-mark');
 if (logoMark) logoMark.innerHTML = bao('happy');
 document.querySelectorAll('[data-ic]').forEach((el) => (el.innerHTML = ic(el.dataset.ic)));
 /** Режим по адресу: курс, карточки или нейтральные страницы (главная, вход, настройки). */
-const modeOf = (path) => (path.startsWith('/course') ? 'course' : path.startsWith('/ege') ? 'ege'
+const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') ? 'course'
   : path === '/' || /^\/(login|register|settings)/.test(path) ? '' : 'cards');
 let cleanup = null;
 
@@ -55,7 +55,8 @@ const ROUTES = [
   [/^\/course\/mock$/, (g) => K.renderMock(g)],
   [/^\/course\/league$/, (g) => K.renderLeague(g)],
   [/^\/course\/cards\/([ls]\d+)$/, (g, r, m) => K.renderCards(g, r, m[1])],
-  [/^\/ege$/, (g) => E.renderHub(g)],
+  [/^\/courses$/, (g) => E.renderCourses(g)],
+  [/^\/ege$/, (g) => E.renderCourses(g)],
   [/^\/ege\/(hist|soc)$/, (g, r, m) => E.renderPath(g, r, m[1])],
   [/^\/ege\/(hist|soc)\/ref$/, (g, r, m) => E.renderRef(g, r, m[1])],
   [/^\/ege\/(hist|soc)\/play\/([a-z0-9-]+)$/, (g, r, m) => E.renderPlay(g, r, m[1], m[2])],
@@ -93,6 +94,7 @@ async function router() {
   document.body.classList.remove('cz-playing');
   document.querySelectorAll('.modal-backdrop').forEach((m) => m.remove());
   const r = currentRoute();
+  { const lc = /^\/course(\/|$)/.test(r.path) && r.path !== '/course/league' ? 'hsk' : (r.path.match(/^\/ege\/(hist|soc)/) || [])[1]; if (lc) try { localStorage.setItem('flashy-last-course', lc); } catch { /* ignore */ } }
   const found = ROUTES.find(([re]) => re.test(r.path));
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', r.path === a.dataset.nav || r.path.startsWith(a.dataset.nav + '/')));
   const mode = modeOf(r.path);
