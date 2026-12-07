@@ -136,6 +136,7 @@ function openMenu() {
           <a class="tb-tile${mode === 'cards' ? ' on' : ''}" href="#/cards" data-close><span class="tb-tile-ic c-jade">${ic('cards')}</span><b>Мои наборы</b></a>
           <a class="tb-tile" href="#/create" data-close><span class="tb-tile-ic c-sky">${ic('plus')}</span><b>Создать</b></a>
           <a class="tb-tile" href="#/review" data-close><span class="tb-tile-ic c-plum">${ic('repeat')}</span><b>Повторить</b></a>
+          <a class="tb-tile" href="#/ege/${cur === 'soc' ? 'soc' : 'hist'}/exam/build" data-close><span class="tb-tile-ic c-hurma">${ic('layers')}</span><b>Вариант ЕГЭ</b></a>
         </div>
       </div></div><div class="tb-dim" data-dim></div>`;
   document.body.append(w);
