@@ -74,8 +74,11 @@ export async function renderCardsHub(app) {
   const [home, lib] = state.user ? await Promise.all([api('/api/home').catch(() => null), api('/api/library').catch(() => null)]) : [null, null];
   const due = home && home.review ? home.review.due : 0;
   const sets = lib ? lib.sets : [];
-  const kinds = KIND_ORDER.map((k) => `<a class="fc-kind" href="${state.user ? `#/create?kind=${k || 'own'}` : `#/login?next=${encodeURIComponent(`#/create?kind=${k || 'own'}`)}`}">
-      <span class="fc-kind-f">${flag(KINDS[k].flag)}</span><span class="fc-kind-t"><b>${KINDS[k].name}</b><small>${KINDS[k].hint}</small></span></a>`).join('');
+  const kinds = KIND_ORDER.map((k) => (k === 'ege'
+    ? `<a class="fc-kind" href="#/ege/${localStorage.getItem('flashy-last-course') === 'soc' ? 'soc' : 'hist'}/exam/build">
+      <span class="fc-kind-f">${flag('hist')}</span><span class="fc-kind-t"><b>Вариант ЕГЭ</b><small>Задания ФИПИ по номерам</small></span></a>`
+    : `<a class="fc-kind" href="${state.user ? `#/create?kind=${k || 'own'}` : `#/login?next=${encodeURIComponent(`#/create?kind=${k || 'own'}`)}`}">
+      <span class="fc-kind-f">${flag(KINDS[k].flag)}</span><span class="fc-kind-t"><b>${KINDS[k].name}</b><small>${KINDS[k].hint}</small></span></a>`)).join('');
   app.innerHTML = `<div class="fc-page">
     <h1 class="fc-title">Карточки</h1>
     ${due ? `<a class="fc-due" href="#/review"><span class="fc-due-ic">${ic('repeat')}</span><span><b>Пора повторить</b><small>${termsWord(due)} ждут повторения</small></span><span class="cz-btn small">Повторить</span></a>` : ''}
@@ -512,7 +515,7 @@ export async function renderEditor(app, route, id) {
   app.innerHTML = `<div class="fc-page fc-edit">
     <div class="fc-edit-top"><a class="fc-back" href="${id ? `#/sets/${id}` : '#/cards'}" aria-label="Назад">${ic('back')}</a>
       <h1>${id ? 'Изменить набор' : 'Новый набор'}</h1><button class="cz-btn small" data-save>${id ? 'Сохранить' : 'Создать'}</button></div>
-    <div class="fc-types" role="radiogroup" aria-label="Тип карточек">${KIND_ORDER.map((k) => `<button type="button" role="radio" class="fc-type" data-kind="${k}" aria-checked="${k === data.kind}">${flag(KINDS[k].flag)}<span>${KINDS[k].name}</span></button>`).join('')}</div>
+    <div class="fc-types" role="radiogroup" aria-label="Тип карточек">${KIND_ORDER.filter((k) => k !== 'ege' || data.kind === 'ege').map((k) => `<button type="button" role="radio" class="fc-type" data-kind="${k}" aria-checked="${k === data.kind}">${flag(KINDS[k].flag)}<span>${KINDS[k].name}</span></button>`).join('')}</div>
     <div class="fc-subj" data-subj-wrap></div>
     <input class="fc-title-in" name="title" placeholder="${esc(K().title)}" value="${esc(data.title)}" aria-label="Название набора" autocomplete="off">
     <div class="diagram-edit"></div>

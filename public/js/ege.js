@@ -17,7 +17,7 @@ import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { courseSummary } from './course.js';
 import { enSummary } from './en.js';
 import { wikiImage, cachedImage, figure, hasPicture, withPictures } from './ege-media.js';
-import { renderExamHub, renderVariant, renderP2 } from './ege-exam.js';
+import { renderExamHub, renderVariant, renderP2, renderBuilder } from './ege-exam.js';
 import { loadMaps, mapsOfBlock, mapExercises, mapQuiz, mapRenderers, renderAtlas, renderAtlasMap } from './ege-map.js';
 import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce } from './fx.js';
 
@@ -1120,6 +1120,7 @@ export async function renderExamPage(app, route, key, sub, id) {
   const head = `<div class="cz-page eg-page ex-page">${tabs(key, 'exam')}`;
   const ctx = { load: () => load(key), finish: (q, xp) => { award(q, xp); save(key, q); push(key, q); } };
   if (sub === 'p2') await renderP2(app, key, head, id, ctx);
+  else if (sub === 'build') await renderBuilder(app, key, head);
   else if (sub) await renderVariant(app, key, head, sub, ctx);
   else await renderExamHub(app, key, head, ctx);
   setCourse(key, { onSettings: () => openSettings(key, p, () => renderExamPage(app, route, key, sub, id)) });

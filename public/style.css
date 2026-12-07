@@ -2585,3 +2585,43 @@ html.dark .fc-badge { color: #FFA06E; }
   .fc-term-act { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; }
 }
 .fc-page :focus-visible { outline: 3px solid var(--z-sky); outline-offset: 2px; }
+
+/* ================================================================ свой вариант ЕГЭ */
+.tb-tile-ic.c-hurma { background: var(--z-hurma); }
+.exb-cta { display: flex; gap: 14px; align-items: center; padding: 14px; margin: 0 0 6px; border-radius: var(--z-r-m); background: var(--z-hurma-s); border: 2px solid var(--z-hurma); box-shadow: 0 3px 0 var(--z-hurma-d); color: var(--z-ink) !important; }
+.exb-cta:hover { text-decoration: none; }
+.exb-cta:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--z-hurma-d); }
+.exb-cta > span:nth-child(2) { flex: 1; display: grid; gap: 2px; line-height: 1.3; }
+.exb-cta small { color: var(--z-ink-2); }
+.exb-cta > svg { width: 18px; height: 18px; color: var(--z-hurma-d); flex: none; }
+.exb-cta-ic { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 14px; background: var(--z-hurma); color: #fff; }
+.exb-cta-ic .ic { width: 26px; height: 26px; }
+.ex-page:has(.exb-list) { padding-bottom: 110px; }
+.exb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 4px 0 4px; }
+.exb-head h1 { font-size: 1.5rem; margin: 0; }
+.exb-head .fc-seg { margin: 0; }
+.fc-seg a { padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: .92rem; color: var(--z-ink-2); text-decoration: none; }
+.fc-seg a[aria-selected="true"] { background: var(--z-card); color: var(--z-ink); box-shadow: 0 2px 0 var(--z-line-2); }
+.exb-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.exb-list { display: grid; gap: 8px; }
+.exb-row { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-radius: var(--z-r-m); background: var(--z-card); border: 2px solid var(--z-line); transition: border-color .15s var(--z-out), background-color .15s var(--z-out); }
+.exb-row.on { border-color: var(--z-hurma); background: var(--z-hurma-s); }
+.exb-n { min-width: 40px; height: 40px; padding: 0 6px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--z-line); color: var(--z-ink-2); font-weight: 800; font-variant-numeric: tabular-nums; transition: background-color .15s var(--z-out), color .15s var(--z-out); }
+.exb-row.on .exb-n { background: var(--z-hurma); color: #fff; }
+.exb-t { flex: 1; min-width: 0; display: grid; gap: 1px; line-height: 1.25; }
+.exb-t b { font-size: .95rem; overflow-wrap: anywhere; }
+.exb-t small { color: var(--z-ink-2); font-size: .8rem; }
+.exb-step { display: flex; align-items: center; flex: none; border: 2px solid var(--z-line-2); border-radius: 12px; background: var(--z-card); }
+.exb-step button { width: 34px; height: 36px; border: 0; background: none; font: 800 1.2rem/1 "Rubik", system-ui, sans-serif; color: var(--z-ink); cursor: pointer; border-radius: 10px; touch-action: manipulation; }
+.exb-step button:disabled { color: var(--z-line-2); cursor: default; }
+.exb-step b { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+.exb-all { padding: 8px 2px; margin: -8px 0; border: 0; background: none; font: 700 .8rem "Rubik", system-ui, sans-serif; color: var(--z-hurma-d); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; touch-action: manipulation; }
+.exb-chip { padding: 8px 14px; border: 2px solid var(--z-line-2); border-radius: 99px; background: var(--z-card); font: 700 .88rem "Rubik", system-ui, sans-serif; color: var(--z-ink); cursor: pointer; touch-action: manipulation; }
+.exb-chip:active { background: var(--z-line); }
+.ex-score b small { font-size: 1.6rem; color: var(--z-ink-2); }
+.exb-step button:active:not(:disabled) { background: var(--z-line); }
+.tb-tiles.cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tb-tiles.cards { gap: 4px; }
+.tb-tiles.cards .tb-tile { padding-inline: 0; }
+.tb-tiles.cards .tb-tile b { font-size: clamp(.78rem, 3.6vw, .9rem); line-height: 1.15; text-align: center; }
+.tb-tiles.cards .tb-tile-ic { width: min(72px, 100%); }
