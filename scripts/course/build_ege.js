@@ -13,7 +13,9 @@
  *   D|год|событие|подсказка            дата
  *   P|имя|чем известен                 личность
  *   W|понятие|определение              понятие
- *   C|памятник|описание|вид            культура
+ *   C|памятник|описание|вид|статья     культура (статья — точное название статьи Википедии для картинки)
+ *   P|имя|чем известен|статья          личность
+ *   X|памятник|памятник|…|как различать  «часто путают»: группа похожих памятников
  *   +|верное суждение|пояснение        суждение (верно)
  *   -|неверное суждение|почему неверно суждение (неверно)
  *   Q|вопрос|верный|неверный|…         вопрос с вариантами
@@ -29,7 +31,7 @@ const COURSES = { history: { id: 'ege-hist', out: 'ege-history.json' }, social: 
 
 function build(name) {
   const files = fs.readdirSync(SRC).filter((f) => f.startsWith(name + '-') && f.endsWith('.txt')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
-  const c = { id: COURSES[name].id, title: '', hello: '', note: '', blocks: [] };
+  const c = { id: COURSES[name].id, title: '', hello: '', note: '', blocks: [], confuse: [] };
   let B = null, U = null, card = null;
   const errors = [];
   for (const f of files) {
@@ -53,13 +55,23 @@ function build(name) {
       else if (k === 'T') { if (unit() && need(1)) { card = { t: a[0], text: '' }; U.cards.push(card); } }
       else if (k === '?') { if (!card) return errors.push(`${where}: вопрос без карточки`); if (need(3)) card.q = { ask: a[0], opts: a.slice(1).filter(Boolean), a: 0 }; }
       else if (k === 'D') { if (unit() && need(2)) U.dates.push({ y: a[0], ev: a[1], ...(a[2] ? { hint: a[2] } : {}) }); }
-      else if (k === 'P') { if (unit() && need(2)) U.persons.push({ name: a[0], info: a[1] }); }
+      else if (k === 'P') { if (unit() && need(2)) U.persons.push({ name: a[0], info: a[1], ...(a[2] ? { wiki: a[2] } : {}) }); }
       else if (k === 'W') { if (unit() && need(2)) U.terms.push({ term: a[0], def: a[1] }); }
-      else if (k === 'C') { if (unit() && need(2)) U.culture.push({ name: a[0], info: a[1], ...(a[2] ? { type: a[2] } : {}) }); }
+      else if (k === 'C') { if (unit() && need(2)) U.culture.push({ name: a[0], info: a[1], ...(a[2] ? { type: a[2] } : {}), ...(a[3] ? { wiki: a[3] } : {}) }); }
       else if (k === '+' || k === '-') { if (unit() && need(1)) U.judg.push({ s: a[0], ok: k === '+', ...(a[1] ? { why: a[1] } : {}) }); }
       else if (k === 'Q') { if (unit() && need(3)) U.qs.push({ ask: a[0], a: a[1], opts: a.slice(2).filter(Boolean) }); }
+      else if (k === 'X') { if (need(3)) c.confuse.push({ names: a.slice(0, -1).filter(Boolean), tip: a[a.length - 1] }); }
       else errors.push(`${where}: непонятная строка «${line.slice(0, 40)}»`);
     });
+  }
+  // «часто путают»: все названия должны быть в материале
+  const names = new Set(c.blocks.flatMap((b) => b.units.flatMap((u) => [...(u.culture || []), ...(u.persons || [])].map((x) => x.name))));
+  for (const g of c.confuse) for (const n of g.names) if (!names.has(n)) errors.push(`X: нет памятника «${n}»`);
+  if (!c.confuse.length) delete c.confuse;
+  // схемы атласа по блокам (только список, сами схемы грузятся отдельно)
+  if (name === 'history') {
+    const { MAPS } = require('./ege/maps.js');
+    for (const b of c.blocks) { const ms = MAPS.filter((m) => m.block === b.n).map((m) => ({ id: m.id, title: m.title })); if (ms.length) b.maps = ms; }
   }
   // чистим пустые массивы, чтобы JSON был компактнее
   for (const b of c.blocks) for (const u of b.units) for (const k of Object.keys(u)) if (Array.isArray(u[k]) && !u[k].length) delete u[k];

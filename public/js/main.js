@@ -59,6 +59,8 @@ const ROUTES = [
   [/^\/ege$/, (g) => E.renderCourses(g)],
   [/^\/ege\/(hist|soc)$/, (g, r, m) => E.renderPath(g, r, m[1])],
   [/^\/ege\/(hist|soc)\/ref$/, (g, r, m) => E.renderRef(g, r, m[1])],
+  [/^\/ege\/(hist|soc)\/atlas$/, (g, r, m) => E.renderAtlasPage(g, r, m[1])],
+  [/^\/ege\/(hist|soc)\/atlas\/([a-z0-9-]+)$/, (g, r, m) => E.renderAtlasPage(g, r, m[1], m[2])],
   [/^\/ege\/(hist|soc)\/play\/([a-z0-9-]+)$/, (g, r, m) => E.renderPlay(g, r, m[1], m[2])],
   [/^\/ege\/(hist|soc)\/train\/([a-z0-9-]+)$/, (g, r, m) => E.renderTrain(g, r, m[1], m[2])],
 ];

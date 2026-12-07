@@ -14,7 +14,8 @@
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
 import { courseSummary } from './course.js';
-import { wikiImage, cachedImage, figure, hasPicture } from './ege-media.js';
+import { wikiImage, cachedImage, figure, hasPicture, withPictures } from './ege-media.js';
+import { loadMaps, mapsOfBlock, mapExercises, mapQuiz, mapRenderers, renderAtlas, renderAtlasMap } from './ege-map.js';
 import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce } from './fx.js';
 
 export const EGE = {
@@ -26,7 +27,7 @@ const DAILY_GOAL = 30;
 const FREEZE_MAX = 2;
 const CHUNK = 8;
 const PASS = 0.6;
-const KIND_IC = { intro: 'cap', theory: 'bulb', drill: 'star', dates: 'clock', culture: 'image', exam: 'flag', final: 'trophy' };
+const KIND_IC = { intro: 'cap', theory: 'bulb', drill: 'star', dates: 'clock', culture: 'image', map: 'map', exam: 'flag', final: 'trophy' };
 const PRAISE = ['Отлично!', 'Верно!', 'Так держать!', 'Здорово!', 'Точно!', 'В яблочко!'];
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -83,8 +84,11 @@ function prepare(c, key) {
     const its = c.items.filter((x) => x.block === b.n);
     if (its.filter((x) => x.kind === 'date').length >= 5) nodes.push({ id: `${b.n}d`, kind: 'dates', block: b.n, unit: 0, title: 'Даты блока' });
     if (its.filter((x) => x.kind === 'culture').length >= 4) nodes.push({ id: `${b.n}c`, kind: 'culture', block: b.n, unit: 0, title: 'Культура блока' });
+    if ((b.maps || []).length) nodes.push({ id: `${b.n}m`, kind: 'map', block: b.n, unit: 0, title: b.maps.length > 1 ? 'Карты блока' : `Карта: ${b.maps[0].title}` });
     if (!b.intro && its.length >= 6) nodes.push({ id: `${b.n}x`, kind: 'exam', block: b.n, unit: 0, title: `Мини-контрольная: ${b.title}` });
   });
+  const byName = new Map(c.items.filter((x) => x.kind === 'culture' || x.kind === 'person').map((x) => [x.name, x]));
+  c.confuse = (c.confuse || []).map((g) => ({ tip: g.tip, items: g.names.map((n) => byName.get(n)).filter(Boolean) })).filter((g) => g.items.length >= 2);
   nodes.push({ id: 'final', kind: 'final', block: 0, unit: 0, title: 'Итоговый пробник' });
   nodes.forEach((n, i) => (n.index = i));
   Object.assign(c, { nodes, byId: new Map(nodes.map((n) => [n.id, n])) });
@@ -302,6 +306,10 @@ function buildSession(C, node, p) {
     for (const d of shuffle(dates.filter((x) => /^\d{3,4}$/.test(x.y))).slice(0, 3)) ex.push(factEx(C, d, 'type'));
     return mix(ex);
   }
+  if (node.kind === 'map') {
+    for (const m of mapsOfBlock(node.block)) ex.push(...mapExercises(m, { study: true, n: 5 }));
+    return ex;
+  }
   if (node.kind === 'culture') {
     const cul = blockItems.filter((x) => x.kind === 'culture');
     for (const it of shuffle(cul).slice(0, 10)) ex.push(factEx(C, it));
@@ -321,6 +329,7 @@ function buildSession(C, node, p) {
   const groups = node.kind === 'final' ? shuffle([...new Set(judg.map((x) => `${x.block}.${x.unit}`))]).slice(0, 5) : shuffle([...new Set(judg.map((x) => `${x.block}.${x.unit}`))]).slice(0, 2);
   for (const g of groups) ex.push(multiEx(judg.filter((x) => `${x.block}.${x.unit}` === g)));
   for (const it of shuffle(of('q')).slice(0, 3 * k)) ex.push(factEx(C, it));
+  ex.push(...mapQuiz(node.kind === 'final' ? mapsOfBlock.all() : mapsOfBlock(node.block), node.kind === 'final' ? 4 : 1));
   return shuffle(ex.filter(Boolean));
 }
 function mix(ex) {
@@ -339,6 +348,13 @@ function buildPractice(C, p, what) {
     for (const it of shuffle(srsDue(C, p)).slice(0, 20)) ex.push(factEx(C, it, it.kind === 'date' ? pick(['ev2y', 'y2ev', 'type']) : it.kind === 'term' ? pick(['n2i', 'i2n', 'type']) : undefined));
     return { ex, title: 'Повторение' };
   }
+  if (what === 'maps' || what.startsWith('map-')) {
+    const all = mapsOfBlock.all();
+    const ms = what === 'maps' ? shuffle(all.slice()).slice(0, 4) : all.filter((m) => `map-${m.id}` === what);
+    for (const m of ms) ex.push(...mapExercises(m, { study: what !== 'maps', n: what === 'maps' ? 3 : 8 }));
+    return { ex, title: ms.length === 1 ? `Карта · ${ms[0].title}` : 'Карты и схемы' };
+  }
+  if (what === 'confuse') return { ex: [], confuse: true, title: 'Часто путают' };
   const m = what.match(/^(dates|terms|persons|culture|judg)(?:-(\d+))?$/);
   if (!m) return { ex, title: '' };
   const kind = KIND_OF[m[1]], b = m[2] ? Number(m[2]) : 0;
@@ -396,6 +412,8 @@ function choice(host, ctx, e, multi = false) {
 }
 
 const RENDER = {
+  picName(host, ctx, e) { return choice(host, ctx, { ...e, prompt: figure(e.im, 'Иллюстрация к заданию', 'eg-quiz-fig') }); },
+  namePic(host, ctx, e) { return choice(host, ctx, { ...e, cls: 'pics' }); },
   learn(host, ctx, e, K) {
     const c = e.card;
     host.innerHTML = `<div class="cz-learn eg-learn">
@@ -409,6 +427,7 @@ const RENDER = {
     const icon = { person: 'user', term: 'book', culture: 'image' }[it.kind];
     host.innerHTML = `<p class="cz-label">Новый факт</p>
       <div class="eg-fact ${it.kind}"><span class="eg-fact-k">${ic(icon)}${kindName[it.kind]}${it.type ? ` · ${esc(it.type)}` : ''}</span>
+        ${cachedImage(it) ? figure(cachedImage(it), factText(it), 'eg-fact-fig') : ''}
         <div class="eg-fact-t">${esc(factText(it))}</div><div class="eg-fact-i">${esc(factInfo(it))}</div>
         ${it.hint ? `<div class="eg-fact-h">${ic('bulb')}<span>${esc(it.hint)}</span></div>` : ''}</div>`;
     ctx.ready(true, 'Запомнил');
@@ -492,6 +511,58 @@ const RENDER = {
     return { check: () => ({ ok: misses === 0, right: '' }) };
   },
 };
+
+Object.assign(RENDER, mapRenderers(choice));
+
+/* ================================================================ картинки в заданиях */
+/** Задание «что изображено»: картинка и четыре названия того же вида (культура той же категории). */
+function picNameEx(C, it, im, pool, tip) {
+  const same = (pool || C.items.filter((x) => x.kind === it.kind && x !== it && (it.kind !== 'culture' || !it.type || x.type === it.type)));
+  const near = shuffle(same.filter((x) => x !== it && x.block === it.block)), far = shuffle(same.filter((x) => x !== it && x.block !== it.block));
+  const alt = [...new Map([...near, ...far].map((x) => [x.name, x])).values()].filter((x) => x.name !== it.name).slice(0, 3);
+  if (alt.length < 2) return null;
+  const label = tip ? 'Часто путают: что изображено?' : it.kind === 'person' ? 'Кто изображён на портрете?' : 'Какой памятник культуры изображён?';
+  return { type: 'picName', it, im, label, opts: shuffle([opt(esc(it.name), true), ...alt.map((x) => opt(esc(x.name), false))]),
+    right: `<b>${esc(it.name)}</b>: ${esc(it.info)}${tip ? `<br><span class="muted">${esc(tip)}</span>` : ''}` };
+}
+/** Обратное задание: название и четыре картинки. */
+function namePicEx(it, im, alts) {
+  if (alts.length < 3) return null;
+  const cell = (x, y, ok) => opt(`<img src="${esc(y.src)}" alt="Вариант" loading="lazy">`, ok);
+  return { type: 'namePic', it, label: `Где ${it.kind === 'person' ? 'портрет' : 'изображение'}: ${esc(it.name)}?`, prompt: `<div class="eg-q">${esc(it.info)}</div>`,
+    opts: shuffle([cell(it, im, true), ...alts.slice(0, 3).map((a) => cell(a.it, a.im, false))]), right: `<b>${esc(it.name)}</b>: ${esc(it.info)}` };
+}
+/**
+ * Добавляет в урок задания по картинкам. Картинки грузятся из Википедии; если сеть не дала их
+ * за несколько секунд, урок идёт без них.
+ */
+async function addPictures(C, ex, { node, practice, confuse }) {
+  let want = [];
+  if (confuse) want = C.confuse.flatMap((g) => g.items);
+  else if (node && node.kind === 'drill') want = node.items.filter(hasPicture);
+  else if (node && node.kind === 'culture') want = shuffle(C.items.filter((x) => x.block === node.block && x.kind === 'culture')).slice(0, 10);
+  else if (node && (node.kind === 'exam' || node.kind === 'final')) want = shuffle(C.items.filter((x) => (node.kind === 'final' || x.block === node.block) && x.kind === 'culture')).slice(0, node.kind === 'final' ? 8 : 4);
+  else if (practice && practice.what && /^(culture|persons)/.test(practice.what)) want = ex.map((e) => e.it).filter(hasPicture).slice(0, 10);
+  if (!want.length) return ex;
+  const got = await withPictures(want, 480, confuse ? 6000 : 3500);
+  if (!got.length) return ex;
+  const out = ex.slice();
+  if (confuse) {
+    for (const g of shuffle(C.confuse.slice())) {
+      for (const it of shuffle(g.items.slice()).slice(0, 2)) {
+        const hit = got.find((x) => x.it === it);
+        if (hit) out.push(picNameEx(C, it, hit.im, g.items, g.tip));
+      }
+    }
+    return out.filter(Boolean);
+  }
+  const add = [];
+  for (const { it, im } of got.slice(0, node && node.kind === 'drill' ? 4 : 5)) add.push(picNameEx(C, it, im));
+  if (got.length >= 4) { const [a, ...rest] = shuffle(got.slice()); add.push(namePicEx(a.it, a.im, rest.filter((x) => x.it.kind === a.it.kind))); }
+  // в уроке картинки идут после карточки «новый факт», в остальных — вперемешку
+  if (node && node.kind === 'drill') return [...out, ...add.filter(Boolean)];
+  return shuffle([...out, ...add.filter(Boolean)]);
+}
 
 /* ================================================================ плеер */
 function playSession(app, K, C, { node, exercises, practice, title }) {
@@ -718,7 +789,8 @@ function goalScreen(K, p) {
 /* ================================================================ страницы */
 const tabs = (key, on) => `<nav class="cz-tabs" aria-label="Режим">
   <a href="#/ege/${key}" class="${on === 'path' ? 'on' : ''}">${ic('path')}<span>Уроки</span></a>
-  <a href="#/ege/${key}/ref" class="${on === 'ref' ? 'on' : ''}">${ic(key === 'hist' ? 'clock' : 'book')}<span>${key === 'hist' ? 'Даты и факты' : 'Понятия'}</span></a></nav>`;
+  <a href="#/ege/${key}/ref" class="${on === 'ref' ? 'on' : ''}">${ic(key === 'hist' ? 'clock' : 'book')}<span>Справочник</span></a>
+  ${key === 'hist' ? `<a href="#/ege/${key}/atlas" class="${on === 'atlas' ? 'on' : ''}">${ic('map')}<span>Атлас</span></a>` : ''}</nav>`;
 const statsBar = (key, p) => `<div class="cz-stats-bar">
   <a class="cz-chip eg-switch" href="#/courses" title="Все курсы">${ic('back')}<b>${EGE[key].short}</b></a>
   <span class="cz-chip streak${streakNow(p) ? ' lit' : ''}" title="Дней подряд">${ic('flame')}<b>${streakNow(p)}</b></span>
@@ -762,6 +834,7 @@ function openSettings(key, p, redraw) {
 }
 
 const NODE_WHAT = {
+  map: 'Исторические схемы: походы, сражения, города, как в заданиях 9–12',
   intro: 'Как устроен экзамен и как готовиться',
   theory: 'Короткие карточки теории и вопросы на понимание',
   drill: 'Новые факты и упражнения на них',
@@ -778,6 +851,7 @@ export async function renderPath(app, route, key) {
   let p = load(key);
   const draw = () => {
     const current = nextNode(C, p);
+    const lastIdx = Math.max(-1, ...C.nodes.filter((n) => p.done[n.id]).map((n) => n.index));
     const due = srsDue(C, p).length;
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
@@ -805,7 +879,7 @@ export async function renderPath(app, route, key) {
           <div class="cz-unit-t">${esc(u.title)}</div></div></div><div class="cz-path">`;
         nodes.forEach((nd, i) => {
           const off = Math.round(Math.sin((i * Math.PI) / 2.6) * 56);
-          const isDone = !!p.done[nd.id], isCur = current && nd.id === current.id, locked = !isDone && !isCur;
+          const isDone = !!p.done[nd.id], isCur = current && nd.id === current.id, locked = !isDone && !isCur && nd.index > lastIdx;
           const best = p.best[nd.id];
           html += `<div class="cz-node-wrap" style="--off:${off}px">
             ${isCur ? '<div class="cz-start">Начать</div>' : ''}
@@ -860,11 +934,17 @@ export async function renderPlay(app, route, key, id) {
   const C = await loadCourse(key);
   const node = C.byId.get(id);
   if (!node) return go(`#/ege/${key}`);
-  return playSession(app, EGE[key], C, { node, exercises: buildSession(C, node, load(key)) });
+  if (key === 'hist') await loadMaps().catch(() => null);
+  let exercises = buildSession(C, node, load(key));
+  if (key === 'hist') { app.innerHTML = skeleton(); exercises = await addPictures(C, exercises, { node }); }
+  return playSession(app, EGE[key], C, { node, exercises });
 }
 export async function renderTrain(app, route, key, what) {
   const C = await loadCourse(key);
-  const { ex, title } = buildPractice(C, load(key), what);
+  if (key === 'hist') await loadMaps().catch(() => null);
+  let { ex, title, confuse } = buildPractice(C, load(key), what);
+  if (key === 'hist' && (confuse || /^(culture|persons)/.test(what))) { app.innerHTML = skeleton(); ex = await addPictures(C, ex, { practice: { what }, confuse }); }
+  if (confuse && !ex.length) { toast('Не удалось загрузить картинки. Проверьте интернет.'); return go(`#/ege/${key}/ref?k=culture`); }
   if (!ex.length) { toast(what === 'due' ? 'Повторять пока нечего' : 'Здесь пока нет заданий'); return go(`#/ege/${key}/ref`); }
   return playSession(app, EGE[key], C, { exercises: ex, practice: true, title });
 }
@@ -977,7 +1057,8 @@ export async function renderRef(app, route, key) {
     ${due ? dueCard(key, due) : ''}
     <div class="eg-ref-kinds" role="tablist">${kinds.map(([k, t]) => `<a role="tab" aria-selected="${k === kindQ}" class="${k === kindQ ? 'on' : ''}" href="#/ege/${key}/ref?k=${k}">${t}<small>${C.items.filter((x) => x.kind === KIND_OF[k]).length}</small></a>`).join('')}</div>
     <div class="eg-ref-tools"><input class="eg-search" type="search" placeholder="Поиск по всем периодам" value="${esc(qv(route, 'q'))}" aria-label="Поиск по справочнику" data-q>
-      <a class="cz-btn small" href="#/ege/${key}/train/${kindQ}">${ic('dumbbell')} Тренировать всё</a></div>`;
+      <a class="cz-btn small" href="#/ege/${key}/train/${kindQ}">${ic('dumbbell')} Тренировать всё</a></div>
+    ${kind === 'culture' && (C.confuse || []).length ? `<a class="eg-confuse" href="#/ege/${key}/train/confuse">${ic('image')}<span><b>Часто путают</b><small>${plural(C.confuse.length, 'группа', 'группы', 'групп')} похожих храмов и картин: узнайте по картинке и запомните, как различать</small></span>${ic('next')}</a>` : ''}`;
   let found = 0;
   for (const b of C.blocks) {
     const items = C.items.filter((x) => x.block === b.n && x.kind === kind)
@@ -1016,6 +1097,18 @@ export async function renderRef(app, route, key) {
   const inp = $('[data-q]', app);
   let tm;
   inp.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { history.replaceState(null, '', `#/ege/${key}/ref?k=${kindQ}${inp.value ? `&q=${encodeURIComponent(inp.value)}` : ''}`); renderRef(app, { ...route, query: new URLSearchParams({ k: kindQ, q: inp.value }) }, key).then(() => { const i = $('[data-q]', app); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); }, 250); };
+}
+
+/** Атлас: список схем по периодам и страница одной схемы. */
+export async function renderAtlasPage(app, route, key, id) {
+  if (key !== 'hist') return go(`#/ege/${key}`);
+  app.innerHTML = skeleton();
+  const C = await loadCourse(key);
+  const p = load(key);
+  const head = `<div class="cz-page eg-page egm-page">${tabs(key, 'atlas')}${statsBar(key, p)}`;
+  if (id) await renderAtlasMap(app, key, head, id); else await renderAtlas(app, key, head, C.blocks);
+  const st = $('[data-settings]', app);
+  if (st) st.onclick = () => openSettings(key, p, () => renderAtlasPage(app, route, key, id));
 }
 
 /** Короткая сводка для выбора предмета и главной страницы. */
