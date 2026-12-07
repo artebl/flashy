@@ -9,11 +9,13 @@ export function bao(mood = 'idle', cls = '') {
     idle: '<path d="M53 77 Q60 83 67 77" class="b-line"/>',
     happy: '<path d="M51 75 Q60 88 69 75 Z" class="b-mouth"/><path d="M55.5 81.5 Q60 85 64.5 81.5" fill="#FF8C8C"/>',
     cheer: '<path d="M49 73 Q60 94 71 73 Z" class="b-mouth"/><path d="M54 84 Q60 89.5 66 84" fill="#FF8C8C"/>',
+    star: '<path d="M50 74 Q60 92 70 74 Z" class="b-mouth"/><path d="M54.5 83 Q60 88 65.5 83" fill="#FF8C8C"/>',
     sad: '<path d="M53 82 Q60 75 67 82" class="b-line"/>',
     think: '<path d="M55 79 Q60 77 66 79" class="b-line"/>',
     sleep: '<ellipse cx="60" cy="79" rx="3.2" ry="3.8" class="b-mouth"/>',
   }[mood] || '';
-  const eyes = mood === 'sleep'
+  const eyes = mood === 'star' ? starEyes(45, 75, 64)
+    : mood === 'sleep'
     ? '<path d="M39 64 Q45 68 51 64" class="b-line"/><path d="M69 64 Q75 68 81 64" class="b-line"/>'
     : mood === 'cheer' || mood === 'happy'
       ? '<path d="M39 66 Q45 58 51 66" class="b-line b-eye-arc"/><path d="M69 66 Q75 58 81 66" class="b-line b-eye-arc"/>'
@@ -21,7 +23,7 @@ export function bao(mood = 'idle', cls = '') {
          <circle cx="46.8" cy="61.4" r="1.9" fill="#fff"/><circle cx="76.8" cy="61.4" r="1.9" fill="#fff"/></g>`;
   const brows = mood === 'sad' ? '<path d="M38 57 L49 53" class="b-line"/><path d="M82 57 L71 53" class="b-line"/>'
     : mood === 'think' ? '<path d="M70 53 Q76 50 82 53" class="b-line"/>' : '';
-  const arms = mood === 'cheer'
+  const arms = mood === 'cheer' || mood === 'star'
     ? '<path d="M16 72 Q6 60 9 46" class="b-arm"/><path d="M104 72 Q114 60 111 46" class="b-arm"/>'
     : mood === 'think' ? '<path d="M98 82 Q92 90 82 86" class="b-arm"/>'
       : '<path d="M15 80 Q8 86 11 93" class="b-arm"/><path d="M105 80 Q112 86 109 93" class="b-arm"/>';
@@ -101,6 +103,78 @@ const I = {
   download: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/>',
   pause: '<path d="M8.5 5v14M15.5 5v14"/>',
 };
+/** Глаза-звёздочки для праздничных моментов. */
+function starEyes(lx, rx, y, r = 8) {
+  const star = (cx) => {
+    const pts = [];
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; pts.push(`${(cx + rr * Math.cos(a)).toFixed(1)},${(y + rr * Math.sin(a)).toFixed(1)}`); }
+    return `<polygon points="${pts.join(' ')}" fill="#FFC21A" stroke="#3D2A1E" stroke-width="2" stroke-linejoin="round"/>`;
+  };
+  return `<g class="b-star-eyes">${star(lx)}${star(rx)}</g>`;
+}
+const MOUTH = {
+  idle: '<path d="M54 80 Q60 85 66 80" class="b-line"/>',
+  happy: '<path d="M52 78 Q60 90 68 78 Z" class="b-mouth"/>',
+  cheer: '<path d="M50 77 Q60 96 70 77 Z" class="b-mouth"/><path d="M54.5 87 Q60 91.5 65.5 87" fill="#FF8C8C"/>',
+  star: '<path d="M51 77 Q60 94 69 77 Z" class="b-mouth"/><path d="M55 86 Q60 90 65 86" fill="#FF8C8C"/>',
+  sad: '<path d="M54 84 Q60 78 66 84" class="b-line"/>',
+  think: '<path d="M55 82 Q60 80 66 82" class="b-line"/>',
+};
+const ARMS = (mood, col) => (mood === 'cheer' || mood === 'star'
+  ? `<path d="M17 74 Q6 62 9 48" class="b-arm" style="stroke:${col}"/><path d="M103 74 Q114 62 111 48" class="b-arm" style="stroke:${col}"/>`
+  : `<path d="M16 82 Q9 88 12 95" class="b-arm" style="stroke:${col}"/><path d="M104 82 Q111 88 108 95" class="b-arm" style="stroke:${col}"/>`);
+
+/** Мао — панда-подружка Бао. Отвечает за женские реплики диалогов. */
+export function mao(mood = 'idle', cls = '') {
+  const happy = mood === 'happy' || mood === 'cheer';
+  const eyes = mood === 'star' ? starEyes(44, 76, 63, 7.5)
+    : happy ? '<path d="M38 65 Q44 58 50 65" class="b-line" style="stroke:#fff"/><path d="M70 65 Q76 58 82 65" class="b-line" style="stroke:#fff"/>'
+      : `<g class="b-eyes"><circle cx="44.5" cy="63" r="5.6" fill="#fff"/><circle cx="75.5" cy="63" r="5.6" fill="#fff"/><circle cx="45.5" cy="63.5" r="3.2" class="b-ink"/><circle cx="76.5" cy="63.5" r="3.2" class="b-ink"/></g>`;
+  return `<svg class="bao mascot mao ${mood} ${cls}" viewBox="0 0 120 112" aria-hidden="true" focusable="false">
+    <ellipse cx="60" cy="106" rx="38" ry="5" class="b-shadow"/>
+    <g class="b-body">
+      ${ARMS(mood, '#2B211A')}
+      <circle cx="31" cy="31" r="12.5" fill="#2B211A" stroke="#3D2A1E" stroke-width="3"/><circle cx="89" cy="31" r="12.5" fill="#2B211A" stroke="#3D2A1E" stroke-width="3"/>
+      <path d="M13 70 C13 40 34 23 60 23 C86 23 107 40 107 70 C107 95 88 103 60 103 C32 103 13 95 13 70 Z" fill="#FFFFFF" stroke="#3D2A1E" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M24 92 C32 99 46 100 60 100 C74 100 88 99 96 92" fill="none" stroke="#E9E4F0" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="44" cy="63" rx="11" ry="14" transform="rotate(28 44 63)" fill="#2B211A"/><ellipse cx="76" cy="63" rx="11" ry="14" transform="rotate(-28 76 63)" fill="#2B211A"/>
+      ${eyes}
+      <ellipse cx="60" cy="74" rx="4.6" ry="3.2" fill="#2B211A"/>
+      <ellipse cx="30" cy="80" rx="6" ry="3.6" class="b-cheek"/><ellipse cx="90" cy="80" rx="6" ry="3.6" class="b-cheek"/>
+      ${(MOUTH[mood] || MOUTH.idle).replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g, (m, a, b) => `${a} ${Number(b) + 3}`)}
+    </g></svg>`;
+}
+
+/** Лун — дракончик (龙 lóng). Отвечает за мужские реплики диалогов. */
+export function lun(mood = 'idle', cls = '') {
+  const happy = mood === 'happy' || mood === 'cheer';
+  const eyes = mood === 'star' ? starEyes(45, 75, 62)
+    : happy ? '<path d="M39 64 Q45 56 51 64" class="b-line"/><path d="M69 64 Q75 56 81 64" class="b-line"/>'
+      : `<g class="b-eyes"><ellipse cx="45" cy="62" rx="5.4" ry="6.8" class="b-ink"/><ellipse cx="75" cy="62" rx="5.4" ry="6.8" class="b-ink"/>
+         <circle cx="46.8" cy="59.4" r="2" fill="#fff"/><circle cx="76.8" cy="59.4" r="2" fill="#fff"/></g>`;
+  return `<svg class="bao mascot lun ${mood} ${cls}" viewBox="0 0 120 112" aria-hidden="true" focusable="false">
+    <ellipse cx="60" cy="106" rx="38" ry="5" class="b-shadow"/>
+    <g class="b-body">
+      ${ARMS(mood, '#1F7A52')}
+      <path d="M40 30 C36 20 38 12 44 8 C44 16 48 22 52 26 Z" fill="#FFD25C" stroke="#3D2A1E" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M80 30 C84 20 82 12 76 8 C76 16 72 22 68 26 Z" fill="#FFD25C" stroke="#3D2A1E" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M14 58 C6 54 4 46 6 40 C12 44 18 46 22 46 Z" fill="#7BD9A8" stroke="#3D2A1E" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M106 58 C114 54 116 46 114 40 C108 44 102 46 98 46 Z" fill="#7BD9A8" stroke="#3D2A1E" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M13 72 C12 42 34 24 60 24 C86 24 108 42 107 72 C107 95 88 103 60 103 C32 103 13 95 13 72 Z" fill="#3CC486" stroke="#3D2A1E" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M33 99 C32 84 44 76 60 76 C76 76 88 84 87 99 C80 102 70 103 60 103 C50 103 40 102 33 99 Z" fill="#E4F8D2"/>
+      <path d="M52 27 L56 19 L60 26 L64 19 L68 27" fill="#FFB347" stroke="#3D2A1E" stroke-width="2.4" stroke-linejoin="round"/>
+      ${eyes}
+      <circle cx="55.5" cy="71" r="1.6" class="b-ink"/><circle cx="64.5" cy="71" r="1.6" class="b-ink"/>
+      <ellipse cx="33" cy="74" rx="6" ry="3.6" class="b-cheek"/><ellipse cx="87" cy="74" rx="6" ry="3.6" class="b-cheek"/>
+      ${(MOUTH[mood] || MOUTH.idle).replace(/(\d+) (\d+)/g, (m, a, b) => `${a} ${Number(b) - 2}`)}
+    </g></svg>`;
+}
+
+/** Любой из трёх маскотов по имени: bao | mao | lun. */
+export function mascot(name, mood = 'idle', cls = '') {
+  return name === 'mao' ? mao(mood, cls) : name === 'lun' ? lun(mood, cls) : bao(mood, cls);
+}
+
 /** Иконка из набора курса. */
 export function ic(name, cls = '') {
   const filled = name === 'play' || name === 'bolt' || name === 'flame' || name === 'star' || (name === 'heart' && cls.includes('on'));
