@@ -386,7 +386,9 @@ export function parseImportText(text, termSep = 'auto', rowSep = 'newline') {
 /* ------------------------------------------------- данные набора для режимов */
 export async function loadStudySet(id, query) {
   const set = await api(`/api/sets/${id}`);
-  let cards = set.cards.filter((c) => c.term.trim() || c.definition.trim());
+  // Пиньинь китайских карточек показываем на обороте, над примером.
+  let cards = set.cards.filter((c) => c.term.trim() || c.definition.trim())
+    .map((c) => (c.py ? { ...c, example: `*${c.py}*${c.example ? '\n' + c.example : ''}` } : c));
   const starredOnly = query.get('starred') === '1';
   if (starredOnly) {
     const st = new Set(set.starred);

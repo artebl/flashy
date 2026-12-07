@@ -273,6 +273,13 @@ async function init() {
   if (!cols.includes('example')) await client.execute("ALTER TABLE cards ADD COLUMN example TEXT NOT NULL DEFAULT ''");
   const setCols = (await client.execute('PRAGMA table_info(sets)')).rows.map((r) => r[1]);
   if (!setCols.includes('diagram')) await client.execute("ALTER TABLE sets ADD COLUMN diagram TEXT NOT NULL DEFAULT ''");
+  // Тип набора: '' свои карточки, en английский, hsk китайский, ege задания ФИПИ.
+  if (!setCols.includes('kind')) await client.execute("ALTER TABLE sets ADD COLUMN kind TEXT NOT NULL DEFAULT ''");
+  // Поля карточки, которых нет у обычной пары «термин — определение»: пиньинь, номер задания ФИПИ (JSON).
+  if (!cols.includes('extra')) await client.execute("ALTER TABLE cards ADD COLUMN extra TEXT NOT NULL DEFAULT ''");
+  // Каталог готовых наборов убран: удаляем их копии из базы. Наборы пользователей не трогаем.
+  await client.execute("DELETE FROM sets WHERE id IN (SELECT set_id FROM library_sets) OR user_id IN (SELECT id FROM users WHERE username = 'Библиотека Flashy')");
+  await client.execute('DELETE FROM library_sets');
 }
 
 /*

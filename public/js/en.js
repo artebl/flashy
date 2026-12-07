@@ -17,6 +17,7 @@
  */
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer, ttsSupported } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
+import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, micSession } from './fx.js';
 
 const ID = 'en';
@@ -159,9 +160,11 @@ function push(p, answers = 0) {
   if (!state.user) return;
   api(`/api/course/${ID}`, { method: 'PUT', body: { data: p, answers } }).catch(() => {});
 }
+/** С какого шага начинать: человек выбрал уровень или прошёл мини-тест (p.from — ключ уровня). */
+const startIdx = (C, p) => (p.from ? Math.max(0, C.nodes.findIndex((n) => n.level === p.from)) : 0);
 function nextNode(C, p) {
-  let last = -1;
-  C.nodes.forEach((n, i) => { if (p.done[n.id]) last = i; });
+  let last = startIdx(C, p) - 1;
+  C.nodes.forEach((n, i) => { if (p.done[n.id] && i > last) last = i; });
   return C.nodes.slice(last + 1).find((n) => !p.done[n.id]) || C.nodes.find((n) => !p.done[n.id]) || null;
 }
 
@@ -1086,14 +1089,6 @@ const tabs = (on) => `<nav class="cz-tabs" aria-label="Режим">
   <a href="#/en" class="${on === 'path' ? 'on' : ''}">${ic('path')}<span>Уроки</span></a>
   <a href="#/en/words" class="${on === 'words' ? 'on' : ''}">${ic('cards')}<span>Слова</span></a>
   <a href="#/en/gym" class="${on === 'gym' ? 'on' : ''}">${ic('dumbbell')}<span>Тренировки</span></a></nav>`;
-const statsBar = (p) => `<div class="cz-stats-bar">
-  <a class="cz-chip eg-switch" href="#/courses" title="Все курсы">${ic('back')}<b>English</b></a>
-  <span class="cz-chip streak${streakNow(p) ? ' lit' : ''}" title="Дней подряд">${ic('flame')}<b>${streakNow(p)}</b></span>
-  <span class="cz-chip xp" title="Опыт">${ic('bolt')}<b>${p.xp}</b></span>
-  <a class="cz-chip league" href="#/course/league" title="Недельная лига" aria-label="Недельная лига">${ic('trophy')}</a>
-  <span class="cz-chip ice${p.freeze.n ? ' lit' : ''}" title="Заморозки серии: ${p.freeze.n}">${ic('ice')}<b>${p.freeze.n}</b></span>
-  <span class="cz-grow"></span>
-  <button class="cz-icon-btn" data-settings title="Настройки курса" aria-label="Настройки курса">${ic('gear')}</button></div>`;
 const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel tabs"></div><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
   <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div>`;
 const LEVEL_COLOR = { s: 'c5', a1: 'c0', a2: 'c1', b1: 'c3' };
@@ -1104,16 +1099,18 @@ const dueCard = (n) => `<a class="cz-due" href="#/en/train/due"><span class="cz-
 function openSettings(p, redraw) {
   const bg = document.createElement('div');
   bg.className = 'modal-backdrop';
-  bg.innerHTML = `<div class="modal cz-modal"><h2>Настройки курса</h2>
+  bg.innerHTML = `<div class="modal cz-modal"><h2>Настройки</h2>
     <label class="cz-switch"><input type="checkbox" data-s="sound" ${p.settings.sound ? 'checked' : ''}><span></span>Звуки ответов и награды</label>
     <label class="cz-switch"><input type="checkbox" data-s="haptics" ${p.settings.haptics !== false ? 'checked' : ''}><span></span>Вибрация</label>
     <label class="cz-switch"><input type="checkbox" data-s="speak" ${p.settings.speak !== false ? 'checked' : ''}><span></span>Задания на говорение</label>
     <hr><h3 class="cz-set-h">Цель дня</h3>
     <div class="cz-seg" role="radiogroup" aria-label="Цель дня">${GOALS.map(([xp, name]) => `<button role="radio" aria-checked="${xp === goalOf(p)}" class="${xp === goalOf(p) ? 'on' : ''}" data-goal="${xp}"><b>${xp}</b><span>${name}</span></button>`).join('')}</div>
     <p class="cz-set-note">Прогресс хранится в этом браузере и, если вы вошли, в аккаунте. Озвучка идёт голосом вашего устройства: в настройках системы можно скачать британский голос получше.</p>
+    <hr>${commonSettingsHtml()}
     <hr><button class="btn danger-ghost" data-reset>Сбросить прогресс курса</button>
     <div class="row end"><button class="cz-btn small" data-close>Готово</button></div></div>`;
   document.body.append(bg);
+  bindCommonSettings(bg, () => bg.remove());
   $$('[data-s]', bg).forEach((c) => (c.onchange = () => { p.settings[c.dataset.s] = c.checked; fxPrefs.sound = p.settings.sound !== false; fxPrefs.haptics = p.settings.haptics !== false; save(p); push(p); }));
   $$('[data-goal]', bg).forEach((b) => (b.onclick = () => {
     p.settings.goal = Number(b.dataset.goal); save(p); push(p);
@@ -1146,16 +1143,23 @@ export async function renderPath(app, route) {
   if (!COURSE) app.innerHTML = skeleton();
   const C = await loadCourse();
   let p = load();
+  // Первый вход: сначала спрашиваем уровень, чтобы человека с B2 не учили алфавиту.
+  if (!Object.keys(p.done).length && !p.from && !levelChosen()) {
+    if (state.user) p = await pull(p);
+    if (!Object.keys(p.done).length && !p.from) return go('#/level/en');
+  }
   const draw = () => {
     const current = nextNode(C, p);
-    const lastIdx = Math.max(-1, ...C.nodes.filter((n) => p.done[n.id]).map((n) => n.index));
+    const lastIdx = Math.max(startIdx(C, p) - 1, ...C.nodes.filter((n) => p.done[n.id]).map((n) => n.index));
     const due = srsDue(C, p).length;
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
-    const hello = !doneCount ? 'Hi! Я Бао. Начнём со звуков, а потом шаг за шагом дойдём до свободных разговоров уровня B1.'
+    const fromL = p.from && p.from !== 's' ? C.levels.find((L) => L.key === p.from) : null;
+    const hello = !doneCount && fromL ? `Hi! Начинаем с уровня ${fromL.code}. Шаги ниже открыты, к ним можно вернуться в любой момент.`
+      : !doneCount ? 'Hi! Я Бао. Начнём со звуков, а потом шаг за шагом дойдём до свободных разговоров уровня B1.'
       : !current ? 'Курс пройден! Well done! Повторяйте слова и проходите тесты уровней ещё раз.'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title}${current.u ? ` · ${current.u.ru}` : ''}. Let's go?`;
-    let html = `<div class="cz-page en-page">${tabs('path')}${statsBar(p)}
+    let html = `<div class="cz-page en-page">${tabs('path')}
       <div class="cz-hello">${mascot('bao', todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/en/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
@@ -1204,10 +1208,13 @@ export async function renderPath(app, route) {
       jump.onclick = () => { sfx('tap'); haptic('tap'); glideTo(curEl, { land: () => { landBounce(curEl); haptic('ok'); } }); };
       new IntersectionObserver(([e]) => { jump.classList.toggle('show', !e.isIntersecting); jump.classList.toggle('up', e.boundingClientRect.top < 0); }).observe(curEl);
     }
-    $('[data-settings]', app).onclick = () => openSettings(p, draw);
+    const curL = current ? C.levels.find((L) => L.key === current.level) : C.levels[C.levels.length - 1];
+    const lvNodes = C.nodes.filter((n) => n.level === curL.key);
+    const nextL = C.levels[C.levels.indexOf(curL) + 1];
+    setCourse('en', { onSettings: () => openSettings(p, draw), info: { label: curL.key === 's' ? 'A0' : curL.code, from: curL.key === 's' ? 'A0' : curL.code, to: nextL ? nextL.code : 'B2', pct: (lvNodes.filter((n) => p.done[n.id]).length / lvNodes.length) * 100 } });
     const target = qv(route, 'at') || (current && current.id);
     const el = target && document.getElementById('n-' + target);
-    if (el && (qv(route, 'at') || doneCount)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+    if (el && (qv(route, 'at') || doneCount || fromL)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
   };
   function openNode(id) {
     const nd = C.byId.get(id);
@@ -1249,7 +1256,7 @@ export async function renderWords(app, route) {
   const q = qv(route, 'q').toLowerCase().replace(/ё/g, 'е');
   const due = srsDue(C, p).length;
   const learned = C.words.filter((w) => p.srs[w.id]).length;
-  let html = `<div class="cz-page en-page">${tabs('words')}${statsBar(p)}
+  let html = `<div class="cz-page en-page">${tabs('words')}
     ${due ? dueCard(due) : ''}
     <div class="en-words-sum"><b>${learned}</b> из ${C.words.length} слов в повторении</div>
     <div class="eg-ref-tools"><input class="eg-search" type="search" placeholder="Поиск по-английски или по-русски" value="${esc(qv(route, 'q'))}" aria-label="Поиск по словам" data-q></div>`;
@@ -1269,7 +1276,7 @@ export async function renderWords(app, route) {
   if (!found) html += '<p class="eg-empty">Ничего не нашлось.</p>';
   html += '<p class="cz-foot-note">Слова попадают в повторение, когда вы проходите урок. Точка: слово в повторении, двойная: держится в памяти.</p></div>';
   app.innerHTML = html;
-  $('[data-settings]', app).onclick = () => openSettings(p, () => renderWords(app, route));
+  setCourse('en', { onSettings: () => openSettings(p, () => renderWords(app, route)) });
   $$('[data-w]', app).forEach((b) => (b.onclick = () => { const w = C.byWord.get(b.dataset.w); say(w.en, { btn: b }); }));
   const inp = $('[data-q]', app);
   let tm;
@@ -1283,7 +1290,7 @@ export async function renderGym(app) {
   const p = load();
   const due = srsDue(C, p).length;
   const item = (what, icon, t, s, cls = '') => `<a class="en-gym-i ${cls}" href="#/en/train/${what}"><span class="en-gym-ic">${ic(icon)}</span><span><b>${t}</b><small>${s}</small></span>${ic('next', 'home-arrow')}</a>`;
-  app.innerHTML = `<div class="cz-page en-page">${tabs('gym')}${statsBar(p)}
+  app.innerHTML = `<div class="cz-page en-page">${tabs('gym')}
     <div class="en-gym">
       ${item('due', 'repeat', 'Повторение', due ? `${plural(due, 'слово ждёт', 'слова ждут', 'слов ждут')} повторения` : 'Сегодня всё повторено, можно ещё раз', due ? 'hot' : '')}
       ${item('blitz', 'bolt', 'Блиц: неправильные глаголы', `60 секунд, верно или нет. Рекорд: ${p.blitz || 0}`)}
@@ -1294,8 +1301,21 @@ export async function renderGym(app) {
     </div>
     <h2 class="cz-section-title">Неправильные глаголы</h2>
     <div class="en-verbs">${C.verbs.map((v) => `<button data-v="${esc(v.base)}"><b>${esc(v.base)}</b><span>${esc(v.past)}</span><span>${esc(v.pp)}</span><small>${esc(v.ru)}</small></button>`).join('')}</div></div>`;
-  $('[data-settings]', app).onclick = () => openSettings(p, () => renderGym(app));
+  setCourse('en', { onSettings: () => openSettings(p, () => renderGym(app)) });
   $$('[data-v]', app).forEach((b) => (b.onclick = () => { const v = C.verbs.find((x) => x.base === b.dataset.v); say(`${v.base}, ${v.past}, ${v.pp}`.replace(/ \/ /g, ', ')); }));
+}
+
+const levelChosen = () => { try { return !!localStorage.getItem('flashy-level-en'); } catch { return false; } };
+/** Выбор уровня: курс начинается с выбранного уровня, шаги ниже открыты, но не засчитаны. */
+export async function placeAt(level) {
+  const C = await loadCourse();
+  const p = load();
+  p.from = level === 'b2' ? 'b1' : level;
+  save(p); push(p);
+  try { localStorage.setItem('flashy-level-en', level); } catch { /* ignore */ }
+  const first = C.nodes[startIdx(C, p)];
+  const lastDone = Math.max(-1, ...C.nodes.filter((n) => p.done[n.id]).map((n) => n.index));
+  return lastDone > first.index ? `#/en?at=${first.id}` : '#/en';
 }
 
 /** Сводка для каталога курсов и главной. */
