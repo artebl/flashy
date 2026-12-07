@@ -240,8 +240,8 @@ export async function renderAtlasMap(app, key, head, id) {
   app.innerHTML = `${head}
     <a class="egm-back" href="#/ege/${key}/atlas">${ic('back')} Все схемы</a>
     <h1 class="egm-title">${esc(m.title)} <small>${esc(m.sub)}</small></h1>
-    ${m.real ? `<figure class="egm-real"><a href="${esc(m.real.src)}" target="_blank" rel="noopener" aria-label="Открыть страницу атласа целиком"><img src="${esc(m.real.src)}" alt="${esc(m.real.title)}" loading="lazy" decoding="async"></a>
-      <figcaption>${esc(m.real.title)}. ${esc(m.real.author)}. PDF, стр. ${esc(m.real.page)}. Источник: ${esc(m.real.source)}.${m.real.url ? ` <a href="${esc(m.real.url)}" target="_blank" rel="noopener">Открыть источник</a>` : ''}</figcaption></figure>
+    ${m.real ? `<figure class="egm-real"><a href="${esc(m.real.src)}" target="_blank" rel="noopener" aria-label="Открыть карту целиком"><img src="${esc(m.real.src)}" alt="${esc(m.real.title)}" decoding="async"></a>
+      <figcaption>${esc(m.real.title)}. ${esc(m.real.author)}, ${esc(m.real.license)}. <a href="${esc(m.real.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>
     <h2 class="egm-sub">Схема для заданий</h2>` : ''}
     <div data-mapslot></div>
     <div class="egm-tip" data-tip hidden aria-live="polite"></div>

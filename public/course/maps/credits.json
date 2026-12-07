@@ -1,177 +1,195 @@
 {
-  "rus-9-11": {
-    "file": "rus-9-11.jpg",
-    "title": "История России. Атлас, 6 класс",
-    "author": "А. Ю. Мерзликин, И. Г. Старкова; под редакцией А. А. Литвинова",
-    "page": 8,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "rus-svyat": {
-    "file": "rus-svyat.jpg",
-    "title": "История России. Атлас, 6 класс",
-    "author": "А. Ю. Мерзликин, И. Г. Старкова; под редакцией А. А. Литвинова",
-    "page": 10,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "mongols": {
-    "file": "mongols.jpg",
-    "title": "История России. Атлас, 6 класс",
-    "author": "А. Ю. Мерзликин, И. Г. Старкова; под редакцией А. А. Литвинова",
-    "page": 22,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "north-1240": {
-    "file": "north-1240.jpg",
-    "title": "История России. Атлас, 6 класс",
-    "author": "А. Ю. Мерзликин, И. Г. Старкова; под редакцией А. А. Литвинова",
-    "page": 24,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "moscow-rise": {
-    "file": "moscow-rise.jpg",
-    "title": "История России. Атлас, 6 класс",
-    "author": "А. Ю. Мерзликин, И. Г. Старкова; под редакцией А. А. Литвинова",
-    "page": 32,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "xvi": {
-    "file": "xvi.jpg",
-    "title": "История России. Атлас, 7 класс",
-    "author": "И. В. Курукин; под редакцией А. А. Литвинова",
-    "page": 10,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "ermak": {
-    "file": "ermak.jpg",
-    "title": "История России. Атлас, 7 класс",
-    "author": "И. В. Курукин; под редакцией А. А. Литвинова",
-    "page": 9,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "smuta": {
-    "file": "smuta.jpg",
-    "title": "История России. Атлас, 7 класс",
-    "author": "И. В. Курукин; под редакцией А. А. Литвинова",
-    "page": 12,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "xvii": {
-    "file": "xvii.jpg",
-    "title": "История России. Атлас, 7 класс",
-    "author": "И. В. Курукин; под редакцией А. А. Литвинова",
-    "page": 24,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "peter": {
-    "file": "peter.jpg",
-    "title": "История России. Атлас, 8 класс",
-    "author": "И. В. Курукин",
-    "page": 6,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "peter-south": {
-    "file": "peter-south.jpg",
-    "title": "История России. Атлас, 8 класс",
-    "author": "И. В. Курукин",
-    "page": 10,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "cath-turk": {
-    "file": "cath-turk.jpg",
-    "title": "История России. Атлас, 8 класс",
-    "author": "И. В. Курукин",
-    "page": 18,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "pugachev": {
-    "file": "pugachev.jpg",
-    "title": "История России. Атлас, 8 класс",
-    "author": "И. В. Курукин",
-    "page": 15,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "suvorov-1799": {
-    "file": "suvorov-1799.jpg",
-    "title": "История России. Атлас, 8 класс",
-    "author": "И. В. Курукин",
-    "page": 22,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "1812": {
-    "file": "1812.jpg",
-    "title": "История России. Атлас, 9 класс",
-    "author": "В. В. Тороп",
-    "page": 8,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "1813": {
-    "file": "1813.jpg",
-    "title": "История России. Атлас, 9 класс",
-    "author": "В. В. Тороп",
-    "page": 12,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "crimea": {
-    "file": "crimea.jpg",
-    "title": "История России. Атлас, 9 класс",
-    "author": "В. В. Тороп",
-    "page": 18,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "balkan-1877": {
-    "file": "balkan-1877.jpg",
-    "title": "История России. Атлас, 9 класс",
-    "author": "В. В. Тороп",
-    "page": 26,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "asia": {
-    "file": "asia.jpg",
-    "title": "История России. Атлас, 9 класс",
-    "author": "В. В. Тороп",
-    "page": 27,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "rus-jap": {
-    "file": "rus-jap.jpg",
-    "title": "История России. Атлас, 9 класс",
-    "author": "В. В. Тороп",
-    "page": 32,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "ww1": {
-    "file": "ww1.jpg",
-    "title": "История России. Атлас, 10–11 классы (1914 — начало XXI века)",
-    "author": "А. А. Вершинин (автор-составитель)",
-    "page": 6,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "civil": {
-    "file": "civil.jpg",
-    "title": "История России. Атлас, 10–11 классы (1914 — начало XXI века)",
-    "author": "А. А. Вершинин (автор-составитель)",
-    "page": 10,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "ww2-1941": {
-    "file": "ww2-1941.jpg",
-    "title": "История России. Атлас, 10–11 классы (1914 — начало XXI века)",
-    "author": "А. А. Вершинин (автор-составитель)",
-    "page": 22,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "ww2-turn": {
-    "file": "ww2-turn.jpg",
-    "title": "История России. Атлас, 10–11 классы (1914 — начало XXI века)",
-    "author": "А. А. Вершинин (автор-составитель)",
-    "page": 29,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  },
-  "ww2-end": {
-    "file": "ww2-end.jpg",
-    "title": "История России. Атлас, 10–11 классы (1914 — начало XXI века)",
-    "author": "А. А. Вершинин (автор-составитель)",
-    "page": 31,
-    "source": "Папка «история+общ», Атласы История России -20261207"
-  }
+ "rus-9-11": {
+  "file": "rus-9-11.jpg",
+  "title": "Kievan Rus and trade routes in 9th century (ru).svg",
+  "author": "Nikolay Omonov",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Kievan_Rus_and_trade_routes_in_9th_century_(ru).svg",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "rus-svyat": {
+  "file": "rus-svyat.jpg",
+  "title": "Sviatoslav1.png",
+  "author": "Автор не указан (см. страницу файла)",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sviatoslav1.png",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "mongols": {
+  "file": "mongols.jpg",
+  "title": "Нашествие новый.png",
+  "author": "Hellerick",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B0%D1%88%D0%B5%D1%81%D1%82%D0%B2%D0%B8%D0%B5_%D0%BD%D0%BE%D0%B2%D1%8B%D0%B9.png",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "north-1240": {
+  "file": "north-1240.jpg",
+  "title": "Rus-1240-nevski.png",
+  "author": "Коряков Юрий",
+  "license": "CC BY-SA 2.5",
+  "url": "https://commons.wikimedia.org/wiki/File:Rus-1240-nevski.png",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+ },
+ "moscow-rise": {
+  "file": "moscow-rise.jpg",
+  "title": "Muscovy 1300-1462.png",
+  "author": "Koryakov Yuri",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Muscovy_1300-1462.png",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "xvi": {
+  "file": "xvi.jpg",
+  "title": "Livon-war-post 1583.png",
+  "author": "User:Koryakov Yuri",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Livon-war-post_1583.png",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "ermak": {
+  "file": "ermak.jpg",
+  "title": "Карта завоевания Западной Сибири.jpg",
+  "author": "Издание переселенческого управления главного управления землеустройства и земледелия",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B0%D1%80%D1%82%D0%B0_%D0%B7%D0%B0%D0%B2%D0%BE%D0%B5%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F_%D0%97%D0%B0%D0%BF%D0%B0%D0%B4%D0%BD%D0%BE%D0%B9_%D0%A1%D0%B8%D0%B1%D0%B8%D1%80%D0%B8.jpg"
+ },
+ "smuta": {
+  "file": "smuta.jpg",
+  "title": "Карта России в начале XVII века.jpg",
+  "author": "Замысловский, Егор Егорович (1841-1896)",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B0%D1%80%D1%82%D0%B0_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8_%D0%B2_%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5_XVII_%D0%B2%D0%B5%D0%BA%D0%B0.jpg"
+ },
+ "xvii": {
+  "file": "xvii.jpg",
+  "title": "Stepan Razin rebellion.png",
+  "author": "Cossrad",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Stepan_Razin_rebellion.png",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "peter": {
+  "file": "peter.jpg",
+  "title": "Great Northern War Part1.png",
+  "author": "S. Bollmann",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Great_Northern_War_Part1.png",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "peter-south": {
+  "file": "peter-south.jpg",
+  "title": "Карта Северного Причерноморья в начале XVIII века.png",
+  "author": "Бутурлин Дмитрий Петрович (1790 – 1849)",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B0%D1%80%D1%82%D0%B0_%D0%A1%D0%B5%D0%B2%D0%B5%D1%80%D0%BD%D0%BE%D0%B3%D0%BE_%D0%9F%D1%80%D0%B8%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%BC%D0%BE%D1%80%D1%8C%D1%8F_%D0%B2_%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5_XVIII_%D0%B2%D0%B5%D0%BA%D0%B0.png"
+ },
+ "cath-turk": {
+  "file": "cath-turk.jpg",
+  "title": "Russian-Turkish-war 1787-1791.jpg",
+  "author": "USSR Academy of Sciences, Institute of Russian History",
+  "license": "Copyrighted free use",
+  "url": "https://commons.wikimedia.org/wiki/File:Russian-Turkish-war_1787-1791.jpg"
+ },
+ "pugachev": {
+  "file": "pugachev.jpg",
+  "title": "Pugachev-1773—1775.png",
+  "author": "Koryakov Yuri",
+  "license": "CC BY 2.5",
+  "url": "https://commons.wikimedia.org/wiki/File:Pugachev-1773%E2%80%941775.png",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+ },
+ "suvorov-1799": {
+  "file": "suvorov-1799.jpg",
+  "title": "Suvorov-campagna-Italia-Svizzera.png",
+  "author": "Ruthven",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Suvorov-campagna-Italia-Svizzera.png",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "1812": {
+  "file": "1812.jpg",
+  "title": "Minard.png",
+  "author": "Charles Minard (1781–1870)",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Minard.png"
+ },
+ "1813": {
+  "file": "1813.jpg",
+  "title": "Map Leipzig 18 Oktober 1813 rus color.jpg",
+  "author": "Dmytro Rodionov, Dortmund (ru, de)",
+  "license": "CC BY-SA 2.5",
+  "url": "https://commons.wikimedia.org/wiki/File:Map_Leipzig_18_Oktober_1813_rus_color.jpg",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+ },
+ "crimea": {
+  "file": "crimea.jpg",
+  "title": "Crimean war map 1854.svg",
+  "author": "Flappiefh, Karel Furlan",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Crimean_war_map_1854.svg",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "balkan-1877": {
+  "file": "balkan-1877.jpg",
+  "title": "Russo-Turkish War (1877–1878).png",
+  "author": "Kandi",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Russo-Turkish_War_(1877%E2%80%931878).png",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "asia": {
+  "file": "asia.jpg",
+  "title": "Turkestan 1900-ru.svg",
+  "author": "Kirill Borisenko",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Turkestan_1900-ru.svg",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "rus-jap": {
+  "file": "rus-jap.jpg",
+  "title": "Карта театра военных действий русско-японской войны на почтовой открытке (1).jpg",
+  "author": "Автор не указан (см. страницу файла)",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B0%D1%80%D1%82%D0%B0_%D1%82%D0%B5%D0%B0%D1%82%D1%80%D0%B0_%D0%B2%D0%BE%D0%B5%D0%BD%D0%BD%D1%8B%D1%85_%D0%B4%D0%B5%D0%B9%D1%81%D1%82%D0%B2%D0%B8%D0%B9_%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%BE-%D1%8F%D0%BF%D0%BE%D0%BD%D1%81%D0%BA%D0%BE%D0%B9_%D0%B2%D0%BE%D0%B9%D0%BD%D1%8B_%D0%BD%D0%B0_%D0%BF%D0%BE%D1%87%D1%82%D0%BE%D0%B2%D0%BE%D0%B9_%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%BA%D0%B5_(1).jpg"
+ },
+ "ww1": {
+  "file": "ww1.jpg",
+  "title": "Eastern Front 1916-8.jpg",
+  "author": "Автор не указан (см. страницу файла)",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Eastern_Front_1916-8.jpg"
+ },
+ "civil": {
+  "file": "civil.jpg",
+  "title": "Russian civil war in the west.svg",
+  "author": "Hoodinski",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Russian_civil_war_in_the_west.svg",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "ww2-1941": {
+  "file": "ww2-1941.jpg",
+  "title": "Eastern Front 1941-06 to 1941-12.png",
+  "author": "User:Gdr",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Eastern_Front_1941-06_to_1941-12.png",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "ww2-turn": {
+  "file": "ww2-turn.jpg",
+  "title": "Eastern Front 1942-11 to 1943-03.png",
+  "author": "Gdr at English Wikipedia",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Eastern_Front_1942-11_to_1943-03.png",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "ww2-end": {
+  "file": "ww2-end.jpg",
+  "title": "Eastern Front 1943-08 to 1944-12.png",
+  "author": "Drawn by GdrModified by Zocky, Mahahahaneapneap, Julieta39, Claude Zygiel",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Eastern_Front_1943-08_to_1944-12.png",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+ }
 }
