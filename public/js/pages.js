@@ -56,6 +56,10 @@ export async function renderHome(app) {
         ${started && s.week ? `<div class="cz-week home-week">${s.week}</div>` : ''}
       </div>
     </section>
+    <a class="home-cards ege" href="#/ege">
+      <span class="home-cards-ic">${ic('cap')}</span>
+      <span class="home-cards-t"><b>ЕГЭ: история и обществознание</b><span>С нуля до высокого балла: даты, личности, культура, понятия и контрольные по кодификатору ФИПИ</span></span>
+      ${ic('next', 'home-arrow')}</a>
     <a class="home-cards" href="#/cards">
       <span class="home-cards-ic">${ic('cards')}</span>
       <span class="home-cards-t"><b>Карточки</b><span>${due ? `К повторению: ${termsWord(due)}` : 'Готовые наборы на 10 600 слов и свои колоды'}</span></span>

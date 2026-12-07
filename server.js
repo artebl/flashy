@@ -623,7 +623,7 @@ route('POST', '/api/progress', async (ctx) => {
 
 /* ============================================================ курсы */
 // Прогресс курса хранится на клиенте и синхронизируется целиком: так курс работает и без сети.
-const COURSES = new Set(['hsk1']);
+const COURSES = new Set(['hsk1', 'ege-hist', 'ege-soc']);
 route('GET', '/api/course/:id', async (ctx) => {
   const user = requireUser(ctx);
   if (!COURSES.has(ctx.params.id)) throw notFound('Курс не найден');
@@ -644,7 +644,7 @@ route('PUT', '/api/course/:id', async (ctx) => {
   ).run(user.id, ctx.params.id, json, now());
   // Ответы в уроках курса считаются в статистике и серии дней, как ответы в наборах.
   await logActivity(ctx, user.id, Math.max(0, Math.min(500, Number(b.answers) || 0)));
-  if (ctx.params.id === 'hsk1') { const w = weekOf(); await leagueRollover(w); await leagueJoin(user.id, w); }
+  { const w = weekOf(); await leagueRollover(w); await leagueJoin(user.id, w); }
   return { ok: true };
 });
 
@@ -670,9 +670,16 @@ function weekXp(data, week) {
 }
 async function progressOf(ids) {
   if (!ids.length) return new Map();
-  const rows = await db.prepare(`SELECT user_id, data FROM course_progress WHERE course = 'hsk1' AND user_id IN (${ids.map(() => '?').join(',')})`).all(...ids);
+  // Опыт складывается из всех курсов: HSK 1 и курсов ЕГЭ.
+  const rows = await db.prepare(`SELECT user_id, data FROM course_progress WHERE user_id IN (${ids.map(() => '?').join(',')})`).all(...ids);
   const m = new Map();
-  for (const r of rows) { try { m.set(r.user_id, JSON.parse(r.data)); } catch { /* битый JSON — без опыта */ } }
+  for (const r of rows) {
+    let d;
+    try { d = JSON.parse(r.data); } catch { continue; /* битый JSON — без опыта */ }
+    const acc = m.get(r.user_id) || { days: {} };
+    for (const [k, v] of Object.entries((d && d.days) || {})) acc.days[k] = (acc.days[k] || 0) + Math.max(0, Math.min(5000, Number(v) || 0));
+    m.set(r.user_id, acc);
+  }
   return m;
 }
 /** Подводит итоги прошлой недели и раскладывает участников по лигам новой, если это ещё не сделано. */

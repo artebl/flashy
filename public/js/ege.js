@@ -1,0 +1,939 @@
+/*
+ * Курсы ЕГЭ: история и обществознание. Тот же формат, что у курса HSK 1: путь шагов,
+ * короткие упражнения, XP, серия дней, заморозки, комбо и праздник в конце урока.
+ *
+ * Материал лежит в public/course/ege-*.json (собирается из scripts/course/ege/*.txt).
+ * Блок курса — период истории или раздел кодификатора ФИПИ. В блоке темы, у темы:
+ *   cards   — карточки теории с вопросом на понимание;
+ *   dates   — даты (история);  persons — личности;  terms — понятия;  culture — памятники культуры;
+ *   judg    — суждения «верно / неверно» (как в заданиях ЕГЭ);  qs — вопросы с вариантами ответа.
+ * Шаги пути: теория темы → практика темы (порциями до 8 фактов) → в конце блока «Даты блока»,
+ * «Культура блока» и мини-контрольная. В конце курса — итоговый пробник.
+ * Факты, на которые уже отвечали, возвращаются по интервалам (коробки Лейтнера).
+ */
+import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
+import { ic, confetti, mascot } from './bao.js';
+import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce } from './fx.js';
+
+export const EGE = {
+  hist: { id: 'ege-hist', file: '/course/ege-history.json', title: 'ЕГЭ по истории', short: 'История', who: 'mao', color: 'c3' },
+  soc: { id: 'ege-soc', file: '/course/ege-social.json', title: 'ЕГЭ по обществознанию', short: 'Обществознание', who: 'lun', color: 'c1' },
+};
+const GOALS = [[10, 'Лёгкая'], [20, 'Обычная'], [30, 'Серьёзная'], [50, 'Интенсив']];
+const DAILY_GOAL = 30;
+const FREEZE_MAX = 2;
+const CHUNK = 8;
+const PASS = 0.6;
+const KIND_IC = { intro: 'cap', theory: 'bulb', drill: 'star', dates: 'clock', culture: 'image', exam: 'flag', final: 'trophy' };
+const PRAISE = ['Отлично!', 'Верно!', 'Так держать!', 'Здорово!', 'Точно!', 'В яблочко!'];
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+/* ================================================================ данные */
+const CACHE = {};
+async function loadCourse(key) {
+  if (CACHE[key]) return CACHE[key];
+  const res = await fetch(EGE[key].file);
+  if (!res.ok) throw new Error('Не удалось загрузить курс');
+  CACHE[key] = prepare(await res.json(), key);
+  return CACHE[key];
+}
+
+const FACT_KINDS = ['dates', 'persons', 'terms', 'culture', 'judg', 'qs'];
+const KIND_OF = { dates: 'date', persons: 'person', terms: 'term', culture: 'culture', judg: 'judg', qs: 'q' };
+/** Первый год из подписи даты: «1237–1240» → 1237, «IX век» → 850. */
+function yearNum(y) {
+  const m = String(y).match(/-?\d{1,4}/);
+  if (m) return /до н/.test(y) ? -Number(m[0]) : Number(m[0]);
+  const rom = { IX: 850, X: 950, XI: 1050, XII: 1150, XIII: 1250, XIV: 1350, XV: 1450, XVI: 1550, XVII: 1650, XVIII: 1750, XIX: 1850, XX: 1950 };
+  const r = String(y).match(/[IVX]+/);
+  return r && rom[r[0]] ? rom[r[0]] : 0;
+}
+
+function prepare(c, key) {
+  c.key = key;
+  c.items = [];
+  c.byItem = new Map();
+  const nodes = [];
+  c.blocks.forEach((b) => {
+    b.units.forEach((u) => {
+      u.block = b.n;
+      for (const k of FACT_KINDS) (u[k] || []).forEach((it, i) => {
+        it.id = `${b.n}.${u.n}${KIND_OF[k][0]}${i}`;
+        it.kind = KIND_OF[k];
+        it.block = b.n;
+        it.unit = u.n;
+        if (it.kind === 'date') it.yn = yearNum(it.y);
+        c.items.push(it);
+        c.byItem.set(it.id, it);
+      });
+      if ((u.cards || []).length) nodes.push({ id: `${b.n}-${u.n}t`, kind: b.intro ? 'intro' : 'theory', block: b.n, unit: u.n, title: b.intro ? u.title : `Теория: ${u.title}` });
+      const facts = FACT_KINDS.flatMap((k) => u[k] || []).filter((it) => it.kind !== 'judg');
+      const parts = Math.ceil(facts.length / CHUNK);
+      const size = Math.ceil(facts.length / Math.max(1, parts));
+      for (let k = 0; k < parts; k++) {
+        const items = facts.slice(k * size, (k + 1) * size);
+        // суждения темы идут в последнюю порцию практики
+        nodes.push({ id: `${b.n}-${u.n}p${k + 1}`, kind: 'drill', block: b.n, unit: u.n, items, judg: k === parts - 1 ? u.judg || [] : [],
+          title: parts > 1 ? `Практика ${k + 1}/${parts}: ${u.title}` : `Практика: ${u.title}` });
+      }
+      if (!parts && (u.judg || []).length) nodes.push({ id: `${b.n}-${u.n}p1`, kind: 'drill', block: b.n, unit: u.n, items: [], judg: u.judg, title: `Практика: ${u.title}` });
+    });
+    const its = c.items.filter((x) => x.block === b.n);
+    if (its.filter((x) => x.kind === 'date').length >= 5) nodes.push({ id: `${b.n}d`, kind: 'dates', block: b.n, unit: 0, title: 'Даты блока' });
+    if (its.filter((x) => x.kind === 'culture').length >= 4) nodes.push({ id: `${b.n}c`, kind: 'culture', block: b.n, unit: 0, title: 'Культура блока' });
+    if (!b.intro && its.length >= 6) nodes.push({ id: `${b.n}x`, kind: 'exam', block: b.n, unit: 0, title: `Мини-контрольная: ${b.title}` });
+  });
+  nodes.push({ id: 'final', kind: 'final', block: 0, unit: 0, title: 'Итоговый пробник' });
+  nodes.forEach((n, i) => (n.index = i));
+  Object.assign(c, { nodes, byId: new Map(nodes.map((n) => [n.id, n])) });
+  return c;
+}
+
+/* ================================================================ прогресс */
+const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dayBefore = (k) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() - 1); return today(d); };
+const addDays = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return today(d); };
+const goalOf = (p) => (GOALS.some((g) => g[0] === p.settings.goal) ? p.settings.goal : DAILY_GOAL);
+const storeKey = (key) => `flashy-course-${EGE[key].id}`;
+
+function blank() {
+  return { v: 1, done: {}, best: {}, xp: 0, days: {}, streak: { count: 0, last: '' }, srs: {}, freeze: { n: 1, t: 0 }, frozen: {}, settings: { sound: true, haptics: true, goal: DAILY_GOAL }, updatedAt: 0 };
+}
+function load(key) {
+  let p;
+  try { p = JSON.parse(localStorage.getItem(storeKey(key))); } catch { p = null; }
+  p = { ...blank(), ...(p || {}) };
+  p.settings = { ...blank().settings, ...p.settings };
+  applyFreeze(key, p);
+  fxPrefs.sound = p.settings.sound !== false;
+  fxPrefs.haptics = p.settings.haptics !== false;
+  return p;
+}
+function save(key, p) {
+  p.updatedAt = Date.now();
+  try { localStorage.setItem(storeKey(key), JSON.stringify(p)); } catch { /* память переполнена */ }
+}
+function applyFreeze(key, p) {
+  const t = today(), last = p.streak.last;
+  if (!last || !p.streak.count || !p.freeze.n) return;
+  const missed = [];
+  for (let d = dayBefore(t); d > last && missed.length <= p.freeze.n; d = dayBefore(d)) missed.push(d);
+  if (!missed.length || missed.length > p.freeze.n) return;
+  p.freeze = { n: p.freeze.n - missed.length, t: Date.now() };
+  for (const d of missed) p.frozen[d] = 1;
+  p.streak = { ...p.streak, last: dayBefore(t) };
+  save(key, p);
+}
+const streakNow = (p) => (p.streak.last === today() || p.streak.last === dayBefore(today()) ? p.streak.count : 0);
+function award(p, xp) {
+  const t = today(), goal = goalOf(p), was = p.days[t] || 0;
+  const firstToday = p.streak.last !== t;
+  if (firstToday) p.streak = { count: streakNow(p) + 1, last: t };
+  p.xp += xp;
+  p.days[t] = was + xp;
+  let freezeEarned = false;
+  if (firstToday && p.streak.count % 7 === 0 && p.freeze.n < FREEZE_MAX) { p.freeze = { n: p.freeze.n + 1, t: Date.now() }; freezeEarned = true; }
+  return { firstToday, goalHit: was < goal && was + xp >= goal, freezeEarned };
+}
+function merge(a, b) {
+  if (!b) return a;
+  const m = { ...a, done: { ...b.done }, best: { ...(b.best || {}) }, days: { ...b.days }, srs: { ...(b.srs || {}) } };
+  for (const [k, v] of Object.entries(a.done)) m.done[k] = Math.max(v, m.done[k] || 0);
+  for (const [k, v] of Object.entries(a.best || {})) m.best[k] = Math.max(v, m.best[k] || 0);
+  for (const [k, v] of Object.entries(a.days)) m.days[k] = Math.max(v, m.days[k] || 0);
+  for (const [k, v] of Object.entries(a.srs || {})) if (!m.srs[k] || (v.t || 0) > (m.srs[k].t || 0)) m.srs[k] = v;
+  m.xp = Math.max(a.xp || 0, b.xp || 0);
+  const fa = a.freeze || { n: 1, t: 0 }, fb = b.freeze || { n: 1, t: 0 };
+  m.freeze = (fb.t || 0) > (fa.t || 0) ? fb : fa;
+  m.frozen = { ...(b.frozen || {}), ...(a.frozen || {}) };
+  m.settings = { ...(b.settings || {}), ...(a.settings || {}) };
+  const sa = a.streak || {}, sb = b.streak || {};
+  m.streak = (sb.last || '') > (sa.last || '') || (sb.last === sa.last && (sb.count || 0) > (sa.count || 0)) ? sb : sa;
+  return m;
+}
+async function pull(key, p) {
+  if (!state.user) return p;
+  try {
+    const r = await api(`/api/course/${EGE[key].id}`);
+    if (r.data) { const m = merge(p, r.data); save(key, m); return m; }
+  } catch { /* офлайн */ }
+  return p;
+}
+function push(key, p, answers = 0) {
+  if (!state.user) return;
+  api(`/api/course/${EGE[key].id}`, { method: 'PUT', body: { data: p, answers } }).catch(() => {});
+}
+function nextNode(C, p) {
+  let last = -1;
+  C.nodes.forEach((n, i) => { if (p.done[n.id]) last = i; });
+  return C.nodes.slice(last + 1).find((n) => !p.done[n.id]) || C.nodes.find((n) => !p.done[n.id]) || null;
+}
+
+/* ---- интервальное повторение фактов: коробки Лейтнера */
+const SRS_DAYS = [1, 2, 4, 7, 14, 30, 60];
+const SRS_KINDS = new Set(['date', 'person', 'term', 'culture']);
+function srsAnswer(p, it, ok) {
+  if (!it || !SRS_KINDS.has(it.kind)) return;
+  const t = today();
+  const s = p.srs[it.id];
+  if (!s) { p.srs[it.id] = { b: ok ? 1 : 0, d: addDays(t, ok ? SRS_DAYS[1] : 1), t: Date.now() }; return; }
+  if (s.d > t) { if (!ok) p.srs[it.id] = { b: 0, d: addDays(t, 1), t: Date.now() }; return; }
+  const b = ok ? Math.min(SRS_DAYS.length - 1, s.b + 1) : 0;
+  p.srs[it.id] = { b, d: addDays(t, SRS_DAYS[b]), t: Date.now() };
+}
+const srsDue = (C, p) => Object.entries(p.srs).filter(([id, s]) => s.d <= today() && C.byItem.has(id)).map(([id]) => C.byItem.get(id));
+
+/* ================================================================ упражнения */
+/** Короткая разметка материала: **жирный**, абзацы, списки «- ». */
+function md(s) {
+  const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<i>$1</i>');
+  const out = [];
+  let list = [];
+  const flush = () => { if (list.length) { out.push(`<ul>${list.map((x) => `<li>${inline(x)}</li>`).join('')}</ul>`); list = []; } };
+  for (const line of String(s || '').split('\n')) {
+    if (/^\s*-\s+/.test(line)) list.push(line.replace(/^\s*-\s+/, ''));
+    else { flush(); if (line.trim()) out.push(`<p>${inline(line)}</p>`); }
+  }
+  flush();
+  return out.join('');
+}
+const factText = (it) => (it.kind === 'date' ? it.ev : it.kind === 'person' ? it.name : it.kind === 'term' ? it.term : it.name);
+const factInfo = (it) => (it.kind === 'person' || it.kind === 'culture' ? it.info : it.kind === 'term' ? it.def : it.ev);
+const kindName = { date: 'Дата', person: 'Личность', term: 'Понятие', culture: 'Культура' };
+
+/** Похожие факты того же вида: сначала из того же блока, затем из всего курса. */
+function others(C, it, n, key = factText) {
+  const same = C.items.filter((x) => x.kind === it.kind && x !== it && key(x) !== key(it));
+  const near = shuffle(same.filter((x) => x.block === it.block));
+  const far = shuffle(same.filter((x) => x.block !== it.block));
+  const seen = new Set([key(it)]), out = [];
+  for (const x of [...near, ...far]) { if (out.length >= n) break; const k = key(x); if (!seen.has(k)) { seen.add(k); out.push(x); } }
+  return out;
+}
+/** Годы-ловушки: соседние даты курса и сдвиги на несколько лет. */
+function yearOpts(C, it) {
+  const ys = [...new Set(C.items.filter((x) => x.kind === 'date' && x.y !== it.y).map((x) => x.y))];
+  ys.sort((a, b) => Math.abs(yearNum(a) - it.yn) - Math.abs(yearNum(b) - it.yn));
+  const pool = shuffle(ys.slice(0, 7)).slice(0, 3);
+  return shuffle([it.y, ...pool]);
+}
+const opt = (html, ok) => ({ html, ok });
+
+function factEx(C, it, variant) {
+  if (it.kind === 'date') {
+    const v = variant || pick(['ev2y', 'y2ev', 'ev2y']);
+    if (v === 'type' && /^\d{3,4}$/.test(it.y)) return { type: 'type', it, label: 'Напишите год', prompt: `<div class="eg-q">${esc(it.ev)}</div>`, answer: it.y, right: dateRight(it), numeric: true };
+    if (v === 'y2ev') return { type: 'mcq', it, label: 'Что произошло в этот год?', prompt: `<div class="eg-year">${esc(it.y)}</div>`,
+      opts: shuffle([opt(esc(it.ev), true), ...others(C, it, 3, (x) => x.ev).filter((x) => x.y !== it.y).map((x) => opt(esc(x.ev), false))]), right: dateRight(it) };
+    return { type: 'mcq', it, label: 'Когда это было?', prompt: `<div class="eg-q">${esc(it.ev)}</div>`, cls: 'cards years', opts: yearOpts(C, it).map((y) => opt(`<b class="eg-y${String(y).length > 6 ? ' long' : ''}">${esc(y)}</b>`, y === it.y)), right: dateRight(it) };
+  }
+  if (it.kind === 'q') return { type: 'mcq', it, label: esc(it.ask), prompt: '', opts: shuffle([opt(esc(it.a), true), ...it.opts.map((o) => opt(esc(o), false))]), right: esc(it.a) + (it.why ? `<br><span class="muted">${esc(it.why)}</span>` : '') };
+  const name = factText(it), info = factInfo(it);
+  const right = `<b>${esc(name)}</b>: ${esc(info)}`;
+  const v = variant || pick(['n2i', 'i2n']);
+  if (v === 'type' && it.kind === 'term' && name.length <= 28) return { type: 'type', it, label: 'Какое это понятие?', prompt: `<div class="eg-q">${esc(info)}</div>`, answer: name, right };
+  const label = { person: ['Чем известен этот человек?', 'О ком это?'], term: ['Что означает это понятие?', 'Какое это понятие?'], culture: ['Что это за памятник культуры?', 'О каком памятнике культуры речь?'] }[it.kind];
+  if (v === 'i2n') return { type: 'mcq', it, label: label[1], prompt: `<div class="eg-q">${esc(info)}</div>`, opts: shuffle([opt(esc(name), true), ...others(C, it, 3).map((x) => opt(esc(factText(x)), false))]), right };
+  return { type: 'mcq', it, label: label[0], prompt: `<div class="eg-big">${esc(name)}</div>`, opts: shuffle([opt(esc(info), true), ...others(C, it, 3, factInfo).map((x) => opt(esc(factInfo(x)), false))]), right };
+}
+const dateRight = (it) => `<b>${esc(it.y)}</b>: ${esc(it.ev)}${it.hint ? `<br><span class="muted">${esc(it.hint)}</span>` : ''}`;
+
+function orderEx(dates) {
+  const ds = [];
+  for (const d of shuffle(dates)) if (!ds.some((x) => x.yn === d.yn)) ds.push(d);
+  const set = ds.slice(0, 4);
+  return set.length >= 3 ? { type: 'order', items: set, label: 'Расположите события по порядку, от раннего к позднему' } : null;
+}
+function matchEx(items) {
+  const set = [];
+  for (const it of shuffle(items)) if (!set.some((x) => factText(x) === factText(it) || factInfo(x) === factInfo(it))) set.push(it);
+  const ws = set.slice(0, 5);
+  if (ws.length < 3) return null;
+  const dates = ws.every((x) => x.kind === 'date');
+  return { type: 'match', ws, dates, label: dates ? 'Соедините даты и события' : 'Найдите пары' };
+}
+function multiEx(judg, n = 5) {
+  const t = shuffle(judg.filter((x) => x.ok)), f = shuffle(judg.filter((x) => !x.ok));
+  if (t.length < 1 || judg.length < 3) return null;
+  const nt = Math.max(1, Math.min(t.length, Math.round(n / 2) + (Math.random() < 0.5 ? 0 : -1)));
+  const set = shuffle([...t.slice(0, nt), ...f.slice(0, n - nt)]);
+  return set.length >= 3 ? { type: 'multi', items: set, label: 'Выберите все верные суждения' } : null;
+}
+function cardEx(card) {
+  if (!card.q) return null;
+  return { type: 'mcq', card, label: esc(card.q.ask), prompt: '', opts: shuffle(card.q.opts.map((o, i) => opt(esc(o), i === card.q.a))), right: esc(card.q.opts[card.q.a]) };
+}
+
+function unitOf(C, b, u) { return C.blocks.find((x) => x.n === b).units.find((x) => x.n === u); }
+function buildSession(C, node, p) {
+  const ex = [];
+  if (node.kind === 'theory' || node.kind === 'intro') {
+    const u = unitOf(C, node.block, node.unit);
+    for (const card of u.cards) ex.push({ type: 'learn', card, unit: u.title }, cardEx(card));
+    return ex.filter(Boolean);
+  }
+  if (node.kind === 'drill') {
+    const dates = node.items.filter((x) => x.kind === 'date');
+    if (dates.length) {
+      ex.push({ type: 'timeline', items: dates, label: 'Запомните даты' });
+      dates.forEach((d, i) => ex.push(factEx(C, d, i % 2 ? 'y2ev' : 'ev2y')));
+      if (dates.length >= 3) ex.push(orderEx(dates));
+      const typed = shuffle(dates.filter((d) => /^\d{3,4}$/.test(d.y))).slice(0, 2);
+      for (const d of typed) ex.push(factEx(C, d, 'type'));
+    }
+    const rest = node.items.filter((x) => x.kind !== 'date' && x.kind !== 'q');
+    for (const it of rest) ex.push({ type: 'fact', it }, factEx(C, it, it.kind === 'term' ? 'i2n' : 'n2i'));
+    const m = matchEx(rest);
+    if (m) ex.push(m);
+    for (const it of node.items.filter((x) => x.kind === 'q')) ex.push(factEx(C, it));
+    if (node.judg.length >= 3) { ex.push(multiEx(node.judg)); if (node.judg.length >= 8) ex.push(multiEx(node.judg)); }
+    // закрепление: два факта ещё раз, с другой стороны
+    for (const it of shuffle(rest).slice(0, 2)) ex.push(factEx(C, it, it.kind === 'term' && Math.random() < 0.5 ? 'type' : 'i2n'));
+    return ex.filter(Boolean);
+  }
+  const blockItems = C.items.filter((x) => x.block === node.block);
+  if (node.kind === 'dates') {
+    const dates = blockItems.filter((x) => x.kind === 'date');
+    ex.push({ type: 'timeline', items: dates, label: 'Лента дат блока' });
+    for (const d of weakFirst(dates, p).slice(0, 12)) ex.push(factEx(C, d));
+    ex.push(orderEx(dates), orderEx(dates), matchEx(dates));
+    for (const d of shuffle(dates.filter((x) => /^\d{3,4}$/.test(x.y))).slice(0, 3)) ex.push(factEx(C, d, 'type'));
+    return mix(ex);
+  }
+  if (node.kind === 'culture') {
+    const cul = blockItems.filter((x) => x.kind === 'culture');
+    for (const it of shuffle(cul).slice(0, 10)) ex.push(factEx(C, it));
+    ex.push(matchEx(cul), matchEx(cul));
+    return mix(ex);
+  }
+  // мини-контрольная блока и итоговый пробник: без подсказок и карточек
+  const pool = node.kind === 'final' ? C.items : blockItems;
+  const k = node.kind === 'final' ? 2 : 1;
+  const of = (kind) => pool.filter((x) => x.kind === kind);
+  for (const d of shuffle(of('date')).slice(0, 4 * k)) ex.push(factEx(C, d, pick(['ev2y', 'y2ev', 'type'])));
+  for (let i = 0; i < k; i++) ex.push(orderEx(of('date')));
+  for (const it of shuffle(of('person')).slice(0, 2 * k)) ex.push(factEx(C, it));
+  for (const it of shuffle(of('term')).slice(0, 3 * k)) ex.push(factEx(C, it, pick(['n2i', 'i2n', 'type'])));
+  for (const it of shuffle(of('culture')).slice(0, 2 * k)) ex.push(factEx(C, it));
+  const judg = of('judg');
+  const groups = node.kind === 'final' ? shuffle([...new Set(judg.map((x) => `${x.block}.${x.unit}`))]).slice(0, 5) : shuffle([...new Set(judg.map((x) => `${x.block}.${x.unit}`))]).slice(0, 2);
+  for (const g of groups) ex.push(multiEx(judg.filter((x) => `${x.block}.${x.unit}` === g)));
+  for (const it of shuffle(of('q')).slice(0, 3 * k)) ex.push(factEx(C, it));
+  return shuffle(ex.filter(Boolean));
+}
+function mix(ex) {
+  const head = ex.filter((e) => e && e.type === 'timeline');
+  return [...head, ...shuffle(ex.filter((e) => e && !head.includes(e)))];
+}
+function weakFirst(items, p) {
+  const score = (it) => { const s = p.srs[it.id]; return s ? -s.b + (s.d <= today() ? 3 : 0) + Math.random() : 2 + Math.random(); };
+  return [...items].sort((a, b) => score(b) - score(a));
+}
+
+/** Тренировки вне пути: повторение по интервалам, даты, понятия блока. */
+function buildPractice(C, p, what) {
+  const ex = [];
+  if (what === 'due') {
+    for (const it of shuffle(srsDue(C, p)).slice(0, 20)) ex.push(factEx(C, it, it.kind === 'date' ? pick(['ev2y', 'y2ev', 'type']) : it.kind === 'term' ? pick(['n2i', 'i2n', 'type']) : undefined));
+    return { ex, title: 'Повторение' };
+  }
+  const m = what.match(/^(dates|terms|persons|culture|judg)(?:-(\d+))?$/);
+  if (!m) return { ex, title: '' };
+  const kind = KIND_OF[m[1]], b = m[2] ? Number(m[2]) : 0;
+  const pool = C.items.filter((x) => x.kind === kind && (!b || x.block === b));
+  const blockT = b ? C.blocks.find((x) => x.n === b)?.title : 'весь курс';
+  if (kind === 'judg') {
+    const units = shuffle([...new Set(pool.map((x) => `${x.block}.${x.unit}`))]).slice(0, 8);
+    for (const u of units) ex.push(multiEx(pool.filter((x) => `${x.block}.${x.unit}` === u)));
+    return { ex: ex.filter(Boolean), title: `Суждения · ${blockT}` };
+  }
+  const items = weakFirst(pool, p).slice(0, 16);
+  for (const it of items) ex.push(factEx(C, it, kind === 'date' ? pick(['ev2y', 'y2ev', 'type']) : kind === 'term' ? pick(['n2i', 'i2n', 'type']) : undefined));
+  if (kind === 'date') ex.push(orderEx(pool), orderEx(pool));
+  ex.push(matchEx(items));
+  return { ex: shuffle(ex.filter(Boolean)), title: `${{ date: 'Даты', person: 'Личности', term: 'Понятия', culture: 'Культура' }[kind]} · ${blockT}` };
+}
+
+/* ================================================================ отрисовка упражнений */
+function choice(host, ctx, e, multi = false) {
+  host.innerHTML = `<p class="cz-label">${e.label}</p>${e.prompt || ''}${multi ? '<p class="eg-hint">Верных может быть несколько</p>' : ''}
+    <div class="cz-opts ${e.cls || ''}">${e.opts.map((o, i) => `<button class="cz-opt" data-i="${i}" ${multi ? 'aria-pressed="false"' : ''}><span class="cz-key">${i + 1}</span>${o.html}</button>`).join('')}</div>`;
+  const btns = $$('[data-i]', host);
+  let chosen = null;
+  btns.forEach((b) => (b.onclick = () => {
+    haptic('tap');
+    if (multi) {
+      const on = !b.classList.contains('sel');
+      b.classList.toggle('sel', on);
+      b.setAttribute('aria-pressed', on);
+      ctx.ready(btns.some((x) => x.classList.contains('sel')));
+      return;
+    }
+    btns.forEach((x) => x.classList.remove('sel'));
+    b.classList.add('sel');
+    chosen = e.opts[b.dataset.i];
+    ctx.ready(true);
+  }));
+  ctx.keys = (n) => { if (btns[n]) btns[n].click(); };
+  return {
+    check() {
+      btns.forEach((b) => (b.disabled = true));
+      if (multi) {
+        let ok = true;
+        btns.forEach((b) => {
+          const o = e.opts[b.dataset.i], sel = b.classList.contains('sel');
+          if (o.ok && sel) b.classList.add('ok');
+          else if (o.ok) { b.classList.add('miss'); ok = false; } else if (sel) { b.classList.add('bad'); ok = false; }
+        });
+        return { ok, right: ok ? '' : 'Верные суждения отмечены зелёным.' };
+      }
+      btns.forEach((b) => { const o = e.opts[b.dataset.i]; if (o.ok) b.classList.add('ok'); else if (b.classList.contains('sel')) b.classList.add('bad'); });
+      return { ok: !!(chosen && chosen.ok), right: e.right };
+    },
+  };
+}
+
+const RENDER = {
+  learn(host, ctx, e, K) {
+    const c = e.card;
+    host.innerHTML = `<div class="cz-learn eg-learn">
+      <div class="cz-learn-head">${mascot(K.who, 'idle', 'sm')}<div class="cz-bubble-say"><p class="cz-learn-k">${esc(e.unit)}</p><h2>${esc(c.t)}</h2></div></div>
+      <div class="eg-text">${md(c.text)}</div></div>`;
+    ctx.ready(true, 'Понятно');
+    return { check: () => ({ ok: true, silent: true }) };
+  },
+  fact(host, ctx, e) {
+    const it = e.it;
+    const icon = { person: 'user', term: 'book', culture: 'image' }[it.kind];
+    host.innerHTML = `<p class="cz-label">Новый факт</p>
+      <div class="eg-fact ${it.kind}"><span class="eg-fact-k">${ic(icon)}${kindName[it.kind]}${it.type ? ` · ${esc(it.type)}` : ''}</span>
+        <div class="eg-fact-t">${esc(factText(it))}</div><div class="eg-fact-i">${esc(factInfo(it))}</div>
+        ${it.hint ? `<div class="eg-fact-h">${ic('bulb')}<span>${esc(it.hint)}</span></div>` : ''}</div>`;
+    ctx.ready(true, 'Запомнил');
+    return { check: () => ({ ok: true, silent: true }) };
+  },
+  timeline(host, ctx, e) {
+    const items = [...e.items].sort((a, b) => a.yn - b.yn);
+    host.innerHTML = `<p class="cz-label">${esc(e.label)}</p>
+      <ol class="eg-timeline">${items.map((d) => `<li><b class="eg-tl-y">${esc(d.y)}</b><div><span>${esc(d.ev)}</span>${d.hint ? `<small>${esc(d.hint)}</small>` : ''}</div></li>`).join('')}</ol>
+      <p class="eg-hint">Прочитайте вслух каждую дату с событием. Дальше спросим.</p>`;
+    ctx.ready(true, 'Запомнил');
+    return { check: () => ({ ok: true, silent: true }) };
+  },
+  mcq(host, ctx, e) { return choice(host, ctx, e); },
+  multi(host, ctx, e) {
+    e.opts = e.items.map((x) => opt(esc(x.s), x.ok));
+    const r = choice(host, ctx, { ...e, opts: e.opts, cls: 'multi' }, true);
+    return { check() { const res = r.check(); const why = e.items.filter((x) => x.why).map((x) => `<li>${esc(x.why)}</li>`).join(''); return { ...res, right: res.right + (why && !res.ok ? `<ul class="eg-why">${why}</ul>` : '') }; } };
+  },
+  type(host, ctx, e) {
+    host.innerHTML = `<p class="cz-label">${e.label}</p>${e.prompt}
+      <input class="eg-input${e.numeric ? ' num' : ''}" data-in ${e.numeric ? 'inputmode="numeric" maxlength="4"' : 'autocapitalize="off"'} autocomplete="off" spellcheck="false" placeholder="${e.numeric ? 'Год' : 'Ответ'}" aria-label="Ответ">`;
+    const inp = $('[data-in]', host);
+    inp.oninput = () => ctx.ready(inp.value.trim().length > 0);
+    inp.onkeydown = (ev) => { if (ev.key === 'Enter' && inp.value.trim()) { ev.preventDefault(); ev.stopPropagation(); ctx.submit(); } };
+    setTimeout(() => inp.focus({ preventScroll: true }), 60);
+    return {
+      check() {
+        inp.disabled = true;
+        const v = inp.value.trim();
+        const r = e.numeric ? { correct: v.replace(/\D/g, '') === e.answer, almost: false } : checkAnswer(v, e.answer);
+        inp.classList.add(r.correct ? 'ok' : 'bad');
+        return { ok: r.correct, right: (r.almost ? 'Засчитано, но проверьте написание. ' : '') + e.right };
+      },
+    };
+  },
+  order(host, ctx, e) {
+    const right = [...e.items].sort((a, b) => a.yn - b.yn);
+    host.innerHTML = `<p class="cz-label">${e.label}</p><div class="eg-order" data-answer></div>
+      <div class="eg-bank" data-bank>${shuffle(e.items).map((d) => `<button class="cz-opt eg-ev" data-id="${d.id}">${esc(d.ev)}</button>`).join('')}</div>`;
+    const ans = $('[data-answer]', host), chosen = [];
+    const redraw = () => {
+      ans.innerHTML = chosen.map((d, i) => `<button class="cz-opt eg-ev in" data-a="${d.id}"><span class="eg-n">${i + 1}</span>${esc(d.ev)}</button>`).join('') || '<p class="eg-hint">Нажимайте на события по порядку</p>';
+      $$('[data-id]', host).forEach((b) => (b.hidden = chosen.some((d) => d.id === b.dataset.id)));
+      $$('[data-a]', ans).forEach((b) => (b.onclick = () => { chosen.splice(chosen.findIndex((d) => d.id === b.dataset.a), 1); redraw(); }));
+      ctx.ready(chosen.length === e.items.length);
+    };
+    $$('[data-id]', host).forEach((b) => (b.onclick = () => { haptic('tap'); chosen.push(e.items.find((d) => d.id === b.dataset.id)); redraw(); }));
+    redraw();
+    return {
+      check() {
+        $$('button', host).forEach((b) => (b.disabled = true));
+        const ok = chosen.every((d, i) => d.yn === right[i].yn);
+        $$('[data-a]', ans).forEach((b, i) => b.classList.add(chosen[i].yn === right[i].yn ? 'ok' : 'bad'));
+        return { ok, right: right.map((d) => `<b>${esc(d.y)}</b> ${esc(d.ev)}`).join('<br>') };
+      },
+    };
+  },
+  match(host, ctx, e) {
+    const L = (it) => (e.dates ? it.y : factText(it)), R = (it) => (e.dates ? it.ev : factInfo(it));
+    const left = shuffle(e.ws), rightCol = shuffle(e.ws);
+    host.innerHTML = `<p class="cz-label">${e.label}</p><div class="cz-match eg-match${e.dates ? ' dates' : ''}">
+      <div>${left.map((w) => `<button class="cz-opt" data-l="${w.id}">${esc(L(w))}</button>`).join('')}</div>
+      <div>${rightCol.map((w) => `<button class="cz-opt small" data-r="${w.id}">${esc(R(w))}</button>`).join('')}</div></div>`;
+    let sel = null, left2 = e.ws.length, misses = 0;
+    ctx.keys = null;
+    $$('[data-l]', host).forEach((b) => (b.onclick = () => { if (b.disabled) return; $$('[data-l]', host).forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); sel = b; haptic('tap'); }));
+    $$('[data-r]', host).forEach((b) => (b.onclick = () => {
+      if (b.disabled || !sel) return;
+      if (b.dataset.r === sel.dataset.l) {
+        [b, sel].forEach((x) => { x.classList.remove('sel'); x.classList.add('ok'); x.disabled = true; });
+        sel = null;
+        haptic('tap');
+        if (--left2 === 0) setTimeout(() => ctx.done(misses === 0), 250);
+      } else {
+        misses++;
+        haptic('bad');
+        [b, sel].forEach((x) => { x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 450); });
+      }
+    }));
+    return { check: () => ({ ok: misses === 0, right: '' }) };
+  },
+};
+
+/* ================================================================ плеер */
+function playSession(app, K, C, { node, exercises, practice, title }) {
+  const key = C.key;
+  const home = `#/ege/${key}`;
+  let p = load(key);
+  const exam = node && (node.kind === 'exam' || node.kind === 'final');
+  const queue = exercises.filter(Boolean);
+  let total = queue.length, doneCount = 0, combo = 0, maxCombo = 0, right = 0, wrongN = 0, answers = 0;
+  const started = Date.now();
+  const retried = new Map();
+  const seen = new Set();
+  let cur = null, ctx = null, phase = 'answer', pendingCel = 0;
+  loadSfx();
+
+  document.body.classList.add('cz-playing');
+  app.innerHTML = `<div class="cz-play eg-play">
+    <div class="cz-top"><button class="cz-x" data-quit title="Выйти" aria-label="Выйти">${ic('close')}</button>
+      <div class="cz-bar" role="progressbar" aria-label="Прогресс урока"><span></span></div>
+      <span class="cz-combo" data-combo aria-live="polite"></span></div>
+    <div class="cz-ex" data-ex></div>
+    <div class="cz-foot" data-foot><div class="cz-foot-in"><div class="cz-fb" data-fb aria-live="polite"></div>
+      <button class="cz-check" data-check disabled>Проверить</button></div></div></div>`;
+  const exHost = $('[data-ex]', app), foot = $('[data-foot]', app), fb = $('[data-fb]', app), btn = $('[data-check]', app);
+  $('[data-quit]', app).onclick = () => {
+    if (doneCount > 1 && !window.confirm('Выйти из урока? Прогресс этого урока не сохранится.')) return;
+    go(practice ? `${home}/ref` : `${home}?at=${node.id}`);
+  };
+  const bar = () => {
+    $('.cz-bar span', app).style.width = `${Math.max(3, Math.min(100, (doneCount / total) * 100))}%`;
+    const cb = $('[data-combo]', app);
+    const html = combo >= 2 ? `${ic('flame')}<b>${combo}</b>` : '';
+    if (cb.innerHTML !== html) { cb.innerHTML = html; cb.classList.remove('pop'); void cb.offsetWidth; if (html) cb.classList.add('pop'); }
+    cb.classList.toggle('hot', combo >= 5);
+  };
+
+  function next() {
+    if (!queue.length) return finish();
+    if (exHost.childElementCount && exHost.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      phase = 'leaving';
+      btn.disabled = true;
+      foot.className = 'cz-foot';
+      exHost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-28px)' }], { duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })
+        .finished.then(() => { exHost.getAnimations().forEach((x) => x.cancel()); exHost.innerHTML = ''; showNext(); }, () => showNext());
+      return;
+    }
+    showNext();
+  }
+  function showNext() {
+    cur = queue.shift();
+    phase = 'answer';
+    foot.className = 'cz-foot';
+    fb.innerHTML = '';
+    btn.textContent = 'Проверить';
+    btn.disabled = true;
+    ctx = {
+      ready(on, label) { btn.disabled = !on; if (label) btn.textContent = label; },
+      done(ok) { result(ok, ''); },
+      submit() { if (!btn.disabled) btn.click(); },
+    };
+    bar();
+    exHost.classList.remove('in'); void exHost.offsetWidth; exHost.classList.add('in');
+    window.scrollTo(0, 0);
+    ctx.handle = RENDER[cur.type](exHost, ctx, cur, K);
+  }
+  function check() {
+    if (!ctx.handle) return;
+    const res = ctx.handle.check();
+    result(res.ok, res.right, res.silent);
+  }
+  function result(ok, rightHtml, silent) {
+    if (phase !== 'answer') return;
+    phase = 'result';
+    doneCount++;
+    if (silent) { bar(); return next(); }
+    answers++;
+    if (cur.it && !seen.has(cur.it.id)) { seen.add(cur.it.id); srsAnswer(p, cur.it, ok); }
+    if (cur.type === 'match' && cur.ws) for (const w of cur.ws) if (!seen.has(w.id)) { seen.add(w.id); srsAnswer(p, w, ok); }
+    if (ok) { right++; combo++; maxCombo = Math.max(maxCombo, combo); } else { wrongN++; combo = 0; }
+    if (!ok && !exam) {
+      // ошибку повторим в конце урока, не больше двух раз
+      const k = JSON.stringify([cur.type, cur.it?.id, cur.card?.t, (cur.items || cur.ws || []).map((x) => x.id)]);
+      const tries = retried.get(k) || 0;
+      if (tries < 2) { retried.set(k, tries + 1); queue.push(regenerate(cur)); total++; }
+    }
+    save(key, p);
+    const milestone = ok && combo > 0 && combo % 5 === 0;
+    if (milestone) {
+      pendingCel = combo;
+      sfx('combo');
+      const target = $('.cz-opt.ok', exHost) || $('.cz-opt.sel', exHost) || exHost;
+      requestAnimationFrame(() => comboStrike({ target, button: btn, shakeEl: exHost, n: combo }));
+    } else { sfx(ok ? 'ok' : 'bad'); haptic(ok ? 'ok' : 'bad'); }
+    bar();
+    foot.className = `cz-foot show ${ok ? 'ok' : 'bad'}`;
+    const praise = combo >= 5 ? `${combo} подряд!` : pick(PRAISE);
+    fb.innerHTML = `${mascot(K.who, ok ? 'happy' : 'sad', 'fb')}<div class="cz-fb-body">${ok
+      ? `<div class="cz-fb-title">${praise}</div>${rightHtml ? `<div class="cz-fb-text">${rightHtml}</div>` : ''}`
+      : `<div class="cz-fb-title">${cur.type === 'match' ? 'Почти получилось' : cur.type === 'multi' ? 'Не все суждения' : 'Правильный ответ'}</div><div class="cz-fb-text">${rightHtml || ''}</div>`}</div>`;
+    btn.textContent = ok ? 'Дальше' : 'Понятно';
+    btn.disabled = false;
+    btn.focus({ preventScroll: true });
+  }
+  function regenerate(e) {
+    if (e.it) return factEx(C, e.it, e.type === 'type' ? 'type' : undefined);
+    if (e.type === 'multi') return { ...e, items: shuffle(e.items) };
+    if (e.type === 'order') return orderEx(e.items) || { ...e };
+    if (e.type === 'match') return matchEx(e.ws) || { ...e };
+    return { ...e, opts: e.opts ? shuffle(e.opts) : e.opts };
+  }
+
+  async function finish() {
+    document.body.classList.remove('cz-playing');
+    document.removeEventListener('keydown', onKey);
+    p = load(key);
+    const graded = right + wrongN;
+    const acc = graded ? Math.round((right / graded) * 100) : 100;
+    const passed = !exam || acc >= PASS * 100;
+    let xp = practice ? 5 : node.kind === 'final' ? 40 : node.kind === 'exam' ? 20 : 10;
+    if (!wrongN && graded) xp += 5;
+    xp += Math.floor(maxCombo / 5) * 2;
+    if (!passed) xp = 5;
+    const aw = award(p, xp);
+    if (!practice) {
+      if (passed) p.done[node.id] = (p.done[node.id] || 0) + 1;
+      if (exam) p.best[node.id] = Math.max(p.best[node.id] || 0, acc);
+    }
+    save(key, p);
+    push(key, p, answers);
+    const secs = Math.round((Date.now() - started) / 1000);
+    const nx = !practice && nextNode(C, p);
+    const back = practice ? `${home}/ref` : home + (nx ? `?at=${nx.id}` : '');
+    const perfect = !wrongN && graded >= 3;
+    const head = practice ? (title || 'Тренировка окончена!') : exam ? (passed ? (node.kind === 'final' ? 'Пробник сдан!' : 'Контрольная сдана!') : 'Нужно ещё немного')
+      : node.kind === 'theory' || node.kind === 'intro' ? 'Теория пройдена!' : 'Урок пройден!';
+    const sub = exam ? `${right} из ${graded} верно. ${passed ? (acc >= 90 ? 'Уровень высокого балла.' : 'Для зачёта нужно 60%, у вас получилось.') : 'Для зачёта нужно 60% верных ответов. Повторите тему и попробуйте снова.'}`
+      : 'Каждое занятие приближает к высокому баллу.';
+    app.innerHTML = `<div class="cz-end intro">
+      <div class="cz-end-hero">${mascot(K.who, passed ? 'star' : 'think', 'xl')}</div>
+      <h1>${perfect ? 'Идеально!' : head}</h1>
+      <p class="${perfect ? 'cz-perfect' : 'muted'}">${perfect && !exam ? `${ic('star')} Без единой ошибки` : esc(sub)}</p>
+      <div class="cz-stats">
+        <div class="cz-stat xp"><b>Опыт</b><span>${ic('bolt')}<i data-count="${xp}">0</i></span></div>
+        <div class="cz-stat acc"><b>${acc >= 90 ? 'Отлично' : acc >= 70 ? 'Хорошо' : 'Точность'}</b><span>${ic('target')}<i data-count="${acc}" data-suffix="%">0</i></span></div>
+        <div class="cz-stat time"><b>${secs < 120 ? 'Быстро' : 'Время'}</b><span>${ic('clock')}<i>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</i></span></div>
+      </div>
+      ${maxCombo >= 5 ? `<p class="muted">Лучшая серия ответов: ${maxCombo} подряд</p>` : ''}
+      <div class="cz-end-btns">${!passed ? `<a class="cz-btn ghost" href="#/ege/${key}/play/${node.id}">${ic('replay')} Пересдать</a>` : ''}<button class="cz-btn" data-go>Продолжить</button></div></div>`;
+    const endEl = $('.cz-end', app);
+    if (passed) await lessonIntro({ who: K.who, title: perfect ? 'Идеально!' : head, perfect, target: $('.cz-end-hero .bao', app) });
+    if (!endEl.isConnected) return;
+    endEl.classList.remove('intro');
+    endEl.classList.add('reveal');
+    if (passed) { const hero = $('.cz-end-hero', app).getBoundingClientRect(); confetti(hero.left + hero.width / 2, hero.top + hero.height / 2); }
+    $$('.cz-stat', app).forEach((st, i) => setTimeout(() => { st.classList.add('in'); sfx('tap'); haptic('tap'); countUp(st); }, 260 + i * 240));
+    if (passed) setTimeout(() => { sfx('win'); haptic('win'); }, 260 + 3 * 240);
+    $('[data-go]', app).focus({ preventScroll: true });
+    const screens = [];
+    if (aw.firstToday) screens.push(() => streakScreen(K, p, aw.freezeEarned));
+    if (aw.goalHit) screens.push(() => goalScreen(K, p));
+    const step = () => {
+      const s = screens.shift();
+      if (!s) return go(back);
+      app.innerHTML = s();
+      $('[data-go]', app).onclick = step;
+      $('[data-go]', app).focus({ preventScroll: true });
+    };
+    $('[data-go]', app).onclick = step;
+  }
+
+  btn.onclick = () => {
+    if (phase === 'answer') return check();
+    if (pendingCel) { pendingCel = 0; phase = 'cel'; return flyBy({ who: pick(['bao', 'mao', 'lun']), bonus: 2, host: exHost }).then(next); }
+    if (phase === 'result') next();
+  };
+  const onKey = (ev) => {
+    if (ev.target.closest && ev.target.closest('input, textarea')) return;
+    if (ev.key === 'Enter') { ev.preventDefault(); if (!btn.disabled) btn.click(); }
+    else if (phase === 'answer' && /^[1-9]$/.test(ev.key) && ctx.keys) ctx.keys(Number(ev.key) - 1);
+  };
+  document.addEventListener('keydown', onKey);
+  next();
+  return () => { document.removeEventListener('keydown', onKey); document.body.classList.remove('cz-playing'); };
+}
+
+function countUp(root) {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  $$('[data-count]', root).forEach((el) => {
+    const to = Number(el.dataset.count), suf = el.dataset.suffix || '';
+    if (reduce) { el.textContent = to + suf; return; }
+    const t0 = performance.now(), dur = 700;
+    const stepF = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(stepF); };
+    requestAnimationFrame(stepF);
+  });
+}
+function weekHtml(p) {
+  const d = new Date(), names = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], out = [];
+  for (let k = 6; k >= 0; k--) {
+    const x = new Date(d); x.setDate(d.getDate() - k);
+    const t = today(x), on = p.days[t], fr = !on && p.frozen[t];
+    out.push(`<span class="${on ? 'on' : fr ? 'frozen' : ''}${t === today() ? ' today' : ''}"><b>${names[x.getDay()]}</b><i>${on ? ic('flame') : fr ? ic('ice') : ''}</i></span>`);
+  }
+  return out.join('');
+}
+function streakScreen(K, p, freezeEarned) {
+  sfx('streak'); haptic('streak');
+  return `<div class="cz-end">
+    <div class="cz-streak-big">${ic('flame')}<span>${p.streak.count}</span></div>
+    <h1>${plural(p.streak.count, 'день', 'дня', 'дней')} подряд!</h1>
+    <div class="cz-week">${weekHtml(p)}</div>
+    ${freezeEarned ? `<div class="cz-freeze-got">${ic('ice')}<div><b>Новая заморозка</b><span>Неделя без пропусков. Если пропустите день, серия не сгорит.</span></div></div>` : ''}
+    <div class="cz-say-row">${mascot(K.who, 'happy', 'md')}<p class="cz-bubble-say">Понемногу каждый день работает лучше, чем всё за неделю до экзамена.</p></div>
+    <div class="cz-end-btns"><button class="cz-btn" data-go>Продолжить</button></div></div>`;
+}
+function goalScreen(K, p) {
+  const g = goalOf(p);
+  setTimeout(() => { sfx('combo'); haptic('combo'); confetti(); }, 300);
+  return `<div class="cz-end goal">
+    <div class="cz-end-hero">${mascot(K.who, 'cheer', 'xl')}</div>
+    <h1>Цель дня выполнена!</h1><p class="muted">${g} XP за сегодня. Завтра продолжим.</p>
+    <div class="cz-end-btns"><button class="cz-btn" data-go>Продолжить</button></div></div>`;
+}
+
+/* ================================================================ страницы */
+const tabs = (key, on) => `<nav class="cz-tabs" aria-label="Режим">
+  <a href="#/ege/${key}" class="${on === 'path' ? 'on' : ''}">${ic('path')}<span>Уроки</span></a>
+  <a href="#/ege/${key}/ref" class="${on === 'ref' ? 'on' : ''}">${ic(key === 'hist' ? 'clock' : 'book')}<span>${key === 'hist' ? 'Даты и факты' : 'Понятия'}</span></a></nav>`;
+const statsBar = (key, p) => `<div class="cz-stats-bar">
+  <a class="cz-chip eg-switch" href="#/ege" title="Другой предмет">${ic('back')}<b>${EGE[key].short}</b></a>
+  <span class="cz-chip streak${streakNow(p) ? ' lit' : ''}" title="Дней подряд">${ic('flame')}<b>${streakNow(p)}</b></span>
+  <span class="cz-chip xp" title="Опыт">${ic('bolt')}<b>${p.xp}</b></span>
+  <a class="cz-chip league" href="#/course/league" title="Недельная лига" aria-label="Недельная лига">${ic('trophy')}</a>
+  <span class="cz-chip ice${p.freeze.n ? ' lit' : ''}" title="Заморозки серии: ${p.freeze.n}">${ic('ice')}<b>${p.freeze.n}</b></span>
+  <span class="cz-grow"></span>
+  <button class="cz-icon-btn" data-settings title="Настройки курса" aria-label="Настройки курса">${ic('gear')}</button></div>`;
+const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel tabs"></div><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
+  <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div>`;
+const colorOf = (n) => `c${n % 5}`;
+const dueCard = (key, n) => `<a class="cz-due" href="#/ege/${key}/train/due"><span class="cz-due-ic">${ic('repeat')}</span>
+  <span class="cz-due-t"><b>Пора повторить</b><span>${plural(n, 'факт', 'факта', 'фактов')} ждут повторения</span></span><span class="cz-due-go cz-btn small">Повторить</span><span class="cz-due-arr">${ic('next')}</span></a>`;
+
+function openSettings(key, p, redraw) {
+  const bg = document.createElement('div');
+  bg.className = 'modal-backdrop';
+  bg.innerHTML = `<div class="modal cz-modal"><h2>Настройки курса</h2>
+    <label class="cz-switch"><input type="checkbox" data-s="sound" ${p.settings.sound ? 'checked' : ''}><span></span>Звуки ответов и награды</label>
+    <label class="cz-switch"><input type="checkbox" data-s="haptics" ${p.settings.haptics !== false ? 'checked' : ''}><span></span>Вибрация</label>
+    <hr><h3 class="cz-set-h">Цель дня</h3>
+    <div class="cz-seg" role="radiogroup" aria-label="Цель дня">${GOALS.map(([xp, name]) => `<button role="radio" aria-checked="${xp === goalOf(p)}" class="${xp === goalOf(p) ? 'on' : ''}" data-goal="${xp}"><b>${xp}</b><span>${name}</span></button>`).join('')}</div>
+    <p class="cz-set-note">Прогресс хранится в этом браузере и, если вы вошли, в аккаунте.</p>
+    <hr><button class="btn danger-ghost" data-reset>Сбросить прогресс курса</button>
+    <div class="row end"><button class="cz-btn small" data-close>Готово</button></div></div>`;
+  document.body.append(bg);
+  $$('[data-s]', bg).forEach((c) => (c.onchange = () => { p.settings[c.dataset.s] = c.checked; fxPrefs.sound = p.settings.sound !== false; fxPrefs.haptics = p.settings.haptics !== false; save(key, p); push(key, p); }));
+  $$('[data-goal]', bg).forEach((b) => (b.onclick = () => {
+    p.settings.goal = Number(b.dataset.goal); save(key, p); push(key, p);
+    $$('[data-goal]', bg).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+    sfx('tap'); haptic('tap');
+  }));
+  const close = () => { bg.remove(); redraw(); };
+  $('[data-close]', bg).onclick = close;
+  bg.onclick = (ev) => { if (ev.target === bg) close(); };
+  $('[data-reset]', bg).onclick = () => {
+    if (!window.confirm(`Сбросить весь прогресс курса «${EGE[key].title}»? Это нельзя отменить.`)) return;
+    Object.assign(p, { ...blank(), settings: p.settings });
+    save(key, p); push(key, p); close();
+  };
+}
+
+const NODE_WHAT = {
+  intro: 'Как устроен экзамен и как готовиться',
+  theory: 'Короткие карточки теории и вопросы на понимание',
+  drill: 'Новые факты и упражнения на них',
+  dates: 'Все даты блока: когда, что раньше, впишите год',
+  culture: 'Памятники культуры блока: авторы, годы, стили',
+  exam: 'Задания по всему блоку без подсказок. Зачёт от 60%',
+  final: 'Пробник по всему курсу. Зачёт от 60%',
+};
+
+export async function renderPath(app, route, key) {
+  const K = EGE[key];
+  if (!CACHE[key]) app.innerHTML = skeleton();
+  const C = await loadCourse(key);
+  let p = load(key);
+  const draw = () => {
+    const current = nextNode(C, p);
+    const due = srsDue(C, p).length;
+    const todayXp = p.days[today()] || 0;
+    const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
+    const hello = !doneCount ? C.hello
+      : !current ? 'Курс пройден! Повторяйте факты в разделе справочника и решайте пробник ещё раз.'
+        : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title}. Поехали?`;
+    let html = `<div class="cz-page eg-page">${tabs(key, 'path')}${statsBar(key, p)}
+      <div class="cz-hello">${mascot(K.who, todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
+        <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
+        ${current ? `<a class="cz-btn" href="#/ege/${key}/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
+      ${due ? dueCard(key, due) : ''}
+      <div class="cz-goal${todayXp >= goalOf(p) ? ' met' : ''}"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, goalOf(p))} / ${goalOf(p)} XP</span></div>
+        <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / goalOf(p)) * 100)}%"></span></div>
+        <div class="cz-goal-sub">${doneCount} из ${C.nodes.length} шагов курса</div></div>`;
+    for (const b of C.blocks) {
+      html += `<h2 class="cz-section-title">${b.intro ? '' : `Блок ${b.n}. `}${esc(b.title)}</h2>${b.sub ? `<p class="eg-block-sub">${esc(b.sub)}</p>` : ''}`;
+      const groups = b.units.map((u) => ({ u, nodes: C.nodes.filter((x) => x.block === b.n && x.unit === u.n) }));
+      const tail = C.nodes.filter((x) => x.block === b.n && x.unit === 0);
+      if (tail.length) groups.push({ u: { n: 0, title: 'Итог блока' }, nodes: tail });
+      for (const { u, nodes } of groups) {
+        if (!nodes.length) continue;
+        const done = nodes.filter((x) => p.done[x.id]).length;
+        html += `<section class="cz-unit-block"><div class="cz-unit ${u.n ? colorOf(b.n) : 'c5'}" id="u${b.n}-${u.n}"><div class="cz-unit-txt">
+          <div class="cz-unit-k">${b.intro ? 'Старт' : u.n ? `Тема ${b.n}.${u.n}` : `Блок ${b.n}`} · ${done}/${nodes.length}</div>
+          <div class="cz-unit-t">${esc(u.title)}</div></div></div><div class="cz-path">`;
+        nodes.forEach((nd, i) => {
+          const off = Math.round(Math.sin((i * Math.PI) / 2.6) * 56);
+          const isDone = !!p.done[nd.id], isCur = current && nd.id === current.id, locked = !isDone && !isCur;
+          const best = p.best[nd.id];
+          html += `<div class="cz-node-wrap" style="--off:${off}px">
+            ${isCur ? '<div class="cz-start">Начать</div>' : ''}
+            <button class="cz-node ${nd.kind === 'final' ? 'exam' : nd.kind} ${u.n ? colorOf(b.n) : 'c5'}${isDone ? ' done' : ''}${isCur ? ' cur' : ''}${locked ? ' lock' : ''}" data-node="${nd.id}" id="n-${nd.id}" aria-label="${esc(nd.title)}${locked ? ', ещё не пройден' : ''}">
+              ${ic(locked ? 'lock' : isDone && !['exam', 'final'].includes(nd.kind) ? 'check' : KIND_IC[nd.kind])}</button>
+            ${isCur ? `<div class="cz-node-label">${esc(nd.title)}</div>` : best ? `<div class="eg-best">${best}%</div>` : ''}</div>`;
+        });
+        html += '</div></section>';
+      }
+    }
+    const fin = C.byId.get('final');
+    html += `<section class="cz-unit-block"><div class="cz-unit c5"><div class="cz-unit-txt"><div class="cz-unit-k">Финиш</div><div class="cz-unit-t">Итоговый пробник по всему курсу</div></div></div>
+      <div class="cz-path"><div class="cz-node-wrap" style="--off:0px">${current && current.id === 'final' ? '<div class="cz-start">Начать</div>' : ''}
+      <button class="cz-node exam c5${p.done.final ? ' done' : ''}${current && current.id === 'final' ? ' cur' : ''}" data-node="final" id="n-final" aria-label="${esc(fin.title)}">${ic('trophy')}</button>
+      ${p.best.final ? `<div class="eg-best">${p.best.final}%</div>` : ''}</div></div></section>`;
+    html += `<p class="cz-foot-note">${esc(C.note || '')}</p></div>`;
+    app.innerHTML = html;
+    $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
+    const curEl = current && document.getElementById('n-' + current.id);
+    if (curEl && 'IntersectionObserver' in window) {
+      const jump = document.createElement('button');
+      jump.className = 'cz-jump';
+      jump.setAttribute('aria-label', 'К текущему шагу');
+      jump.innerHTML = ic('next');
+      $('.cz-page', app).append(jump);
+      jump.onclick = () => { sfx('tap'); haptic('tap'); glideTo(curEl, { land: () => { landBounce(curEl); haptic('ok'); } }); };
+      new IntersectionObserver(([e]) => { jump.classList.toggle('show', !e.isIntersecting); jump.classList.toggle('up', e.boundingClientRect.top < 0); }).observe(curEl);
+    }
+    $('[data-settings]', app).onclick = () => openSettings(key, p, draw);
+    const target = route.query.at || (current && current.id);
+    const el = target && document.getElementById('n-' + target);
+    if (el && (route.query.at || doneCount)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+  };
+  function openNode(id) {
+    const nd = C.byId.get(id);
+    const old = $('.cz-pop-node', app);
+    if (old) { const same = old.dataset.id === id; old.remove(); if (same) return; }
+    const pop = document.createElement('div');
+    pop.className = `cz-pop-node ${nd.block ? colorOf(nd.block) : 'c5'}`;
+    pop.dataset.id = id;
+    const what = nd.kind === 'drill' ? `${nd.items.length ? plural(nd.items.length, 'факт', 'факта', 'фактов') : ''}${nd.judg.length ? `${nd.items.length ? ' и ' : ''}суждения` : ''}: ${nd.items.slice(0, 3).map((x) => (x.kind === 'date' ? x.y : factText(x))).join(', ')}${nd.items.length > 3 ? '…' : ''}` : NODE_WHAT[nd.kind];
+    const xp = nd.kind === 'final' ? 40 : nd.kind === 'exam' ? 20 : 10;
+    pop.innerHTML = `<b>${esc(nd.title)}</b><p>${esc(what)}</p>${p.best[id] ? `<p>Лучший результат: ${p.best[id]}%</p>` : ''}<a class="cz-btn small" href="#/ege/${key}/play/${id}">${p.done[id] ? 'Повторить' : 'Начать'} · +${xp} XP</a>`;
+    document.getElementById('n-' + id).parentElement.append(pop);
+    setTimeout(() => document.addEventListener('click', function close(ev) { if (!pop.contains(ev.target)) { pop.remove(); document.removeEventListener('click', close); } }), 0);
+  }
+  draw();
+  if (state.user) { p = await pull(key, p); draw(); }
+}
+
+export async function renderPlay(app, route, key, id) {
+  const C = await loadCourse(key);
+  const node = C.byId.get(id);
+  if (!node) return go(`#/ege/${key}`);
+  return playSession(app, EGE[key], C, { node, exercises: buildSession(C, node, load(key)) });
+}
+export async function renderTrain(app, route, key, what) {
+  const C = await loadCourse(key);
+  const { ex, title } = buildPractice(C, load(key), what);
+  if (!ex.length) { toast(what === 'due' ? 'Повторять пока нечего' : 'Здесь пока нет заданий'); return go(`#/ege/${key}/ref`); }
+  return playSession(app, EGE[key], C, { exercises: ex, practice: true, title });
+}
+
+/** Справочник: даты, личности, понятия и культура по блокам, с тренировкой каждого списка. */
+export async function renderRef(app, route, key) {
+  const K = EGE[key];
+  if (!CACHE[key]) app.innerHTML = skeleton();
+  const C = await loadCourse(key);
+  const p = load(key);
+  const kinds = key === 'hist'
+    ? [['dates', 'Даты'], ['persons', 'Личности'], ['terms', 'Понятия'], ['culture', 'Культура']]
+    : [['terms', 'Понятия'], ['judg', 'Суждения']];
+  const kindQ = route.query.k && kinds.some((k) => k[0] === route.query.k) ? route.query.k : kinds[0][0];
+  const kind = KIND_OF[kindQ];
+  const q = (route.query.q || '').toLowerCase();
+  const due = srsDue(C, p).length;
+  const learned = (it) => { const s = p.srs[it.id]; return s ? (s.b >= 3 ? 'm' : 'l') : ''; };
+  let html = `<div class="cz-page eg-page">${tabs(key, 'ref')}${statsBar(key, p)}
+    ${due ? dueCard(key, due) : ''}
+    <div class="eg-ref-kinds" role="tablist">${kinds.map(([k, t]) => `<a role="tab" aria-selected="${k === kindQ}" class="${k === kindQ ? 'on' : ''}" href="#/ege/${key}/ref?k=${k}">${t}<small>${C.items.filter((x) => x.kind === KIND_OF[k]).length}</small></a>`).join('')}</div>
+    <div class="eg-ref-tools"><input class="eg-search" type="search" placeholder="Поиск" value="${esc(route.query.q || '')}" aria-label="Поиск по справочнику" data-q>
+      <a class="cz-btn small" href="#/ege/${key}/train/${kindQ}">${ic('dumbbell')} Тренировать всё</a></div>`;
+  for (const b of C.blocks) {
+    const items = C.items.filter((x) => x.block === b.n && x.kind === kind)
+      .filter((x) => !q || JSON.stringify([x.y, x.ev, x.name, x.info, x.term, x.def, x.s]).toLowerCase().includes(q));
+    if (!items.length) continue;
+    if (kind === 'date') items.sort((a, c) => a.yn - c.yn);
+    html += `<section class="eg-ref-block"><div class="eg-ref-h"><h2>${b.intro ? '' : `${b.n}. `}${esc(b.title)}</h2>
+      ${items.length >= 3 && !q ? `<a class="cz-btn ghost small" href="#/ege/${key}/train/${kindQ}-${b.n}">${ic('dumbbell')} Тренировать</a>` : ''}</div><ul class="eg-ref-list ${kind}">`;
+    for (const it of items) {
+      const st = learned(it);
+      html += kind === 'judg'
+        ? `<li class="${it.ok ? 'yes' : 'no'}"><span class="eg-tf">${it.ok ? 'Верно' : 'Неверно'}</span><span>${esc(it.s)}${it.why ? `<small>${esc(it.why)}</small>` : ''}</span></li>`
+        : `<li${st ? ` class="${st}"` : ''}><b>${esc(kind === 'date' ? it.y : factText(it))}</b><span>${esc(kind === 'date' ? it.ev : factInfo(it))}${it.hint ? `<small>${esc(it.hint)}</small>` : ''}${it.type ? `<small>${esc(it.type)}</small>` : ''}</span></li>`;
+    }
+    html += '</ul></section>';
+  }
+  html += `<p class="cz-foot-note">Зелёная точка у факта: вы его уже отвечали; двойная: держится в памяти больше недели.</p></div>`;
+  app.innerHTML = html;
+  $('[data-settings]', app).onclick = () => openSettings(key, p, () => renderRef(app, route, key));
+  const inp = $('[data-q]', app);
+  let tm;
+  inp.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { history.replaceState(null, '', `#/ege/${key}/ref?k=${kindQ}${inp.value ? `&q=${encodeURIComponent(inp.value)}` : ''}`); renderRef(app, { ...route, query: { k: kindQ, q: inp.value } }, key).then(() => { const i = $('[data-q]', app); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); }, 250); };
+}
+
+/** Короткая сводка для выбора предмета и главной страницы. */
+export async function egeSummary(key) {
+  const C = await loadCourse(key);
+  const p = load(key);
+  const cur = nextNode(C, p);
+  return { key, title: EGE[key].title, done: C.nodes.filter((n) => p.done[n.id]).length, total: C.nodes.length, current: cur, xp: p.xp, streak: streakNow(p), facts: C.items.length, blocks: C.blocks.filter((b) => !b.intro).length, due: srsDue(C, p).length };
+}
+
+export async function renderHub(app) {
+  app.innerHTML = skeleton();
+  const sums = await Promise.all(Object.keys(EGE).map((k) => egeSummary(k).catch(() => null)));
+  const desc = {
+    hist: 'История России от Древней Руси до наших дней по кодификатору ФИПИ: даты, личности, понятия, культура, хронология и мини-контрольные после каждого периода.',
+    soc: 'Все пять разделов кодификатора: человек и общество, экономика, социальные отношения, политика, право. Понятия, суждения как в заданиях ЕГЭ, контрольные по блокам.',
+  };
+  app.innerHTML = `<div class="cz-page eg-hub">
+    <div class="cz-hello">${mascot('mao', 'happy', 'md')}<div class="cz-hello-body"><p class="cz-bubble-say">Готовимся к ЕГЭ с нуля до высокого балла. Выберите предмет: прогресс у каждого свой, опыт идёт в общую лигу.</p></div></div>
+    <div class="eg-hub-list">${sums.filter(Boolean).map((s) => {
+    const pct = Math.round((s.done / s.total) * 100);
+    return `<a class="eg-hub-card ${EGE[s.key].color}" href="#/ege/${s.key}">
+      <span class="eg-hub-m">${mascot(EGE[s.key].who, s.done ? 'happy' : 'idle')}</span>
+      <span class="eg-hub-t"><b>${esc(s.title)}</b><span>${esc(desc[s.key])}</span>
+        <span class="eg-hub-meta">${plural(s.blocks, 'блок', 'блока', 'блоков')} · ${plural(s.facts, 'факт', 'факта', 'фактов')}${s.done ? ` · пройдено ${pct}%` : ''}${s.due ? ` · к повторению ${s.due}` : ''}</span>
+        ${s.done ? `<span class="home-meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.max(pct, 2)}%"></span></span>` : ''}</span>
+      ${ic('next', 'home-arrow')}</a>`;
+  }).join('')}</div>
+    <p class="cz-foot-note">Материал курсов написан для Flashy по кодификатору ФИПИ. Прогресс хранится в браузере и в аккаунте, если вы вошли.</p></div>`;
+}

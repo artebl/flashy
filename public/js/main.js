@@ -2,6 +2,7 @@ import { api, state, esc, $, currentRoute, go, toast, editState, setOffline, flu
 import * as P from './pages.js';
 import * as S from './study.js';
 import * as K from './course.js';
+import * as E from './ege.js';
 import { bao, ic } from './bao.js';
 
 const app = $('#app');
@@ -9,7 +10,7 @@ const logoMark = $('.logo-mark');
 if (logoMark) logoMark.innerHTML = bao('happy');
 document.querySelectorAll('[data-ic]').forEach((el) => (el.innerHTML = ic(el.dataset.ic)));
 /** Режим по адресу: курс, карточки или нейтральные страницы (главная, вход, настройки). */
-const modeOf = (path) => (path.startsWith('/course') ? 'course'
+const modeOf = (path) => (path.startsWith('/course') ? 'course' : path.startsWith('/ege') ? 'ege'
   : path === '/' || /^\/(login|register|settings)/.test(path) ? '' : 'cards');
 let cleanup = null;
 
@@ -54,6 +55,11 @@ const ROUTES = [
   [/^\/course\/mock$/, (g) => K.renderMock(g)],
   [/^\/course\/league$/, (g) => K.renderLeague(g)],
   [/^\/course\/cards\/([ls]\d+)$/, (g, r, m) => K.renderCards(g, r, m[1])],
+  [/^\/ege$/, (g) => E.renderHub(g)],
+  [/^\/ege\/(hist|soc)$/, (g, r, m) => E.renderPath(g, r, m[1])],
+  [/^\/ege\/(hist|soc)\/ref$/, (g, r, m) => E.renderRef(g, r, m[1])],
+  [/^\/ege\/(hist|soc)\/play\/([a-z0-9-]+)$/, (g, r, m) => E.renderPlay(g, r, m[1], m[2])],
+  [/^\/ege\/(hist|soc)\/train\/([a-z0-9-]+)$/, (g, r, m) => E.renderTrain(g, r, m[1], m[2])],
 ];
 
 /**
@@ -101,7 +107,7 @@ async function router() {
   const g = guardedApp();
   try {
     if (!found) { g.innerHTML = '<div class="center-box"><h2>Страница не найдена</h2><a class="btn" href="#/">На главную</a></div>'; return; }
-    const lesson = /^\/course\/(play|review|cards|tones|practice)/.test(r.path);
+    const lesson = /^\/course\/(play|review|cards|tones|practice)/.test(r.path) || /^\/ege\/\w+\/(play|train)\//.test(r.path);
     app.classList.add(lesson ? 'page-in-up' : 'page-in');
     setTimeout(() => { if (gen === renderGen) app.classList.remove('page-in', 'page-in-up'); }, 700);
     cleanup = await found[1](g, r, r.path.match(found[0]));
