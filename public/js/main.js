@@ -92,18 +92,24 @@ async function router() {
   document.querySelectorAll('[data-mode]').forEach((a) => { a.classList.toggle('on', a.dataset.mode === mode); if (a.dataset.mode === mode) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('#subnav').hidden = mode !== 'cards' || /^\/sets\/\d+\/\w+$/.test(r.path) || r.path === '/review';
   document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor|hanzi)$/.test(r.path) || r.path === '/review');
-  app.innerHTML = '<div class="loading">Загрузка…</div>';
+  // «Загрузка…» только если страница правда грузится, иначе старая сразу сменяется новой с мягким появлением
+  app.classList.remove('page-in', 'page-in-up');
+  const slow = setTimeout(() => { if (gen === renderGen && !app.firstElementChild?.matches('.cz-page, .cz-play, .cz-skel')) app.innerHTML = '<div class="loading">Загрузка…</div>'; }, 180);
+  app.innerHTML = '';
   window.scrollTo(0, 0);
   const g = guardedApp();
   try {
     if (!found) { g.innerHTML = '<div class="center-box"><h2>Страница не найдена</h2><a class="btn" href="#/">На главную</a></div>'; return; }
+    const lesson = /^\/course\/(play|review|cards|tones|practice)/.test(r.path);
+    app.classList.add(lesson ? 'page-in-up' : 'page-in');
+    setTimeout(() => { if (gen === renderGen) app.classList.remove('page-in', 'page-in-up'); }, 700);
     cleanup = await found[1](g, r, r.path.match(found[0]));
     if (typeof cleanup !== 'function') cleanup = null;
   } catch (e) {
     if (e && (e.message === 'stale-render' || gen !== renderGen)) return; // страница уже сменилась
     if (e.status === 401) return go('#/login?next=' + encodeURIComponent(location.hash));
     app.innerHTML = `<div class="center-box"><h2>Ошибка</h2><p>${esc(e.message)}</p><a class="btn" href="#/">На главную</a></div>`;
-  }
+  } finally { clearTimeout(slow); }
 }
 
 /* Несохранённые изменения редактора: не даём молча потерять черновик при переходе. */
