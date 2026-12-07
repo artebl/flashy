@@ -1804,8 +1804,8 @@ html.dark .eg-tl-y { color: #FF9A66; }
 .eg-match.dates > div:first-child .cz-opt { font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 
 /* справочник */
-.eg-ref-kinds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 6px 0 10px; }
-.eg-ref-kinds a { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 99px; font-weight: 700; color: var(--z-ink-2); background: var(--z-card); border: 2px solid var(--z-line); }
+.eg-ref-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.eg-ref-kinds a { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 99px; font-weight: 700; color: var(--z-ink-2); background: var(--z-card); border: 2px solid var(--z-line); }
 .eg-ref-kinds a small { font-weight: 600; opacity: .75; font-variant-numeric: tabular-nums; }
 .eg-ref-kinds a:hover { text-decoration: none; color: var(--z-ink); }
 .eg-ref-kinds a.on { background: var(--z-plum); border-color: var(--z-plum); color: #fff; }

@@ -833,9 +833,9 @@ export async function renderPath(app, route, key) {
       new IntersectionObserver(([e]) => { jump.classList.toggle('show', !e.isIntersecting); jump.classList.toggle('up', e.boundingClientRect.top < 0); }).observe(curEl);
     }
     $('[data-settings]', app).onclick = () => openSettings(key, p, draw);
-    const target = route.query.at || (current && current.id);
+    const target = qv(route, 'at') || (current && current.id);
     const el = target && document.getElementById('n-' + target);
-    if (el && (route.query.at || doneCount)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+    if (el && (qv(route, 'at') || doneCount)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
   };
   function openNode(id) {
     const nd = C.byId.get(id);
@@ -867,6 +867,8 @@ export async function renderTrain(app, route, key, what) {
   return playSession(app, EGE[key], C, { exercises: ex, practice: true, title });
 }
 
+const qv = (route, n) => { const q = route && route.query; return q ? (typeof q.get === 'function' ? q.get(n) : q[n]) || '' : ''; };
+
 /** Справочник: даты, личности, понятия и культура по блокам, с тренировкой каждого списка. */
 export async function renderRef(app, route, key) {
   const K = EGE[key];
@@ -876,15 +878,15 @@ export async function renderRef(app, route, key) {
   const kinds = key === 'hist'
     ? [['dates', 'Даты'], ['persons', 'Личности'], ['terms', 'Понятия'], ['culture', 'Культура']]
     : [['terms', 'Понятия'], ['judg', 'Суждения']];
-  const kindQ = route.query.k && kinds.some((k) => k[0] === route.query.k) ? route.query.k : kinds[0][0];
+  const kindQ = qv(route, 'k') && kinds.some((k) => k[0] === qv(route, 'k')) ? qv(route, 'k') : kinds[0][0];
   const kind = KIND_OF[kindQ];
-  const q = (route.query.q || '').toLowerCase();
+  const q = (qv(route, 'q') || '').toLowerCase();
   const due = srsDue(C, p).length;
   const learned = (it) => { const s = p.srs[it.id]; return s ? (s.b >= 3 ? 'm' : 'l') : ''; };
   let html = `<div class="cz-page eg-page">${tabs(key, 'ref')}${statsBar(key, p)}
     ${due ? dueCard(key, due) : ''}
     <div class="eg-ref-kinds" role="tablist">${kinds.map(([k, t]) => `<a role="tab" aria-selected="${k === kindQ}" class="${k === kindQ ? 'on' : ''}" href="#/ege/${key}/ref?k=${k}">${t}<small>${C.items.filter((x) => x.kind === KIND_OF[k]).length}</small></a>`).join('')}</div>
-    <div class="eg-ref-tools"><input class="eg-search" type="search" placeholder="Поиск" value="${esc(route.query.q || '')}" aria-label="Поиск по справочнику" data-q>
+    <div class="eg-ref-tools"><input class="eg-search" type="search" placeholder="Поиск" value="${esc(qv(route, 'q') || '')}" aria-label="Поиск по справочнику" data-q>
       <a class="cz-btn small" href="#/ege/${key}/train/${kindQ}">${ic('dumbbell')} Тренировать всё</a></div>`;
   for (const b of C.blocks) {
     const items = C.items.filter((x) => x.block === b.n && x.kind === kind)
@@ -906,7 +908,7 @@ export async function renderRef(app, route, key) {
   $('[data-settings]', app).onclick = () => openSettings(key, p, () => renderRef(app, route, key));
   const inp = $('[data-q]', app);
   let tm;
-  inp.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { history.replaceState(null, '', `#/ege/${key}/ref?k=${kindQ}${inp.value ? `&q=${encodeURIComponent(inp.value)}` : ''}`); renderRef(app, { ...route, query: { k: kindQ, q: inp.value } }, key).then(() => { const i = $('[data-q]', app); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); }, 250); };
+  inp.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { history.replaceState(null, '', `#/ege/${key}/ref?k=${kindQ}${inp.value ? `&q=${encodeURIComponent(inp.value)}` : ''}`); renderRef(app, { ...route, query: new URLSearchParams({ k: kindQ, q: inp.value }) }, key).then(() => { const i = $('[data-q]', app); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); }, 250); };
 }
 
 /** Короткая сводка для выбора предмета и главной страницы. */
