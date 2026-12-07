@@ -31,13 +31,15 @@ async function loadCourse() {
   if (COURSE) return COURSE;
   const res = await fetch('/course/hsk1.json');
   if (!res.ok) throw new Error('Не удалось загрузить курс');
-  const [data, audio, theory] = await Promise.all([
+  const [data, audio, theory, book] = await Promise.all([
     res.json(),
     fetch('/course/audio.json').then((r) => r.json()).catch(() => ({})),
     fetch('/course/theory.json').then((r) => r.json()).catch(() => ({})),
+    fetch('/course/workbook.json').then((r) => r.json()).catch(() => ({ lessons: {} })),
   ]);
   AUDIO = audio;
   data.theory = theory;
+  data.book = book.lessons || {};
   COURSE = prepare(data);
   return COURSE;
 }
@@ -114,6 +116,7 @@ function prepare(c) {
       nodes.push({ id: `${L.n}d${t.n}`, kind: 'dialog', lesson: L.n, text: t.n, title: `Диалог ${t.n}` });
     });
     nodes.push({ id: `${L.n}g`, kind: 'grammar', lesson: L.n, title: 'Грамматика' });
+    if (c.book[L.n]) nodes.push({ id: `${L.n}b`, kind: 'book', lesson: L.n, title: 'Рабочая тетрадь' });
     nodes.push({ id: `${L.n}r`, kind: 'review', lesson: L.n, title: 'Повторение урока' });
     const sec = c.sections[L.section - 1];
     if (sec.lessons[sec.lessons.length - 1] === L.n) nodes.push({ id: `s${sec.n}`, kind: 'exam', lesson: L.n, section: sec.n, lessons: sec.lessons, title: `Контрольная раздела ${sec.n}` });
@@ -133,6 +136,12 @@ function prepare(c) {
 }
 
 /* ================================================================ прогресс */
+/** Где продолжать: первый непройденный шаг после самого дальнего пройденного. */
+function nextNode(p) {
+  let last = -1;
+  COURSE.nodes.forEach((n, i) => { if (p.done[n.id]) last = i; });
+  return COURSE.nodes.slice(last + 1).find((n) => !p.done[n.id]) || COURSE.nodes.find((n) => !p.done[n.id]) || null;
+}
 const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const dayBefore = (key) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() - 1); return today(d); };
 
@@ -469,6 +478,14 @@ function buildSession(node, p) {
     ex.push({ type: 'tip', L });
     for (const f of L.fill) ex.push(fillExercise(f));
     for (const ln of shuffle(lessonLines(L)).slice(0, 6 - Math.min(4, L.fill.length) + 2)) ex.push(lineExercise(ln, L));
+  } else if (node.kind === 'book') {
+    const B = C.book[node.lesson];
+    ex.push({ type: 'bookIntro', L });
+    const mopts = B.match.opts.map(([zh, ru]) => ({ zh, ru, tokens: C.tokenize(zh) }));
+    for (const [zh, ru, a] of B.match.items) ex.push({ type: 'bookMatch', q: { zh, ru, tokens: C.tokenize(zh) }, ans: mopts[a], opts: shuffle(mopts) });
+    for (const [q, a, opts, ru] of B.fill) ex.push({ type: 'fill', f: { q, a, opts, ru, tokens: C.tokenize(q.replace('___', '')) }, opts: shuffle(opts) });
+    for (const [zh, ru, ask, askRu, opts, a] of B.read) ex.push({ type: 'bookRead', text: { zh, ru, tokens: C.tokenize(zh) }, ask, askRu, opts: shuffle(opts.map((o, i) => ({ o, ok: i === a }))) });
+    return ex;
   } else if (node.kind === 'review') {
     const words = weakFirst(L.words.filter((w) => !w.proper), p);
     const m = matchExercise(words.slice(0, 8));
@@ -612,6 +629,10 @@ function sentenceHtml(tokens, zh) {
   }
   return html;
 }
+/** Фраза для варианта ответа: без вложенных кнопок (кнопка в кнопке ломает разметку). */
+const PUNCT1 = /^[，。！？、：；,.!?:;“”"'（）()…—\s]+$/;
+const plainSent = (zh) => zh.split(/([，。！？、：；,.!?:;“”"'（）()…—\s]+)/).filter(Boolean)
+  .map((part) => (PUNCT1.test(part) ? `<span class="cz-punct">${esc(part)}</span>` : COURSE.tokenize(part).map((t) => (pyOn() && t.py ? `<ruby>${esc(t.t)}<rt>${esc(t.py)}</rt></ruby>` : esc(t.t))).join(''))).join('');
 const speakerBtn = (big) => `<button class="cz-say${big ? ' big' : ''}" data-say title="Послушать" aria-label="Послушать">${ic('speaker')}</button>${big ? `<button class="cz-say slow" data-slow title="Медленно" aria-label="Послушать медленно">${ic('slow')}</button>` : ''}`;
 /** Контур тона: как движется голос. */
 const TONE_PATH = ['', 'M4 6 L28 6', 'M4 19 L28 5', 'M4 9 Q11 23 17 18 T28 6', 'M4 4 L28 20'];
@@ -686,6 +707,27 @@ const RENDER = {
     return r;
   },
 
+  /** Рабочая тетрадь: короткое вступление. */
+  bookIntro(host, ctx, e) {
+    host.innerHTML = `<div class="cz-learn"><div class="cz-learn-head">${bao('think', 'sm')}<div class="cz-bubble-say"><p class="cz-learn-k">Рабочая тетрадь · урок ${e.L.n}</p><h2>Задания как на экзамене</h2></div></div>
+      <p class="cz-learn-text">Это задания из раздела «Чтение» рабочей тетради к учебнику: подобрать ответ на вопрос, вставить пропущенное слово и понять короткий текст. Такие же будут на HSK 1.</p></div>`;
+    ctx.ready(true, 'Начать');
+    return { check: () => ({ ok: true, silent: true }) };
+  },
+  /** Подобрать ответ на вопрос. */
+  bookMatch(host, ctx, e) {
+    return choice(host, ctx, e, 'Подберите ответ', `<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.q.tokens, e.q.zh)}</div></div>`,
+      (o) => `<div class="cz-sent small">${plainSent(o.zh)}</div>`, (o) => o === e.ans, () => `${esc(e.q.zh)} — ${esc(e.ans.zh)}<br><span class="muted">${esc(e.q.ru)} — ${esc(e.ans.ru)}</span>`,
+      () => say(e.q.zh));
+  },
+  /** Прочитать фразу и ответить на вопрос о ней. */
+  bookRead(host, ctx, e) {
+    return choice(host, ctx, e, 'Прочитайте и ответьте', `<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.text.tokens, e.text.zh)}</div></div>
+      <p class="cz-book-ask"><span class="cz-hz">★ ${COURSE.tokenize(e.ask).map((t) => (pyOn() && t.py ? `<ruby>${esc(t.t)}<rt>${esc(t.py)}</rt></ruby>` : esc(t.t))).join('')}${/[：:]$/.test(e.ask) ? '' : ''}</span><small>${esc(e.askRu)}</small></p>`,
+      (x) => `<span class="cz-hz">${COURSE.tokenize(x.o).map((t) => (pyOn() && t.py ? `<ruby>${esc(t.t)}<rt>${esc(t.py)}</rt></ruby>` : esc(t.t))).join('')}</span>`,
+      (x) => x && x.ok, () => `${esc(e.opts.find((x) => x.ok).o)}<br><span class="muted">${esc(e.text.ru)}</span>`, () => say(e.text.zh), 'cards');
+  },
+
   tip(host, ctx, e) {
     const L = e.L;
     host.innerHTML = `<p class="cz-label">Грамматика урока ${L.n}</p>
@@ -733,7 +775,7 @@ const RENDER = {
     return r;
   },
   sentRu(host, ctx, e) { return choice(host, ctx, e, 'Выберите перевод', charSay(`<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, e.ln.who), (ln) => esc(ln.ru), (ln) => ln === e.ln, () => esc(e.ln.ru), () => say(e.ln.zh, false, e.ln.who)); },
-  reply(host, ctx, e) { return choice(host, ctx, e, 'Что ответить?', charSay(`<div class="cz-prompt sent"><div class="cz-who-inline">${esc(e.ln.who)}:</div>${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, e.ln.who), (ln) => `<div class="cz-sent small">${sentenceHtml(ln.tokens, ln.zh)}</div>`, (ln) => ln === e.ans, () => `${esc(e.ans.zh)} — ${esc(e.ans.ru)}`, () => say(e.ln.zh, false, e.ln.who)); },
+  reply(host, ctx, e) { return choice(host, ctx, e, 'Что ответить?', charSay(`<div class="cz-prompt sent"><div class="cz-who-inline">${esc(e.ln.who)}:</div>${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, e.ln.who), (ln) => `<div class="cz-sent small">${plainSent(ln.zh)}</div>`, (ln) => ln === e.ans, () => `${esc(e.ans.zh)} — ${esc(e.ans.ru)}`, () => say(e.ln.zh, false, e.ln.who)); },
   fill(host, ctx, e) {
     const q = esc(e.f.q).replace('___', '<span class="cz-blank" data-blank>&nbsp;</span>');
     return choice(host, ctx, e, 'Вставьте слово', `<div class="cz-prompt sent"><div class="cz-sent fill">${q}</div></div>`,
@@ -897,12 +939,24 @@ function explain(e, picked, ok) {
       const full = e.f.q.replace('___', e.f.a);
       const L = COURSE.lessons.find((l) => l.fill.includes(e.f));
       const ln = { tokens: COURSE.tokenize(full) };
-      let html = sec('Целиком', glossTable(ln) + `<p class="cz-why-note"><b>${esc(full)}</b></p>`);
+      let html = sec('Целиком', glossTable(ln) + `<p class="cz-why-note"><b>${esc(full)}</b>${e.f.ru ? ` — ${esc(e.f.ru)}` : ''}</p>`);
       if (wrongPick && typeof picked === 'string') {
         const pw = COURSE.dict.get(picked);
         html += sec('Вы выбрали', `<div class="cz-why-mine"><span class="cz-hz">${esc(picked)}</span>${pw ? ` <span>${esc(pw.py)}</span> <span class="muted">${esc(pw.ru)}</span>` : ''}</div>`);
       }
       if (L) html += sec('Правило урока', notes(grammarFor(e.f.a, L.n).map(esc)));
+      return html;
+    }
+    case 'bookMatch': {
+      let html = sec('Вопрос', glossTable(e.q) + `<p class="cz-why-note">${esc(e.q.ru)}</p>`);
+      html += sec('Ответ', glossTable(e.ans) + `<p class="cz-why-note">${esc(e.ans.ru)}</p>`);
+      if (wrongPick && picked.zh) html += sec('Вы выбрали', `<p class="cz-why-note"><b>${esc(picked.zh)}</b> — ${esc(picked.ru)}</p><p class="cz-why-note">Это не ответ на вопрос «${esc(e.q.ru)}».</p>`);
+      return html;
+    }
+    case 'bookRead': {
+      let html = sec('Текст', glossTable(e.text) + `<p class="cz-why-note">${esc(e.text.ru)}</p>`);
+      html += sec('Вопрос', `<p class="cz-why-note"><b>${esc(e.ask)}</b> ${esc(e.askRu)}</p><p class="cz-why-note">Ответ: <b>${esc(e.opts.find((x) => x.ok).o)}</b></p>`);
+      if (wrongPick && picked.o) html += sec('Вы выбрали', `<div class="cz-why-mine"><span class="cz-hz">${esc(picked.o)}</span></div>`);
       return html;
     }
     case 'tq': {
@@ -1230,7 +1284,7 @@ function speakEx(host, ctx, e) {
 
 /* ================================================================ плеер урока */
 const PRAISE = ['Отлично!', 'Верно!', 'Так держать!', 'Здорово!', '太好了！', '对！', 'Точно!'];
-const KIND_IC = { theory: 'bulb', tones: 'tone', words: 'star', write: 'brush', dialog: 'chat', grammar: 'book', review: 'trophy', exam: 'flag' };
+const KIND_IC = { theory: 'bulb', tones: 'tone', words: 'star', write: 'brush', dialog: 'chat', grammar: 'book', book: 'pencil', review: 'trophy', exam: 'flag' };
 
 /** Слова, которые звучат в упражнениях: скачать их клипы заранее. */
 function sessionTexts(exercises) {
@@ -1387,7 +1441,7 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
   function regenerate(e) {
     if (e.type === 'tone') return toneExercise(e.t);
     if (e.type === 'speak') return { ...e };
-    if (e.type === 'tq') return { ...e, opts: shuffle(e.opts) };
+    if (e.type === 'tq' || e.type === 'bookMatch' || e.type === 'bookRead') return { ...e, opts: shuffle(e.opts) };
     if (e.w && e.type !== 'intro') return wordExercise(e.w, node ? node.known : COURSE.allWords, e.type === 'pickImg' && !e.w.img ? 'pickRu' : e.type);
     if (e.ln) { const L = COURSE.lessons[e.ln.lesson - 1]; return lineExercise(e.ln, L, e.type); }
     if (e.f) return fillExercise(e.f);
@@ -1414,8 +1468,8 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     save(p);
     push(p, answers);
     const secs = Math.round((Date.now() - started) / 1000);
-    const nextNode = !practice && COURSE.nodes.find((n) => !p.done[n.id]);
-    const back = practice ? home : '#/course' + (nextNode ? `?at=${nextNode.id}` : '');
+    const nextStep = !practice && nextNode(p);
+    const back = practice ? home : '#/course' + (nextStep ? `?at=${nextStep.id}` : '');
     const perfect = !wrongN && graded >= 3;
     const head = practice ? (title || 'Тренировка окончена!') : node.kind === 'exam' ? 'Раздел пройден!' : node.kind === 'theory' ? 'Теория пройдена!' : 'Урок пройден!';
     // Карточки после юнита: слова урока (после повторения) или всего раздела (после контрольной).
@@ -1435,6 +1489,7 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
         <button class="cz-btn" data-go>Продолжить</button></div></div>`;
     const endEl = $('.cz-end', app);
     if (showIntro) await lessonIntro({ who: 'bao', title: perfect ? 'Идеально!' : head, perfect, target: $('.cz-end-hero .bao', app) });
+    if (!endEl.isConnected) return;
     endEl.classList.remove('intro');
     endEl.classList.add('reveal');
     const hero = $('.cz-end-hero', app).getBoundingClientRect();
@@ -1583,7 +1638,7 @@ export async function renderPath(app, route) {
   let p = load();
   srsInit(p);
   const draw = () => {
-    const current = C.nodes.find((n) => !p.done[n.id]);
+    const current = nextNode(p);
     const due = srsDue(p).length;
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
@@ -1704,7 +1759,7 @@ export async function renderPath(app, route) {
     const pop = document.createElement('div');
     pop.className = `cz-pop-node ${unitColor(nd.lesson)}`;
     pop.dataset.id = id;
-    const what = { theory: nd.lesson ? 'Коротко о главном перед уроком, с примерами и вопросами' : 'Тоны и пиньинь: слушаем, повторяем, узнаём',
+    const what = { book: 'Задания из рабочей тетради: ответ на вопрос, пропущенное слово, короткий текст', theory: nd.lesson ? 'Коротко о главном перед уроком, с примерами и вопросами' : 'Тоны и пиньинь: слушаем, повторяем, узнаём',
       tones: 'Слушаем слог и узнаём его тон',
       words: `${plural(nd.words?.length || 0, 'новое слово', 'новых слова', 'новых слов')}: ${(nd.words || []).slice(0, 6).map((w) => w.hz).join('、')}${(nd.words || []).length > 6 ? '…' : ''}`,
       write: 'Порядок черт, обводка и письмо по памяти', dialog: 'Читаем, слушаем и собираем фразы диалога', grammar: 'Правила урока и упражнения из учебника',
@@ -1897,7 +1952,7 @@ export async function courseSummary(sync = false) {
   let p = load();
   if (sync && state.user) { try { p = await pull(p); } catch { /* офлайн: берём локальный */ } }
   srsInit(p);
-  const current = C.nodes.find((n) => !p.done[n.id]) || null;
+  const current = nextNode(p);
   const lessonsDone = C.lessons.filter((L, i) => C.nodes.filter((x) => x.lesson === i + 1).every((x) => p.done[x.id])).length;
   return {
     current, doneCount: C.nodes.filter((n) => p.done[n.id]).length, total: C.nodes.length,
