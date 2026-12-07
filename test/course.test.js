@@ -68,3 +68,29 @@ test('теория курса: у каждой карточки есть воп�
   }
   for (const ch of '妈麻马骂') assert.ok(audio[`f|${ch}`], `клип тона ${ch}`);
 });
+
+test('недельная лига: участники курса в одной группе, порядок по опыту недели, итоги недели', async () => {
+  const { db } = require('../src/db');
+  const today = new Date().toISOString().slice(0, 10);
+  const a = await call('', 'POST', '/api/auth/register', { username: 'leaguea', password: 'secret1' });
+  const b = await call('', 'POST', '/api/auth/register', { username: 'leagueb', password: 'secret1' });
+  assert.equal((await call('', 'GET', '/api/league')).status, 401);
+  await call(a.cookie, 'PUT', '/api/course/hsk1', { data: { v: 2, xp: 30, days: { [today]: 30, '2001-01-01': 999 } } });
+  await call(b.cookie, 'PUT', '/api/course/hsk1', { data: { v: 2, xp: 50, days: { [today]: 50 } } });
+  const r = (await call(a.cookie, 'GET', '/api/league')).data;
+  assert.equal(r.tier, 0);
+  const names = r.list.map((x) => x.name);
+  assert.ok(names.indexOf('leagueb') < names.indexOf('leaguea'));
+  assert.equal(r.list.find((x) => x.me).xp, 30);
+  // прошлая неделя: лидер группы поднимается в следующую лигу
+  const wk = r.week;
+  const prev = new Date(wk + 'T00:00:00Z'); prev.setUTCDate(prev.getUTCDate() - 7);
+  const pk = prev.toISOString().slice(0, 10);
+  await db.prepare('DELETE FROM league').run();
+  const ids = await db.prepare("SELECT id FROM users WHERE username IN ('leaguea','leagueb') ORDER BY username").all();
+  for (const u of ids) await db.prepare('INSERT INTO league (user_id, week, tier, grp) VALUES (?,?,0,0)').run(u.id, pk);
+  await call(b.cookie, 'PUT', '/api/course/hsk1', { data: { v: 2, xp: 50, days: { [pk]: 40 } } });
+  const r2 = (await call(b.cookie, 'GET', '/api/league')).data;
+  assert.equal(r2.tier, 1);
+  assert.equal(r2.moved, 1);
+});

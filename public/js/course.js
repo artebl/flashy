@@ -1734,6 +1734,72 @@ function openFreeze(p, note = 0) {
   if (note) { sfx('combo'); haptic('ok'); }
 }
 
+/* ================================================================ недельные лиги */
+const LEAGUES = [
+  ['Бамбуковая', '竹', '#5DB043', '#3A7D26', '#E4F5DC'],
+  ['Фарфоровая', '瓷', '#3D96F0', '#1D66B8', '#DDEEFF'],
+  ['Нефритовая', '玉', '#18A86F', '#0B6B45', '#DFF6EB'],
+  ['Золотая', '金', '#F5A700', '#A86A00', '#FFF3D1'],
+  ['Драконья', '龙', '#F2552C', '#B23A14', '#FFE6DC'],
+];
+/** Значок лиги: щит с иероглифом. */
+function leagueBadge(t, cls = '', locked = false) {
+  const [, zh, c, d, l] = LEAGUES[t];
+  const f = locked ? 'var(--z-line-2)' : c, s = locked ? 'var(--z-line-2)' : d, h = locked ? 'var(--z-line)' : l;
+  return `<svg class="cz-lg-badge ${cls}" viewBox="0 0 64 72" aria-hidden="true">
+    <path d="M32 4 L57 14 V37 C57 53 46 63 32 68 C18 63 7 53 7 37 V14 Z" fill="${f}" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M32 11 L51 18.5 V37 C51 49 43 57 32 61 C21 57 13 49 13 37 V18.5 Z" fill="${h}" opacity="${locked ? 1 : 0.28}"/>
+    <path d="M16 20 L32 13.5 L48 20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="${locked ? 0 : 0.55}"/>
+    ${locked ? `<g transform="translate(22 28)" fill="var(--z-ink-2)" opacity=".7"><rect x="2" y="9" width="16" height="12" rx="3"/><path d="M5.5 9.5V6.5a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="var(--z-ink-2)" stroke-width="3"/></g>`
+    : `<text x="32" y="47" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" stroke="${d}" stroke-width="5" paint-order="stroke" font-family="PingFang SC, Noto Sans SC, sans-serif">${zh}</text>`}
+  </svg>`;
+}
+const avaColor = (name) => ['#FF6B2C', '#2B8FF0', '#18A86F', '#8B54E8', '#EC4F7C', '#F5A700'][[...name].reduce((a, ch) => a + ch.codePointAt(0), 0) % 6];
+function leftText(ms) {
+  const h = Math.max(0, Math.floor(ms / 3600000)), d = Math.floor(h / 24);
+  return d >= 1 ? `${plural(d, 'день', 'дня', 'дней')} ${h % 24} ч` : `${plural(h, 'час', 'часа', 'часов')}`;
+}
+
+export async function renderLeague(app) {
+  const p = load();
+  if (!state.user) {
+    app.innerHTML = `<div class="cz-page league">${tabs('')}<a class="cz-back" href="#/course">${ic('back')} К курсу</a>
+      <div class="cz-lg-empty">${leagueBadge(0, 'xl')}<h1>Недельные лиги</h1>
+      <p class="muted">Каждую неделю вы соревнуетесь по опыту с другими учениками Flashy. Лучшие поднимаются в следующую лигу: от Бамбуковой до Драконьей.</p>
+      <p class="muted">Лиги работают с аккаунтом, чтобы видеть друг друга.</p>
+      <a class="cz-btn" href="#/login?next=${encodeURIComponent('#/course/league')}">Войти</a></div></div>`;
+    return;
+  }
+  app.innerHTML = `<div class="cz-page league" aria-busy="true">${tabs('')}<div class="cz-skel hello"></div>${'<div class="cz-skel bar"></div>'.repeat(5)}</div>`;
+  if (p.updatedAt) await api('/api/course/hsk1', { method: 'PUT', body: { data: p, answers: 0 } }).catch(() => {});
+  const r = await api('/api/league');
+  const [name, , c, d] = LEAGUES[r.tier];
+  const n = r.list.length;
+  const rows = r.list.map((u, i) => {
+    const zone = i < r.up ? 'up' : i >= n - r.down ? 'down' : '';
+    let sep = '';
+    if (r.up && i === r.up && n > r.up) sep = `<li class="cz-lg-sep up">${ic('next')}Зона повышения</li>`;
+    if (r.down && i === n - r.down) sep += `<li class="cz-lg-sep down">${ic('next')}Зона понижения</li>`;
+    return `${sep}<li class="cz-lg-row ${zone}${u.me ? ' me' : ''}" style="--d:${Math.min(i, 12) * 40}ms">
+      <span class="cz-lg-rank">${i < 3 && u.xp > 0 ? `<i class="m${i}">${i + 1}</i>` : i + 1}</span>
+      <span class="cz-lg-ava" style="--a:${avaColor(u.name)}">${esc([...u.name][0].toUpperCase())}</span>
+      <b class="cz-lg-name">${esc(u.name)}${u.me ? ' <small>вы</small>' : ''}</b>
+      <span class="cz-lg-xp">${u.xp} XP</span></li>`;
+  }).join('');
+  app.innerHTML = `<div class="cz-page league">${tabs('')}
+    <div class="cz-lg-head" style="--lc:${c};--ld:${d}">
+      <div class="cz-lg-tiers">${LEAGUES.map((_, t) => leagueBadge(t, t === r.tier ? 'cur' : '', t > r.tier)).join('')}</div>
+      <h1>${name} лига</h1>
+      <p class="muted">${r.tier < r.top ? (r.up > 1 ? `Первые ${plural(r.up, 'место', 'места', 'мест')} в конце недели поднимаются выше.` : 'Первое место в конце недели поднимается выше.') : 'Высшая лига. Удержитесь в ней!'} До конца недели ${leftText(r.ends - Date.now())}.</p>
+    </div>
+    ${r.moved > 0 ? `<div class="cz-lg-moved up">${ic('trophy')}<span>Вы поднялись в ${name.toLowerCase()} лигу! Так держать.</span></div>` : r.moved < 0 ? `<div class="cz-lg-moved down">${ic('flame')}<span>На этой неделе вы в ${name.toLowerCase()} лиге. Наберите опыт, чтобы вернуться.</span></div>` : ''}
+    <ol class="cz-lg-list">${rows}</ol>
+    ${n < 2 ? `<div class="cz-say-row">${bao('happy', 'md')}<p class="cz-bubble-say">Пока в группе только вы. Позовите друзей во Flashy, будет с кем соревноваться.</p></div>` : ''}
+    <p class="cz-foot-note">Опыт недели считается с понедельника. В группе до 30 человек.</p></div>`;
+  const me = $('.cz-lg-row.me', app);
+  if (me) setTimeout(() => { if (me.isConnected && me.getBoundingClientRect().top > innerHeight - 80) glideTo(me); }, 500);
+}
+
 /* ================================================================ страницы */
 const tabs = (on) => `<nav class="cz-tabs" aria-label="Режим">
   <a href="#/course" class="${on === 'course' ? 'on' : ''}">${ic('path')}<span>Уроки</span></a>
@@ -1741,6 +1807,7 @@ const tabs = (on) => `<nav class="cz-tabs" aria-label="Режим">
 const statsBar = (p) => `<div class="cz-stats-bar">
   <span class="cz-chip streak${streakNow(p) ? ' lit' : ''}" title="Дней подряд">${ic('flame')}<b>${streakNow(p)}</b></span>
   <span class="cz-chip xp" title="Опыт">${ic('bolt')}<b>${p.xp}</b></span>
+  <a class="cz-chip league" href="#/course/league" title="Недельная лига" aria-label="Недельная лига">${ic('trophy')}</a>
   <button class="cz-chip ice${p.freeze.n ? ' lit' : ''}" data-freeze title="Заморозки серии" aria-label="Заморозки серии: ${p.freeze.n}">${ic('ice')}<b>${p.freeze.n}</b></button>
   <span class="cz-grow"></span>
   <button class="cz-icon-btn" data-settings title="Настройки курса" aria-label="Настройки курса">${ic('gear')}</button></div>`;
@@ -1985,6 +2052,7 @@ export async function renderWords(app) {
       <div class="cz-quick">
         <a class="cz-quick-card c3" href="#/course/practice">${ic('dumbbell')}<b>Слабые слова</b><span>Те, где чаще ошибки</span></a>
         <a class="cz-quick-card c1" href="#/course/tones">${ic('tone')}<b>Тоны на слух</b><span>Слушаем и узнаём тон</span></a>
+        <a class="cz-quick-card c4 wide" href="#/course/league">${ic('trophy')}<b>Недельная лига</b><span>Соревнуйтесь по опыту, поднимайтесь до Драконьей лиги</span></a>
         <a class="cz-quick-card c2 wide" href="#/course/mock">${ic('flag')}<b>Пробный экзамен HSK 1</b><span>${p.mock && p.mock.best ? `Лучший результат ${p.mock.best} из 200` : '40 заданий, как на настоящем экзамене'}</span></a>
       </div>`;
     for (const sec of C.sections) {

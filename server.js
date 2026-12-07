@@ -644,7 +644,94 @@ route('PUT', '/api/course/:id', async (ctx) => {
   ).run(user.id, ctx.params.id, json, now());
   // Ответы в уроках курса считаются в статистике и серии дней, как ответы в наборах.
   await logActivity(ctx, user.id, Math.max(0, Math.min(500, Number(b.answers) || 0)));
+  if (ctx.params.id === 'hsk1') { const w = weekOf(); await leagueRollover(w); await leagueJoin(user.id, w); }
   return { ok: true };
+});
+
+/* ------------------------------------------------------------ недельные лиги
+ * Опыт недели считается по дням из прогресса курса (data.days). Неделя начинается в понедельник (UTC).
+ * В конце недели верхние 20% группы поднимаются в следующую лигу, нижние 20% (в группе от 5 человек) опускаются.
+ * Итоги подводятся лениво: при первом запросе новой недели. В группе не больше 30 человек. */
+const LEAGUE_GROUP = 30;
+const LEAGUE_TOP = 4;
+const ymd = (d) => d.toISOString().slice(0, 10);
+function weekOf(t = Date.now()) {
+  const d = new Date(t);
+  d.setUTCHours(0, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return ymd(d);
+}
+const addDaysKey = (key, n) => { const d = new Date(key + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return ymd(d); };
+function weekXp(data, week) {
+  const days = (data && data.days) || {};
+  let s = 0;
+  for (let i = 0; i < 7; i++) s += Math.max(0, Math.min(5000, Number(days[addDaysKey(week, i)]) || 0));
+  return s;
+}
+async function progressOf(ids) {
+  if (!ids.length) return new Map();
+  const rows = await db.prepare(`SELECT user_id, data FROM course_progress WHERE course = 'hsk1' AND user_id IN (${ids.map(() => '?').join(',')})`).all(...ids);
+  const m = new Map();
+  for (const r of rows) { try { m.set(r.user_id, JSON.parse(r.data)); } catch { /* битый JSON — без опыта */ } }
+  return m;
+}
+/** Подводит итоги прошлой недели и раскладывает участников по лигам новой, если это ещё не сделано. */
+async function leagueRollover(week) {
+  const has = await db.prepare('SELECT 1 FROM league WHERE week = ? LIMIT 1').get(week);
+  if (has) return;
+  const prev = addDaysKey(week, -7);
+  const rows = await db.prepare('SELECT user_id, tier, grp FROM league WHERE week = ?').all(prev);
+  if (!rows.length) return;
+  const data = await progressOf(rows.map((r) => r.user_id));
+  const groups = new Map();
+  for (const r of rows) {
+    const k = r.tier + ':' + r.grp;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push({ id: r.user_id, tier: r.tier, xp: weekXp(data.get(r.user_id), prev) });
+  }
+  const next = [];
+  for (const g of groups.values()) {
+    g.sort((a, b) => b.xp - a.xp || a.id - b.id);
+    const n = g.length, up = Math.max(1, Math.floor(n * 0.2)), down = n >= 5 ? Math.floor(n * 0.2) : 0;
+    g.forEach((u, i) => {
+      let tier = u.tier;
+      if (i < up && u.xp > 0 && tier < LEAGUE_TOP) tier++;
+      else if (i >= n - down && tier > 0) tier--;
+      if (u.xp > 0 || tier > 0) next.push({ id: u.id, tier });
+    });
+  }
+  for (const u of next) await leagueJoin(u.id, week, u.tier);
+}
+/** Ставит пользователя в лигу недели (группа с местом в его лиге), если его там ещё нет. */
+async function leagueJoin(userId, week, tier) {
+  const cur = await db.prepare('SELECT tier, grp FROM league WHERE user_id = ? AND week = ?').get(userId, week);
+  if (cur) return cur;
+  if (tier === undefined) {
+    const last = await db.prepare('SELECT tier FROM league WHERE user_id = ? AND week < ? ORDER BY week DESC LIMIT 1').get(userId, week);
+    tier = last ? last.tier : 0;
+  }
+  const cnt = await db.prepare('SELECT COUNT(*) AS n FROM league WHERE week = ? AND tier = ?').get(week, tier);
+  const grp = Math.floor(((cnt && cnt.n) || 0) / LEAGUE_GROUP);
+  await db.prepare('INSERT OR IGNORE INTO league (user_id, week, tier, grp) VALUES (?,?,?,?)').run(userId, week, tier, grp);
+  return { tier, grp };
+}
+route('GET', '/api/league', async (ctx) => {
+  const user = requireUser(ctx);
+  const week = weekOf();
+  await leagueRollover(week);
+  const me = await leagueJoin(user.id, week);
+  const rows = await db.prepare('SELECT l.user_id, u.username FROM league l JOIN users u ON u.id = l.user_id WHERE l.week = ? AND l.tier = ? AND l.grp = ?').all(week, me.tier, me.grp);
+  const data = await progressOf(rows.map((r) => r.user_id));
+  const list = rows.map((r) => ({ name: r.username, me: r.user_id === user.id, xp: weekXp(data.get(r.user_id), week) }))
+    .sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name));
+  const n = list.length;
+  const prevRow = await db.prepare('SELECT tier FROM league WHERE user_id = ? AND week = ?').get(user.id, addDaysKey(week, -7));
+  return {
+    week, ends: Date.parse(addDaysKey(week, 7) + 'T00:00:00Z'), tier: me.tier, top: LEAGUE_TOP,
+    up: me.tier < LEAGUE_TOP ? Math.max(1, Math.floor(n * 0.2)) : 0, down: me.tier > 0 && n >= 5 ? Math.floor(n * 0.2) : 0,
+    moved: prevRow ? Math.sign(me.tier - prevRow.tier) : 0,
+    list,
+  };
 });
 
 route('DELETE', '/api/sets/:id/progress', async (ctx) => {
