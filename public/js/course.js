@@ -1144,7 +1144,7 @@ function playSession(app, { node, exercises, practice, title }) {
 
   async function finish() {
     cleanupAll();
-    if (!practice || answers) await celebrate({ who: 'bao', title: practice ? 'Готово!' : node.kind === 'exam' ? 'Раздел пройден!' : 'Урок пройден!', sound: null, ms: 1500 });
+    if (!practice || answers) await celebrate({ who: 'bao', title: practice ? 'Готово!' : node.kind === 'exam' ? 'Раздел пройден!' : 'Урок пройден!', epic: true });
     document.body.classList.remove('cz-playing');
     p = load();
     const graded = right + wrongN;
@@ -1211,7 +1211,7 @@ function playSession(app, { node, exercises, practice, title }) {
       const n = pendingCel; pendingCel = 0;
       phase = 'cel';
       const who = pick(['bao', 'mao', 'lun']);
-      return celebrate({ who, title: `${n} подряд!`, sub: pick(['Вы в ударе', 'Огонь!', 'Так держать', 'Ни одной ошибки']), sound: null }).then(next);
+      return celebrate({ who, title: `${n} подряд!`, sub: pick(['Вы в ударе', 'Огонь!', 'Так держать', 'Ни одной ошибки']) }).then(next);
     }
     if (phase === 'result') next();
   };
