@@ -11,7 +11,7 @@
 import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural } from './core.js';
 import { loadHanziWriter, HZ_GRID } from './study.js';
 import { bao, ic, confetti, mascot } from './bao.js';
-import { audioCtx, sfx, haptic, celebrate, fxPrefs, micSession, loadSfx } from './fx.js';
+import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, loadSfx } from './fx.js';
 
 const KEY = 'flashy-course-hsk1';
 const DAILY_GOAL = 30;
@@ -1355,8 +1355,12 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     }
     save(p);
     const milestone = ok && graded && combo > 0 && combo % 5 === 0;
-    beep(milestone ? 'combo' : ok);
-    if (milestone) pendingCel = combo;
+    if (milestone) {
+      pendingCel = combo;
+      sfx('combo');
+      const target = $('.cz-opt.ok', exHost) || $('.cz-opt.sel', exHost) || $('.cz-answer', exHost) || $('.cz-match', exHost) || exHost;
+      requestAnimationFrame(() => comboStrike({ target, button: btn, shakeEl: exHost, n: combo }));
+    } else beep(ok);
     bar();
     foot.className = `cz-foot show ${ok ? 'ok' : 'bad'}`;
     const praise = combo >= 5 ? `${combo} подряд!` : pick(PRAISE);
@@ -1391,7 +1395,6 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
 
   async function finish() {
     cleanupAll();
-    if (!practice || answers) await celebrate({ who: 'bao', title: practice ? 'Готово!' : node.kind === 'exam' ? 'Раздел пройден!' : 'Урок пройден!', epic: true });
     document.body.classList.remove('cz-playing');
     p = load();
     const graded = right + wrongN;
@@ -1415,10 +1418,11 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     const head = practice ? (title || 'Тренировка окончена!') : node.kind === 'exam' ? 'Раздел пройден!' : node.kind === 'theory' ? 'Теория пройдена!' : 'Урок пройден!';
     // Карточки после юнита: слова урока (после повторения) или всего раздела (после контрольной).
     const cards = !practice && (node.kind === 'review' ? `l${node.lesson}` : node.kind === 'exam' ? `s${node.section}` : '');
-    app.innerHTML = `<div class="cz-end">
-      <div class="cz-end-hero">${bao('cheer', 'xl')}</div>
-      <h1>${head}</h1>
-      ${perfect ? `<p class="cz-perfect">${ic('star')} Без единой ошибки</p>` : '<p class="muted">Каждое занятие приближает к HSK 1.</p>'}
+    const showIntro = !practice || answers;
+    app.innerHTML = `<div class="cz-end${showIntro ? ' intro' : ''}">
+      <div class="cz-end-hero">${bao('star', 'xl')}</div>
+      <h1>${perfect ? 'Идеально!' : head}</h1>
+      ${perfect ? `<p class="cz-perfect">${ic('star')} ${pick(['Ни одной ошибки. Кто разрешил так хорошо?', 'Без единой ошибки', 'Чистая победа, ни одного промаха'])}</p>` : '<p class="muted">Каждое занятие приближает к HSK 1.</p>'}
       <div class="cz-stats">
         <div class="cz-stat xp"><b>Опыт</b><span>${ic('bolt')}<i data-count="${xp}">0</i></span></div>
         <div class="cz-stat acc"><b>${acc >= 90 ? 'Отлично' : acc >= 70 ? 'Хорошо' : 'Точность'}</b><span>${ic('target')}<i data-count="${acc}" data-suffix="%">0</i></span></div>
@@ -1427,10 +1431,19 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
       ${maxCombo >= 5 ? `<p class="muted">Лучшая серия ответов: ${maxCombo} подряд</p>` : ''}
       <div class="cz-end-btns">${cards ? `<a class="cz-btn ghost" href="#/course/cards/${cards}">${ic('cards')} Закрепить слова карточками</a>` : ''}
         <button class="cz-btn" data-go>Продолжить</button></div></div>`;
-    beep('win');
+    const endEl = $('.cz-end', app);
+    if (showIntro) await lessonIntro({ who: 'bao', title: perfect ? 'Идеально!' : head, perfect, target: $('.cz-end-hero .bao', app) });
+    endEl.classList.remove('intro');
+    endEl.classList.add('reveal');
     const hero = $('.cz-end-hero', app).getBoundingClientRect();
     confetti(hero.left + hero.width / 2, hero.top + hero.height / 2);
-    countUp(app);
+    // карточки итогов появляются по одной, с щелчком и вибрацией
+    $$('.cz-stat', app).forEach((st, i) => setTimeout(() => {
+      st.classList.add('in');
+      sfx('tap'); haptic('tap');
+      countUp(st, 0);
+    }, 260 + i * 240));
+    setTimeout(() => beep('win'), 260 + 3 * 240);
     $('[data-go]', app).focus({ preventScroll: true });
     const showStreak = () => {
       app.innerHTML = `<div class="cz-end">
@@ -1457,8 +1470,8 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     if (pendingCel) {
       const n = pendingCel; pendingCel = 0;
       phase = 'cel';
-      const who = pick(['bao', 'mao', 'lun']);
-      return celebrate({ who, title: `${n} подряд!`, sub: pick(['Вы в ударе', 'Огонь!', 'Так держать', 'Ни одной ошибки']) }).then(next);
+      void n;
+      return flyBy({ who: pick(['bao', 'mao', 'lun']), bonus: 2, host: exHost }).then(next);
     }
     if (phase === 'result') next();
   };
@@ -1473,7 +1486,7 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
 }
 
 /** Числа на экране итогов «набегают» от нуля. */
-function countUp(root) {
+function countUp(root, delay = 250) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   $$('[data-count]', root).forEach((el) => {
     const to = Number(el.dataset.count), suf = el.dataset.suffix || '';
@@ -1484,7 +1497,7 @@ function countUp(root) {
       el.textContent = Math.round(to * e) + suf;
       if (k < 1) requestAnimationFrame(step);
     };
-    setTimeout(() => requestAnimationFrame(step), 250);
+    setTimeout(() => requestAnimationFrame(step), delay);
   });
 }
 
