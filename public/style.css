@@ -1415,3 +1415,23 @@ body.cz-playing .nav { display: none; }
 .fx-cel.still .fx-glow { opacity: 1; }
 .fx-cel.still .fx-text b i, .fx-cel.still .fx-text > span { opacity: 1; animation: none; }
 .fx-cel.still .b-star-eyes polygon { animation: none; }
+
+/* =====================================================================
+ * Интервальное повторение: карточка «Пора повторить».
+ * ===================================================================== */
+.cz-due { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px 14px; border-radius: var(--z-r-m); text-decoration: none; color: var(--z-ink, var(--text));
+  background: var(--z-card, var(--panel)); border: 2px solid var(--z-plum); box-shadow: 0 4px 0 var(--z-plum-d); transition: transform .12s var(--z-out), box-shadow .12s var(--z-out); }
+a.cz-due:hover { transform: translateY(-1px); }
+a.cz-due:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--z-plum-d); }
+.cz-due-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--z-plum); color: #fff; font-size: 1.4rem; }
+.cz-due-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.cz-due-t b { font-size: 1.05rem; }
+.cz-due-t small { color: var(--z-ink-2); font-size: .9rem; }
+.cz-due-go { flex: none; padding: 9px 14px; border-radius: 12px; background: var(--z-plum); color: #fff; font-weight: 800; font-size: .95rem; box-shadow: 0 3px 0 var(--z-plum-d); }
+.cz-due.calm { border-color: var(--z-line, var(--border)); box-shadow: none; }
+.cz-due.calm .cz-due-ic { background: var(--z-jade); }
+.cz-due.home-due { margin: 12px 0 0; }
+.cz-due { text-align: left; }
+.cz-due-t b { white-space: nowrap; }
+.cz-due-arr { display: none; flex: none; color: var(--z-plum); font-size: 1.3rem; }
+@media (max-width: 480px) { .cz-due-go { display: none; } .cz-due-arr { display: block; } }

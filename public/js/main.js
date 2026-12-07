@@ -50,6 +50,7 @@ const ROUTES = [
   [/^\/course\/guide\/(\d+)$/, (g, r, m) => K.renderGuide(g, r, m[1])],
   [/^\/course\/words$/, (g) => K.renderWords(g)],
   [/^\/course\/tones$/, (g) => K.renderTones(g)],
+  [/^\/course\/review$/, (g) => K.renderReview(g)],
   [/^\/course\/cards\/([ls]\d+)$/, (g, r, m) => K.renderCards(g, r, m[1])],
 ];
 

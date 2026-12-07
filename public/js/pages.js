@@ -52,6 +52,7 @@ export async function renderHome(app) {
             <span>${ic('bolt')}<b>${Math.min(s.todayXp, s.goal)}/${s.goal}</b> XP сегодня</span><span>${ic('book')}<b>${s.lessonsDone}/${s.lessonsTotal}</b> уроков</span></div>`
           : `<ul class="home-points"><li>${ic('tone')}Тоны на слух, с первого дня</li><li>${ic('brush')}Прописи иероглифов</li><li>${ic('mic')}Говорите вслух, Бао проверит</li></ul>`}
         ${cta}
+        ${s.due && s.dueCard ? s.dueCard(s.due) : ''}
         ${started && s.week ? `<div class="cz-week home-week">${s.week}</div>` : ''}
       </div>
     </section>
