@@ -18091,21 +18091,5 @@
    ],
    "clip": "bfa43be45f"
   }
- ],
- "00": [
-  {
-   "src": "English File 5th Beginner - Student's Book Audio/EF_5e_Beginner_SB_1.22_new.mp3",
-   "title": "English File Beginner · звуковые картинки (1.22)",
-   "lines": [],
-   "whole_track": true,
-   "clip": "b6d088be15"
-  },
-  {
-   "src": "English File 5th Beginner - Student's Book Audio/EF_5e_Beginner_SB_1.23.mp3",
-   "title": "English File Beginner · звуки в словах (1.23)",
-   "lines": [],
-   "whole_track": true,
-   "clip": "b384325fde"
-  }
  ]
 }

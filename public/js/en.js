@@ -690,15 +690,15 @@ const RENDER = {
     host.innerHTML = `<p class="cz-label">Аудио из учебника</p>
       <div class="en-read en-book"><h2>${esc(t.title)}</h2>
         <audio controls preload="metadata" src="/course/en-audio/${esc(t.clip)}.mp3"></audio>
-        ${t.lines.length ? `<div class="cz-row"><button class="cz-btn ghost small" data-tr>${ic('eye')} Текст записи</button></div>
-        <div class="en-book-lines" hidden>${t.lines.map((ln, i) => `<button type="button" class="en-book-ln" data-i="${i}">${esc(ln.en)}</button>`).join('')}</div>` : ''}</div>
-      <p class="eg-hint">${t.lines.length ? 'В записи оставлены только размеченные фразы. Откройте текст и нажмите на строку, чтобы услышать её ещё раз.' : 'Короткая запись упражнения из учебника English File Beginner.'}</p>`;
+        <div class="cz-row"><button class="cz-btn ghost small" data-tr>${ic('eye')} Текст записи</button></div>
+        <div class="en-book-lines" hidden>${t.lines.map((ln, i) => `<button type="button" class="en-book-ln" data-i="${i}">${esc(ln.en)}</button>`).join('')}</div></div>
+      <p class="eg-hint">В записи оставлены только размеченные фразы. Откройте текст и нажмите на строку, чтобы услышать её ещё раз.</p>`;
     stopSay();
     const au = $('audio', host);
     const lns = $$('.en-book-ln', host);
     au.ontimeupdate = () => { const tm = au.currentTime; lns.forEach((b, i) => b.classList.toggle('on', tm >= t.lines[i].s && tm < t.lines[i].e)); };
     lns.forEach((b) => (b.onclick = () => { au.currentTime = t.lines[b.dataset.i].s; au.play(); }));
-    $('[data-tr]', host)?.addEventListener('click', (ev) => { const box = $('.en-book-lines', host); box.hidden = !box.hidden; ev.currentTarget.classList.toggle('on', !box.hidden); });
+    $('[data-tr]', host).onclick = (ev) => { const box = $('.en-book-lines', host); box.hidden = !box.hidden; ev.currentTarget.classList.toggle('on', !box.hidden); };
     ctx.ready(true, 'Дальше');
     return { check: () => { au.pause(); return { ok: true, silent: true }; } };
   },
