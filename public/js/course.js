@@ -771,6 +771,172 @@ const RENDER = {
   speak(host, ctx, e) { return speakEx(host, ctx, e); },
 };
 
+/* ================================================================ «Почему так?» */
+/*
+ * Разбор ответа без интернета: всё собирается из данных курса.
+ * Слово — чтение по слогам с тонами, иероглифы по отдельности, чем выбранный вариант отличается.
+ * Тон — как движется голос у правильного и у выбранного тона, и как их не путать.
+ * Фраза — перевод по словам и правила урока, которые в ней работают.
+ */
+const TONE_HOW = ['', 'ровно и высоко, как будто поёте', 'снизу вверх, как переспрашиваете «да?»', 'опускается вниз и чуть поднимается', 'резко сверху вниз, как команда «стоп!»'];
+const TONE_PAIRS = {
+  '2-3': '2-й сразу идёт вверх. 3-й сначала проседает вниз, а в быстрой речи часто так и остаётся низким.',
+  '1-4': '1-й держится на одной высоте. 4-й начинается высоко и резко падает.',
+  '1-2': '1-й ровный. 2-й поднимается, как вопрос.',
+  '3-4': '3-й низкий и «проседает». 4-й короткий и падает сверху.',
+  '2-4': '2-й поднимается, 4-й падает: они зеркальные.',
+  '1-3': '1-й высокий и ровный, 3-й низкий, с провалом.',
+};
+const bareSyl = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ü/g, 'u');
+const bare = (py) => syllables(py).map(bareSyl).join(' ');
+const toneChip = (syl) => { const n = toneOf(syl); return `<span class="cz-why-syl t${n}">${n ? toneSvg(n) : ''}<b>${esc(syl)}</b><small>${n ? `${n}-й` : 'лёгкий'}</small></span>`; };
+
+/** Особые правила чтения: два третьих тона, 不 и 一. */
+function sandhi(hz, py) {
+  const sy = syllables(py), ch = hanOf(hz), out = [];
+  for (let i = 0; i + 1 < sy.length; i++) if (toneOf(sy[i]) === 3 && toneOf(sy[i + 1]) === 3) { out.push(`Два третьих тона подряд (${esc(sy[i])} ${esc(sy[i + 1])}): первый произносится как второй.`); break; }
+  if (ch.length === sy.length) ch.forEach((c, i) => {
+    const nx = sy[i + 1] && toneOf(sy[i + 1]);
+    if (c === '不' && nx === 4) out.push('不 перед 4-м тоном читается bú: 不是 bú shì.');
+    if (c === '一' && nx) out.push(`一 перед ${nx === 4 ? '4-м тоном читается yí' : 'другими тонами читается yì'}.`);
+  });
+  return out;
+}
+
+function wordBlock(w) {
+  const ch = hanOf(w.hz), sy = syllables(w.py);
+  const parts = ch.length > 1 && ch.length === sy.length ? ch.map((c, i) => {
+    const one = COURSE.dict.get(c);
+    return `<span class="cz-why-ch"><b class="cz-hz">${esc(c)}</b><small>${esc(sy[i])}${one && one.ru ? ` · ${esc(one.ru)}` : ''}</small></span>`;
+  }).join('') : '';
+  return `<div class="cz-why-word"><div class="cz-why-big"><span class="cz-hz">${esc(w.hz)}</span><span class="cz-why-ru">${esc(w.ru || w.en || '')}</span></div>
+    <div class="cz-why-syls">${sy.map(toneChip).join('')}</div>
+    ${parts ? `<div class="cz-why-chars">${parts}</div>` : ''}
+    ${sandhi(w.hz, w.py).map((s) => `<p class="cz-why-note">${s}</p>`).join('')}</div>`;
+}
+
+/** Чем выбранное слово отличается от правильного. */
+function contrast(w, x) {
+  const out = [];
+  if (bare(w.py) === bare(x.py)) out.push(`Звучат одинаково, разница только в тонах: ${esc(w.py)} и ${esc(x.py)}.`);
+  const common = hanOf(w.hz).filter((c) => x.hz.includes(c));
+  if (common.length) out.push(`Общий иероглиф ${common.map(esc).join(', ')}, но слова разные.`);
+  return out;
+}
+
+/** Правила урока, которые встречаются во фразе. */
+function grammarFor(zh, lessonN) {
+  const L = COURSE.lessons[lessonN - 1];
+  if (!L) return [];
+  return L.grammar.filter((g) => {
+    const keys = [...g.matchAll(/«([^»]+)»/g)].map((m) => m[1]).filter((k) => hanOf(k).length);
+    const ks = keys.length ? keys : (g.slice(0, 20).match(/[㐀-鿿]+/g) || []);
+    return ks.some((k) => zh.includes(k.replace(/[^㐀-鿿]/g, '')));
+  }).slice(0, 2);
+}
+
+function glossTable(ln) {
+  return `<div class="cz-why-gloss">${ln.tokens.filter((t) => hanOf(t.t).length).map((t) => `<span class="cz-why-tok"><b class="cz-hz">${esc(t.t)}</b><small>${esc(t.py || '')}</small><i>${esc(t.ru || '')}</i></span>`).join('')}</div>`;
+}
+const sec = (title, body) => (body ? `<section class="cz-why-sec"><h3>${title}</h3>${body}</section>` : '');
+const notes = (arr) => arr.map((s) => `<p class="cz-why-note">${s}</p>`).join('');
+
+/** Разбор ответа или '' если объяснять нечего. picked — что выбрал ученик. */
+function explain(e, picked, ok) {
+  const wrongPick = !ok && picked != null;
+  switch (e.type) {
+    case 'pickRu': case 'pickHz': case 'pickImg': case 'listen': {
+      let html = sec('Слово', wordBlock(e.w));
+      if (wrongPick && picked.hz && picked !== e.w) {
+        html += sec('Вы выбрали', `<div class="cz-why-mine"><span class="cz-hz">${esc(picked.hz)}</span> <span>${esc(picked.py)}</span> <span class="muted">${esc(picked.ru)}</span></div>${notes(contrast(e.w, picked))}`);
+      }
+      return html;
+    }
+    case 'pinyin': {
+      let html = sec('Как читается', wordBlock(e.w));
+      if (wrongPick && typeof picked === 'string') {
+        const same = bare(picked) === bare(e.w.py);
+        const diff = syllables(e.w.py).map((s, i) => [s, syllables(picked)[i]]).filter(([a, b]) => b && a !== b);
+        html += sec('Вы выбрали', `<div class="cz-why-mine">${esc(picked)}</div>${same && diff.length
+          ? notes(diff.map(([a, b]) => `${esc(b)} — ${toneOf(b)}-й тон, а нужно ${esc(a)} — ${toneOf(a)}-й: голос идёт ${TONE_HOW[toneOf(a)]}.`))
+          : notes(['Это другое чтение. Тон — часть слога: ma с разными тонами — разные слова.'])}`);
+      }
+      return html;
+    }
+    case 'tone': {
+      const n = toneOf(e.t.syl);
+      let html = sec('Правильный тон', `<div class="cz-why-tone t${n}">${toneSvg(n)}<div><b>${esc(e.t.syl)} · ${n}-й тон</b><p>Голос идёт ${TONE_HOW[n]}.</p></div></div>
+        <p class="cz-why-note">${esc(e.t.ch)} в слове ${esc(e.t.w.hz)} (${esc(e.t.w.py)}): ${esc(e.t.w.ru)}.</p>`);
+      if (wrongPick) {
+        const m = toneOf(picked);
+        const key = [Math.min(n, m), Math.max(n, m)].join('-');
+        html += sec('Вы выбрали', `<div class="cz-why-tone t${m}">${toneSvg(m)}<div><b>${esc(picked)} · ${m}-й тон</b><p>Голос идёт ${TONE_HOW[m]}.</p></div></div>${TONE_PAIRS[key] ? notes([`Как не путать: ${TONE_PAIRS[key]}`]) : ''}`);
+      }
+      return html;
+    }
+    case 'sentRu': case 'buildRu': case 'buildZh': case 'listenZh': {
+      let html = sec('По словам', glossTable(e.ln) + `<p class="cz-why-note"><b>${esc(e.ln.zh)}</b> — ${esc(e.ln.ru)}</p>`);
+      if (wrongPick) {
+        const mine = e.type === 'sentRu' ? picked.ru : Array.isArray(picked) ? picked.join(e.type === 'buildRu' ? ' ' : '') : '';
+        if (mine) html += sec('Ваш ответ', `<div class="cz-why-mine">${esc(mine)}</div>${e.type === 'buildZh' || e.type === 'listenZh'
+          ? notes(['В китайском порядок слов строгий: кто → когда → где → действие → что.']) : ''}`);
+      }
+      html += sec('Правило урока', notes(grammarFor(e.ln.zh, e.ln.lesson).map(esc)));
+      return html;
+    }
+    case 'reply': {
+      let html = sec('Вопрос', glossTable(e.ln) + `<p class="cz-why-note">${esc(e.ln.who)}: ${esc(e.ln.ru)}</p>`);
+      html += sec('Подходящий ответ', `<p class="cz-why-note"><b>${esc(e.ans.zh)}</b> — ${esc(e.ans.ru)}</p>`);
+      if (wrongPick && picked.zh) html += sec('Вы выбрали', `<p class="cz-why-note"><b>${esc(picked.zh)}</b> — ${esc(picked.ru)}</p><p class="cz-why-note">Это не ответ на вопрос «${esc(e.ln.ru)}».</p>`);
+      html += sec('Правило урока', notes(grammarFor(e.ln.zh + e.ans.zh, e.ln.lesson).map(esc)));
+      return html;
+    }
+    case 'fill': {
+      const full = e.f.q.replace('___', e.f.a);
+      const L = COURSE.lessons.find((l) => l.fill.includes(e.f));
+      const ln = { tokens: COURSE.tokenize(full) };
+      let html = sec('Целиком', glossTable(ln) + `<p class="cz-why-note"><b>${esc(full)}</b></p>`);
+      if (wrongPick && typeof picked === 'string') {
+        const pw = COURSE.dict.get(picked);
+        html += sec('Вы выбрали', `<div class="cz-why-mine"><span class="cz-hz">${esc(picked)}</span>${pw ? ` <span>${esc(pw.py)}</span> <span class="muted">${esc(pw.ru)}</span>` : ''}</div>`);
+      }
+      if (L) html += sec('Правило урока', notes(grammarFor(e.f.a, L.n).map(esc)));
+      return html;
+    }
+    case 'tq': {
+      const c = e.card;
+      return sec(esc(c.t), `<p class="cz-why-note">${esc(c.text)}</p>${c.ex ? `<div class="cz-ex-list">${c.ex.map(exampleHtml).join('')}</div>` : ''}`);
+    }
+    default: return '';
+  }
+}
+
+/** Лист снизу с разбором. */
+function openWhy(html, onClose) {
+  const bg = document.createElement('div');
+  bg.className = 'cz-why-bg';
+  bg.innerHTML = `<div class="cz-why" role="dialog" aria-modal="true" aria-label="Разбор ответа">
+    <div class="cz-why-head">${bao('think', 'sm')}<h2>Разбор ответа</h2></div>
+    <div class="cz-why-body">${html}</div>
+    <button class="cz-btn" data-why-ok>Понятно</button></div>`;
+  document.body.append(bg);
+  requestAnimationFrame(() => bg.classList.add('open'));
+  const close = () => {
+    bg.classList.remove('open');
+    document.removeEventListener('keydown', onKey, true);
+    setTimeout(() => bg.remove(), 220);
+    if (onClose) onClose();
+  };
+  const onKey = (ev) => { if (ev.key === 'Escape' || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); close(); } };
+  document.addEventListener('keydown', onKey, true);
+  bg.addEventListener('click', (ev) => { if (ev.target === bg) close(); });
+  $('[data-why-ok]', bg).onclick = close;
+  $$('[data-exi]', bg).forEach((b) => (b.onclick = () => say($('.cz-hz', b).textContent, false, null, null, b)));
+  $$('.cz-why-big .cz-hz, .cz-why-tok b, .cz-why-ch b', bg).forEach((b) => { b.setAttribute('role', 'button'); b.tabIndex = 0; b.onclick = () => say(b.textContent, false, null, null); });
+  $('[data-why-ok]', bg).focus({ preventScroll: true });
+  return close;
+}
+
 function choice(host, ctx, e, label, prompt, optHtml, isRight, rightHtml, sayFn, cls = '', onPick) {
   host.innerHTML = `<p class="cz-label">${label}</p>${prompt}<div class="cz-opts ${cls}">${e.opts.map((o, i) => `<button class="cz-opt" data-i="${i}"><span class="cz-key">${i + 1}</span>${optHtml(o)}</button>`).join('')}</div>`;
   let chosen = null;
@@ -795,7 +961,7 @@ function choice(host, ctx, e, label, prompt, optHtml, isRight, rightHtml, sayFn,
     check() {
       const ok = isRight(chosen);
       btns.forEach((b) => { b.disabled = true; if (isRight(e.opts[b.dataset.i])) b.classList.add('ok'); else if (b.classList.contains('sel')) b.classList.add('bad'); });
-      return { ok, right: rightHtml() };
+      return { ok, right: rightHtml(), picked: chosen };
     },
   };
 }
@@ -829,10 +995,10 @@ function tiles(host, ctx, e, label, prompt, zh, sayFn) {
       $$('.cz-tile', host).forEach((b) => (b.disabled = true));
       if (zh) {
         const ok = chosen.map((t) => t.t).join('') === e.ln.zh.replace(PUNCT, '');
-        return { ok, right: `${esc(e.ln.zh)}<br><span class="muted">${esc(e.ln.ru)}</span>` };
+        return { ok, right: `${esc(e.ln.zh)}<br><span class="muted">${esc(e.ln.ru)}</span>`, picked: chosen.map((t) => t.t) };
       }
       const ok = normRu(chosen.map((t) => t.t).join(' ')) === normRu(ruWords(e.ln.ru).join(' '));
-      return { ok, right: esc(e.ln.ru) };
+      return { ok, right: esc(e.ln.ru), picked: chosen.map((t) => t.t) };
     },
   };
 }
@@ -1156,10 +1322,10 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     if (ctx.onContinue) { if (ctx.onContinue()) return; }
     if (!ctx.handle) return;
     const res = ctx.handle.check();
-    result(res.ok, res.right, res.silent);
+    result(res.ok, res.right, res.silent, res.picked);
   }
 
-  function result(ok, rightHtml, silent) {
+  function result(ok, rightHtml, silent, picked) {
     if (phase !== 'answer') return;
     phase = 'result';
     const graded = !silent && !['intro', 'story', 'tip', 'learn', 'toneDemo'].includes(cur.type);
@@ -1197,6 +1363,16 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     fb.innerHTML = `${bao(ok ? 'happy' : 'sad', 'fb')}<div class="cz-fb-body">${ok
       ? `<div class="cz-fb-title">${praise}</div>${cur.type === 'write' || !rightHtml ? '' : `<div class="cz-fb-text">${rightHtml}</div>`}`
       : `<div class="cz-fb-title">${cur.type === 'write' || cur.type === 'match' ? 'Почти получилось' : cur.type === 'speak' ? 'Не совсем так' : 'Правильный ответ'}</div><div class="cz-fb-text">${rightHtml || ''}</div>`}</div>`;
+    let whyHtml = '';
+    try { whyHtml = explain(cur, picked, ok); } catch { whyHtml = ''; }
+    if (whyHtml) {
+      const wb = document.createElement('button');
+      wb.className = 'cz-why-btn';
+      wb.type = 'button';
+      wb.innerHTML = `${ic('bulb')}<span>${ok ? 'Разбор' : 'Почему так?'}</span>`;
+      wb.onclick = () => { haptic('tap'); openWhy(whyHtml, () => btn.focus({ preventScroll: true })); };
+      $('.cz-fb-body', fb).append(wb);
+    }
     btn.textContent = ok ? 'Дальше' : 'Понятно';
     btn.disabled = false;
     btn.focus({ preventScroll: true });
