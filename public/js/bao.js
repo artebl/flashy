@@ -47,6 +47,7 @@ export function bao(mood = 'idle', cls = '') {
 }
 
 const I = {
+  headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/>',
   speaker: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   slow: '<path d="M3 16.5c0-4.5 3.5-8 8-8s7.5 3.5 7.5 8"/><path d="M3 16.5h17.5a2.5 2.5 0 0 0 0-5h-2"/><path d="M6.5 16.5l-1 3M15 16.5l1 3"/><path d="M8 12.5l3 4 3-4"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
