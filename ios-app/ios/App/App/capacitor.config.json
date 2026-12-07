@@ -12,5 +12,7 @@
 		"limitsNavigationsToAppBoundDomains": true
 	},
 	"appendUserAgent": "FlashyApp",
-	"packageClassList": []
+	"packageClassList": [
+		"HapticsPlugin"
+	]
 }

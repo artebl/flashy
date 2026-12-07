@@ -60,6 +60,7 @@
 
 ## Для разработчика
 
+- Вибрация: в приложение встроен плагин `@capacitor/haptics` (Taptic Engine). Если приложение уже стоит, обновите его: `git pull`, затем в `ios-app` выполните `npm install` и снова нажмите ▶ в Xcode.
 - Настройки оболочки — `capacitor.config.json`. После их изменения выполните `npx cap sync ios` (нужен Node.js 24+).
 - Сгенерированные файлы (`ios/App/App/public`, `ios/App/App/capacitor.config.json`) лежат в репозитории, поэтому для установки достаточно `npm install`.
 - Приложение добавляет к User-Agent слово `FlashyApp`; сайт по нему скрывает подсказку «На экран „Домой“».

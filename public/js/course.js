@@ -10,7 +10,8 @@
  */
 import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural } from './core.js';
 import { loadHanziWriter, HZ_GRID } from './study.js';
-import { bao, ic, confetti } from './bao.js';
+import { bao, ic, confetti, mascot } from './bao.js';
+import { audioCtx, sfx, haptic, celebrate, fxPrefs, micSession, loadSfx } from './fx.js';
 
 const KEY = 'flashy-course-hsk1';
 const DAILY_GOAL = 30;
@@ -144,6 +145,8 @@ function load() {
   p = { ...blank(), ...(p || {}) };
   p.settings = { ...blank().settings, ...p.settings };
   p.cards ||= {};
+  fxPrefs.sound = p.settings.sound !== false;
+  fxPrefs.haptics = p.settings.haptics !== false;
   return p;
 }
 function save(p) {
@@ -191,44 +194,13 @@ function push(p, answers = 0) {
  * записи дикторов из аудио к учебнику 新HSK教程 1 (scripts/course/book_audio.py), остальное — нейросетевой голос.
  * Нет клипа — говорит лучший китайский голос браузера.
  */
-let actx = null;
-function ac() {
-  if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
-  return actx;
-}
-if (typeof window !== 'undefined') {
-  const unlock = () => {
-    const c = ac();
-    if (!c) return;
-    if (c.state !== 'running') c.resume().catch(() => {});
-    // Короткая тишина — iOS считает контекст разрешённым только после реального воспроизведения.
-    try { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch { /* ignore */ }
-  };
-  ['pointerdown', 'touchend', 'keydown'].forEach((ev) => window.addEventListener(ev, unlock, { capture: true, passive: true }));
-}
+const ac = audioCtx;
 
-/** Звуки ответа: верно — мягкое восходящее арпеджио, ошибка — короткий низкий «бум». */
-function tone(freq, at, dur, type = 'sine', vol = 0.16) {
-  const c = ac();
-  const o = c.createOscillator(), g = c.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, at);
-  g.gain.setValueAtTime(0.0001, at);
-  g.gain.exponentialRampToValueAtTime(vol, at + 0.015);
-  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  o.connect(g).connect(c.destination);
-  o.start(at); o.stop(at + dur + 0.02);
-}
+/** Звук и вибрация ответа: верно, ошибка, серия, конец урока. Сами эффекты в fx.js. */
 function beep(kind) {
-  try {
-    const c = ac();
-    if (!c) return;
-    const t = c.currentTime + 0.01;
-    if (kind === true || kind === 'ok') { [[784, 0], [988, 0.07], [1319, 0.14]].forEach(([f, d]) => tone(f, t + d, 0.22, 'triangle', 0.13)); }
-    else if (kind === 'win') { [[523, 0], [659, 0.1], [784, 0.2], [1047, 0.3], [1319, 0.42]].forEach(([f, d]) => tone(f, t + d, 0.35, 'triangle', 0.14)); }
-    else if (kind === 'combo') { [[1047, 0], [1568, 0.06]].forEach(([f, d]) => tone(f, t + d, 0.18, 'sine', 0.1)); }
-    else { tone(196, t, 0.22, 'triangle', 0.18); tone(147, t + 0.08, 0.26, 'triangle', 0.14); }
-  } catch { /* без звука */ }
+  const name = kind === true || kind === 'ok' ? 'ok' : kind === false || kind === 'bad' ? 'bad' : kind;
+  sfx(name);
+  haptic(name);
 }
 
 let AUDIO = {};
@@ -583,6 +555,10 @@ const exampleHtml = ([zh, py, ru], i) => `<button class="cz-ex-line" data-exi="$
  * Каждое упражнение: render(host, ctx) → { check() → { ok, right } }.
  * ctx.ready(bool) включает кнопку «Проверить», ctx.done(ok) — для упражнений без проверки.
  */
+/** Маскот-рассказчик с репликой в облачке. Мужские роли диалогов озвучивает Лун, женские Мао. */
+function whoMascot(who) { return !who ? pick(['bao', 'mao', 'lun']) : MALE_ROLES.has(who) ? 'lun' : 'mao'; }
+const charSay = (inner, who) => `<div class="cz-char">${mascot(whoMascot(who), 'idle', 'cz-char-m')}<div class="cz-char-bubble">${inner}</div></div>`;
+
 const RENDER = {
   intro(host, ctx, e) {
     const w = e.w;
@@ -678,15 +654,15 @@ const RENDER = {
   pickRu(host, ctx, e) { return choice(host, ctx, e, 'Что это значит?', `<div class="cz-prompt">${hzBlock(e.w, 'big')}${speakerBtn()}</div>`, (w) => esc(w.ru), (w) => w === e.w, () => esc(e.w.ru), () => say(e.w.hz)); },
   pickHz(host, ctx, e) { return choice(host, ctx, e, `Как сказать «${esc(e.w.ru)}»?`, '', (w) => hzBlock(w), (w) => w === e.w, () => `${esc(e.w.hz)} (${esc(e.w.py)})`, null, 'cards'); },
   pickImg(host, ctx, e) { return choice(host, ctx, e, `Выберите: «${esc(e.w.ru)}»`, '', (w) => `<div class="cz-emoji">${w.img}</div>${hzBlock(w)}`, (w) => w === e.w, () => `${esc(e.w.hz)} (${esc(e.w.py)})`, null, 'cards img'); },
-  listen(host, ctx, e) { return choice(host, ctx, e, 'Что вы услышали?', `<div class="cz-prompt">${speakerBtn(true)}</div>`, (w) => `<span class="cz-hz">${esc(w.hz)}</span>`, (w) => w === e.w, () => `${esc(e.w.hz)} (${esc(e.w.py)}) — ${esc(e.w.ru)}`, () => say(e.w.hz), 'cards'); },
+  listen(host, ctx, e) { return choice(host, ctx, e, 'Что вы услышали?', charSay(`<div class="cz-prompt">${speakerBtn(true)}</div>`, null), (w) => `<span class="cz-hz">${esc(w.hz)}</span>`, (w) => w === e.w, () => `${esc(e.w.hz)} (${esc(e.w.py)}) — ${esc(e.w.ru)}`, () => say(e.w.hz), 'cards'); },
   pinyin(host, ctx, e) {
     // Озвучка подсказала бы ответ, поэтому сама не играет — только по кнопке.
     const r = choice(host, ctx, e, 'Как это читается?', `<div class="cz-prompt"><span class="cz-hz big">${esc(e.w.hz)}</span>${speakerBtn()}</div>`, (py) => esc(py), (py) => py === e.w.py, () => esc(e.w.py), null);
     $$('[data-say]', host).forEach((b) => (b.onclick = () => say(e.w.hz, false, null, null, b)));
     return r;
   },
-  sentRu(host, ctx, e) { return choice(host, ctx, e, 'Выберите перевод', `<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, (ln) => esc(ln.ru), (ln) => ln === e.ln, () => esc(e.ln.ru), () => say(e.ln.zh, false, e.ln.who)); },
-  reply(host, ctx, e) { return choice(host, ctx, e, 'Что ответить?', `<div class="cz-prompt sent"><div class="cz-who-inline">${esc(e.ln.who)}:</div>${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, (ln) => `<div class="cz-sent small">${sentenceHtml(ln.tokens, ln.zh)}</div>`, (ln) => ln === e.ans, () => `${esc(e.ans.zh)} — ${esc(e.ans.ru)}`, () => say(e.ln.zh, false, e.ln.who)); },
+  sentRu(host, ctx, e) { return choice(host, ctx, e, 'Выберите перевод', charSay(`<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, e.ln.who), (ln) => esc(ln.ru), (ln) => ln === e.ln, () => esc(e.ln.ru), () => say(e.ln.zh, false, e.ln.who)); },
+  reply(host, ctx, e) { return choice(host, ctx, e, 'Что ответить?', charSay(`<div class="cz-prompt sent"><div class="cz-who-inline">${esc(e.ln.who)}:</div>${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, e.ln.who), (ln) => `<div class="cz-sent small">${sentenceHtml(ln.tokens, ln.zh)}</div>`, (ln) => ln === e.ans, () => `${esc(e.ans.zh)} — ${esc(e.ans.ru)}`, () => say(e.ln.zh, false, e.ln.who)); },
   fill(host, ctx, e) {
     const q = esc(e.f.q).replace('___', '<span class="cz-blank" data-blank>&nbsp;</span>');
     return choice(host, ctx, e, 'Вставьте слово', `<div class="cz-prompt sent"><div class="cz-sent fill">${q}</div></div>`,
@@ -696,8 +672,8 @@ const RENDER = {
   },
 
   buildZh(host, ctx, e) { return tiles(host, ctx, e, 'Переведите на китайский', `<div class="cz-prompt sent"><div class="cz-ru">${esc(e.ln.ru)}</div></div>`, true); },
-  listenZh(host, ctx, e) { return tiles(host, ctx, e, 'Соберите то, что услышали', `<div class="cz-prompt">${speakerBtn(true)}</div>`, true, () => say(e.ln.zh, false, e.ln.who)); },
-  buildRu(host, ctx, e) { return tiles(host, ctx, e, 'Переведите на русский', `<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, false, () => say(e.ln.zh, false, e.ln.who)); },
+  listenZh(host, ctx, e) { return tiles(host, ctx, e, 'Соберите то, что услышали', charSay(`<div class="cz-prompt">${speakerBtn(true)}</div>`, e.ln.who), true, () => say(e.ln.zh, false, e.ln.who)); },
+  buildRu(host, ctx, e) { return tiles(host, ctx, e, 'Переведите на русский', charSay(`<div class="cz-prompt sent">${speakerBtn()}<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div></div>`, e.ln.who), false, () => say(e.ln.zh, false, e.ln.who)); },
 
   match(host, ctx, e) {
     const left = shuffle(e.ws), right = shuffle(e.ws);
@@ -733,6 +709,7 @@ function choice(host, ctx, e, label, prompt, optHtml, isRight, rightHtml, sayFn,
   btns.forEach((b) => (b.onclick = () => {
     btns.forEach((x) => x.classList.remove('sel'));
     b.classList.add('sel');
+    haptic('tap');
     chosen = e.opts[b.dataset.i];
     const w = chosen && chosen.hz ? chosen : null;
     if (w && e.type !== 'pickRu' && e.type !== 'listen') say(w.hz);
@@ -767,6 +744,7 @@ function tiles(host, ctx, e, label, prompt, zh, sayFn) {
   };
   $$('[data-k]', host).forEach((b) => (b.onclick = () => {
     if (b.classList.contains('used')) return;
+    haptic('tap');
     const t = e.bank.find((x) => String(x.k) === b.dataset.k);
     chosen.push(t);
     if (zh) say(t.t);
@@ -975,7 +953,8 @@ function speakEx(host, ctx, e) {
       else if (ev.error === 'no-speech') hint.textContent = 'Не расслышал. Нажмите и говорите чуть громче';
       else if (ev.error !== 'aborted') hint.textContent = 'Распознавание недоступно. Попробуйте ещё раз';
     };
-    rec.onend = () => { mic.classList.remove('on'); if (alts.length && (gotFinal || alts[0])) judge(alts); };
+    rec.onend = () => { micSession(false); mic.classList.remove('on'); if (alts.length && (gotFinal || alts[0])) judge(alts); };
+    micSession(true);
     try { rec.start(); mic.classList.add('on'); hint.textContent = 'Слушаю… Говорите'; heard.innerHTML = ''; }
     catch { hint.textContent = 'Не удалось включить микрофон'; }
   }
@@ -984,6 +963,7 @@ function speakEx(host, ctx, e) {
   function recordMode() {
     mic.onclick = async () => {
       if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
+      micSession(true);
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
       catch { hint.textContent = 'Нет доступа к микрофону. Можно пропустить задание'; return; }
       stopSay();
@@ -992,6 +972,7 @@ function speakEx(host, ctx, e) {
       mediaRec.ondataavailable = (ev) => chunks.push(ev.data);
       mediaRec.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
+        micSession(false);
         mic.classList.remove('on');
         const url = URL.createObjectURL(new Blob(chunks, { type: mediaRec.mimeType || 'audio/mp4' }));
         hint.textContent = 'Сравните свою запись с образцом';
@@ -1040,7 +1021,8 @@ function playSession(app, { node, exercises, practice, title }) {
   let total = queue.length, doneCount = 0, combo = 0, maxCombo = 0, right = 0, wrongN = 0, answers = 0;
   const started = Date.now();
   const retried = new Map();
-  let cur = null, ctx = null, phase = 'answer', onKey = null;
+  let cur = null, ctx = null, phase = 'answer', onKey = null, pendingCel = 0;
+  loadSfx();
 
   document.body.classList.add('cz-playing');
   app.innerHTML = `<div class="cz-play">
@@ -1135,7 +1117,9 @@ function playSession(app, { node, exercises, practice, title }) {
       }
     }
     save(p);
-    if (p.settings.sound) beep(ok && combo > 0 && combo % 5 === 0 ? 'combo' : ok);
+    const milestone = ok && graded && combo > 0 && combo % 5 === 0;
+    beep(milestone ? 'combo' : ok);
+    if (milestone) pendingCel = combo;
     bar();
     foot.className = `cz-foot show ${ok ? 'ok' : 'bad'}`;
     const praise = combo >= 5 ? `${combo} подряд!` : pick(PRAISE);
@@ -1158,8 +1142,9 @@ function playSession(app, { node, exercises, practice, title }) {
     return { ...e }; // прописи — тот же иероглиф ещё раз
   }
 
-  function finish() {
+  async function finish() {
     cleanupAll();
+    if (!practice || answers) await celebrate({ who: 'bao', title: practice ? 'Готово!' : node.kind === 'exam' ? 'Раздел пройден!' : 'Урок пройден!', sound: null, ms: 1500 });
     document.body.classList.remove('cz-playing');
     p = load();
     const graded = right + wrongN;
@@ -1195,7 +1180,7 @@ function playSession(app, { node, exercises, practice, title }) {
       ${maxCombo >= 5 ? `<p class="muted">Лучшая серия ответов: ${maxCombo} подряд</p>` : ''}
       <div class="cz-end-btns">${cards ? `<a class="cz-btn ghost" href="#/course/cards/${cards}">${ic('cards')} Закрепить слова карточками</a>` : ''}
         <button class="cz-btn" data-go>Продолжить</button></div></div>`;
-    if (p.settings.sound) beep('win');
+    beep('win');
     const hero = $('.cz-end-hero', app).getBoundingClientRect();
     confetti(hero.left + hero.width / 2, hero.top + hero.height / 2);
     countUp(app);
@@ -1207,6 +1192,7 @@ function playSession(app, { node, exercises, practice, title }) {
         <div class="cz-week">${weekHtml(p)}</div>
         <div class="cz-say-row">${bao('happy', 'md')}<p class="cz-bubble-say">Заходите завтра, и огонёк станет ещё больше.</p></div>
         <div class="cz-end-btns"><button class="cz-btn" data-go>Продолжить</button></div></div>`;
+      beep('streak');
       $('[data-go]', app).onclick = () => go(back);
       $('[data-go]', app).focus({ preventScroll: true });
     };
@@ -1219,7 +1205,16 @@ function playSession(app, { node, exercises, practice, title }) {
     stopSay();
   }
 
-  btn.onclick = () => { if (phase === 'answer') check(); else next(); };
+  btn.onclick = () => {
+    if (phase === 'answer') return check();
+    if (pendingCel) {
+      const n = pendingCel; pendingCel = 0;
+      phase = 'cel';
+      const who = pick(['bao', 'mao', 'lun']);
+      return celebrate({ who, title: `${n} подряд!`, sub: pick(['Вы в ударе', 'Огонь!', 'Так держать', 'Ни одной ошибки']), sound: null }).then(next);
+    }
+    if (phase === 'result') next();
+  };
   onKey = (ev) => {
     if (ev.target.closest && ev.target.closest('input, textarea')) return;
     if (ev.key === 'Enter') { ev.preventDefault(); if (!btn.disabled) btn.click(); }
@@ -1274,11 +1269,12 @@ function openSettings(p, redraw) {
   bg.innerHTML = `<div class="modal cz-modal"><h2>Настройки курса</h2>
     <label class="cz-switch"><input type="checkbox" data-s="pinyin" ${s.pinyin ? 'checked' : ''}><span></span>Пиньинь над иероглифами</label>
     <label class="cz-switch"><input type="checkbox" data-s="sound" ${s.sound ? 'checked' : ''}><span></span>Звуки ответов и награды</label>
+    <label class="cz-switch"><input type="checkbox" data-s="haptics" ${s.haptics !== false ? 'checked' : ''}><span></span>Вибрация</label>
     <label class="cz-switch"><input type="checkbox" data-s="speak" ${s.speak !== false ? 'checked' : ''}><span></span>Задания на говорение (микрофон)</label>
     <hr><button class="btn danger-ghost" data-reset>Сбросить прогресс курса</button>
     <div class="row end"><button class="cz-btn small" data-close>Готово</button></div></div>`;
   document.body.append(bg);
-  $$('[data-s]', bg).forEach((c) => (c.onchange = () => { p.settings[c.dataset.s] = c.checked; if (c.dataset.s === 'speak') delete p.settings.noSpeakUntil; save(p); push(p); }));
+  $$('[data-s]', bg).forEach((c) => (c.onchange = () => { p.settings[c.dataset.s] = c.checked; fxPrefs.sound = p.settings.sound !== false; fxPrefs.haptics = p.settings.haptics !== false; if (c.checked && c.dataset.s === 'haptics') haptic('ok'); if (c.dataset.s === 'speak') delete p.settings.noSpeakUntil; save(p); push(p); }));
   $('[data-close]', bg).onclick = () => { bg.remove(); redraw(); };
   bg.onclick = (ev) => { if (ev.target === bg) { bg.remove(); redraw(); } };
   $('[data-reset]', bg).onclick = () => {
@@ -1459,8 +1455,8 @@ export async function renderCards(app, route, scope) {
     const w = deck.shift();
     const st = p.words[w.hz] || { ok: 0, bad: 0 };
     st[ok ? 'ok' : 'bad']++; st.last = Date.now(); p.words[w.hz] = st;
-    if (ok) { known++; p.cards[w.hz] = Date.now(); if (p.settings.sound) beep(true); }
-    else { delete p.cards[w.hz]; deck.splice(Math.min(deck.length, 3), 0, w); }
+    if (ok) { known++; p.cards[w.hz] = Date.now(); beep(true); }
+    else { haptic('tap'); delete p.cards[w.hz]; deck.splice(Math.min(deck.length, 3), 0, w); }
     save(p);
     show();
   }
@@ -1473,7 +1469,7 @@ export async function renderCards(app, route, scope) {
     app.innerHTML = `<div class="cz-end"><div class="cz-end-hero">${bao('cheer', 'xl')}</div><h1>Все карточки пройдены!</h1>
       <p class="muted">${esc(title)}: ${plural(total, 'слово', 'слова', 'слов')} выучено, +5 XP.</p>
       <div class="cz-end-btns"><a class="cz-btn ghost" href="#/course/cards/${scope}?r=${Date.now()}">${ic('replay')} Ещё раз</a><a class="cz-btn" href="#/course/words">К словам</a></div></div>`;
-    if (p.settings.sound) beep('win');
+    beep('win');
     confetti();
   }
   onKey = (ev) => {
