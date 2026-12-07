@@ -1,0 +1,681 @@
+# Курс английского, уровень A1. Свой текст: программа идёт по шагам учебников уровня Elementary,
+# все фразы, диалоги и истории написаны для flashy. Формат описан в scripts/course/build_en.js.
+
+= A1 | Elementary | Первые шаги | С нуля до простых разговоров: о себе, семье, дне и еде.
+
+# 1 | Hello! | Привет!
+can: Поздороваться, представиться и спросить, как зовут собеседника
+theory: Глагол be: am, is, are
+По-русски можно сказать «Я Анна» без глагола. В английском глагол нужен всегда: I am Anna. Глагол be меняется: I am, he / she / it is, you / we / they are.
+> I am Anna. | Я Анна.
+> She is a student. | Она студентка.
+? Как сказать «Он учитель»? | He is a teacher. | He a teacher. | He are a teacher.
+theory: Короткие формы
+В разговоре am, is, are сливаются с местоимением: I'm, you're, he's, she's, it's, we're, they're. Пишется апостроф на месте пропавшей буквы.
+> I'm Tom. | Я Том.
+> You're late! | Ты опоздал!
+? Что значит «she's»? | she is | she was | she has been
+theory: Как спросить имя
+What's your name? Как тебя зовут? Отвечают: My name is Anna или просто I'm Anna. При знакомстве говорят Nice to meet you, ответ: Nice to meet you too.
+> What's your name? | Как тебя зовут?
+> Nice to meet you. | Приятно познакомиться.
+? Что ответить на «Nice to meet you»? | Nice to meet you too. | Yes, I am. | My name is.
+words:
+hello | привет, здравствуйте | 👋 | Hello, I'm Anna. | Привет, я Анна.
+hi | привет | 🙋 | Hi, Tom! | Привет, Том!
+goodbye | до свидания | 🚪 | Goodbye, see you tomorrow! | До свидания, до завтра!
+name | имя | 📛 | My name is Tom. | Меня зовут Том.
+yes | да | ✅ | Yes, I'm Anna. | Да, я Анна.
+no | нет | ❌ | No, I'm Mia. | Нет, я Миа.
+please | пожалуйста (просьба) | 🙏 | A coffee, please. | Кофе, пожалуйста.
+thank you | спасибо | 💐 | Thank you, Tom! | Спасибо, Том!
+student | студент, студентка | 🎓 | I'm a student. | Я студентка.
+teacher | учитель | 👩‍🏫 | She's my teacher. | Она моя учительница.
+friend | друг, подруга | 🤝 | He's my friend. | Он мой друг.
+good morning | доброе утро | 🌅 | Good morning, everybody! | Доброе утро всем!
+good evening | добрый вечер | 🌆 | Good evening, Mrs Brown. | Добрый вечер, миссис Браун.
+dialog: Анна приехала в Лондон учиться. Первое утро в языковой школе.
+Tom: Hi! I'm Tom. What's your name? | Привет! Я Том. Как тебя зовут?
+Anna: Hello! I'm Anna. | Привет! Я Анна.
+~ Hello! I Anna. / Hello! You're Anna.
+Tom: Nice to meet you, Anna. | Приятно познакомиться, Анна.
+Anna: Nice to meet you too. | Мне тоже приятно.
+~ Yes, I am. / Goodbye, Tom.
+Tom: Are you a student here? | Ты здесь учишься?
+Anna: Yes, I am. And you? | Да. А ты?
+~ Yes, I'm. And you? / No, thank you.
+Tom: I'm a teacher! | Я учитель!
+fill:
+I ___ Anna. | am | is, are | Я Анна.
+She ___ a teacher. | is | am, are | Она учительница.
+You ___ my friend. | are | am, is | Ты мой друг.
+What's your ___? | name | friend, student | Как тебя зовут?
+Nice to ___ you. | meet | name, see | Приятно познакомиться.
+He ___ a student. | is | are, am | Он студент.
+fix:
+I is a student. | is | I am a student. | С I всегда am.
+She are my friend. | are | She is my friend. | С she, he, it всегда is.
+He a teacher. | He | He is a teacher. | В английском предложении нужен глагол: he is.
+read: Анна пишет маме
+Hi, Mum! I'm in London. The school is very nice. My teacher is Tom. He's funny. I'm happy here. Love, Anna.
+ru: Привет, мама! Я в Лондоне. Школа очень хорошая. Мой учитель Том. Он смешной. Мне здесь хорошо. Целую, Анна.
+? Где Анна? | В Лондоне | Дома | В Москве
+? Кто такой Том? | Её учитель | Её брат | Её студент
+
+# 2 | Where are you from? | Откуда ты?
+can: Спросить, откуда человек, и назвать страну и национальность
+theory: Вопрос с be: меняем порядок слов
+Чтобы спросить, ставим am, is, are перед подлежащим. You are from Spain → Are you from Spain? Где по-русски интонация, в английском порядок слов.
+> Are you from Russia? | Ты из России?
+> Is she a student? | Она студентка?
+? Как спросить «Он из Италии?» | Is he from Italy? | He is from Italy? | Are he from Italy?
+theory: Отрицание: not
+Нет и не: добавляем not после am, is, are. Коротко: isn't, aren't. Но I'm not, формы «amn't» нет.
+> I'm not from London. | Я не из Лондона.
+> He isn't Spanish. | Он не испанец.
+? Как сказать «Мы не студенты»? | We aren't students. | We not students. | We isn't students.
+theory: Короткие ответы
+На вопрос с be отвечают коротко: Yes, I am. / No, I'm not. Yes, she is. / No, she isn't. В утвердительном коротком ответе сокращать нельзя: не «Yes, I'm».
+> Are you Russian? Yes, I am. | Ты русская? Да.
+> Is Tom British? Yes, he is. | Том британец? Да.
+? Is she from Spain? Ответ «да»: | Yes, she is. | Yes, she's. | Yes, is she.
+words:
+country | страна | 🗺️ | What country are you from? | Из какой ты страны?
+Russia | Россия | 🇷🇺 | I'm from Russia. | Я из России.
+Russian | русский, русская | 🪆 | Anna is Russian. | Анна русская.
+Britain | Великобритания | 🇬🇧 | Tom is from Britain. | Том из Великобритании.
+British | британский, британец | ☕ | He's British. | Он британец.
+Spain | Испания | 🇪🇸 | Mia is from Spain. | Миа из Испании.
+Spanish | испанский, испанка | 💃 | She's Spanish. | Она испанка.
+Italy | Италия | 🇮🇹 | Is Leo from Italy? | Лео из Италии?
+Italian | итальянский, итальянец | 🍕 | Yes, he's Italian. | Да, он итальянец.
+China | Китай | 🇨🇳 | My friend is from China. | Мой друг из Китая.
+city | город | 🏙️ | London is a big city. | Лондон большой город.
+where | где, откуда | 📍 | Where are you from? | Откуда ты?
+dialog: После урока Анна знакомится с одногруппниками в кафе.
+Mia: Hi, I'm Mia. Where are you from? | Привет, я Миа. Откуда ты?
+Anna: I'm from Russia. And you? | Я из России. А ты?
+~ I from Russia. And you? / I'm Russia. And you?
+Mia: I'm from Spain, from Madrid. | Я из Испании, из Мадрида.
+Anna: Is Leo from Spain too? | Лео тоже из Испании?
+~ Leo is from Spain too? / Are Leo from Spain too?
+Mia: No, he isn't. He's Italian. | Нет. Он итальянец.
+Leo: Yes, I'm from Rome! | Да, я из Рима!
+fill:
+___ you from Russia? | Are | Is, Am | Ты из России?
+She ___ Spanish, she's Italian. | isn't | aren't, not | Она не испанка, она итальянка.
+Where ___ Leo from? | is | are, am | Откуда Лео?
+They ___ from China. | are | is, am | Они из Китая.
+I'm ___ British. | not | isn't, aren't | Я не британка.
+Is he Italian? Yes, he ___. | is | 's, are | Он итальянец? Да.
+fix:
+Where you are from? | you | Where are you from? | В вопросе are стоит перед you.
+Is he Spanish? Yes, he's. | he's | Is he Spanish? Yes, he is. | В коротком ответе «да» не сокращают.
+I amn't from London. | amn't | I'm not from London. | Формы amn't нет, говорят I'm not.
+read: Новые друзья
+Anna is from Moscow. Mia is from Madrid, in Spain. Leo isn't Spanish. He's from Rome. They're students in London. Their teacher, Tom, is British.
+ru: Анна из Москвы. Миа из Мадрида, в Испании. Лео не испанец. Он из Рима. Они студенты в Лондоне. Их учитель, Том, британец.
+? Откуда Лео? | Из Рима | Из Мадрида | Из Москвы
+? Кто британец? | Том | Миа | Анна
+
+# 3 | My things | Мои вещи
+can: Назвать вещи вокруг, сказать «это» и «те» и посчитать предметы
+theory: A и an
+Перед существительным в единственном числе ставят a или an: так английский показывает «один, какой-то». An пишут перед гласным звуком: an apple, an umbrella.
+> a phone, a bag | телефон, сумка
+> an apple, an umbrella | яблоко, зонт
+? Что нужно перед «orange»? | an | a | ничего
+theory: Много предметов: -s
+Множественное число обычно с -s: a key → keys. После s, sh, ch, x пишут -es: watch → watches. Есть исключения: man → men, woman → women, child → children.
+> two books | две книги
+> two watches | двое часов
+? Как будет «дети»? | children | childs | childrens
+theory: This, that, these, those
+This: это (рядом), that: то (далеко). Для многих предметов: these и those. Вопрос: What's this? Что это?
+> This is my bag. | Это моя сумка.
+> Those are your keys. | Вон те ключи твои.
+? «Эти книги» по-английски: | these books | this books | those book
+words:
+phone | телефон | 📱 | This is my phone. | Это мой телефон.
+bag | сумка | 👜 | Is that your bag? | Это твоя сумка?
+key | ключ | 🔑 | Where are my keys? | Где мои ключи?
+book | книга | 📕 | These books are new. | Эти книги новые.
+pen | ручка | 🖊️ | Have you got a pen? | У тебя есть ручка?
+umbrella | зонт | ☂️ | Take an umbrella! | Возьми зонт!
+wallet | кошелёк | 👛 | My wallet is in my bag. | Мой кошелёк в сумке.
+glasses | очки | 👓 | Where are my glasses? | Где мои очки?
+watch | наручные часы | ⌚ | It's a nice watch. | Хорошие часы.
+laptop | ноутбук | 💻 | Your laptop is on the table. | Твой ноутбук на столе.
+table | стол | 🪑 | The keys are on the table. | Ключи на столе.
+in / on / under | в / на / под | 📦 | The cat is under the table. | Кот под столом.
+dialog: Анна собирается на занятия и ищет свои вещи. Том помогает.
+Anna: Tom, where are my keys? | Том, где мои ключи?
+Tom: Are they in your bag? | Они в сумке?
+Anna: No, they aren't. | Нет.
+~ No, they isn't. / No, it isn't.
+Tom: Look! They're on the table, under that book. | Смотри! Они на столе, под той книгой.
+Anna: Thank you! And is this my umbrella? | Спасибо! А это мой зонт?
+~ Thank you! And is these my umbrella? / Thank you! And this my umbrella?
+Tom: No, it's my umbrella. Your umbrella is red. | Нет, это мой зонт. Твой зонт красный.
+fill:
+It's ___ umbrella. | an | a, the | Это зонт.
+I've got two ___. | phones | phone, phonees | У меня два телефона.
+___ are my keys. | These | This, That | Это мои ключи.
+The book is ___ the bag. | in | at, of | Книга в сумке.
+Three ___ and two men. | women | woman, womans | Три женщины и двое мужчин.
+What's ___? It's a wallet. | this | these, those | Что это? Это кошелёк.
+fix:
+It's a umbrella. | a | It's an umbrella. | Перед гласным звуком an.
+These is my glasses. | is | These are my glasses. | These, those — множественное, нужен are.
+I have two childs. | childs | I have two children. | Child → children, без -s.
+read: Что в сумке у Анны?
+In Anna's bag there's a phone, a wallet and an umbrella. Her keys aren't in the bag. They're on the table. Her glasses are on her head!
+ru: В сумке у Анны телефон, кошелёк и зонт. Её ключей в сумке нет. Они на столе. А очки у неё на голове!
+? Где ключи Анны? | На столе | В сумке | Под книгой
+? Где её очки? | На голове | В сумке | На столе
+
+# 4 | Colours and feelings | Цвета и чувства
+can: Описать вещь, сказать, как вы себя чувствуете, и дать совет
+theory: Прилагательное перед словом
+Прилагательное ставят перед существительным, и оно не меняется: a red car, two red cars. Не «reds cars».
+> a big city | большой город
+> old books | старые книги
+? Как правильно? | blue bags | bags blue | blues bags
+theory: Very и really
+Very и really усиливают: очень. Quite: довольно. Слово ставим перед прилагательным: very tired, really happy, quite cold.
+> I'm really tired. | Я очень устала.
+> It's quite cold. | Довольно холодно.
+? Где правильно стоит very? | It's very cold. | It's cold very. | Very it's cold.
+theory: Повелительное наклонение и let's
+Совет или просьба: просто глагол. Sit down! Сядь! Отрицание: don't. Don't worry! Не волнуйся! Let's: давай(те). Let's go!
+> Don't be sad! | Не грусти!
+> Let's have a coffee. | Давай выпьем кофе.
+? Как сказать «Не опаздывай!»? | Don't be late! | Not be late! | No late!
+words:
+red | красный | 🔴 | a red umbrella | красный зонт
+blue | синий, голубой | 🔵 | Her eyes are blue. | У неё голубые глаза.
+green | зелёный | 🟢 | a green bag | зелёная сумка
+black | чёрный | ⚫ | black coffee | чёрный кофе
+white | белый | ⚪ | a white car | белая машина
+happy | счастливый, довольный | 😊 | I'm very happy today. | Я сегодня очень довольна.
+sad | грустный | 😢 | Why are you sad? | Почему ты грустишь?
+tired | уставший | 😴 | We're really tired. | Мы очень устали.
+hungry | голодный | 🍽️ | Are you hungry? | Ты голоден?
+angry | сердитый | 😠 | Don't be angry! | Не сердись!
+worried | обеспокоенный | 😟 | She's worried about the exam. | Она волнуется из-за экзамена.
+big / small | большой / маленький | 🐘 | a big city, a small cafe | большой город, маленькое кафе
+dialog: Вечер. Анна сидит на кухне, ей грустно. Входит Том.
+Tom: Anna, are you OK? | Анна, ты в порядке?
+Anna: I'm tired and a bit sad. | Я устала и мне немного грустно.
+~ I'm tired and a bit sadly. / I tired and a bit sad.
+Tom: Why? What's wrong? | Почему? Что случилось?
+Anna: My exam is tomorrow. I'm really worried. | Завтра экзамен. Я очень волнуюсь.
+~ My exam is tomorrow. I'm worried really. / My exam is tomorrow. I really worried.
+Tom: Don't worry! You're a very good student. | Не волнуйся! Ты очень хорошая студентка.
+Anna: Thank you. I'm hungry now! | Спасибо. Теперь я голодная!
+Tom: Let's have pizza! | Давай закажем пиццу!
+fill:
+It's a ___ car. | white | whites, car white | Это белая машина.
+I'm ___ tired. | really | real, much | Я очень устал.
+___ worry! | Don't | Not, No | Не волнуйся!
+___ go to the cafe. | Let's | Let, Lets | Давай пойдём в кафе.
+She's ___. She needs a sandwich. | hungry | angry, tired | Она голодная. Ей нужен бутерброд.
+They're ___ happy. | very | many, much | Они очень довольны.
+fix:
+I have two reds bags. | reds | I have two red bags. | Прилагательное не получает -s.
+It's a car green. | green | It's a green car. | Прилагательное стоит перед существительным.
+No be late! | No | Don't be late! | Запрет начинается с don't.
+read: Записка на холодильнике
+Anna, don't be sad! Your exam is easy. Have a big breakfast and drink some coffee. Let's have dinner in the Italian cafe after the exam. Good luck! Tom.
+ru: Анна, не грусти! Экзамен лёгкий. Плотно позавтракай и выпей кофе. Давай поужинаем в итальянском кафе после экзамена. Удачи! Том.
+? Что Том советует сделать утром? | Хорошо позавтракать | Не ходить на экзамен | Пойти в кафе
+? Когда они пойдут в кафе? | После экзамена | Утром | Перед экзаменом
+
+# 5 | My day | Мой день
+can: Рассказать о своём обычном дне
+theory: Present Simple: то, что бывает всегда
+Present Simple для привычек и фактов: I work, you live, we drink coffee. Глагол без изменений, просто первая форма.
+> I get up at seven. | Я встаю в семь.
+> We live in London. | Мы живём в Лондоне.
+? Present Simple нужен, когда говорим… | о привычках и фактах | о том, что происходит прямо сейчас | о прошлом
+theory: He, she, it: окончание -s
+С he, she, it к глаголу добавляем -s: she works, he lives. После s, sh, ch, o пишем -es: watches, goes, does. Have меняется на has.
+> Tom gets up at eight. | Том встаёт в восемь.
+> She goes to work by bus. | Она ездит на работу на автобусе.
+? Как правильно? | He watches TV. | He watch TV. | He watchs TV.
+theory: Отрицание: don't и doesn't
+Не делаю: I don't, you don't, we don't. С he, she, it: doesn't, и тогда -s у глагола пропадает: she doesn't work.
+> I don't drink coffee. | Я не пью кофе.
+> Tom doesn't get up early. | Том не встаёт рано.
+? Как сказать «Она не готовит»? | She doesn't cook. | She doesn't cooks. | She don't cook.
+words:
+get up | вставать | ⏰ | I get up at seven. | Я встаю в семь.
+have breakfast | завтракать | 🥣 | We have breakfast at eight. | Мы завтракаем в восемь.
+go to work | ходить на работу | 🏢 | She goes to work by bus. | Она ездит на работу на автобусе.
+work | работать | 💼 | He works in a cafe. | Он работает в кафе.
+live | жить | 🏠 | They live in London. | Они живут в Лондоне.
+cook dinner | готовить ужин | 🍳 | Tom cooks dinner every day. | Том готовит ужин каждый день.
+watch TV | смотреть телевизор | 📺 | I don't watch TV. | Я не смотрю телевизор.
+go to bed | ложиться спать | 🛏️ | She goes to bed at eleven. | Она ложится спать в одиннадцать.
+read | читать | 📖 | I read in the evening. | Я читаю по вечерам.
+drink | пить | 🥤 | Do you drink tea? | Ты пьёшь чай?
+every day | каждый день | 📅 | I study English every day. | Я учу английский каждый день.
+early / late | рано / поздно | 🌄 | He gets up late. | Он поздно встаёт.
+dialog: Миа и Анна сравнивают свои дни.
+Mia: What time do you get up, Anna? | Во сколько ты встаёшь, Анна?
+Anna: I get up at seven. I have breakfast and go to school. | В семь. Завтракаю и иду в школу.
+~ I gets up at seven. I have breakfast and go to school. / I getting up at seven. I have breakfast and go to school.
+Mia: Seven! I get up at ten. I work in the evening. | В семь! Я встаю в десять. Я работаю по вечерам.
+Anna: And Tom? | А Том?
+Mia: Tom gets up very early. He goes to the gym. | Том встаёт очень рано. Он ходит в спортзал.
+Anna: He doesn't sleep a lot! | Он мало спит!
+~ He don't sleep a lot! / He doesn't sleeps a lot!
+fill:
+She ___ in a hospital. | works | work, working | Она работает в больнице.
+I ___ watch TV in the morning. | don't | doesn't, not | Я не смотрю телевизор утром.
+Tom ___ dinner every day. | cooks | cook, cooking | Том готовит ужин каждый день.
+He doesn't ___ coffee. | drink | drinks, drinking | Он не пьёт кофе.
+My dad ___ to bed late. | goes | go, gos | Мой папа поздно ложится спать.
+We ___ breakfast at eight. | have | has, haves | Мы завтракаем в восемь.
+fix:
+She live in London. | live | She lives in London. | С she к глаголу добавляем -s.
+He don't work on Sundays. | don't | He doesn't work on Sundays. | С he, she, it — doesn't.
+Tom doesn't gets up early. | gets | Tom doesn't get up early. | После doesn't глагол без -s.
+read: День Тома
+Tom gets up at six. He goes to the gym and has a big breakfast. He works in a language school. He teaches English. In the evening he cooks dinner and reads. He doesn't watch TV.
+ru: Том встаёт в шесть. Он идёт в спортзал и плотно завтракает. Он работает в языковой школе. Он преподаёт английский. Вечером он готовит ужин и читает. Телевизор он не смотрит.
+? Что Том делает по вечерам? | Готовит и читает | Смотрит телевизор | Ходит в спортзал
+? Где работает Том? | В языковой школе | В кафе | В спортзале
+
+# 6 | Jobs | Работа
+can: Спросить, чем человек занимается, и рассказать о своей работе
+theory: Вопросы с do и does
+В вопросе в Present Simple нужен помощник: do или does перед подлежащим. Do you work? Does she live here? С does глагол снова без -s.
+> Do you like your job? | Тебе нравится твоя работа?
+> Does he work at the weekend? | Он работает по выходным?
+? Как спросить «Она водит машину?» | Does she drive? | Does she drives? | Do she drive?
+theory: Вопросительные слова
+Where (где), what (что), when (когда), what time (во сколько), how (как), who (кто), why (почему). Вопросительное слово стоит первым: Where do you work?
+> What do you do? | Чем ты занимаешься? (кем работаешь)
+> Where does she work? | Где она работает?
+? «What do you do?» спрашивает… | о профессии | о том, что ты делаешь сейчас | о хобби
+theory: Профессия с a / an
+Профессию называют с a или an: I'm a doctor, she's an engineer. В русском так не говорят, поэтому артикль легко забыть.
+> He's a nurse. | Он медбрат.
+> I'm an actor. | Я актёр.
+? Как правильно? | She's a waiter. | She's waiter. | She a waiter.
+words:
+doctor | врач | 🩺 | My mum is a doctor. | Моя мама врач.
+nurse | медсестра, медбрат | 💉 | He's a nurse in a big hospital. | Он медбрат в большой больнице.
+waiter | официант | 🧑‍🍳 | Leo is a waiter in a cafe. | Лео официант в кафе.
+engineer | инженер | 👷 | She's an engineer. | Она инженер.
+shop assistant | продавец | 🛍️ | Is she a shop assistant? | Она продавец?
+driver | водитель | 🚕 | He's a taxi driver. | Он таксист.
+office | офис | 🏢 | I work in an office. | Я работаю в офисе.
+hospital | больница | 🏥 | Does she work in a hospital? | Она работает в больнице?
+job | работа, должность | 💼 | Do you like your job? | Тебе нравится твоя работа?
+earn | зарабатывать | 💷 | Do doctors earn a lot? | Врачи много зарабатывают?
+weekend | выходные | 🎉 | I don't work at the weekend. | Я не работаю по выходным.
+help | помогать | 🆘 | Nurses help people. | Медсёстры помогают людям.
+dialog: Анна ищет подработку и расспрашивает Лео.
+Anna: Leo, what do you do? | Лео, кем ты работаешь?
+Leo: I'm a waiter. I work in a cafe near the station. | Я официант. Работаю в кафе возле вокзала.
+Anna: Do you like your job? | Тебе нравится твоя работа?
+~ Do you likes your job? / You like your job?
+Leo: Yes, I do. The people are nice. | Да. Люди там хорошие.
+Anna: Do you work at the weekend? | Ты работаешь по выходным?
+~ Does you work at the weekend? / Are you work at the weekend?
+Leo: Yes, I do. Why? Do you want a job? | Да. А что? Хочешь работу?
+fill:
+___ you work in an office? | Do | Does, Are | Ты работаешь в офисе?
+___ does your sister work? In a hospital. | Where | What, Who | Где работает твоя сестра? В больнице.
+Does he ___ a lot? | earn | earns, earning | Он много зарабатывает?
+She's ___ engineer. | an | a, the | Она инженер.
+What ___ your father do? | does | do, is | Кем работает твой папа?
+Do you like your job? Yes, I ___. | do | am, like | Тебе нравится работа? Да.
+fix:
+Where you work? | you | Where do you work? | В вопросе нужен do.
+Does she works here? | works | Does she work here? | После does глагол без -s.
+My brother is engineer. | engineer | My brother is an engineer. | Профессию называем с a или an.
+read: Объявление в кафе
+Job! Our cafe needs a waiter. You work on Saturdays and Sundays, from ten to six. Do you speak English and Spanish? Do you like people? Call Leo!
+ru: Работа! Нашему кафе нужен официант. Работа по субботам и воскресеньям, с десяти до шести. Вы говорите по-английски и по-испански? Вам нравятся люди? Звоните Лео!
+? Когда нужно работать? | По выходным | Каждый день | По вечерам в будни
+? Кого ищет кафе? | Официанта | Повара | Водителя
+
+# 7 | Family | Семья
+can: Рассказать о семье и сказать, чьё что-то
+theory: Притяжательные: my, your, his, her
+My (мой), your (твой, ваш), his (его), her (её), its (его, о предмете), our (наш), their (их). Слово не меняется по родам и числам: my brother, my sisters.
+> This is my brother. | Это мой брат.
+> Their house is big. | Их дом большой.
+? «Её мама» по-английски: | her mum | his mum | she mum
+theory: 's: чей?
+Чтобы сказать «чей», добавляем 's к человеку: Anna's phone, my dad's car. Если слово уже во множественном на -s, только апостроф: my parents' house.
+> This is Tom's bag. | Это сумка Тома.
+> Whose is this? It's Mia's. | Чьё это? Миино.
+? «Машина моей сестры» по-английски: | my sister's car | my sister car | car my sister's
+theory: Have got
+Have got: у меня есть. I've got a brother. С he, she, it: has got. Вопрос: Have you got…? Has she got…?
+> I've got two sisters. | У меня две сестры.
+> Has Tom got a car? | У Тома есть машина?
+? «У неё есть собака» по-английски: | She's got a dog. | She've got a dog. | She have got a dog.
+words:
+mother / mum | мать / мама | 👩 | My mum is a nurse. | Моя мама медсестра.
+father / dad | отец / папа | 👨 | Her dad is from Italy. | Её папа из Италии.
+parents | родители | 👪 | My parents live in Moscow. | Мои родители живут в Москве.
+brother | брат | 👦 | I've got one brother. | У меня один брат.
+sister | сестра | 👧 | His sister is a student. | Его сестра студентка.
+son | сын | 👶 | Their son is five. | Их сыну пять.
+daughter | дочь | 👧 | She's got a daughter. | У неё есть дочь.
+husband | муж | 🤵 | Her husband is a driver. | Её муж водитель.
+wife | жена | 👰 | His wife works in a bank. | Его жена работает в банке.
+grandparents | бабушка и дедушка | 👵 | My grandparents are very old. | Мои бабушка и дедушка очень пожилые.
+cousin | двоюродный брат, сестра | 🧒 | My cousin lives in Spain. | Мой двоюродный брат живёт в Испании.
+whose | чей | ❓ | Whose phone is this? | Чей это телефон?
+dialog: Миа показывает фото своей семьи.
+Mia: Look, this is my family. | Смотри, это моя семья.
+Anna: Who's that? Is that your sister? | Кто это? Это твоя сестра?
+~ Who's that? Is that you sister? / Who's that? Is that your sister's?
+Mia: No, that's my cousin, Lucia. And that's my brother's wife. | Нет, это моя двоюродная сестра Лусия. А это жена моего брата.
+Anna: Have you got a big family? | У тебя большая семья?
+~ Has you got a big family? / Have you a big family got?
+Mia: Yes! I've got two brothers and a sister. And you? | Да! У меня два брата и сестра. А у тебя?
+Anna: I've got one brother. His name is Ivan. | У меня один брат. Его зовут Иван.
+~ I've got one brother. Her name is Ivan. / I've got one brother. He name is Ivan.
+fill:
+This is Anna. ___ brother is Ivan. | Her | His, She | Это Анна. Её брата зовут Иван.
+That's Tom. ___ car is old. | His | Her, He | Это Том. Его машина старая.
+It's my ___ house. | parents' | parent's, parents | Это дом моих родителей.
+___ is this umbrella? | Whose | Who, Who's | Чей это зонт?
+She ___ got two sons. | has | have, is | У неё два сына.
+We love ___ grandparents. | our | us, we | Мы любим наших бабушку и дедушку.
+fix:
+This is the car of my dad. | of | This is my dad's car. | Чьё — через 's: my dad's car.
+Mia has got a brother. Her name is Carlos. | Her | His name is Carlos. | О брате — his.
+He have got a daughter. | have | He has got a daughter. | С he — has got.
+read: Семья Анны
+Anna's family lives in Moscow. Her father is an engineer and her mother is a doctor. Her brother, Ivan, is sixteen. He's got a dog, Bublik. Anna's grandparents live in a small town near Moscow.
+ru: Семья Анны живёт в Москве. Её папа инженер, а мама врач. Её брату Ивану шестнадцать. У него есть собака Бублик. Бабушка и дедушка Анны живут в маленьком городе под Москвой.
+? Кем работает мама Анны? | Врачом | Инженером | Учителем
+? Чья собака Бублик? | Ивана | Анны | Бабушки
+
+# 8 | Time and places | Время и место
+can: Назвать время, день и договориться, где и когда встретиться
+theory: Который час?
+What time is it? It's seven o'clock (ровно семь). It's half past seven (половина восьмого). It's quarter past / to (четверть после / без четверти). It's ten past six (десять минут седьмого).
+> It's half past two. | Половина третьего.
+> It's quarter to nine. | Без четверти девять.
+? «It's half past four» это… | 4:30 | 3:30 | 4:15
+theory: At, on, in со временем
+At: точное время (at six, at night). On: дни и даты (on Monday, on 5 May). In: месяцы, годы, части дня (in June, in 2025, in the morning).
+> I've got a lesson on Monday at ten. | У меня урок в понедельник в десять.
+> My birthday is in March. | Мой день рождения в марте.
+? «В пятницу» по-английски: | on Friday | in Friday | at Friday
+theory: At, in, on с местом
+At: точка, место встречи (at home, at work, at the station). In: внутри (in the kitchen, in London). On: на поверхности (on the table, on the wall).
+> See you at the station. | Встретимся на вокзале.
+> She's in the kitchen. | Она на кухне.
+? «Он дома» по-английски: | He's at home. | He's in home. | He's on home.
+words:
+Monday | понедельник | 1️⃣ | See you on Monday! | Увидимся в понедельник!
+Friday | пятница | 🎉 | I don't work on Fridays. | Я не работаю по пятницам.
+Saturday | суббота | 🛋️ | Let's meet on Saturday. | Давай встретимся в субботу.
+Sunday | воскресенье | ☀️ | On Sunday I get up late. | В воскресенье я встаю поздно.
+morning | утро | 🌅 | in the morning | утром
+afternoon | день (после полудня) | 🌤️ | in the afternoon | днём
+evening | вечер | 🌆 | in the evening | вечером
+o'clock | ровно (о часе) | 🕖 | It's seven o'clock. | Сейчас ровно семь.
+half past | половина (после часа) | 🕢 | half past eight | половина девятого
+station | вокзал, станция | 🚉 | Meet me at the station. | Встретимся на вокзале.
+home | дом (где живёшь) | 🏡 | I'm at home. | Я дома.
+month | месяц | 🗓️ | My birthday is this month. | Мой день рождения в этом месяце.
+dialog: Том предлагает Анне сходить в кино.
+Tom: Are you free on Saturday? | Ты свободна в субботу?
+Anna: In the morning I've got a lesson. In the afternoon I'm free. | Утром у меня урок. Днём я свободна.
+~ On the morning I've got a lesson. In the afternoon I'm free. / At the morning I've got a lesson. In the afternoon I'm free.
+Tom: Great! The film is at half past four. | Отлично! Фильм в половине пятого.
+Anna: Where do we meet? | Где встречаемся?
+Tom: At the station, at four o'clock. | На вокзале, в четыре.
+Anna: OK, see you on Saturday! | Хорошо, увидимся в субботу!
+~ OK, see you in Saturday! / OK, see you at Saturday!
+fill:
+The lesson is ___ ten o'clock. | at | on, in | Урок в десять часов.
+I go swimming ___ Sundays. | on | in, at | Я хожу плавать по воскресеньям.
+We go on holiday ___ August. | in | on, at | Мы едем в отпуск в августе.
+She's ___ home today. | at | in, on | Она сегодня дома.
+It's ___ past seven. | half | quarter to, o'clock | Половина восьмого.
+My keys are ___ the kitchen. | in | at, on | Мои ключи на кухне.
+fix:
+I get up early in Monday. | in | I get up early on Monday. | С днями недели — on.
+See you at the night! | the | See you at night! | Устойчивое выражение: at night, без the.
+My birthday is on May. | on | My birthday is in May. | С месяцами — in.
+read: Расписание Анны на неделю
+On Monday and Wednesday Anna has lessons at nine. On Tuesday she works in Leo's cafe in the afternoon. On Friday evening she goes to the cinema with Tom. At the weekend she's at home and she sleeps a lot!
+ru: В понедельник и среду у Анны уроки в девять. Во вторник днём она работает в кафе у Лео. В пятницу вечером она ходит в кино с Томом. На выходных она дома и много спит!
+? Когда Анна работает в кафе? | Во вторник днём | В понедельник утром | В субботу
+? Что Анна делает на выходных? | Сидит дома и спит | Ходит в кино | Работает
+
+# 9 | I can swim! | Я умею плавать!
+can: Рассказать, что вы умеете и как часто что-то делаете
+theory: Can и can't
+Can: могу, умею. После can глагол без to и без -s: she can swim. Не умею: can't (cannot). Вопрос: Can you cook?
+> I can speak Spanish. | Я умею говорить по-испански.
+> He can't drive. | Он не умеет водить.
+? Как правильно? | She can dance. | She can dances. | She can to dance.
+theory: Как часто?
+Always (всегда), usually (обычно), often (часто), sometimes (иногда), never (никогда). Слово стоит перед обычным глаголом, но после be: I often cook. She's always late.
+> I usually walk to school. | Я обычно хожу в школу пешком.
+> Tom is never tired. | Том никогда не устаёт.
+? Где правильно стоит always? | He always drinks tea. | He drinks always tea. | Always he drinks tea.
+theory: Never без not
+Never уже значит «не… никогда», поэтому второе отрицание не нужно: I never eat meat. Не «I don't never…».
+> She never watches TV. | Она никогда не смотрит телевизор.
+> We never go by car. | Мы никогда не ездим на машине.
+? «Я никогда не опаздываю»: | I'm never late. | I'm not never late. | I never am late.
+words:
+swim | плавать | 🏊 | Can you swim? | Ты умеешь плавать?
+dance | танцевать | 💃 | I can't dance! | Я не умею танцевать!
+sing | петь | 🎤 | She sings very well. | Она очень хорошо поёт.
+drive | водить машину | 🚗 | Can Tom drive? | Том умеет водить?
+play the guitar | играть на гитаре | 🎸 | He can play the guitar. | Он умеет играть на гитаре.
+speak | говорить (на языке) | 🗣️ | I can speak three languages. | Я говорю на трёх языках.
+always | всегда | 🔁 | I always have breakfast. | Я всегда завтракаю.
+usually | обычно | 📆 | We usually eat at home. | Мы обычно едим дома.
+often | часто | 🔂 | Do you often go to the cinema? | Ты часто ходишь в кино?
+sometimes | иногда | 🎲 | I sometimes cook. | Я иногда готовлю.
+never | никогда | 🚫 | He never gets up early. | Он никогда не встаёт рано.
+well | хорошо (как делать) | 👍 | Anna speaks English well. | Анна хорошо говорит по-английски.
+dialog: В школе собирают музыкальную группу. Лео расспрашивает Анну.
+Leo: Anna, can you sing? | Анна, ты умеешь петь?
+Anna: Yes, I can, but not very well. | Умею, но не очень хорошо.
+~ Yes, I can, but not very good. / Yes, I can to sing, but not very well.
+Leo: Can you play the guitar? | А на гитаре играешь?
+Anna: No, I can't. But I can play the piano. | Нет. Но я умею играть на пианино.
+Leo: Great! We usually practise on Thursdays. | Отлично! Мы обычно репетируем по четвергам.
+Anna: I'm never free on Thursdays. | По четвергам я никогда не свободна.
+~ I'm not never free on Thursdays. / I never am free on Thursdays.
+fill:
+I ___ swim. I'm scared of water. | can't | can, don't | Я не умею плавать. Боюсь воды.
+Can you ___ a car? | drive | drives, to drive | Ты умеешь водить машину?
+She is ___ late for class. | always | ever, every | Она всегда опаздывает на занятия.
+We ___ go to that cafe. It's terrible. | never | not never, ever | Мы никогда не ходим в то кафе. Оно ужасное.
+Tom plays the guitar very ___. | well | good, nice | Том очень хорошо играет на гитаре.
+___ he speak Italian? | Can | Does can, Is | Он умеет говорить по-итальянски?
+fix:
+He can speaks French. | speaks | He can speak French. | После can глагол без -s.
+I go usually to work by bus. | usually | I usually go to work by bus. | Usually стоит перед глаголом.
+She doesn't never eat meat. | doesn't | She never eats meat. | Never уже отрицание.
+read: Группа «Чайник»
+Leo's band is called The Kettles. Leo plays the guitar and sings. Mia can play the drums. Anna plays the piano. They often practise in the cafe in the evening. They can't play very well, but they always have fun.
+ru: Группа Лео называется «Чайники». Лео играет на гитаре и поёт. Миа умеет играть на барабанах. Анна играет на пианино. Они часто репетируют в кафе по вечерам. Играют они не очень хорошо, но им всегда весело.
+? На чём играет Миа? | На барабанах | На гитаре | На пианино
+? Где репетирует группа? | В кафе | В школе | У Тома дома
+
+# 10 | Right now | Прямо сейчас
+can: Сказать, что происходит сейчас, и поговорить о погоде
+theory: Present Continuous: прямо сейчас
+То, что происходит в момент речи: am / is / are + глагол с -ing. I'm reading. She's cooking. Вопрос: What are you doing?
+> I'm working now. | Я сейчас работаю.
+> It's raining. | Идёт дождь.
+? Как сказать «Он сейчас спит»? | He's sleeping now. | He sleeping now. | He sleeps now.
+theory: Как добавить -ing
+Обычно просто -ing: read → reading. Немая e уходит: make → making. Короткий слог с одной гласной удваивает согласную: run → running, swim → swimming.
+> She's making tea. | Она заваривает чай.
+> They're swimming. | Они плавают.
+? Как пишется «sit + ing»? | sitting | siting | sitteing
+theory: Всегда или сейчас?
+Present Simple: обычно, всегда (I work in a cafe). Present Continuous: сейчас, в эти дни (Today I'm working at home). Слова-подсказки: now, at the moment, today; every day, usually.
+> I usually walk, but today I'm taking a taxi. | Обычно я хожу пешком, но сегодня беру такси.
+> Look! It's snowing! | Смотри! Идёт снег!
+? «Обычно он пьёт чай, но сейчас пьёт кофе»: | He usually drinks tea, but now he's drinking coffee. | He's usually drinking tea, but now he drinks coffee. | He usually drink tea, but now he drinking coffee.
+words:
+weather | погода | 🌦️ | What's the weather like? | Какая погода?
+rain | дождь, идти (о дожде) | 🌧️ | It's raining again! | Опять дождь!
+snow | снег, идти (о снеге) | ❄️ | It never snows in London. | В Лондоне никогда не бывает снега.
+sunny | солнечный | ☀️ | It's sunny today. | Сегодня солнечно.
+cloudy | облачный | ☁️ | It's cloudy and cold. | Облачно и холодно.
+windy | ветреный | 🌬️ | It's very windy. | Очень ветрено.
+hot / cold | жаркий / холодный | 🌡️ | It's hot in summer. | Летом жарко.
+summer | лето | 🏖️ | We go to the sea in summer. | Летом мы ездим на море.
+winter | зима | ⛄ | Winter in Moscow is long. | Зима в Москве длинная.
+now | сейчас | ⏱️ | I'm busy now. | Я сейчас занята.
+at the moment | в данный момент | 🎯 | She's working at the moment. | Она сейчас работает.
+wait | ждать | ⏳ | I'm waiting for the bus. | Я жду автобус.
+dialog: Анна звонит маме по видеосвязи.
+Mum: Hi, darling! What are you doing? | Привет, дорогая! Что делаешь?
+Anna: I'm waiting for a bus. It's raining! | Жду автобус. Идёт дождь!
+~ I wait for a bus. It's raining! / I'm wait for a bus. It's raining!
+Mum: Again? It's snowing here. | Опять? А у нас снег идёт.
+Anna: What's Ivan doing? | Что делает Иван?
+~ What does Ivan doing? / What Ivan is doing?
+Mum: He's playing with Bublik in the garden. | Играет с Бубликом во дворе.
+Anna: Oh, the bus is coming! Bye, Mum! | Ой, автобус идёт! Пока, мам!
+fill:
+Be quiet! The baby ___ sleeping. | is | are, does | Тише! Ребёнок спит.
+What ___ you doing? | are | do, is | Что ты делаешь?
+I usually ___ to work, but today I'm driving. | walk | am walking, walks | Обычно я хожу пешком, но сегодня еду на машине.
+Look! It ___! | is snowing | snows, snowing | Смотри! Снег идёт!
+They're ___ in the sea. | swimming | swiming, swim | Они плавают в море.
+It ___ a lot in London. | rains | is raining, rain | В Лондоне часто идут дожди.
+fix:
+I'm study at the moment. | study | I'm studying at the moment. | После am нужен глагол с -ing.
+Look, she wears my coat! | wears | Look, she's wearing my coat! | Сейчас, в момент речи: Present Continuous.
+He is writeing an email. | writeing | He is writing an email. | Немая e уходит: write → writing.
+read: Сообщение от Тома
+Hi Anna! I'm sitting in the cafe with Leo. It's warm and sunny here, but it's raining in the city centre! Leo is making coffee and Mia is reading. Are you coming?
+ru: Привет, Анна! Я сижу в кафе с Лео. Здесь тепло и солнечно, а в центре города дождь! Лео варит кофе, а Миа читает. Придёшь?
+? Что делает Лео? | Варит кофе | Читает | Сидит дома
+? Какая погода у кафе? | Тепло и солнечно | Идёт дождь | Идёт снег
+
+# 11 | Food | Еда
+can: Сказать, что есть в холодильнике, и заказать еду
+theory: Исчисляемые и неисчисляемые
+Что можно посчитать (an apple, two eggs), то исчисляемое. Что нельзя (water, bread, cheese, money), то неисчисляемое: у него нет a и множественного числа.
+> an egg, three eggs | яйцо, три яйца
+> some bread, some water | хлеб, вода
+? Что неисчисляемое? | milk | banana | sandwich
+theory: Some и any
+Some: немного, сколько-то, в утверждениях. Any: в отрицаниях и вопросах. There's some milk. There isn't any milk. Is there any milk?
+> We've got some eggs. | У нас есть яйца.
+> Have we got any cheese? | У нас есть сыр?
+? «У нас нет хлеба»: | We haven't got any bread. | We haven't got some bread. | We have got any bread.
+theory: There is и there are
+There is (there's): есть, имеется, одна вещь или неисчисляемое. There are: много. Is there…? Are there…? How much (сколько, неисчисляемое) и how many (сколько штук).
+> There's a cafe near here. | Рядом есть кафе.
+> How many eggs are there? | Сколько там яиц?
+? «Сколько воды?»: | How much water? | How many water? | How many waters?
+words:
+bread | хлеб | 🍞 | There isn't any bread. | Хлеба нет.
+cheese | сыр | 🧀 | I'd like a cheese sandwich. | Мне бутерброд с сыром.
+egg | яйцо | 🥚 | How many eggs do you need? | Сколько яиц тебе нужно?
+milk | молоко | 🥛 | Is there any milk? | Молоко есть?
+apple | яблоко | 🍎 | An apple a day! | По яблоку в день!
+chicken | курица | 🍗 | Chicken with rice, please. | Курицу с рисом, пожалуйста.
+rice | рис | 🍚 | We haven't got any rice. | У нас нет риса.
+vegetables | овощи | 🥦 | Eat your vegetables! | Ешь овощи!
+water | вода | 💧 | A glass of water, please. | Стакан воды, пожалуйста.
+fridge | холодильник | 🧊 | The milk is in the fridge. | Молоко в холодильнике.
+I'd like | я бы хотел(а) | 🙋 | I'd like a coffee, please. | Я бы хотела кофе, пожалуйста.
+menu | меню | 📋 | Can I see the menu? | Можно меню?
+dialog: Анна и Том решают, что приготовить на ужин.
+Anna: Is there any food in the fridge? | В холодильнике есть еда?
+Tom: There are some eggs and some cheese. | Есть яйца и сыр.
+Anna: Is there any bread? | А хлеб есть?
+~ Is there some bread? / Are there any bread?
+Tom: No, there isn't. And there aren't any vegetables. | Нет. И овощей нет.
+Anna: How many eggs are there? | Сколько яиц?
+~ How much eggs are there? / How many eggs is there?
+Tom: Six. Let's make an omelette! | Шесть. Давай сделаем омлет!
+fill:
+There ___ some milk in the fridge. | is | are, be | В холодильнике есть молоко.
+Are there ___ apples? | any | some, a | Есть яблоки?
+How ___ money have you got? | much | many, lot | Сколько у тебя денег?
+I'd ___ a glass of water, please. | like | want to, liking | Я бы хотела стакан воды, пожалуйста.
+There ___ two cafes in our street. | are | is, has | На нашей улице два кафе.
+We need ___ rice. | some | any, a | Нам нужен рис.
+fix:
+I'd like a bread, please. | a | I'd like some bread, please. | Bread неисчисляемое, a не ставим.
+There isn't some milk. | some | There isn't any milk. | В отрицании — any.
+How many water do you drink? | many | How much water do you drink? | Water неисчисляемое: how much.
+read: Меню в кафе у Лео
+Today's menu: chicken with rice and vegetables, or a big cheese omelette. There's apple cake for dessert. There aren't any burgers today, sorry! Drinks: coffee, tea, water and fresh orange juice.
+ru: Меню на сегодня: курица с рисом и овощами или большой омлет с сыром. На десерт яблочный пирог. Бургеров сегодня нет, извините! Напитки: кофе, чай, вода и свежевыжатый апельсиновый сок.
+? Что есть на десерт? | Яблочный пирог | Бургер | Сырный омлет
+? Чего сегодня нет? | Бургеров | Курицы | Апельсинового сока
+
+# 12 | Yesterday | Вчера
+can: Рассказать, где вы были и что делали вчера
+theory: Was и were
+Прошедшее время глагола be: I / he / she / it was, you / we / they were. Отрицание: wasn't, weren't. Вопрос: Where were you?
+> I was at home yesterday. | Вчера я была дома.
+> Were they at the party? | Они были на вечеринке?
+? «Мы были в Лондоне»: | We were in London. | We was in London. | We are in London.
+theory: Past Simple: правильные глаголы
+Прошедшее время большинства глаголов: + -ed. Work → worked, live → lived, stop → stopped. Форма одна для всех лиц: I / she / they worked.
+> I watched a film. | Я посмотрела фильм.
+> She called her mum. | Она позвонила маме.
+? Как будет «play» в прошедшем? | played | plaied | playd
+theory: Неправильные глаголы и did
+У частых глаголов своя форма: go → went, have → had, see → saw, get → got. Отрицание и вопрос с did, и глагол снова в первой форме: I didn't go. Did you see it?
+> We went to the cinema. | Мы ходили в кино.
+> Did you have a good weekend? | Хорошо провёл выходные?
+? Как правильно? | I didn't see him. | I didn't saw him. | I not saw him.
+words:
+yesterday | вчера | ⏪ | Where were you yesterday? | Где ты была вчера?
+last night | вчера вечером, прошлой ночью | 🌙 | I went to bed late last night. | Вчера я поздно легла.
+last week | на прошлой неделе | 🗓️ | We had an exam last week. | На прошлой неделе у нас был экзамен.
+ago | назад | ⌛ | two days ago | два дня назад
+went | ходил, поехал (go) | 🚶 | We went to the park. | Мы ходили в парк.
+had | имел, ел (have) | 🍽️ | I had pizza for dinner. | Я ела пиццу на ужин.
+saw | видел (see) | 👀 | I saw Leo at the station. | Я видела Лео на вокзале.
+got | получил, добрался (get) | 📩 | I got a letter. | Я получила письмо.
+bought | купил (buy) | 🛒 | She bought a new phone. | Она купила новый телефон.
+party | вечеринка | 🥳 | The party was great! | Вечеринка была отличная!
+visit | посещать, навещать | 🏛️ | We visited the British Museum. | Мы ходили в Британский музей.
+weekend | выходные | 🎒 | Did you have a nice weekend? | Хорошо провела выходные?
+dialog: Понедельник. Миа расспрашивает Анну о выходных.
+Mia: Did you have a good weekend? | Хорошо провела выходные?
+Anna: Yes! On Saturday I went to Leo's party. | Да! В субботу я ходила на вечеринку к Лео.
+~ Yes! On Saturday I go to Leo's party. / Yes! On Saturday I goed to Leo's party.
+Mia: Was it fun? | Было весело?
+Anna: It was great. We danced and played music. | Отлично. Мы танцевали и играли музыку.
+Mia: Did you see Tom there? | Ты видела там Тома?
+Anna: No, I didn't. He was at home. He was ill. | Нет. Он был дома. Он болел.
+~ No, I didn't saw him. He was at home. He was ill. / No, I wasn't. He was at home. He was ill.
+fill:
+I ___ at home last night. | was | were, am | Вчера вечером я была дома.
+They ___ in Spain last summer. | were | was, are | Прошлым летом они были в Испании.
+We ___ a film yesterday. | watched | watch, watching | Вчера мы смотрели фильм.
+She ___ to the party. | went | goed, go | Она пошла на вечеринку.
+Did you ___ Mia yesterday? | see | saw, seen | Ты видела Мию вчера?
+I didn't ___ breakfast this morning. | have | had, has | Я сегодня не завтракала.
+fix:
+I go to the cinema yesterday. | go | I went to the cinema yesterday. | Вчера — прошедшее время: went.
+Did you saw the film? | saw | Did you see the film? | После did — первая форма глагола.
+We was very tired. | was | We were very tired. | С we — were.
+read: Дневник Анны
+Saturday. It was a great day! In the morning I visited the British Museum. Then I had lunch with Mia. In the evening we went to Leo's party. I danced a lot and got home at two in the morning!
+ru: Суббота. Отличный был день! Утром я сходила в Британский музей. Потом обедала с Мией. Вечером мы пошли на вечеринку к Лео. Я много танцевала и вернулась домой в два часа ночи!
+? Где Анна была утром? | В Британском музее | На вечеринке | В кафе
+? Когда она вернулась домой? | В два часа ночи | Утром | В десять вечера

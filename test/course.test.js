@@ -94,3 +94,24 @@ test('недельная лига: участники курса в одной �
   assert.equal(r2.tier, 1);
   assert.equal(r2.moved, 1);
 });
+
+test('курс английского: прогресс сохраняется, в каждом юните есть слова, диалог с выбором, задания и чтение', async () => {
+  const { cookie } = await call('', 'POST', '/api/auth/register', { username: 'englearner', password: 'secret1' });
+  const data = { v: 1, done: { a11t: 1 }, xp: 10 };
+  assert.equal((await call(cookie, 'PUT', '/api/course/en', { data, answers: 3 })).status, 200);
+  assert.deepEqual((await call(cookie, 'GET', '/api/course/en')).data.data, data);
+  const c = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'course', 'en.json'), 'utf8'));
+  assert.deepEqual(c.levels.map((L) => L.code), ['0', 'A1', 'A2', 'B1']);
+  assert.ok(c.verbs.length >= 50);
+  for (const L of c.levels.slice(1)) {
+    assert.equal(L.units.length, 12);
+    for (const u of L.units) {
+      assert.ok(u.words.length >= 8, `${L.code} ${u.n}`);
+      assert.ok(u.dialog.lines.some((l) => l.alt), `${L.code} ${u.n}: выбор в диалоге`);
+      for (const f of u.fill) assert.equal(f.q.split('___').length, 2);
+      for (const x of u.fix) assert.ok(x.s.toLowerCase().includes(x.bad.toLowerCase()));
+      assert.ok(u.read.qs.length >= 1);
+      for (const t of u.theory) assert.ok(t.q && t.q.opts.length >= 2);
+    }
+  }
+});

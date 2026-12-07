@@ -1,0 +1,105 @@
+# Старт курса: звуки, которых нет в русском, и таблица неправильных глаголов для блица.
+
+= 0 | Start | Старт | Звуки английского и как не путать похожие слова.
+
+# 0 | Sounds | Звуки
+can: Услышать разницу между похожими английскими словами
+theory: Буквы и звуки
+В английском слово часто читается не так, как пишется: в алфавите 26 букв, а звуков около 44. Поэтому каждое новое слово в курсе можно послушать. Привыкайте слушать раньше, чем читать.
+> Hello! | Привет!
+> Thank you. | Спасибо.
+? Почему в курсе каждое слово озвучено? | Написание не всегда подсказывает чтение | Так красивее | В английском нет букв
+theory: Долгие и короткие гласные
+Ship (корабль) и sheep (овца) отличаются только гласной: короткое [ɪ] и долгое [iː]. По-русски это один звук «и», а в английском это разные слова. Долгий звук тяните, короткий произносите отрывисто.
+> ship, sheep | корабль, овца
+> live, leave | жить, уходить
+? «Sheep» произносится… | с долгим «ии» | с коротким «и» | с «ы»
+theory: Звук th
+Th: кончик языка между зубами. Глухой [θ] в think, three, и звонкий [ð] в this, mother. Это не «с» и не «з»: think (думать) и sink (раковина) разные слова.
+> think, sink | думать, раковина
+> three, tree | три, дерево
+? Где язык при звуке th? | Между зубами | За верхними зубами | Касается нёба
+theory: W и v, a и e
+W: губы трубочкой, как в начале «уо»: west. V: верхние зубы касаются губы: vest. Звук [æ] в man шире, чем [e] в men: рот открыт сильнее.
+> west, vest | запад, жилет
+> man, men | мужчина, мужчины
+? Как произносится w? | Губы трубочкой | Зубы на губе | Как русская «в»
+pairs:
+ship | sheep | корабль | овца
+live | leave | жить | уходить
+sit | seat | сидеть | сиденье
+full | fool | полный | дурак
+think | sink | думать | раковина
+three | tree | три | дерево
+thing | sing | вещь | петь
+west | vest | запад | жилет
+wine | vine | вино | лоза
+man | men | мужчина | мужчины
+bad | bed | плохой | кровать
+cap | cup | кепка | чашка
+hat | hut | шляпа | хижина
+walk | work | гулять | работать
+light | right | свет | правильный
+heart | hard | сердце | тяжёлый
+verbs:
+be | was / were | been | быть
+become | became | become | становиться
+begin | began | begun | начинать
+break | broke | broken | ломать
+bring | brought | brought | приносить
+build | built | built | строить
+buy | bought | bought | покупать
+catch | caught | caught | ловить
+choose | chose | chosen | выбирать
+come | came | come | приходить
+cost | cost | cost | стоить
+cut | cut | cut | резать
+do | did | done | делать
+drink | drank | drunk | пить
+drive | drove | driven | водить машину
+eat | ate | eaten | есть
+fall | fell | fallen | падать
+feel | felt | felt | чувствовать
+find | found | found | находить
+fly | flew | flown | летать
+forget | forgot | forgotten | забывать
+get | got | got | получать
+give | gave | given | давать
+go | went | gone | идти, ехать
+have | had | had | иметь
+hear | heard | heard | слышать
+keep | kept | kept | хранить
+know | knew | known | знать
+leave | left | left | уходить, оставлять
+lend | lent | lent | одалживать
+lose | lost | lost | терять
+make | made | made | делать, создавать
+meet | met | met | встречать
+pay | paid | paid | платить
+put | put | put | класть
+read | read | read | читать
+ride | rode | ridden | ездить верхом
+ring | rang | rung | звонить
+run | ran | run | бегать
+say | said | said | сказать
+see | saw | seen | видеть
+sell | sold | sold | продавать
+send | sent | sent | отправлять
+sing | sang | sung | петь
+sit | sat | sat | сидеть
+sleep | slept | slept | спать
+speak | spoke | spoken | говорить
+spend | spent | spent | тратить
+stand | stood | stood | стоять
+steal | stole | stolen | красть
+swim | swam | swum | плавать
+take | took | taken | брать
+teach | taught | taught | учить (кого-то)
+tell | told | told | рассказывать
+think | thought | thought | думать
+throw | threw | thrown | бросать
+understand | understood | understood | понимать
+wake | woke | woken | просыпаться
+wear | wore | worn | носить (одежду)
+win | won | won | выигрывать
+write | wrote | written | писать

@@ -1,0 +1,672 @@
+# Курс английского, уровень B1. Свой текст по программе уровня Intermediate.
+
+= B1 | Intermediate | Свободнее | Сложные времена, условия, пассив, косвенная речь и живые разговоры.
+
+# 1 | Food for thought | Пища для размышлений
+can: Говорить о привычках в еде и о том, что происходит в эти дни
+theory: Simple или Continuous в настоящем
+Present Simple: постоянное, привычки (I usually cook at home). Present Continuous: временное, в эти дни, сейчас (This month I'm eating out a lot, because my kitchen is being repaired).
+> I don't usually eat meat, but I'm trying it this week. | Обычно я не ем мясо, но на этой неделе пробую.
+> He works in a bank, but he's working from home today. | Он работает в банке, но сегодня работает из дома.
+? «В эти дни я много готовлю» (временно): | I'm cooking a lot these days. | I cook a lot these days now. | I'm cook a lot these days.
+theory: Глаголы состояния
+Некоторые глаголы почти не бывают в Continuous: like, love, want, need, know, believe, understand, seem, belong, own. I want a coffee, не «I'm wanting».
+> I don't understand this recipe. | Я не понимаю этот рецепт.
+> This bag belongs to Mia. | Эта сумка принадлежит Мие.
+? Как правильно? | I know what you mean. | I'm knowing what you mean. | I'm know what you mean.
+theory: Have и think: два значения
+Think = считать (state): I think it's great. Think = обдумывать (action): I'm thinking about it. Have = иметь (state): I have a car. Have = есть, принимать (action): We're having lunch.
+> What are you thinking about? | О чём ты думаешь?
+> We're having dinner now, can I call you back? | Мы сейчас ужинаем, перезвоню?
+? «Сейчас мы обедаем»: | We're having lunch now. | We have lunch now at the moment. | We're have lunch now.
+words:
+recipe | рецепт | 📖 | Can you give me the recipe? | Дашь рецепт?
+ingredients | ингредиенты | 🧂 | You only need four ingredients. | Нужно всего четыре ингредиента.
+boil | варить, кипятить | 🫕 | Boil the pasta for ten minutes. | Варите пасту десять минут.
+fry | жарить | 🍳 | Fry the onions in a little oil. | Обжарьте лук на небольшом количестве масла.
+roast | запекать | 🍗 | Roast the chicken for an hour. | Запекайте курицу час.
+raw | сырой | 🥩 | I never eat raw fish. | Я никогда не ем сырую рыбу.
+spicy | острый | 🌶️ | Is this dish very spicy? | Это блюдо очень острое?
+takeaway | еда навынос | 🥡 | Let's get a takeaway tonight. | Давай закажем еду навынос сегодня.
+diet | рацион, диета | 🥗 | I'm trying to have a healthier diet. | Стараюсь питаться здоровее.
+vegetarian | вегетарианец, вегетарианский | 🥕 | She's been vegetarian for years. | Она много лет вегетарианка.
+belong to | принадлежать | 🏷️ | Who does this belong to? | Чьё это?
+seem | казаться | 🤨 | The soup seems a bit salty. | Суп кажется немного пересоленным.
+dialog: Анна теперь администратор отеля. Шеф-повар Марко обсуждает с ней меню для гостей.
+Marco: We're changing the menu this month. What do you think? | В этом месяце меняем меню. Что думаешь?
+Anna: I think it looks great, but the curry seems very spicy. | По-моему, отлично, но карри кажется очень острым.
+~ I'm thinking it looks great, but the curry seems very spicy. / I think it's looking great, but the curry is seeming very spicy.
+Marco: Lots of guests are asking for spicy food these days. | В последнее время много гостей просят острое.
+Anna: OK. Do we have anything for vegetarians? | Хорошо. А для вегетарианцев что-нибудь есть?
+~ OK. Are we having anything for vegetarians? / OK. Do we having anything for vegetarians?
+Marco: Yes, the roast vegetables with rice. I'm still thinking about a dessert. | Да, запечённые овощи с рисом. Над десертом ещё думаю.
+fill:
+I ___ what you mean. | understand | am understanding, understanding | Я понимаю, что ты имеешь в виду.
+She usually ___ to work, but this week she's driving. | cycles | is cycling, cycle | Обычно она ездит на велосипеде, но на этой неделе на машине.
+Shh! The chef ___ about the new menu. | is thinking | thinks, think | Тише! Шеф думает о новом меню.
+This coat ___ to my sister. | belongs | is belonging, belong | Это пальто моей сестры.
+Fry the onions, then ___ the potatoes for twenty minutes. | boil | fry onion, boiling | Обжарьте лук, затем отварите картофель двадцать минут.
+We ___ dinner at the moment. | 're having | have, has | Мы сейчас ужинаем.
+fix:
+I'm needing a holiday. | needing | I need a holiday. | Need — глагол состояния, без Continuous.
+I'm not knowing the answer. | knowing | I don't know the answer. | Know не бывает в Continuous.
+At the moment he cooks dinner. | cooks | At the moment he's cooking dinner. | Сейчас, в процессе — Present Continuous.
+read: Еда в Лондоне
+Londoners are eating out more than ever. Many people don't cook during the week: they order takeaways or buy ready meals. But at the weekend, cooking is becoming a hobby. Cookery classes are full, and young people are learning to bake their own bread.
+ru: Лондонцы едят вне дома больше, чем когда-либо. Многие не готовят в будни: заказывают еду навынос или покупают готовые блюда. А вот на выходных готовка становится хобби. Кулинарные курсы заполнены, а молодёжь учится печь собственный хлеб.
+? Что многие делают в будни? | Заказывают или покупают готовую еду | Ходят на кулинарные курсы | Пекут хлеб
+? Что происходит на выходных? | Готовка становится хобби | Все уезжают из города | Кафе закрываются
+
+# 2 | How long? | Как долго?
+can: Сказать, как долго что-то длится до настоящего момента
+theory: For и since
+Present Perfect с for и since: действие началось в прошлом и продолжается сейчас. For: сколько времени (for two years). Since: с какого момента (since 2020, since Monday). По-русски тут настоящее время: «Я живу здесь два года» = I've lived here for two years.
+> I've known Tom for a year. | Я знаю Тома год.
+> She's worked here since May. | Она работает здесь с мая.
+? «Я живу в Лондоне с прошлого лета»: | I've lived in London since last summer. | I live in London since last summer. | I've lived in London for last summer.
+theory: Present Perfect Continuous
+Have / has been + -ing: процесс, который длится до сих пор или только что закончился и виден результат. I've been waiting for an hour! You look tired. Have you been running?
+> I've been learning English for three years. | Я учу английский три года.
+> It's been raining all day. | Весь день идёт дождь.
+? «Мы ждём уже двадцать минут»: | We've been waiting for twenty minutes. | We're waiting for twenty minutes. | We wait since twenty minutes.
+theory: How long…?
+Вопрос «как долго?»: How long have you lived here? How long have you been working here? Для глаголов состояния только простая форма: How long have you known her? (не «been knowing»).
+> How long have you had this car? | Сколько у тебя эта машина?
+> How long have you been studying? | Сколько ты уже занимаешься?
+? Как правильно? | How long have you known Mia? | How long have you been knowing Mia? | How long do you know Mia?
+words:
+for | в течение (о сроке) | ⏲️ | for ten years | десять лет
+since | с (какого-то момента) | 🚩 | since 2019 | с 2019 года
+how long | как долго | ❓ | How long have you been here? | Сколько ты уже здесь?
+exhausted | измотанный | 🥵 | I'm exhausted. I've been working all day. | Я без сил. Весь день работала.
+amazed | поражённый | 😲 | I was amazed by the view. | Я была поражена видом.
+delighted | очень довольный | 😁 | We're delighted with the news. | Мы в восторге от новостей.
+terrified | в ужасе | 😨 | She's terrified of spiders. | Она до ужаса боится пауков.
+starving | умирающий от голода | 🤤 | I'm starving! What's for dinner? | Умираю с голоду! Что на ужин?
+freezing | ледяной, замёрзший | 🥶 | It's freezing outside. | На улице мороз.
+recently | недавно, в последнее время | 🆕 | Have you seen Tom recently? | Ты видела Тома в последнее время?
+lately | в последнее время | 📅 | I've been sleeping badly lately. | В последнее время я плохо сплю.
+volunteer | волонтёр, работать волонтёром | 🙌 | She's been volunteering since June. | Она волонтёрит с июня.
+dialog: Мама Анны приехала в Лондон. Они встречаются на вокзале.
+Mum: Anna! I've been waiting for half an hour! | Анна! Я жду уже полчаса!
+Anna: Sorry, Mum! I've been working since six. I'm exhausted. | Прости, мам! Я работаю с шести. Я без сил.
+~ Sorry, Mum! I work since six. I'm exhausted. / Sorry, Mum! I've been working for six. I'm exhausted.
+Mum: How long have you been working at the hotel now? | Сколько ты уже работаешь в отеле?
+Anna: For almost a year. And I've lived in London for two years. | Почти год. А в Лондоне живу уже два года.
+~ Since almost a year. And I've lived in London for two years. / For almost a year. And I live in London for two years.
+Mum: Time flies! Are you hungry? | Время летит! Ты голодная?
+Anna: I'm starving! Let's eat. | Умираю с голоду! Пойдём поедим.
+fill:
+I've lived here ___ 2021. | since | for, from | Я живу здесь с 2021 года.
+They've been married ___ ten years. | for | since, during | Они женаты десять лет.
+How long ___ you been learning Spanish? | have | are, did | Сколько ты учишь испанский?
+She's ___ all morning. Her eyes are red. | been crying | cried, crying | Она всё утро плакала. Глаза красные.
+I've ___ Leo since we were children. | known | been knowing, knew | Я знаю Лео с детства.
+It's ___ since Monday. | been raining | rained, raining | Дождь идёт с понедельника.
+fix:
+I live in London for two years. | live | I've lived in London for two years. | До сих пор — Present Perfect: I've lived.
+She's worked here since three months. | since | She's worked here for three months. | Срок — for, точка отсчёта — since.
+How long have you been knowing him? | knowing | How long have you known him? | Know не бывает в Continuous.
+read: Волонтёрство
+Mia has been volunteering at a food bank since January. She's been helping there every Saturday for six months. She says she's met amazing people. Recently she's been teaching Spanish to the children of other volunteers.
+ru: Миа волонтёрит в продовольственном банке с января. Она помогает там каждую субботу уже полгода. Говорит, что познакомилась с потрясающими людьми. В последнее время она учит испанскому детей других волонтёров.
+? Как долго Миа волонтёрит? | Полгода | Год | Месяц
+? Что она делает в последнее время? | Учит детей испанскому | Готовит еду | Работает по воскресеньям
+
+# 3 | Money talks | Разговоры о деньгах
+can: Говорить о деньгах и о жизненном опыте, различая опыт и конкретные события
+theory: Опыт или конкретный случай
+Present Perfect: опыт, без указания когда (Have you ever won anything?). Как только речь заходит о конкретном случае, переходим в Past Simple: Yes, I have. I won a bike when I was ten.
+> I've lost my wallet twice. | Я дважды терял кошелёк.
+> The second time, I left it on a bus. | Во второй раз я оставил его в автобусе.
+? Ответ на «Have you ever borrowed money?» с подробностью: | Yes, I have. I borrowed £50 from my brother last year. | Yes, I did. I've borrowed £50 from my brother last year. | Yes, I have. I have borrowed £50 from my brother last year.
+theory: Незаконченный период
+This week, today, this year: если период ещё не кончился, можно Present Perfect (I've spent a lot this month). Если закончился (last month, yesterday), только Past Simple.
+> I've spent too much this week. | На этой неделе я потратила слишком много.
+> I spent too much last week. | На прошлой неделе я потратила слишком много.
+? «В этом месяце я сэкономила 100 фунтов» (месяц идёт): | I've saved £100 this month. | I saved £100 this month ago. | I've saved £100 last month.
+theory: Слова про деньги
+Borrow (взять в долг) ≠ lend (дать в долг). Owe: быть должным. Afford: позволить себе. Pay for something: платить за что-то. Spend money on something: тратить на что-то.
+> Can I borrow £10? | Можно взять у тебя 10 фунтов?
+> I can't afford a new car. | Я не могу позволить себе новую машину.
+? «Он должен мне 20 фунтов»: | He owes me £20. | He borrows me £20. | He lends me £20.
+words:
+spend (spent) | тратить | 💸 | I spend a lot on clothes. | Я много трачу на одежду.
+save | копить, экономить | 🐖 | I'm saving for a holiday. | Я коплю на отпуск.
+earn | зарабатывать | 💰 | How much do teachers earn? | Сколько зарабатывают учителя?
+borrow | брать в долг | 🤲 | Can I borrow some money? | Можно занять денег?
+lend | давать в долг | 🫴 | I can lend you £20. | Могу одолжить тебе 20 фунтов.
+owe | быть должным | 🧾 | How much do I owe you? | Сколько я тебе должна?
+afford | позволить себе | 🏦 | We can't afford it. | Мы не можем себе это позволить.
+bill | счёт | 📃 | Can we have the bill, please? | Принесите счёт, пожалуйста.
+rent | аренда, арендовать | 🏠 | The rent is very high. | Аренда очень высокая.
+salary | зарплата | 💼 | My salary is paid monthly. | Зарплату платят раз в месяц.
+cash | наличные | 💵 | Do you have any cash? | У тебя есть наличные?
+bargain | выгодная покупка | 🤑 | This jacket was a bargain! | Эта куртка досталась почти даром!
+dialog: Анна и Том думают, снимать ли квартиру побольше.
+Tom: Have you ever lived on your own? | Ты когда-нибудь жила одна?
+Anna: Yes, I have. I rented a tiny flat in Moscow when I was a student. | Да. Когда училась, снимала крошечную квартиру в Москве.
+~ Yes, I did. I've rented a tiny flat in Moscow when I was a student. / Yes, I have. I've rented a tiny flat in Moscow when I was a student.
+Tom: The new flat is nice, but can we afford it? | Новая квартира хорошая, но потянем ли мы?
+Anna: I've saved quite a lot this year. And I got a pay rise last month. | В этом году я неплохо накопила. А в прошлом месяце мне повысили зарплату.
+~ I saved quite a lot this year ago. And I've got a pay rise last month. / I've saved quite a lot this year. And I've got a pay rise last month.
+Tom: Great. I still owe my brother money, but I'll pay him back soon. | Отлично. Я ещё должен брату, но скоро верну.
+Anna: Then let's do it! | Тогда давай решаться!
+fill:
+I ___ my phone three times this year. | 've lost | lost ago, lose | В этом году я трижды теряла телефон.
+I ___ it on a train last Monday. | left | 've left, leave | В прошлый понедельник я оставила его в поезде.
+Can you ___ me £10 until Friday? | lend | borrow, owe | Одолжишь мне 10 фунтов до пятницы?
+We can't ___ a holiday this year. | afford | spend, owe | Мы не можем позволить себе отпуск в этом году.
+How much did you ___ on that dress? | spend | pay, cost | Сколько ты потратила на это платье?
+Have you ever ___ money from a friend? | borrowed | lent from, borrow | Ты когда-нибудь занимал деньги у друга?
+fix:
+I've bought this car in 2020. | I've | I bought this car in 2020. | Когда указан год — Past Simple.
+Can you borrow me some money? | borrow | Can you lend me some money? | Давать в долг — lend.
+I paid the dinner. | paid | I paid for the dinner. | Платить за что-то — pay for.
+read: Советы, как копить
+Do you know where your money goes? Try writing down everything you spend for a month. Most people are surprised: they've spent a fortune on coffee and taxis. Pay with cash for a week, and never go shopping when you're hungry or tired.
+ru: Вы знаете, куда уходят ваши деньги? Попробуйте месяц записывать все траты. Большинство удивляются: они потратили целое состояние на кофе и такси. Неделю платите наличными и никогда не ходите за покупками голодными или уставшими.
+? Что советуют делать месяц? | Записывать все траты | Не пить кофе | Не ездить на такси
+? Когда не стоит ходить по магазинам? | Когда голоден или устал | По выходным | Вечером
+
+# 4 | Tell me a story | Расскажи историю
+can: Рассказать историю, где события идут не по порядку
+theory: Past Perfect: раньше, чем
+Had + третья форма: действие случилось раньше другого прошлого действия. When I got to the station, the train had left. Поезд ушёл до того, как я пришла.
+> I realised I had forgotten my keys. | Я поняла, что забыла ключи.
+> She'd never seen snow before she moved to Moscow. | Она никогда не видела снега до переезда в Москву.
+? «Когда мы приехали, фильм уже начался»: | When we arrived, the film had started. | When we arrived, the film has started. | When we had arrived, the film started already.
+theory: Три прошедших в одном рассказе
+Past Simple: основные события по порядку. Past Continuous: фон (It was raining, people were rushing). Past Perfect: то, что было до (She had lost her phone that morning).
+> I was walking home when I saw that someone had broken my car window. | Я шла домой и увидела, что кто-то разбил окно моей машины.
+> They had been friends for years before they started dating. | Они дружили много лет, прежде чем начали встречаться.
+? Какое время для фона истории? | Past Continuous | Past Perfect | Present Perfect
+theory: Связки рассказа
+As soon as (как только), by the time (к тому моменту, как), after (после того как), because (потому что), so (поэтому), although (хотя), in the end (в итоге).
+> By the time I got home, everyone had gone to bed. | К тому времени как я пришла, все уже легли.
+> Although it was late, we went for a walk. | Хотя было поздно, мы пошли гулять.
+? «Хотя шёл дождь»: | Although it was raining | Despite it was raining | Because it was raining
+words:
+realise | осознать, понять | 💡 | I realised I was lost. | Я поняла, что заблудилась.
+by the time | к тому времени, как | ⏳ | By the time we arrived, the shop had closed. | Когда мы приехали, магазин уже закрылся.
+although | хотя | ↔️ | Although he was tired, he kept walking. | Хотя он устал, он шёл дальше.
+missed | пропустил, опоздал на | 🚆 | I missed the last train. | Я опоздала на последний поезд.
+turn out | оказаться | 🔄 | It turned out that he was right. | Оказалось, что он был прав.
+manage to | суметь | 💪 | We managed to find a taxi. | Нам удалось найти такси.
+luckily | к счастью | 🍀 | Luckily, nobody was hurt. | К счастью, никто не пострадал.
+unfortunately | к сожалению | 🙁 | Unfortunately, it was closed. | К сожалению, было закрыто.
+nightmare | кошмар | 😵 | The journey was a nightmare. | Поездка была кошмаром.
+journey | поездка, путь | 🛤️ | How was your journey? | Как доехала?
+gate | выход (в аэропорту), ворота | 🛫 | The gate had closed. | Выход на посадку уже закрыли.
+apologise | извиняться | 🙇 | He apologised for being late. | Он извинился за опоздание.
+dialog: Том рассказывает Анне, как летал на свадьбу друга.
+Anna: How was the wedding? | Как свадьба?
+Tom: A nightmare at first! When I got to the airport, I realised I'd left my passport at home. | Сначала кошмар! Приехав в аэропорт, я понял, что забыл паспорт дома.
+Anna: No! What did you do? | Нет! И что ты сделал?
+Tom: I took a taxi home. By the time I got back, the gate had closed. | Взял такси домой. К тому моменту как вернулся, посадку уже закрыли.
+Anna: So you missed the flight? | Значит, ты опоздал на рейс?
+~ So you had missed the flight yesterday? / So you have missed the flight last week?
+Tom: Yes, but luckily I managed to get a later one. I arrived just as they were cutting the cake! | Да, но к счастью успел на более поздний. Прилетел как раз, когда резали торт!
+fill:
+When I got home, I saw that somebody ___ the door. | had opened | has opened, opens | Придя домой, я увидела, что кто-то открыл дверь.
+It ___ when we left the house. | was raining | had rained, rains | Когда мы выходили из дома, шёл дождь.
+By the time we arrived, the film ___. | had started | has started, starts | К нашему приходу фильм уже начался.
+___ he was tired, he finished the report. | Although | Despite, Because | Хотя он устал, он закончил отчёт.
+I ___ the train, so I took a taxi. | missed | had been missing, miss | Я опоздала на поезд и взяла такси.
+She'd never ___ on a plane before. | flown | flew, fly | До этого она никогда не летала на самолёте.
+fix:
+When we arrived, the party has finished. | has | When we arrived, the party had finished. | Раньше другого прошлого — had.
+I was knowing he was lying. | was | I knew he was lying. | Know не бывает в Continuous.
+Despite it was cold, we swam. | Despite | Although it was cold, we swam. | Перед предложением — although.
+read: История на ресепшене
+Last night a guest arrived at midnight. He was soaking wet because it had been raining all evening. He'd lost his phone, so he hadn't been able to call the hotel. Anna gave him a towel and a hot tea. It turned out he was a famous chef.
+ru: Вчера в полночь приехал гость. Он промок до нитки, потому что весь вечер шёл дождь. Он потерял телефон, поэтому не смог позвонить в отель. Анна дала ему полотенце и горячий чай. Оказалось, что он известный шеф-повар.
+? Почему гость не позвонил? | Потерял телефон | Было поздно | Не знал номера
+? Кем оказался гость? | Известным шеф-поваром | Начальником Анны | Другом Тома
+
+# 5 | Used to | Раньше было иначе
+can: Сравнить, как было раньше и как сейчас
+theory: Used to
+Used to + глагол: раньше (регулярно), а теперь нет. I used to live in Moscow. Отрицание: didn't use to (без d). Вопрос: Did you use to…?
+> I used to hate vegetables. | Раньше я терпеть не могла овощи.
+> Did you use to walk to school? | Ты раньше ходил в школу пешком?
+? «Раньше он не курил»: | He didn't use to smoke. | He didn't used to smoke. | He usedn't to smoke.
+theory: Used to или Past Simple
+Used to только о повторяющемся или долгом в прошлом. Если было один раз или сказано сколько раз, нужен Past Simple: I went to Paris in 2019 (не «used to go»).
+> We used to go to the sea every summer. | Мы каждое лето ездили на море.
+> We went to Greece once. | Однажды мы ездили в Грецию.
+? Где нельзя used to? | I used to visit Rome in 2015, once. | I used to have long hair. | We used to play together.
+theory: Usually и be used to
+Сейчас регулярно: usually + Present Simple (I usually walk), не «I use to walk». А be used to + -ing значит «привык»: I'm used to getting up early.
+> I usually cycle to work. | Обычно я езжу на работу на велосипеде.
+> She isn't used to the rain yet. | Она ещё не привыкла к дождю.
+? «Я привыкла рано вставать»: | I'm used to getting up early. | I used to get up early now. | I use to get up early.
+words:
+used to | раньше (бывало) | 🕰️ | I used to play the piano. | Раньше я играла на пианино.
+childhood | детство | 🧸 | I had a happy childhood. | У меня было счастливое детство.
+primary school | начальная школа | 🏫 | I used to love primary school. | Я любила начальную школу.
+subject | предмет (школьный) | 📚 | What was your favourite subject? | Какой был твой любимый предмет?
+maths | математика | ➗ | I was terrible at maths. | Математику я знала ужасно.
+history | история | 🏺 | History was my best subject. | Лучше всего я знала историю.
+strict | строгий | 🧐 | Our teachers used to be very strict. | Учителя у нас были очень строгие.
+punish | наказывать | ⛔ | They used to punish us for talking. | Нас наказывали за разговоры.
+behave | вести себя | 😇 | Behave yourself! | Веди себя хорошо!
+fail an exam | провалить экзамен | ❌ | I failed my driving test twice. | Я дважды провалила экзамен по вождению.
+get used to | привыкнуть | 🌀 | I'm getting used to London life. | Я привыкаю к лондонской жизни.
+nowadays | в наше время | 📱 | Nowadays kids use tablets at school. | Сейчас дети в школе пользуются планшетами.
+dialog: Анна и Миа вспоминают школу.
+Mia: Did you use to like school? | Ты любила школу?
+~ Did you used to like school? / Do you use to like school?
+Anna: Not really. I used to be terrible at maths. But I loved history. | Не особо. По математике у меня было ужасно. Но историю обожала.
+Mia: Me too! Our teachers used to be so strict. | Я тоже! Учителя у нас были такие строгие.
+Anna: Ours too. We had to stand up when they came in. | И у нас. Мы вставали, когда они входили.
+Mia: Nowadays kids don't stand up for anything! | Сейчас дети ни для кого не встают!
+Anna: And I'm still not used to calling teachers by their first names here. | А я всё ещё не привыкла звать здешних учителей по имени.
+~ And I still don't use to call teachers by their first names here. / And I'm still not used to call teachers by their first names here.
+fill:
+I ___ to have long hair, but now it's short. | used | use, was used | Раньше у меня были длинные волосы, а теперь короткие.
+Did you ___ to walk to school? | use | used, using | Ты раньше ходила в школу пешком?
+She ___ to like coffee. Now she loves it. | didn't use | didn't used, not used | Раньше она не любила кофе. Теперь обожает.
+I'm not used to ___ on the left. | driving | drive, drove | Я не привыкла ездить по левой стороне.
+I ___ go to the gym on Mondays. | usually | use to, used to now | Я обычно хожу в спортзал по понедельникам.
+We ___ to Italy in 2018. | went | used to go, use to go | В 2018 году мы ездили в Италию.
+fix:
+I use to cycle to work every day. | use | I usually cycle to work every day. | О настоящем — usually, а не use to.
+She didn't used to like fish. | used | She didn't use to like fish. | После didn't — use, без d.
+I'm used to work at night. | work | I'm used to working at night. | Be used to + -ing.
+read: Школа тогда и сейчас
+When Anna's grandmother was at school, pupils used to write with ink and they weren't allowed to talk in class. They used to wear uniforms and they had lessons on Saturdays too. Nowadays Anna's brother does his homework on a laptop and chats with friends during the breaks.
+ru: Когда бабушка Анны училась в школе, ученики писали чернилами, а разговаривать на уроке не разрешалось. Носили форму и учились ещё и по субботам. Сейчас брат Анны делает домашку на ноутбуке и болтает с друзьями на переменах.
+? Что делали в школе у бабушки? | Учились по субботам | Работали на ноутбуках | Болтали на уроках
+? Как брат Анны делает домашку? | На ноутбуке | Чернилами | В субботу в школе
+
+# 6 | It was made in… | Это сделано в…
+can: Рассказать, кем и когда что-то было создано, и описать процесс
+theory: Пассивный залог
+Be + третья форма: действие совершается над предметом. Paper is made from wood. The bridge was built in 1894. Кто сделал, называем через by: It was painted by Monet.
+> English is spoken all over the world. | На английском говорят по всему миру.
+> The film was directed by a woman. | Фильм сняла женщина.
+? «Этот дом был построен в 1900 году»: | This house was built in 1900. | This house built in 1900. | This house was build in 1900.
+theory: Зачем пассив
+Когда важно действие или предмет, а не тот, кто сделал, или он неизвестен: My bike was stolen. У меня украли велосипед. По-русски часто «-ся» или «его сделали».
+> Our room is cleaned every day. | Наш номер убирают каждый день.
+> The hotel was opened in 1920. | Отель открыли в 1920 году.
+? Почему здесь пассив: «My bike was stolen»? | Неизвестно, кто украл | Велосипед сам украл | Так звучит вежливее
+theory: Пассив в разных временах
+Is being + 3-я форма: сейчас (The road is being repaired). Has been: уже (The tickets have been sold). Will be: будет (It will be finished tomorrow).
+> The kitchen is being painted. | Кухню сейчас красят.
+> Dinner will be served at eight. | Ужин подадут в восемь.
+? «Все билеты уже проданы»: | All the tickets have been sold. | All the tickets have sold. | All the tickets were being sell.
+words:
+build (built) | строить | 🏗️ | The bridge was built in 1894. | Мост построили в 1894 году.
+invent | изобретать | ⚙️ | The telephone was invented in 1876. | Телефон изобрели в 1876 году.
+design | проектировать, дизайн | ✏️ | It was designed by a young architect. | Его спроектировал молодой архитектор.
+produce | производить | 🏭 | Most of our phones are produced in Asia. | Большинство телефонов производят в Азии.
+steal (stole, stolen) | красть | 🦹 | My bike was stolen. | У меня украли велосипед.
+director | режиссёр | 🎬 | Who was the film directed by? | Кто снял этот фильм?
+plot | сюжет | 🧵 | The plot is very complicated. | Сюжет очень запутанный.
+based on | основанный на | 📗 | It's based on a true story. | Это основано на реальной истории.
+set in | действие происходит в | 🗽 | The film is set in New York. | Действие фильма в Нью-Йорке.
+review | рецензия, отзыв | ⭐ | The film got great reviews. | У фильма отличные рецензии.
+repair | ремонтировать | 🔧 | The lift is being repaired. | Лифт ремонтируют.
+deliver | доставлять | 📦 | Your order will be delivered tomorrow. | Ваш заказ доставят завтра.
+dialog: Анна проводит для гостей короткую экскурсию по отелю.
+Guest: This is a beautiful building. When was it built? | Красивое здание. Когда его построили?
+Anna: It was built in 1890 and it was turned into a hotel in 1920. | Его построили в 1890-м, а в 1920-м превратили в отель.
+~ It built in 1890 and it turned into a hotel in 1920. / It was build in 1890 and it was turn into a hotel in 1920.
+Guest: And these paintings? | А эти картины?
+Anna: They were painted by a local artist. The restaurant is being redecorated now. | Их написал местный художник. Ресторан сейчас обновляют.
+~ They painted by a local artist. The restaurant is redecorating now. / They were paint by a local artist. The restaurant is being redecorate now.
+Guest: Will it be open tomorrow? | Он будет открыт завтра?
+Anna: Yes. Breakfast will be served there from seven. | Да. Завтрак будут подавать там с семи.
+fill:
+The Eiffel Tower ___ built in 1889. | was | is, were | Эйфелеву башню построили в 1889 году.
+Spanish is ___ in many countries. | spoken | speaking, spoke | На испанском говорят во многих странах.
+The film was directed ___ a young woman. | by | from, of | Фильм сняла молодая женщина.
+The road is ___ repaired this week. | being | been, be | Дорогу ремонтируют на этой неделе.
+Your room ___ cleaned already. | has been | is being, was been | Ваш номер уже убрали.
+The parcel will ___ delivered tomorrow. | be | been, being | Посылку доставят завтра.
+fix:
+This book was wrote in 1950. | wrote | This book was written in 1950. | В пассиве — третья форма: written.
+The museum built in 1900. | built | The museum was built in 1900. | Для пассива нужен глагол be: was built.
+The film is set on London. | on | The film is set in London. | Set in — действие происходит в.
+read: История одного моста
+Tower Bridge was designed by Horace Jones and was opened in 1894. It's often confused with London Bridge, which is much plainer. The bridge is raised around eight hundred times a year so that tall ships can pass. It's visited by thousands of tourists every day.
+ru: Тауэрский мост спроектировал Хорас Джонс, открыли его в 1894 году. Его часто путают с Лондонским мостом, который гораздо проще. Мост поднимают около восьмисот раз в год, чтобы прошли высокие суда. Каждый день его посещают тысячи туристов.
+? С чем часто путают Тауэрский мост? | С Лондонским мостом | С Биг-Беном | С другой башней
+? Зачем поднимают мост? | Чтобы прошли высокие суда | Для туристов | Для ремонта
+
+# 7 | It must be… | Должно быть…
+can: Делать выводы и предположения о том, что видите
+theory: Must, might, can't: уверенность
+Must be: наверняка (уверены, что да). Can't be: не может быть (уверены, что нет). Might / may / could be: может быть (не уверены). He's not answering. He must be asleep.
+> That can't be Tom. He's in Scotland. | Это не может быть Том. Он в Шотландии.
+> She might be at the gym. | Может быть, она в спортзале.
+? «Он наверняка устал, он работал 12 часов»: | He must be tired. | He can be tired. | He might to be tired.
+theory: Mustn't и can't
+Для вывода «не может быть» говорят can't, а не mustn't. Mustn't значит запрет. It can't be true! Не «It mustn't be true».
+> You can't be serious! | Ты, наверное, шутишь!
+> This can't be the right address. | Это не может быть правильный адрес.
+? «Не может быть, что ей 40!»: | She can't be 40! | She mustn't be 40! | She doesn't must be 40!
+theory: Вывод о процессе
+Must / might / can't + be + -ing: о том, что происходит сейчас. The lights are on. They must be watching TV.
+> He's not picking up. He might be driving. | Он не берёт трубку. Может, за рулём.
+> Listen! Someone must be playing the piano. | Слышишь? Наверное, кто-то играет на пианино.
+? «Они, наверное, шутят»: | They must be joking. | They must joking. | They must to be joking.
+words:
+must be | наверняка | ✔️ | It must be expensive. | Наверняка это дорого.
+can't be | не может быть | ✖️ | It can't be true. | Не может быть.
+might be | может быть | 〰️ | He might be late. | Он может опоздать.
+guess | угадать, предположить | 🤷 | Guess who I saw today! | Угадай, кого я сегодня видела!
+evidence | доказательство, улика | 🔎 | There's no evidence. | Доказательств нет.
+look like | быть похожим, выглядеть как | 👀 | She looks like her mum. | Она похожа на маму.
+seem | казаться | 🫤 | He seems worried. | Он кажется встревоженным.
+mystery | загадка, тайна | 🕵️ | It's a real mystery. | Это настоящая загадка.
+footprint | след ноги | 👣 | There were footprints in the snow. | На снегу были следы.
+suspicious | подозрительный | 🤨 | That man looks suspicious. | Тот мужчина выглядит подозрительно.
+obviously | очевидно | 💯 | Obviously, he forgot. | Очевидно, он забыл.
+perhaps | возможно | 🤔 | Perhaps she missed the train. | Возможно, она опоздала на поезд.
+dialog: На ресепшене оставили загадочный букет без открытки.
+Julie: Look at these roses. They must be for someone special. | Посмотри на эти розы. Наверняка для кого-то особенного.
+Anna: There's no card. They might be for a guest. | Открытки нет. Может, для гостя.
+~ There's no card. They might are for a guest. / There's no card. They mights be for a guest.
+Julie: They can't be cheap. Who could send them? | Дешёвыми их не назовёшь. Кто мог их прислать?
+Anna: Wait, the delivery man said «for the girl with the Russian accent». | Подожди, курьер сказал: «для девушки с русским акцентом».
+Julie: Then they must be for you! It must be Tom! | Тогда они точно тебе! Наверняка это Том!
+Anna: It can't be Tom. He's in Scotland this week. | Не может быть, что Том. Он на этой неделе в Шотландии.
+~ It mustn't be Tom. He's in Scotland this week. / It can't to be Tom. He's in Scotland this week.
+fill:
+She's been working for twelve hours. She ___ be exhausted. | must | can't, mustn't | Она работает двенадцать часов. Наверняка вымоталась.
+That ___ be Leo. He's at work now. | can't | mustn't, must | Это не может быть Лео. Он сейчас на работе.
+I'm not sure where Mia is. She ___ be at the library. | might | must to, can't | Не знаю, где Миа. Может быть, в библиотеке.
+The lights are off. They must ___ sleeping. | be | to, being | Свет выключен. Наверное, спят.
+You've just eaten! You ___ be hungry already! | can't | mustn't, might | Ты только что поел! Не можешь уже быть голодным!
+He ___ his mother. They have the same eyes. | looks like | looks, likes | Он похож на маму. У них одинаковые глаза.
+fix:
+It mustn't be true! | mustn't | It can't be true! | Вывод «не может быть» — can't.
+He must to be at home. | to | He must be at home. | После must без to.
+They might watching a film. | watching | They might be watching a film. | Процесс: might be + -ing.
+read: Загадка с открыткой
+The next day a card arrived: «I hope you liked the flowers. From the man who lost his phone». Anna smiled. It must be the famous chef who had arrived in the rain! He must have found her name on the website. He might want to invite her to his new restaurant.
+ru: На следующий день пришла открытка: «Надеюсь, цветы вам понравились. От того, кто потерял телефон». Анна улыбнулась. Должно быть, это известный шеф, который приехал под дождём! Наверное, нашёл её имя на сайте. Может быть, он хочет пригласить её в свой новый ресторан.
+? От кого были цветы? | От шеф-повара | От Тома | От Джули
+? Чего может хотеть шеф? | Пригласить её в ресторан | Устроиться в отель | Вернуть телефон
+
+# 8 | If I had… | Если бы у меня было…
+can: Помечтать и порассуждать о нереальных ситуациях
+theory: Второе условное
+If + Past Simple, would + глагол: нереальная или маловероятная ситуация сейчас или в будущем. If I had a million, I'd travel the world. Время прошедшее, но смысл о настоящем.
+> If I lived by the sea, I'd swim every day. | Если бы я жила у моря, плавала бы каждый день.
+> What would you do if you lost your job? | Что бы ты делал, если бы потерял работу?
+? «Если бы я знала ответ, я бы сказала»: | If I knew the answer, I'd tell you. | If I would know the answer, I'd tell you. | If I know the answer, I told you.
+theory: If I were you
+С be часто говорят were для всех лиц: If I were you (на твоём месте), if she were here. Это вежливая форма совета.
+> If I were you, I'd take the job. | На твоём месте я бы согласилась на эту работу.
+> If he were taller, he'd play basketball. | Будь он выше, играл бы в баскетбол.
+? Совет «На твоём месте я бы позвонила ей»: | If I were you, I'd call her. | If I am you, I'll call her. | If I was you, I call her.
+theory: Первое или второе?
+Первое условное: реально, вероятно (If it rains, we'll stay in). Второе: нереально, маловероятно (If it snowed in July, I'd be amazed). Выбор зависит от того, насколько вы верите в ситуацию.
+> If I see him, I'll tell him. | Если увижу его, скажу (вполне увижу).
+> If I saw a ghost, I'd scream. | Если бы я увидела привидение, закричала бы.
+? Маловероятное: | If I won the lottery, I'd buy a house. | If I win the lottery, I'd buy a house. | If I won the lottery, I'll buy a house.
+words:
+would | бы | 🌠 | I would love to go. | Я бы с радостью пошла.
+lottery | лотерея | 🎰 | If I won the lottery… | Если бы я выиграл в лотерею…
+dream | мечта, мечтать | 💭 | It's my dream job. | Это работа моей мечты.
+imagine | представлять | 🌌 | Imagine you could fly! | Представь, что ты умеешь летать!
+island | остров | 🏝️ | I'd live on a desert island. | Я бы жил на необитаемом острове.
+own | собственный, владеть | 🔑 | I'd like my own restaurant. | Я бы хотела свой ресторан.
+offer | предлагать, предложение | 📨 | They offered me a job. | Мне предложили работу.
+accept | принимать, соглашаться | 🤝 | Would you accept the offer? | Ты бы принял предложение?
+refuse | отказываться | 🙅‍♀️ | I'd refuse to do it. | Я бы отказалась это делать.
+risk | риск, рисковать | 🎢 | It's a big risk. | Это большой риск.
+quit | бросать (работу, привычку) | 🚪 | Would you quit your job? | Ты бы ушла с работы?
+opportunity | возможность | 🚀 | It's a great opportunity. | Это отличная возможность.
+dialog: Шеф Даниэль предложил Анне работу в своём новом ресторане. Она советуется с Мией.
+Anna: Daniel has offered me a job as a manager. What would you do if you were me? | Даниэль предложил мне место менеджера. Что бы ты сделала на моём месте?
+Mia: If I were you, I'd accept it. It's a great opportunity. | На твоём месте я бы согласилась. Это отличная возможность.
+~ If I was you, I accept it. It's a great opportunity. / If I would be you, I'd accept it. It's a great opportunity.
+Anna: But if I left the hotel, I'd miss Julie and the team. | Но если бы я ушла из отеля, скучала бы по Джули и команде.
+~ But if I would leave the hotel, I'd miss Julie and the team. / But if I leave the hotel, I'd miss Julie and the team.
+Mia: You'd still see them! And you'd earn more. | Ты всё равно бы с ними виделась! И зарабатывала бы больше.
+Anna: True. If it went wrong, I'd find another job. | Правда. Если бы не получилось, нашла бы другую работу.
+fill:
+If I ___ more time, I'd learn Japanese. | had | have, would have | Если бы у меня было больше времени, я бы выучила японский.
+If I were you, I ___ talk to him. | 'd | 'll, will | На твоём месте я бы поговорила с ним.
+What would you do if you ___ a snake? | saw | see, would see | Что бы ты сделал, если бы увидел змею?
+If she ___ here, she'd help us. | were | is, be | Будь она здесь, она бы нам помогла.
+If it rains tomorrow, we ___ at home. | 'll stay | 'd stay, stayed | Если завтра будет дождь, останемся дома.
+I ___ quit my job if I won the lottery. | would | will, did | Я бы ушла с работы, если бы выиграла в лотерею.
+fix:
+If I would have money, I'd buy a boat. | would | If I had money, I'd buy a boat. | После if — Past Simple, без would.
+If I am you, I'd say yes. | am | If I were you, I'd say yes. | Совет — If I were you.
+If I won, I will buy a car. | will | If I won, I would buy a car. | Во второй части — would.
+read: Опрос: если бы…
+We asked people in London: what would you do if you didn't have to work? Most people said they'd travel. One woman said she'd learn to play the cello. A young man said that if he had more free time, he would volunteer with animals. Nobody said they'd stay at home!
+ru: Мы спросили лондонцев: что бы вы делали, если бы не нужно было работать? Большинство ответили, что путешествовали бы. Одна женщина сказала, что научилась бы играть на виолончели. Молодой человек ответил, что если бы у него было больше свободного времени, он бы помогал животным. Никто не сказал, что сидел бы дома!
+? Что ответило большинство? | Путешествовали бы | Сидели бы дома | Учились бы музыке
+? Что сказал молодой человек? | Помогал бы животным | Играл бы на виолончели | Работал бы больше
+
+# 9 | Regrets | Сожаления
+can: Поговорить о прошлом, которое могло сложиться иначе
+theory: Третье условное
+If + had + третья форма, would have + третья форма: о прошлом, которое уже не изменить. If I had left earlier, I wouldn't have missed the train. Если бы я вышла раньше, не опоздала бы.
+> If you had told me, I would have helped. | Если бы ты мне сказал, я бы помогла.
+> We wouldn't have met if I hadn't moved to London. | Мы бы не встретились, если бы я не переехала в Лондон.
+? «Если бы я знала, я бы пришла»: | If I had known, I would have come. | If I knew, I would come yesterday. | If I would have known, I had come.
+theory: Как это звучит
+В речи would have сливается в would've (часто слышно как «вудэв»), а had — в 'd: If I'd known, I would've come. Важно не путать: 'd перед третьей формой после if значит had.
+> If you'd asked, I would've said yes. | Если бы ты спросил, я бы согласилась.
+> She'd have been happy. | Она бы обрадовалась.
+? Что значит 'd в «If I'd seen him…»? | had | would | did
+theory: I wish
+I wish + Past Simple: жаль, что сейчас не так (I wish I had a car). I wish + had + 3-я форма: жаль, что тогда (не) сделал (I wish I hadn't said that).
+> I wish I spoke Italian. | Жаль, что я не говорю по-итальянски.
+> I wish I had studied harder. | Жаль, что я не училась усерднее.
+? «Жаль, что я это купила»: | I wish I hadn't bought it. | I wish I didn't buy it. | I wish I haven't bought it.
+words:
+regret | сожалеть, сожаление | 😔 | I don't regret anything. | Я ни о чём не жалею.
+wish | желать, жаль что | 🌠 | I wish I'd known. | Жаль, что я не знала.
+lucky | везучий, удачный | 🍀 | You were lucky! | Тебе повезло!
+by chance | случайно | 🎲 | We met by chance. | Мы встретились случайно.
+chance | шанс | 🎯 | I missed my chance. | Я упустила свой шанс.
+mistake | ошибка | ❎ | It was a big mistake. | Это была большая ошибка.
+avoid | избегать | ↪️ | You could have avoided it. | Ты мог этого избежать.
+turn down | отклонить (предложение) | 👎 | She turned down the job. | Она отказалась от работы.
+career | карьера | 📈 | It changed my career. | Это изменило мою карьеру.
+make a decision | принять решение | 🧩 | I made the right decision. | Я приняла правильное решение.
+apply for | подавать заявку на | 📝 | I applied for the job. | Я подала заявку на эту работу.
+on time | вовремя | ⏰ | If we'd left on time, we'd have caught it. | Выйди мы вовремя, успели бы.
+dialog: Анна и Том вспоминают, как всё началось.
+Tom: Do you ever think what would have happened if you hadn't come to London? | Ты когда-нибудь думаешь, что было бы, если бы ты не приехала в Лондон?
+Anna: Sometimes. If I hadn't come, I would have stayed at my old job. | Иногда. Если бы не приехала, осталась бы на старой работе.
+~ Sometimes. If I didn't come, I would stay at my old job. / Sometimes. If I wouldn't have come, I had stayed at my old job.
+Tom: And we wouldn't have met. | И мы бы не встретились.
+Anna: I wish I had come earlier! | Жаль, что я не приехала раньше!
+~ I wish I came earlier! / I wish I have come earlier!
+Tom: If you had come earlier, I would have been your teacher for longer! | Если бы приехала раньше, я бы дольше был твоим учителем!
+Anna: Then I'm glad I came when I did. | Тогда хорошо, что я приехала именно тогда.
+fill:
+If I had known, I ___ have called you. | would | will, had | Если бы я знала, я бы позвонила.
+If we ___ left earlier, we would have caught the train. | had | would, have | Если бы мы вышли раньше, успели бы на поезд.
+I wish I ___ said that. It was rude. | hadn't | didn't, haven't | Жаль, что я это сказала. Это было грубо.
+She would have passed if she ___ harder. | had studied | studied, would study | Она бы сдала, если бы усерднее занималась.
+I wish I ___ a bigger flat. | had | had had, have | Жаль, что у меня не квартира побольше.
+If you hadn't helped me, I ___ finished on time. | wouldn't have | won't have, hadn't | Если бы ты не помог, я бы не закончила вовремя.
+fix:
+If I would have seen him, I'd have told him. | would | If I had seen him, I'd have told him. | После if — had + третья форма.
+I wish I didn't eat so much yesterday. | didn't | I wish I hadn't eaten so much yesterday. | О прошлом — wish + had + третья форма.
+If she had asked, I would helped her. | helped | If she had asked, I would have helped her. | Нужно would have + третья форма.
+read: Счастливая случайность
+In 1928 Alexander Fleming went on holiday and left some dirty dishes in his lab. When he came back, he noticed that mould had killed the bacteria on one of them. If he had cleaned his lab before his holiday, he wouldn't have discovered penicillin.
+ru: В 1928 году Александр Флеминг уехал в отпуск и оставил в лаборатории грязную посуду. Вернувшись, он заметил, что плесень убила бактерии на одной из чашек. Если бы он убрал лабораторию перед отпуском, он бы не открыл пенициллин.
+? Что Флеминг оставил в лаборатории? | Грязную посуду | Свой телефон | Открытое окно
+? Что было бы, если бы он убрался? | Он бы не открыл пенициллин | Он бы заболел | Отпуск бы отменили
+
+# 10 | She said that… | Она сказала, что…
+can: Пересказать, что сказали или спросили другие
+theory: Косвенная речь: сдвиг времён
+Пересказывая, обычно делаем время на шаг «старше»: am → was, will → would, can → could, Present Simple → Past Simple, Past Simple → Past Perfect. «I'm tired» → She said (that) she was tired.
+> «I work here» → He said he worked there. | «Я здесь работаю» → Он сказал, что работает там.
+> «I'll call you» → She said she would call me. | «Я позвоню» → Она сказала, что позвонит мне.
+? «I can swim», he said → | He said he could swim. | He said he can swam. | He said that I could swim.
+theory: Say или tell
+Tell требует, кому: She told me (that)… Say без «кому» или с to: She said (that)… She said to me… Не «She said me».
+> He told me he was leaving. | Он сказал мне, что уезжает.
+> She said she was busy. | Она сказала, что занята.
+? Как правильно? | She told me the news. | She said me the news. | She told the news me.
+theory: Пересказ вопросов
+В пересказанном вопросе обычный порядок слов и без do / did. «Where do you live?» → He asked where I lived. Вопрос да / нет: if или whether. «Are you OK?» → She asked if I was OK.
+> She asked me what time it was. | Она спросила, сколько времени.
+> He asked if I liked the job. | Он спросил, нравится ли мне работа.
+? «Where are you going?» → | She asked where I was going. | She asked where was I going. | She asked where did I go.
+words:
+say (said) | сказать | 💬 | She said it was late. | Она сказала, что уже поздно.
+tell (told) | сказать (кому-то), рассказать | 🗨️ | He told me the truth. | Он сказал мне правду.
+ask | спросить, попросить | 🙋‍♂️ | She asked me to wait. | Она попросила меня подождать.
+explain | объяснять | 🧑‍🏫 | Can you explain why? | Можешь объяснить почему?
+complain | жаловаться | 😤 | The guest complained about the noise. | Гость пожаловался на шум.
+reply | отвечать | ↩️ | He replied that he was sorry. | Он ответил, что сожалеет.
+whether | ли (в вопросе) | ⚖️ | I asked whether it was free. | Я спросила, бесплатно ли это.
+refund | возврат денег | 💱 | I'd like a refund. | Я бы хотела вернуть деньги.
+manager | менеджер, управляющий | 👩‍💼 | Can I speak to the manager? | Можно поговорить с менеджером?
+gossip | сплетни, сплетничать | 🗯️ | Don't listen to gossip. | Не слушай сплетни.
+promise | обещать | 🤞 | He promised he would come. | Он пообещал, что придёт.
+warn | предупреждать | ⚠️ | I warned you it was dangerous. | Я предупреждала, что это опасно.
+dialog: Первый день Анны в ресторане. Вечером она рассказывает Тому, как всё прошло.
+Tom: So what did Daniel say? | Ну, что сказал Даниэль?
+Anna: He said that he was really happy I'd joined the team. | Сказал, что очень рад, что я присоединилась к команде.
+~ He said me that he was really happy I'd joined the team. / He told that he was really happy I'd joined the team.
+Tom: And did anything go wrong? | А что-нибудь пошло не так?
+Anna: One guest complained. He asked why the soup was cold. | Один гость пожаловался. Спросил, почему суп холодный.
+~ One guest complained. He asked why was the soup cold. / One guest complained. He asked why did the soup cold.
+Tom: What did you tell him? | И что ты ему сказала?
+Anna: I told him I would bring another one and I said sorry. He left a big tip! | Сказала, что принесу другой, и извинилась. Он оставил большие чаевые!
+fill:
+«I'm tired.» She said she ___ tired. | was | is, were | Она сказала, что устала.
+He ___ me that he was leaving. | told | said, asked | Он сказал мне, что уезжает.
+«I'll help you.» She said she ___ help me. | would | will, can | Она сказала, что поможет мне.
+She asked me where I ___. | lived | did live, do live | Она спросила, где я живу.
+He asked ___ I wanted a coffee. | if | that, what | Он спросил, хочу ли я кофе.
+«I can't come.» He said he ___ come. | couldn't | can't to, doesn't | Он сказал, что не сможет прийти.
+fix:
+She said me she was busy. | said | She told me she was busy. | С «кому» — tell.
+He asked me where did I work. | did | He asked me where I worked. | В пересказе вопроса нет did.
+She asked that I was OK. | that | She asked if I was OK. | Вопрос да / нет — if.
+read: Отзыв гостя
+A guest wrote a review of the restaurant. He said the food was excellent and the staff had been very friendly. He mentioned that the manager, Anna, had solved a problem with his soup very quickly. He said he would definitely come back and would recommend it to all his friends.
+ru: Гость написал отзыв о ресторане. Он сказал, что еда отличная, а персонал был очень приветлив. Он упомянул, что менеджер Анна очень быстро решила проблему с его супом. Он сказал, что обязательно вернётся и порекомендует ресторан всем друзьям.
+? Что гость сказал о персонале? | Был очень приветлив | Был медленным | Был грубым
+? Что он собирается сделать? | Вернуться и посоветовать друзьям | Пожаловаться | Больше не приходить
+
+# 11 | The one who… | Тот, кто…
+can: Уточнить, о ком или о чём речь, одним длинным предложением
+theory: Who, which, that
+Относительные слова соединяют два предложения. Who: о людях. Which: о вещах. That: о людях и вещах в разговоре. She's the chef who cooked for the Queen. It's a film which (that) made me cry.
+> The man who lives next door is a pilot. | Мужчина, который живёт по соседству, пилот.
+> This is the phone that I bought. | Это телефон, который я купила.
+? «Девушка, которая работает здесь»: | the girl who works here | the girl which works here | the girl who work here
+theory: Where и whose
+Where: о месте (the cafe where we met). Whose: чей, у которого (the man whose car was stolen).
+> That's the hotel where I worked. | Это отель, где я работала.
+> She's the woman whose son is a doctor. | Это женщина, у которой сын врач.
+? «Друг, чья сестра живёт в Испании»: | the friend whose sister lives in Spain | the friend who's sister lives in Spain | the friend which sister lives in Spain
+theory: Когда можно пропустить
+Если after who / which / that идёт новое подлежащее, слово можно опустить: The book (that) I'm reading is great. Если подлежащего нет, нельзя: The man who called you (who здесь обязательно).
+> The film we saw was boring. | Фильм, который мы посмотрели, был скучным.
+> The woman who called you is my boss. | Женщина, которая тебе звонила, моя начальница.
+? Где слово that пропустить нельзя? | The dog that bit me ran away. | The cake that you made is great. | The book that I read was long.
+words:
+who | который (о людях) | 🧑 | the man who helped me | мужчина, который мне помог
+which | который (о вещах) | 📦 | the bag which I lost | сумка, которую я потеряла
+whose | чей | 🔗 | the girl whose dog is lost | девочка, у которой потерялась собака
+where | где (в котором) | 📍 | the city where I was born | город, где я родилась
+idol | кумир | 🌟 | He was my idol when I was young. | В юности он был моим кумиром.
+icon | икона стиля, символ | 👑 | She's a fashion icon. | Она икона стиля.
+inspire | вдохновлять | ✨ | Her story inspired me. | Её история меня вдохновила.
+achieve | достигать | 🏔️ | She achieved her dream. | Она осуществила мечту.
+admire | восхищаться | 😍 | I really admire my grandmother. | Я очень восхищаюсь бабушкой.
+character | персонаж, характер | 🎭 | Who's your favourite character? | Кто твой любимый персонаж?
+author | автор | ✍️ | The author who wrote it is French. | Автор, написавший это, француз.
+neighbourhood | район, округа | 🏘️ | It's the neighbourhood where I grew up. | Это район, где я выросла.
+dialog: Анна показывает маме по видеосвязи фото с открытия ресторана.
+Mum: Who's the man who's standing next to you? | Кто этот мужчина, который стоит рядом с тобой?
+Anna: That's Daniel, the chef who owns the restaurant. | Это Даниэль, шеф, которому принадлежит ресторан.
+~ That's Daniel, the chef which owns the restaurant. / That's Daniel, the chef who own the restaurant.
+Mum: And the woman whose dress is so beautiful? | А женщина, у которой такое красивое платье?
+Anna: That's Julie, the colleague who helped me at the hotel. | Это Джули, коллега, которая помогала мне в отеле.
+~ That's Julie, the colleague who she helped me at the hotel. / That's Julie, the colleague whose helped me at the hotel.
+Mum: And where's that? | А это где?
+Anna: That's the cafe where Tom and I first had coffee together. | Это кафе, где мы с Томом впервые пили кофе.
+fill:
+The woman ___ lives upstairs is a nurse. | who | which, whose | Женщина, которая живёт наверху, медсестра.
+This is the restaurant ___ we had our first date. | where | which, who | Это ресторан, где у нас было первое свидание.
+That's the boy ___ mother is a famous singer. | whose | who's, who | Это мальчик, у которого мама известная певица.
+I can't find the book ___ you gave me. | that | who, where | Не могу найти книгу, которую ты мне подарил.
+He's the actor ___ won an Oscar. | who | which, whose | Это актёр, который получил «Оскар».
+The bus ___ goes to the airport leaves at ten. | which | who, where | Автобус, который идёт в аэропорт, отходит в десять.
+fix:
+The man which helped me was very kind. | which | The man who helped me was very kind. | О людях — who.
+That's the city where I was born there. | there | That's the city where I was born. | Where уже значит «там», лишнее there.
+The girl who's bike was stolen called the police. | who's | The girl whose bike was stolen called the police. | Чей — whose.
+read: Кумир Анны
+The person who inspires Anna most is her grandmother. She was a doctor who worked in a small town where there was no hospital. She drove miles every day to help people whose children were ill. Anna says she's the bravest woman she's ever met.
+ru: Человек, который вдохновляет Анну больше всех, — её бабушка. Она была врачом и работала в маленьком городе, где не было больницы. Каждый день она проезжала много километров, чтобы помогать людям, у которых болели дети. Анна говорит, что это самая смелая женщина из всех, кого она встречала.
+? Кем была бабушка Анны? | Врачом | Учителем | Водителем
+? Почему ей приходилось много ездить? | В городе не было больницы | Она любила машины | Она жила в Москве
+
+# 12 | Isn't it? | Не так ли?
+can: Поддержать беседу вопросами-переспросами и понять фразовые глаголы
+theory: Разделительные вопросы
+В конце фразы короткий переспрос, как русское «да?» или «не так ли?». Утверждение + отрицательный хвост: It's cold, isn't it? Отрицание + положительный: You don't eat meat, do you? Глагол в хвосте берём из фразы или do / does / did.
+> You're from Spain, aren't you? | Ты из Испании, да?
+> She didn't call, did she? | Она не звонила, так ведь?
+? «Ты любишь кофе, да?»: | You like coffee, don't you? | You like coffee, isn't it? | You like coffee, do you?
+theory: Интонация хвоста
+Если голос в хвосте идёт вниз, вы уверены и ждёте согласия (Nice day, isn't it?). Если вверх, вы правда спрашиваете (You've got the keys, haven't you? ↗). Особые хвосты: I'm late, aren't I? Let's go, shall we?
+> I'm right, aren't I? | Я же права?
+> Let's have a break, shall we? | Давай сделаем перерыв?
+? Хвост к «Let's go»: | shall we? | don't we? | let we?
+theory: Фразовые глаголы
+Глагол + частица часто означает совсем другое: give up (бросить), find out (выяснить), look after (присматривать), turn up (появиться), get on with (ладить), put off (откладывать). Если дополнение местоимение, оно встаёт в середину: turn it off, не «turn off it».
+> I've given up sugar. | Я отказалась от сахара.
+> Can you look after my cat? | Присмотришь за моей кошкой?
+? Как правильно? | Turn it off, please. | Turn off it, please. | Turn it, please, off.
+words:
+give up | бросить, сдаться | 🏳️ | Don't give up! | Не сдавайся!
+find out | выяснить, узнать | 🔍 | I found out the truth. | Я узнала правду.
+look after | присматривать | 🍼 | She looks after her little brother. | Она присматривает за младшим братом.
+get on with | ладить | 🤝 | I get on well with my boss. | Я хорошо лажу с начальником.
+put off | откладывать | ⏸️ | Stop putting it off! | Хватит откладывать!
+turn up | появиться, прийти | 🚪 | He turned up an hour late. | Он явился на час позже.
+run out of | закончиться (о запасе) | 🫙 | We've run out of milk. | У нас кончилось молоко.
+look forward to | ждать с нетерпением | 🗓️ | I'm looking forward to the weekend. | Жду не дождусь выходных.
+come up with | придумать | 💡 | She came up with a great idea. | Она придумала отличную идею.
+set up | основать, устроить | 🏗️ | They set up a business. | Они открыли своё дело.
+propose | сделать предложение (руки) | 💍 | He proposed to her in Paris. | Он сделал ей предложение в Париже.
+anniversary | годовщина | 🥂 | It's our anniversary today. | Сегодня наша годовщина.
+dialog: Годовщина. Том привёл Анну в то самое кафе, где они познакомились.
+Tom: This is the cafe where we first met, isn't it? | Это то кафе, где мы впервые встретились, да?
+Anna: Yes! You haven't forgotten, have you? | Да! Ты не забыл, правда?
+~ Yes! You haven't forgotten, haven't you? / Yes! You haven't forgotten, isn't it?
+Tom: Of course not. Anna, I've been putting this off for weeks… | Конечно нет. Анна, я неделями это откладывал…
+Anna: You're not going to give up your job, are you? | Ты же не собираешься бросать работу?
+~ You're not going to give up your job, aren't you? / You're not going to give your job up, do you?
+Tom: No! I wanted to ask… Will you marry me? | Нет! Я хотел спросить… Ты выйдешь за меня?
+Anna: Yes! Of course I will! | Да! Конечно!
+fill:
+It's a lovely day, ___ it? | isn't | is, doesn't | Чудесный день, правда?
+You don't speak French, ___ you? | do | don't, are | Ты ведь не говоришь по-французски?
+She came to the party, ___ she? | didn't | did, wasn't | Она ведь пришла на вечеринку?
+I've decided to give ___ chocolate. | up | out, off | Я решила отказаться от шоколада.
+Can you look ___ my plants while I'm away? | after | for, at | Присмотришь за моими растениями, пока меня нет?
+We've run ___ of coffee. | out | off, up | У нас закончился кофе.
+fix:
+You're coming tomorrow, isn't it? | isn't | You're coming tomorrow, aren't you? | Хвост повторяет глагол фразы: aren't you.
+Please turn off it. | off | Please turn it off. | Местоимение встаёт между turn и off.
+I am right, amn't I? | amn't | I am right, aren't I? | Особый хвост: aren't I.
+read: Письмо Анны маме
+Dear Mum, you won't believe it, will you? Tom proposed! We're going to get married next summer. We've found out that the cafe where we met can host weddings, so we'll have the party there. I hope you and Dad can come, can't you? Love, Anna.
+ru: Дорогая мама, ты не поверишь, правда? Том сделал мне предложение! Мы поженимся следующим летом. Мы узнали, что в кафе, где мы познакомились, можно проводить свадьбы, так что праздник будет там. Надеюсь, вы с папой сможете приехать, да? Целую, Анна.
+? Когда свадьба? | Следующим летом | Через месяц | Этой зимой
+? Где будет праздник? | В кафе, где они познакомились | В отеле | В Москве

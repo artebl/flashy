@@ -3,6 +3,7 @@ import * as P from './pages.js';
 import * as S from './study.js';
 import * as K from './course.js';
 import * as E from './ege.js';
+import * as EN from './en.js';
 import { bao, ic } from './bao.js';
 
 const app = $('#app');
@@ -10,7 +11,7 @@ const logoMark = $('.logo-mark');
 if (logoMark) logoMark.innerHTML = bao('happy');
 document.querySelectorAll('[data-ic]').forEach((el) => (el.innerHTML = ic(el.dataset.ic)));
 /** Режим по адресу: курс, карточки или нейтральные страницы (главная, вход, настройки). */
-const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') ? 'course'
+const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') || path === '/en' || path.startsWith('/en/') ? 'course'
   : path === '/' || /^\/(login|register|settings)/.test(path) ? '' : 'cards');
 let cleanup = null;
 
@@ -55,6 +56,11 @@ const ROUTES = [
   [/^\/course\/mock$/, (g) => K.renderMock(g)],
   [/^\/course\/league$/, (g) => K.renderLeague(g)],
   [/^\/course\/cards\/([ls]\d+)$/, (g, r, m) => K.renderCards(g, r, m[1])],
+  [/^\/en$/, (g, r) => EN.renderPath(g, r)],
+  [/^\/en\/words$/, (g, r) => EN.renderWords(g, r)],
+  [/^\/en\/gym$/, (g) => EN.renderGym(g)],
+  [/^\/en\/play\/([a-z0-9]+)$/, (g, r, m) => EN.renderPlay(g, r, m[1])],
+  [/^\/en\/train\/([a-z]+)$/, (g, r, m) => EN.renderTrain(g, r, m[1])],
   [/^\/courses$/, (g) => E.renderCourses(g)],
   [/^\/ege$/, (g) => E.renderCourses(g)],
   [/^\/ege\/(hist|soc)$/, (g, r, m) => E.renderPath(g, r, m[1])],
@@ -99,7 +105,7 @@ async function router() {
   document.body.classList.remove('cz-playing');
   document.querySelectorAll('.modal-backdrop').forEach((m) => m.remove());
   const r = currentRoute();
-  { const lc = /^\/course(\/|$)/.test(r.path) && r.path !== '/course/league' ? 'hsk' : (r.path.match(/^\/ege\/(hist|soc)/) || [])[1]; if (lc) try { localStorage.setItem('flashy-last-course', lc); } catch { /* ignore */ } }
+  { const lc = /^\/course(\/|$)/.test(r.path) && r.path !== '/course/league' ? 'hsk' : /^\/en(\/|$)/.test(r.path) ? 'en' : (r.path.match(/^\/ege\/(hist|soc)/) || [])[1]; if (lc) try { localStorage.setItem('flashy-last-course', lc); } catch { /* ignore */ } }
   const found = ROUTES.find(([re]) => re.test(r.path));
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', r.path === a.dataset.nav || r.path.startsWith(a.dataset.nav + '/')));
   const mode = modeOf(r.path);
@@ -114,7 +120,7 @@ async function router() {
   const g = guardedApp();
   try {
     if (!found) { g.innerHTML = '<div class="center-box"><h2>Страница не найдена</h2><a class="btn" href="#/">На главную</a></div>'; return; }
-    const lesson = /^\/course\/(play|review|cards|tones|practice)/.test(r.path) || /^\/ege\/\w+\/(play|train)\//.test(r.path);
+    const lesson = /^\/course\/(play|review|cards|tones|practice)/.test(r.path) || /^\/ege\/\w+\/(play|train)\//.test(r.path) || /^\/en\/(play|train)\//.test(r.path);
     app.classList.add(lesson ? 'page-in-up' : 'page-in');
     setTimeout(() => { if (gen === renderGen) app.classList.remove('page-in', 'page-in-up'); }, 700);
     cleanup = await found[1](g, r, r.path.match(found[0]));

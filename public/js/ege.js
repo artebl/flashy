@@ -14,6 +14,7 @@
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
 import { courseSummary } from './course.js';
+import { enSummary } from './en.js';
 import { wikiImage, cachedImage, figure, hasPicture, withPictures } from './ege-media.js';
 import { renderExamHub, renderVariant, renderP2 } from './ege-exam.js';
 import { loadMaps, mapsOfBlock, mapExercises, mapQuiz, mapRenderers, renderAtlas, renderAtlasMap } from './ege-map.js';
@@ -617,6 +618,7 @@ function playSession(app, K, C, { node, exercises, practice, title }) {
     showNext();
   }
   function showNext() {
+    if (!exHost.isConnected) return;
     cur = queue.shift();
     phase = 'answer';
     foot.className = 'cz-foot';
@@ -1141,7 +1143,7 @@ export async function egeSummary(key) {
 /** Каталог курсов: «Языки» и «ЕГЭ», внутри предметы. Сверху «Продолжить» последний курс. */
 export async function renderCourses(app) {
   app.innerHTML = skeleton();
-  const [hsk, ...sums] = await Promise.all([courseSummary(false).catch(() => null), ...Object.keys(EGE).map((k) => egeSummary(k).catch(() => null))]);
+  const [hsk, en, ...sums] = await Promise.all([courseSummary(false).catch(() => null), enSummary().catch(() => null), ...Object.keys(EGE).map((k) => egeSummary(k).catch(() => null))]);
   const desc = {
     hist: 'История России от Древней Руси до наших дней: даты, личности, культура с иллюстрациями, атлас, вторая часть и пробники.',
     soc: 'Человек и общество, экономика, социальные отношения, политика, право. Понятия, суждения, задания второй части и пробники.',
@@ -1158,13 +1160,19 @@ export async function renderCourses(app) {
   const hpct = hsk ? Math.round((hsk.doneCount / hsk.total) * 100) : 0;
   let last = '';
   try { last = localStorage.getItem('flashy-last-course') || ''; } catch { /* ignore */ }
-  const lastS = last === 'hsk' ? (hsk && hsk.doneCount ? { t: 'Китайский · HSK 1', href: '#/course' } : null)
+  const epct = en && en.done ? Math.max(1, Math.round((en.done / en.total) * 100)) : 0;
+  const lastS = last === 'en' ? (en && en.done ? { t: 'Английский · A1–B1', href: '#/en' } : null) : last === 'hsk' ? (hsk && hsk.doneCount ? { t: 'Китайский · HSK 1', href: '#/course' } : null)
     : sums.find((s) => s && s.key === last && s.done) ? { t: EGE[last].title, href: `#/ege/${last}` } : null;
   app.innerHTML = `<div class="cz-page eg-hub">
     <h1 class="eg-cat-h">Курсы</h1>
     ${lastS ? `<a class="eg-cat-last" href="${lastS.href}">${ic('play')}<span><small>Продолжить</small><b>${esc(lastS.t)}</b></span>${ic('next')}</a>` : ''}
     <section class="eg-cat"><h2>${ic('chat')} Языки</h2>
-      <div class="eg-hub-list"><a class="eg-hub-card c0" href="#/course">
+      <div class="eg-hub-list"><a class="eg-hub-card c1" href="#/en">
+        <span class="eg-hub-m">${mascot('mao', en && en.done ? 'happy' : 'idle')}</span>
+        <span class="eg-hub-t"><b>Английский с нуля до B1</b><span>Звуки, слова, грамматика и живые диалоги: от «Hello!» до свободных разговоров. Переписка с героями, диктанты, блиц на неправильные глаголы.</span>
+          <span class="eg-hub-meta">${en ? `${en.units} юнитов · ${en.words} слов${en.done ? ` · пройдено ${epct}%` : ''}${en.due ? ` · к повторению ${en.due}` : ''}` : '36 юнитов'}</span>
+          ${en && en.done ? meter(epct) : ''}</span>${ic('next', 'home-arrow')}</a>
+      <a class="eg-hub-card c0" href="#/course">
         <span class="eg-hub-m">${mascot('bao', hsk && hsk.doneCount ? 'happy' : 'idle')}</span>
         <span class="eg-hub-t"><b>Китайский с нуля · HSK 1</b><span>Тоны, иероглифы, слова и фразы первого уровня HSK с Бао, по пять минут в день.</span>
           <span class="eg-hub-meta">${hsk ? `${hsk.lessonsTotal} уроков${hsk.doneCount ? ` · пройдено ${hpct}%` : ''}${hsk.due ? ` · к повторению ${hsk.due}` : ''}` : '15 уроков'}</span>

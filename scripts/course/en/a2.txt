@@ -1,0 +1,676 @@
+# Курс английского, уровень A2. Свой текст по программе уровня Pre-intermediate.
+
+= A2 | Pre-intermediate | Уверенный старт | Прошлое, планы, опыт, сравнения и советы.
+
+# 1 | A trip to remember | Поездка, которую не забыть
+can: Рассказать историю о поездке в прошедшем времени и расспросить о ней
+theory: Past Simple: вопросы
+Вопрос в прошедшем: did + подлежащее + глагол в первой форме. Where did you go? What did you see? С вопросительным словом did стоит сразу после него.
+> Where did you stay? | Где вы жили?
+> Did you like the food? | Тебе понравилась еда?
+? Как правильно? | What did you buy? | What did you bought? | What you bought?
+theory: Неправильные глаголы
+Около сотни частых глаголов образуют прошедшее по-своему: take → took, leave → left, fly → flew, meet → met, eat → ate. Их учат списком, а лучше в фразах.
+> We took a lot of photos. | Мы сделали много фото.
+> The plane left at six. | Самолёт вылетел в шесть.
+? Прошедшее от «fly»: | flew | flied | flown
+theory: Как связать рассказ
+Сначала first, потом then, after that, в конце in the end. Так история звучит связно: First we went to the hotel. Then we had dinner.
+> First we found the hotel. | Сначала мы нашли отель.
+> In the end we missed the train! | В итоге мы опоздали на поезд!
+? «В конце концов» по-английски: | in the end | at end | finally end
+words:
+holiday | отпуск, каникулы | 🏝️ | Where did you go on holiday? | Куда ты ездил в отпуск?
+trip | поездка | 🧳 | It was a long trip. | Это была долгая поездка.
+flight | рейс, полёт | ✈️ | Our flight was late. | Наш рейс задержали.
+stay | останавливаться, жить (в отеле) | 🏨 | We stayed in a small hotel. | Мы жили в маленьком отеле.
+took | взял, сделал (take) | 📸 | I took a lot of photos. | Я сделала много фото.
+left | уехал, оставил (leave) | 🚪 | We left the hotel at nine. | Мы выехали из отеля в девять.
+met | встретил, познакомился (meet) | 🤝 | We met a nice couple. | Мы познакомились с милой парой.
+ate | ел (eat) | 🍝 | We ate fresh fish every day. | Мы каждый день ели свежую рыбу.
+lost | потерял (lose) | 🔍 | I lost my passport! | Я потеряла паспорт!
+passport | паспорт | 🛂 | Don't forget your passport. | Не забудь паспорт.
+sightseeing | осмотр достопримечательностей | 🏛️ | We went sightseeing in Rome. | Мы осматривали Рим.
+beach | пляж | 🏖️ | The beach was beautiful. | Пляж был красивый.
+dialog: Миа вернулась из поездки в Эдинбург. Анна расспрашивает.
+Anna: How was your trip to Edinburgh? | Как съездила в Эдинбург?
+Mia: Amazing! But the first day was a disaster. | Потрясающе! Но первый день был катастрофой.
+Anna: Why? What happened? | Почему? Что случилось?
+~ Why? What did happen? / Why? What happen?
+Mia: Our flight was late and I lost my bag at the airport. | Рейс задержали, а я потеряла сумку в аэропорту.
+Anna: Oh no! Did you find it? | О нет! Ты её нашла?
+~ Oh no! Did you found it? / Oh no! You found it?
+Mia: Yes, in the end a man found it in the cafe. | Да, в итоге один мужчина нашёл её в кафе.
+fill:
+Where ___ you stay in Paris? | did | do, were | Где вы жили в Париже?
+We ___ a lot of photos. | took | taked, take | Мы сделали много фото.
+I ___ my keys yesterday. | lost | losed, lose | Я вчера потеряла ключи.
+Did they ___ the museum? | visit | visited, visits | Они ходили в музей?
+First we had breakfast, ___ we went to the beach. | then | in the end, after | Сначала мы позавтракали, потом пошли на пляж.
+She ___ her husband on holiday. | met | meeted, meet | Она познакомилась с мужем в отпуске.
+fix:
+Where did you went? | went | Where did you go? | После did — первая форма: go.
+We eated pizza every day. | eated | We ate pizza every day. | Eat — неправильный глагол: ate.
+What you did yesterday? | you | What did you do yesterday? | В вопросе нужен did после what.
+read: Открытка из Шотландии
+We arrived in Edinburgh on Friday. First we went to the castle, then we walked up a hill and saw the whole city. On Saturday it rained all day, so we went to museums. In the end it was a perfect weekend.
+ru: Мы приехали в Эдинбург в пятницу. Сначала пошли в замок, потом поднялись на холм и увидели весь город. В субботу весь день шёл дождь, поэтому мы ходили по музеям. В итоге получились идеальные выходные.
+? Что они сделали сначала? | Пошли в замок | Пошли в музей | Поднялись на холм
+? Почему в субботу они пошли в музеи? | Шёл дождь | Замок был закрыт | Им было скучно
+
+# 2 | What were you doing? | Что ты делал?
+can: Описать фон событий и сказать, что происходило в какой-то момент в прошлом
+theory: Past Continuous: процесс в прошлом
+Что происходило в определённый момент: was / were + глагол с -ing. At eight o'clock I was having dinner. В восемь я ужинала (была в процессе).
+> I was sleeping at midnight. | В полночь я спала.
+> They were waiting for a taxi. | Они ждали такси.
+? «Мы смотрели телевизор» (в тот момент): | We were watching TV. | We was watching TV. | We were watch TV.
+theory: Фон и событие
+Длинное действие (фон) в Past Continuous, короткое событие, которое его прервало, в Past Simple. I was walking home when it started to rain.
+> I was cooking when you called. | Я готовила, когда ты позвонил.
+> While she was reading, the lights went out. | Пока она читала, погас свет.
+? «Я шла по улице, когда увидела Тома»: | I was walking down the street when I saw Tom. | I walked down the street when I was seeing Tom. | I was walking down the street when I was seeing Tom.
+theory: When и while
+When обычно перед коротким событием: when the phone rang. While (пока, в то время как) перед длинным процессом: while I was driving.
+> While we were having lunch, it started to snow. | Пока мы обедали, пошёл снег.
+> He fell when he was running. | Он упал, когда бежал.
+? Что подходит: «___ I was sleeping, someone knocked»? | While | During | Then
+words:
+happen | случаться | ❗ | What happened? | Что случилось?
+suddenly | вдруг | ⚡ | Suddenly the lights went out. | Вдруг погас свет.
+ring (rang) | звонить (позвонил) | 📞 | The phone rang at midnight. | Телефон зазвонил в полночь.
+fall (fell) | падать (упал) | 🍂 | She fell and hurt her leg. | Она упала и ушибла ногу.
+break (broke) | ломать (сломал) | 💔 | I broke my phone. | Я разбила телефон.
+noise | шум | 🔊 | I heard a strange noise. | Я услышала странный шум.
+hear (heard) | слышать (услышал) | 👂 | Did you hear that? | Ты это слышал?
+police | полиция | 🚓 | We called the police. | Мы вызвали полицию.
+street | улица | 🛣️ | I was walking down the street. | Я шла по улице.
+dark | тёмный, темно | 🌑 | It was dark and cold. | Было темно и холодно.
+scared | напуганный | 😱 | I was really scared. | Мне было очень страшно.
+neighbour | сосед | 🏘️ | My neighbour was playing loud music. | Мой сосед включил громкую музыку.
+dialog: Утро. Том рассказывает Анне о странной ночи.
+Tom: Did you hear the noise last night? | Ты слышала шум ночью?
+Anna: No, I was sleeping. What happened? | Нет, я спала. Что случилось?
+~ No, I slept. What was happening? / No, I was sleep. What happened?
+Tom: At two o'clock I was reading when I heard a noise in the kitchen. | В два часа я читал и вдруг услышал шум на кухне.
+Anna: Were you scared? | Тебе было страшно?
+~ Was you scared? / Did you scared?
+Tom: Yes! I went to the kitchen and the window was open. | Да! Я пошёл на кухню, а окно было открыто.
+Anna: And? | И?
+Tom: The neighbour's cat was eating our cheese! | Соседский кот ел наш сыр!
+fill:
+At ten o'clock I ___ having a shower. | was | were, did | В десять я принимала душ.
+They were ___ football when it started to rain. | playing | play, played | Они играли в футбол, когда пошёл дождь.
+I was walking home when I ___ Leo. | saw | was seeing, see | Я шла домой, когда увидела Лео.
+___ we were driving, the car stopped. | While | When, During | Пока мы ехали, машина заглохла.
+What ___ you doing at midnight? | were | was, did | Что ты делал в полночь?
+She ___ her leg when she was skiing. | broke | was breaking, breaks | Она сломала ногу, когда каталась на лыжах.
+fix:
+I was cook dinner when you called. | cook | I was cooking dinner when you called. | Past Continuous: was + глагол с -ing.
+When I was sleeping, the phone was ringing. | ringing | When I was sleeping, the phone rang. | Короткое событие — в Past Simple.
+They was waiting for the bus. | was | They were waiting for the bus. | С they — were.
+read: Странная история
+It was a dark, windy night. Mia was walking home from work. Suddenly she heard music. It was coming from an old house. The windows were dark. She opened the door. Inside, Leo and the band were practising!
+ru: Была тёмная, ветреная ночь. Миа шла домой с работы. Вдруг она услышала музыку. Она доносилась из старого дома. Окна были тёмными. Она открыла дверь. Внутри репетировали Лео и группа!
+? Что делала Миа, когда услышала музыку? | Шла домой | Работала | Слушала радио
+? Кто был в доме? | Лео и группа | Полиция | Соседи
+
+# 3 | Plans | Планы
+can: Рассказать о планах и договориться о встрече
+theory: Be going to: планы
+Going to: собираюсь, решил заранее. I'm going to study medicine. Вопрос: Are you going to…? Отрицание: I'm not going to…
+> We're going to buy a car. | Мы собираемся купить машину.
+> What are you going to do? | Что ты собираешься делать?
+? «Она собирается переехать»: | She's going to move. | She's going move. | She going to move.
+theory: Present Continuous для договорённостей
+Когда план уже назначен (время, место, билеты), часто говорят в Present Continuous: I'm meeting Tom at six. I'm flying to Rome on Friday.
+> I'm seeing the doctor tomorrow. | Завтра я иду к врачу.
+> What are you doing on Saturday? | Что ты делаешь в субботу?
+? Какая фраза про назначенную встречу? | I'm meeting Mia at five. | I meet Mia at five yesterday. | I'm meet Mia at five.
+theory: Слова будущего
+Tomorrow (завтра), next week (на следующей неделе), next year, this evening, the day after tomorrow (послезавтра), in two weeks (через две недели). Предлог in здесь значит «через».
+> I'm going to start in two weeks. | Я начну через две недели.
+> See you the day after tomorrow! | До послезавтра!
+? «Через месяц» по-английски: | in a month | after a month | through a month
+words:
+plan | план, планировать | 🗒️ | What are your plans for the summer? | Какие у тебя планы на лето?
+tomorrow | завтра | ➡️ | I'm busy tomorrow. | Завтра я занята.
+next week | на следующей неделе | ⏭️ | We're moving next week. | Мы переезжаем на следующей неделе.
+move | переезжать | 📦 | They're going to move to Spain. | Они собираются переехать в Испанию.
+find a job | найти работу | 🔎 | I'm going to find a job. | Я собираюсь найти работу.
+save money | копить деньги | 🐷 | We're saving money for a car. | Мы копим на машину.
+learn | учить, учиться | 🧠 | I'm going to learn to drive. | Я собираюсь научиться водить.
+free | свободный | 🕊️ | Are you free this evening? | Ты свободна сегодня вечером?
+busy | занятой | 📌 | Sorry, I'm busy on Friday. | Извини, в пятницу я занята.
+meet | встречаться | 👥 | Let's meet at the cafe. | Давай встретимся в кафе.
+invite | приглашать | 💌 | I'm inviting all my friends. | Я приглашаю всех друзей.
+the day after tomorrow | послезавтра | 📆 | The party is the day after tomorrow. | Вечеринка послезавтра.
+dialog: Анна решила остаться в Лондоне подольше и делится планами с Томом.
+Tom: So what are you going to do after the course? | И что ты собираешься делать после курса?
+Anna: I'm going to stay in London and find a job. | Собираюсь остаться в Лондоне и найти работу.
+~ I'm going stay in London and find a job. / I go to stay in London and find a job.
+Tom: Great! Have you got any interviews? | Отлично! У тебя есть собеседования?
+Anna: Yes, I'm meeting a manager on Thursday. | Да, в четверг встречаюсь с менеджером.
+~ Yes, I meet a manager on Thursday yesterday. / Yes, I'm meet a manager on Thursday.
+Tom: Where? | Где?
+Anna: At a hotel in the centre. It's in two days! | В отеле в центре. Через два дня!
+fill:
+I'm going ___ study medicine. | to | for, at | Я собираюсь учиться на врача.
+We ___ going to buy a new car. | are | is, do | Мы собираемся купить новую машину.
+What ___ you doing on Saturday? | are | do, will | Что ты делаешь в субботу?
+I'm ___ my parents next weekend. | visiting | visit, visited | В следующие выходные я еду к родителям.
+The course starts ___ two weeks. | in | after, through | Курс начнётся через две недели.
+Is she going ___ the party? | to come to | come to, coming | Она придёт на вечеринку?
+fix:
+I going to learn Spanish. | going | I'm going to learn Spanish. | Нужно am: I'm going to.
+She's going to moves to Paris. | moves | She's going to move to Paris. | После to — первая форма.
+We're meeting at the cafe after two hours. | after | We're meeting at the cafe in two hours. | «Через» в будущем — in.
+read: Планы Тома на лето
+Tom isn't going to teach this summer. He's going to travel around Scotland by bike. He's leaving on 1 July and he's coming back in August. He's going to camp and cook on a fire. Anna thinks it's a crazy plan.
+ru: Этим летом Том не будет преподавать. Он собирается проехать Шотландию на велосипеде. Он уезжает первого июля и вернётся в августе. Он будет жить в палатке и готовить на костре. Анна считает, что это безумный план.
+? Как Том будет путешествовать? | На велосипеде | На поезде | На машине
+? Что думает Анна? | Что план безумный | Что план скучный | Что тоже поедет
+
+# 4 | Will it happen? | Это случится?
+can: Предсказать, пообещать, предложить помощь и принять решение на ходу
+theory: Will: предсказания
+Will (коротко 'll) + глагол: что, по-нашему, будет. Часто с I think, probably. Отрицание: won't (will not).
+> I think it'll rain. | Думаю, пойдёт дождь.
+> You won't like this film. | Тебе не понравится этот фильм.
+? «Он не придёт» по-английски: | He won't come. | He willn't come. | He won't to come.
+theory: Решение прямо сейчас
+Will для решения, принятого в момент речи: The phone's ringing. I'll answer it. Going to, если решили заранее.
+> I'm cold. I'll close the window. | Мне холодно. Я закрою окно.
+> I'll have the chicken, please. | Мне курицу, пожалуйста.
+? Решение «на ходу»: | It's dark. I'll turn on the light. | It's dark. I'm going to turn on the light yesterday. | It's dark. I turn on the light tomorrow.
+theory: Обещания и предложения
+I'll help you. Я помогу. I won't tell anyone. Никому не скажу. Предложение: Shall I…? Мне…? Shall I open the door?
+> I promise I'll call you. | Обещаю, позвоню.
+> Shall I carry your bag? | Давай я понесу твою сумку?
+? «Мне открыть окно?»: | Shall I open the window? | Will I open the window? | Do I open the window?
+words:
+think | думать | 💭 | I think you'll pass. | Думаю, ты сдашь.
+probably | вероятно | 🤔 | It'll probably be cold. | Наверное, будет холодно.
+promise | обещать, обещание | 🤞 | I promise I won't be late. | Обещаю, не опоздаю.
+forget | забывать | 🫥 | Don't forget to call me. | Не забудь позвонить.
+pass an exam | сдать экзамен | 📝 | She'll pass the exam. | Она сдаст экзамен.
+fail | провалить | 📉 | Don't worry, you won't fail. | Не волнуйся, не провалишься.
+win | выигрывать | 🏆 | I think Spain will win. | Думаю, Испания выиграет.
+lend | одалживать (кому-то) | 💸 | I'll lend you my umbrella. | Я одолжу тебе зонт.
+carry | нести | 🧺 | Shall I carry that? | Давай я это понесу?
+answer | отвечать, ответ | 📲 | I'll answer the phone. | Я отвечу на звонок.
+future | будущее | 🔮 | What will the future be like? | Каким будет будущее?
+nervous | нервный, волнующийся | 😬 | I'm so nervous about tomorrow. | Я так волнуюсь из-за завтра.
+dialog: Вечер перед собеседованием Анны.
+Anna: I'm so nervous. I'm sure I'll say something stupid. | Я так волнуюсь. Уверена, ляпну какую-нибудь глупость.
+Tom: You won't! You'll be great. | Не ляпнешь! Ты будешь великолепна.
+Anna: What will I wear? It'll probably rain. | Что надеть? Наверное, будет дождь.
+~ What I will wear? It'll probably rain. / What will I wear? It probably will rains.
+Tom: Take my umbrella. I'll lend it to you. | Возьми мой зонт. Я тебе его одолжу.
+Anna: Thank you! Shall I make you a coffee? | Спасибо! Сделать тебе кофе?
+~ Thank you! Will I make you a coffee? / Thank you! Do I make you a coffee?
+Tom: No, thanks. And I promise I won't wake you up tomorrow. | Нет, спасибо. И обещаю, что не разбужу тебя завтра.
+fill:
+I think it ___ be sunny tomorrow. | will | is, going | Думаю, завтра будет солнечно.
+Don't worry, I ___ tell anybody. | won't | don't, willn't | Не волнуйся, я никому не скажу.
+___ I help you with the bags? | Shall | Will, Do | Помочь тебе с сумками?
+The phone's ringing. I ___ answer it. | 'll | 'm going, am | Звонит телефон. Я отвечу.
+She'll probably ___ the exam. | pass | passes, to pass | Она, вероятно, сдаст экзамен.
+I'm hungry. I ___ make a sandwich. | think I'll | will to, willing | Я голоден. Пожалуй, сделаю бутерброд.
+fix:
+I think it will rains. | rains | I think it will rain. | После will — первая форма.
+I promise I don't forget. | don't | I promise I won't forget. | Обещание о будущем — won't.
+Will I open the window? | Will | Shall I open the window? | Предложение помощи — Shall I…?
+read: Гороскоп на завтра
+Lucky day for Sagittarius! You'll meet an interesting person in the morning. In the afternoon you'll probably get some good news about work. But be careful in the evening: you'll lose something small. Don't worry, you'll find it.
+ru: Удачный день для Стрельцов! Утром вы встретите интересного человека. Днём, вероятно, получите хорошие новости о работе. Но вечером будьте осторожны: вы потеряете что-то маленькое. Не волнуйтесь, найдёте.
+? Что будет днём? | Хорошие новости о работе | Новая встреча | Потеря
+? Что случится с потерянной вещью? | Её найдут | Её украдут | Её купят
+
+# 5 | Have you ever…? | Ты когда-нибудь…?
+can: Рассказать о своём опыте и спросить, что уже случалось с человеком
+theory: Present Perfect: опыт
+Have / has + третья форма глагола: I have seen, she has been. Так говорят об опыте в жизни, когда неважно, когда именно. I've been to Italy. Я бывала в Италии.
+> I've met a famous actor. | Я встречала известного актёра.
+> She's never flown. | Она никогда не летала.
+? «Он бывал в Китае»: | He's been to China. | He's went to China. | He was been to China.
+theory: Ever и never
+Ever (когда-нибудь) в вопросах: Have you ever tried sushi? Never (никогда): I've never tried it. Короткие ответы: Yes, I have. / No, I haven't.
+> Have you ever lost your passport? | Ты когда-нибудь терял паспорт?
+> No, I haven't. | Нет.
+? Ответ «нет» на «Have you ever been to Japan?»: | No, I haven't. | No, I didn't. | No, I haven't been.
+theory: Третья форма глагола
+У правильных глаголов она как прошедшая: worked, visited. У неправильных своя: see → saw → seen, eat → ate → eaten, do → did → done, be → was → been, go → went → gone.
+> Have you seen this film? | Ты видел этот фильм?
+> I've never eaten snails. | Я никогда не ела улиток.
+? Третья форма от «write»: | written | wrote | writed
+words:
+ever | когда-нибудь | ❔ | Have you ever been to Paris? | Ты когда-нибудь был в Париже?
+been to | бывал в | 🧭 | I've been to Spain twice. | Я дважды была в Испании.
+seen | видел (see) | 🎬 | I've seen this film three times. | Я видела этот фильм три раза.
+eaten | ел (eat) | 🍣 | Have you ever eaten sushi? | Ты когда-нибудь ел суши?
+done | сделал (do) | ✔️ | I've done it before. | Я уже делала это раньше.
+tried | пробовал (try) | 🧪 | Have you tried this cake? | Ты пробовала этот торт?
+flown | летал (fly) | 🛫 | She's never flown. | Она никогда не летала.
+ridden | ездил верхом (ride) | 🐎 | I've ridden a horse. | Я каталась на лошади.
+famous | известный | 🌟 | Have you met anyone famous? | Ты встречал кого-нибудь знаменитого?
+once / twice | один раз / дважды | ✌️ | I've been there once. | Я была там один раз.
+experience | опыт, случай | 🎢 | It was a great experience. | Это был отличный опыт.
+abroad | за границей, за границу | 🌍 | Have you ever lived abroad? | Ты когда-нибудь жил за границей?
+dialog: На собеседовании в отеле менеджер расспрашивает Анну.
+Manager: Have you ever worked in a hotel? | Вы когда-нибудь работали в отеле?
+Anna: No, I haven't, but I've worked in a cafe. | Нет, но я работала в кафе.
+~ No, I didn't, but I've worked in a cafe. / No, I haven't worked, but I've work in a cafe.
+Manager: Have you ever lived abroad before? | Раньше вы жили за границей?
+Anna: No, I haven't. London is my first experience. | Нет. Лондон мой первый опыт.
+Manager: Which languages do you speak? | На каких языках вы говорите?
+Anna: Russian, English and a bit of Spanish. I've been to Spain three times. | Русский, английский и немного испанский. Я трижды бывала в Испании.
+~ Russian, English and a bit of Spanish. I've gone to Spain three times. / Russian, English and a bit of Spanish. I've be to Spain three times.
+fill:
+Have you ever ___ to Japan? | been | went, gone | Ты когда-нибудь был в Японии?
+I've never ___ a horse. | ridden | rode, ride | Я никогда не каталась на лошади.
+___ she ever eaten snails? | Has | Have, Did | Она когда-нибудь ела улиток?
+Have you seen this film? No, I ___. | haven't | didn't, don't | Ты видела этот фильм? Нет.
+We've ___ this before. | done | did, do | Мы уже делали это раньше.
+He's ___ met anyone famous. | never | ever, not | Он никогда не встречал знаменитостей.
+fix:
+I've went to Italy twice. | went | I've been to Italy twice. | Третья форма: been (или gone).
+Have you ever saw a ghost? | saw | Have you ever seen a ghost? | Третья форма от see — seen.
+She has never be abroad. | be | She has never been abroad. | После has — третья форма: been.
+read: Анкета: что вы делали?
+Leo has been to fourteen countries. He's swum with dolphins and he's climbed a volcano. But he's never been to a concert of his favourite band. And he's never eaten Russian food. Anna promised to cook pelmeni for him.
+ru: Лео побывал в четырнадцати странах. Он плавал с дельфинами и поднимался на вулкан. Но он ни разу не был на концерте любимой группы. И никогда не ел русскую еду. Анна пообещала налепить ему пельменей.
+? Что Лео уже делал? | Плавал с дельфинами | Был на концерте любимой группы | Ел русскую еду
+? Что пообещала Анна? | Приготовить пельмени | Пойти на концерт | Поехать с ним в путешествие
+
+# 6 | Just, already, yet | Уже и ещё нет
+can: Сказать, что уже сделано, а что ещё нет, и поговорить о делах по дому
+theory: Just: только что
+Just с Present Perfect: только что. I've just finished. Слово стоит между have и третьей формой.
+> She's just left. | Она только что ушла.
+> I've just had lunch. | Я только что пообедала.
+? «Он только что пришёл»: | He's just arrived. | He just has arrived. | He's arrived just.
+theory: Already и yet
+Already (уже) в утверждениях, обычно перед третьей формой: I've already done it. Yet (уже? / ещё не) в вопросах и отрицаниях, в конце фразы: Have you done it yet? I haven't done it yet.
+> I've already paid. | Я уже заплатила.
+> Has the film started yet? | Фильм уже начался?
+? «Я ещё не убрала комнату»: | I haven't cleaned my room yet. | I haven't already cleaned my room. | I didn't clean my room yet still.
+theory: Present Perfect или Past Simple?
+Если сказано когда (yesterday, in 2020, last week), нужен Past Simple: I cleaned it yesterday. Если важно, что уже сделано к этому моменту: Present Perfect: I've cleaned it.
+> I've lost my keys. | Я потеряла ключи (и их нет).
+> I lost my keys last week. | Я потеряла ключи на прошлой неделе.
+? Как правильно? | I saw him yesterday. | I've seen him yesterday. | I've saw him yesterday.
+words:
+just | только что | ⏱️ | I've just woken up. | Я только что проснулась.
+already | уже | ✅ | We've already eaten. | Мы уже поели.
+yet | уже (в вопросе), ещё (не) | ⏳ | Have you finished yet? | Ты уже закончил?
+do the washing-up | мыть посуду | 🍽️ | Who's going to do the washing-up? | Кто будет мыть посуду?
+do the shopping | ходить за продуктами | 🛒 | I've already done the shopping. | Я уже сходила за продуктами.
+clean | убирать, чистый | 🧽 | Have you cleaned the bathroom? | Ты убрал ванную?
+tidy | прибирать, опрятный | 🧹 | Tidy your room! | Прибери комнату!
+make the bed | заправлять кровать | 🛏️ | I never make my bed. | Я никогда не заправляю кровать.
+take out the rubbish | выносить мусор | 🗑️ | Can you take out the rubbish? | Вынесешь мусор?
+iron | гладить, утюг | 👔 | I haven't ironed my shirt yet. | Я ещё не погладил рубашку.
+finish | заканчивать | 🏁 | Have you finished your homework? | Ты сделал домашку?
+flatmate | сосед по квартире | 🧑‍🤝‍🧑 | My flatmate is very tidy. | Мой сосед по квартире очень аккуратный.
+dialog: Суббота. Том и Анна делят дела по квартире перед приходом гостей.
+Tom: Have you done the shopping yet? | Ты уже сходила за продуктами?
+Anna: Yes, I've just come back. | Да, только что вернулась.
+~ Yes, I've just came back. / Yes, I just have come back.
+Tom: Great. I've already cleaned the kitchen. | Отлично. Я уже убрал кухню.
+Anna: Have you taken out the rubbish? | А мусор вынес?
+~ Have you took out the rubbish? / Did you take out the rubbish yet already?
+Tom: No, I haven't done that yet. Sorry! | Нет, ещё не вынес. Извини!
+Anna: OK, I'll do it. Our guests haven't arrived yet. | Ладно, я вынесу. Гости ещё не пришли.
+fill:
+I've ___ finished. Look, it's ready! | just | yet, ever | Я только что закончила. Смотри, готово!
+Have you cleaned your room ___? | yet | already, just | Ты уже убрал комнату?
+We've ___ seen this film. Let's watch something else. | already | yet, ever | Мы уже смотрели этот фильм. Давай что-нибудь другое.
+She hasn't called me ___. | yet | already, just | Она мне ещё не позвонила.
+I ___ the washing-up yesterday. | did | have done, have did | Я мыла посуду вчера.
+Tom ___ just taken out the rubbish. | has | have, is | Том только что вынес мусор.
+fix:
+I've cleaned my room yesterday. | I've | I cleaned my room yesterday. | С yesterday — Past Simple.
+Have you finished already yet? | already | Have you finished yet? | В вопросе нужно только yet.
+She just has left. | just | She has just left. | Just стоит между has и left.
+read: Записка от Тома
+Anna, I've just gone to the gym. I've already done the washing-up and I've ironed my shirts. I haven't bought any milk yet, sorry. The plumber has called. He's coming at five. Back soon!
+ru: Анна, я только что ушёл в спортзал. Посуду я уже помыл и рубашки погладил. Молоко ещё не купил, извини. Звонил сантехник. Он придёт в пять. Скоро вернусь!
+? Чего Том ещё не сделал? | Не купил молоко | Не помыл посуду | Не погладил рубашки
+? Когда придёт сантехник? | В пять | Утром | Завтра
+
+# 7 | Bigger and better | Больше и лучше
+can: Сравнивать города, вещи и людей
+theory: Сравнительная степень
+Короткие прилагательные + -er: cheap → cheaper, big → bigger. Длинные: more + прилагательное: more expensive. Сравнивают с than: London is bigger than Paris.
+> My flat is smaller than yours. | Моя квартира меньше твоей.
+> This hotel is more comfortable. | Этот отель удобнее.
+? «Метро быстрее автобуса»: | The tube is faster than the bus. | The tube is more fast than the bus. | The tube is faster that the bus.
+theory: Превосходная степень
+Самый: the + -est (the cheapest, the biggest) или the most + длинное (the most beautiful). Исключения: good → better → the best, bad → worse → the worst, far → further → the furthest.
+> It's the best cafe in town. | Это лучшее кафе в городе.
+> That was the worst day of my life. | Это был худший день в моей жизни.
+? «Самый интересный музей»: | the most interesting museum | the interestingest museum | the more interesting museum
+theory: As… as и not as… as
+As… as: такой же, как. My flat is as big as yours. Not as… as: не такой, как. The bus isn't as fast as the tube.
+> She's as tall as her mum. | Она такого же роста, как мама.
+> Tea isn't as strong as coffee. | Чай не такой крепкий, как кофе.
+? «Мой английский не такой хороший, как твой»: | My English isn't as good as yours. | My English isn't so good than yours. | My English isn't as better as yours.
+words:
+cheap | дешёвый | 🏷️ | The market is cheaper than the supermarket. | На рынке дешевле, чем в супермаркете.
+expensive | дорогой | 💎 | London is very expensive. | Лондон очень дорогой.
+crowded | переполненный | 🧑‍🤝‍🧑 | The tube is crowded in the morning. | Утром метро переполнено.
+quiet | тихий | 🤫 | Our street is quieter than yours. | Наша улица тише вашей.
+noisy | шумный | 📢 | The city centre is noisy. | В центре шумно.
+safe | безопасный | 🛡️ | Is it safe at night? | Ночью безопасно?
+dangerous | опасный | ⚠️ | It's the most dangerous road in town. | Это самая опасная дорога в городе.
+far | далеко, далёкий | 🛤️ | My school is further than your office. | Моя школа дальше твоего офиса.
+better | лучше | 📈 | This cafe is better. | Это кафе лучше.
+worse | хуже | 📉 | The weather is worse today. | Сегодня погода хуже.
+the best | лучший | 🥇 | It's the best pizza in London! | Это лучшая пицца в Лондоне!
+than | чем | ⚖️ | Moscow is colder than London. | В Москве холоднее, чем в Лондоне.
+dialog: Мама Анны спрашивает, что лучше: Москва или Лондон.
+Mum: So which is better, London or Moscow? | Ну и что лучше, Лондон или Москва?
+Anna: London is smaller than Moscow, but it's more expensive. | Лондон меньше Москвы, но дороже.
+~ London is more small than Moscow, but it's expensiver. / London is smaller that Moscow, but it's more expensive.
+Mum: And the weather? | А погода?
+Anna: It isn't as cold as Moscow, but it rains more. | Не так холодно, как в Москве, но дождей больше.
+~ It isn't as cold than Moscow, but it rains more. / It isn't so cold as Moscow, but it rains much.
+Mum: And the food? | А еда?
+Anna: Your food is the best, Mum! | Твоя еда лучшая, мама!
+fill:
+A taxi is ___ than the bus. | more expensive | expensiver, most expensive | Такси дороже автобуса.
+This is the ___ hotel in the city. | cheapest | cheaper, most cheap | Это самый дешёвый отель в городе.
+Today is ___ than yesterday. | hotter | hoter, more hot | Сегодня жарче, чем вчера.
+My cooking is ___ than yours. | worse | badder, worst | Я готовлю хуже, чем ты.
+She's as tall ___ her brother. | as | than, like | Она такого же роста, как брат.
+It's the ___ film I've ever seen. | best | better, goodest | Это лучший фильм, что я видела.
+fix:
+Spain is more hot than Britain. | more | Spain is hotter than Britain. | Короткое прилагательное: hotter.
+He's taller that me. | that | He's taller than me. | Сравнение через than.
+It's the most good restaurant here. | most | It's the best restaurant here. | Good → the best.
+read: Два района
+Anna is looking for a new flat. Camden is more interesting and the cafes are better, but it's noisier and more crowded. Greenwich is quieter and greener. It's further from the centre, but the flats are cheaper. Anna thinks Greenwich is the best choice.
+ru: Анна ищет новую квартиру. В Камдене интереснее и кафе лучше, но там шумнее и многолюднее. Гринвич тише и зеленее. Он дальше от центра, но квартиры там дешевле. Анна считает, что Гринвич лучший вариант.
+? Что лучше в Камдене? | Кафе | Цены | Тишина
+? Что выбирает Анна? | Гринвич | Камден | Остаться у Тома
+
+# 8 | Too much, not enough | Слишком много, недостаточно
+can: Сказать, что чего-то слишком много или мало, и сделать покупки
+theory: Too и enough
+Too + прилагательное: слишком. It's too big. Прилагательное + enough: достаточно. It isn't big enough. Enough стоит после прилагательного, но перед существительным: enough money.
+> These jeans are too small. | Эти джинсы слишком маленькие.
+> I haven't got enough time. | У меня не хватает времени.
+? «Недостаточно тепло»: | not warm enough | not enough warm | too not warm
+theory: Too much и too many
+Too much с неисчисляемыми (too much sugar, too much noise), too many с исчисляемыми (too many people). Too little / too few: слишком мало.
+> There are too many people here. | Здесь слишком много людей.
+> I drink too much coffee. | Я пью слишком много кофе.
+? «Слишком много машин»: | too many cars | too much cars | too lots cars
+theory: В магазине
+Can I try it on? Можно примерить? What size are you? Какой у вас размер? It doesn't fit. Не подходит по размеру. It suits you. Вам идёт. I'll take it. Беру.
+> Have you got this in a bigger size? | Есть размер побольше?
+> How much is it? | Сколько стоит?
+? «Это тебе идёт»: | It suits you. | It fits to you. | It goes you.
+words:
+too | слишком | 🔺 | It's too expensive. | Это слишком дорого.
+enough | достаточно | 🟰 | Is it big enough? | Достаточно большой?
+size | размер | 📏 | What size are you? | Какой у вас размер?
+try on | примерять | 🪞 | Can I try these on? | Можно примерить?
+fit | подходить по размеру | 🧩 | The jacket doesn't fit. | Куртка не подходит по размеру.
+suit | идти (о внешнем виде) | ✨ | That colour suits you. | Тебе идёт этот цвет.
+jacket | куртка, пиджак | 🧥 | I need a warm jacket. | Мне нужна тёплая куртка.
+jeans | джинсы | 👖 | These jeans are too long. | Эти джинсы слишком длинные.
+shoes | туфли, обувь | 👟 | My shoes aren't comfortable. | Мне неудобно в этих туфлях.
+pay | платить | 💳 | Can I pay by card? | Можно оплатить картой?
+receipt | чек | 🧾 | Here's your receipt. | Вот ваш чек.
+change | сдача, менять | 🪙 | Keep the change. | Сдачи не надо.
+dialog: Анна покупает куртку для новой работы.
+Assistant: Can I help you? | Вам помочь?
+Anna: Yes, can I try on this jacket? | Да, можно примерить эту куртку?
+~ Yes, can I try this jacket on me? / Yes, can I try on this jacket for me?
+Assistant: Of course. What size are you? | Конечно. Какой у вас размер?
+Anna: Medium. Hmm, it's too small. Have you got a large? | Средний. Хм, маловата. Есть большой?
+~ Medium. Hmm, it's enough small. Have you got a large? / Medium. Hmm, it's too much small. Have you got a large?
+Assistant: Here you are. Oh, that colour really suits you! | Вот, пожалуйста. О, вам очень идёт этот цвет!
+Anna: Thanks. I'll take it. Can I pay by card? | Спасибо. Беру. Можно картой?
+fill:
+I can't buy it. I haven't got ___ money. | enough | too, many | Не могу купить. Не хватает денег.
+This coffee is ___ hot to drink. | too | enough, very much | Кофе слишком горячий, пить невозможно.
+There's too ___ noise in here. | much | many, lot | Здесь слишком шумно.
+He's not old ___ to drive. | enough | too, much | Он недостаточно взрослый, чтобы водить.
+There are too ___ tourists in summer. | many | much, lot | Летом слишком много туристов.
+These shoes don't ___ me. They're too big. | fit | suit, go | Эти туфли мне не подходят. Они велики.
+fix:
+The jeans are enough long. | enough | The jeans are long enough. | Enough стоит после прилагательного.
+There are too much people. | much | There are too many people. | People исчисляемое: too many.
+I can't try on it. | it | I can't try it on. | Местоимение ставим между try и on.
+read: Отзыв о магазине
+I bought a pair of jeans here last week. The shop was too crowded and there weren't enough assistants. My size wasn't on the shelf, so I bought a bigger size. Now they're too long! But the staff were friendly and changed them for me.
+ru: На прошлой неделе я купила здесь джинсы. В магазине было слишком много людей и не хватало продавцов. Моего размера на полке не было, поэтому я взяла побольше. Теперь они слишком длинные! Но сотрудники были приветливы и обменяли их.
+? Что было не так с магазином? | Много людей и мало продавцов | Высокие цены | Он был закрыт
+? Чем всё закончилось? | Джинсы обменяли | Деньги вернули | Она выбросила джинсы
+
+# 9 | Rules and advice | Правила и советы
+can: Рассказать о правилах на работе и дать совет
+theory: Have to и don't have to
+Have to: приходится, нужно (правило, обстоятельства). She has to wear a uniform. Don't have to: не обязательно. You don't have to come.
+> I have to get up at six. | Мне приходится вставать в шесть.
+> We don't have to work on Sundays. | По воскресеньям нам можно не работать.
+? «Ей не нужно платить»: | She doesn't have to pay. | She hasn't to pay. | She doesn't has to pay.
+theory: Must и mustn't
+Must: должен (сильно, часто свои правила или знаки). Mustn't: нельзя, запрещено. Важно: mustn't значит «нельзя», а don't have to значит «не обязательно».
+> You must wear a helmet. | Нужно надевать шлем.
+> You mustn't smoke here. | Здесь нельзя курить.
+? «Здесь нельзя парковаться»: | You mustn't park here. | You don't have to park here. | You mustn't to park here.
+theory: Should: совет
+Should: стоит, следует. You should sleep more. Отрицание: shouldn't. Вопрос: What should I do? Что мне делать?
+> You should see a doctor. | Тебе стоит сходить к врачу.
+> You shouldn't eat so late. | Не стоит есть так поздно.
+? Совет «Тебе стоит больше отдыхать»: | You should rest more. | You should to rest more. | You must rest more yesterday.
+words:
+rule | правило | 📜 | It's the first rule here. | Это первое правило здесь.
+uniform | форма (одежда) | 👔 | We have to wear a uniform. | Мы обязаны носить форму.
+allowed | разрешено | 🆗 | You aren't allowed to use your phone. | Пользоваться телефоном нельзя.
+smoke | курить | 🚭 | You mustn't smoke inside. | Внутри курить нельзя.
+on time | вовремя | ⏰ | You must be on time. | Нужно приходить вовремя.
+guest | гость | 🛎️ | Always smile at the guests. | Всегда улыбайтесь гостям.
+advice | совет (неисч.) | 💡 | Can you give me some advice? | Можешь дать совет?
+should | стоит, следует | 👉 | You should ask your boss. | Тебе стоит спросить начальника.
+boss | начальник | 🧑‍💼 | My boss is very strict. | Мой начальник очень строгий.
+strict | строгий | 📏 | The rules are very strict. | Правила очень строгие.
+shift | смена | 🔄 | My shift starts at seven. | Моя смена начинается в семь.
+customer | клиент, покупатель | 🧍 | The customer is always right. | Клиент всегда прав.
+dialog: Первый день Анны на ресепшене отеля. Старшая коллега Джули объясняет правила.
+Julie: You have to be here at seven. Your shift finishes at three. | Приходить к семи. Смена заканчивается в три.
+Anna: Do I have to wear a uniform? | Мне нужно носить форму?
+~ Do I must wear a uniform? / Have I to wear a uniform?
+Julie: Yes, you do. And you mustn't use your phone at the desk. | Да. И за стойкой нельзя пользоваться телефоном.
+Anna: What should I do if a guest is angry? | Что делать, если гость злится?
+~ What I should do if a guest is angry? / What should I to do if a guest is angry?
+Julie: You should stay calm and call the manager. | Сохраняй спокойствие и зови менеджера.
+Anna: OK. Do I have to work at weekends? | Хорошо. Мне нужно работать в выходные?
+Julie: No, you don't have to. Only if you want. | Нет, не обязательно. Только если хочешь.
+fill:
+You ___ smoke in the hotel. It's not allowed. | mustn't | don't have to, shouldn't to | В отеле курить нельзя. Это запрещено.
+It's Saturday. I ___ get up early. | don't have to | mustn't, haven't | Сегодня суббота. Мне не нужно рано вставать.
+She ___ to wear a uniform. | has | have, must | Ей нужно носить форму.
+You look tired. You ___ go to bed. | should | must to, have | Ты выглядишь уставшим. Тебе стоит лечь спать.
+You ___ eat so much sugar. | shouldn't | don't should, mustn't to | Не стоит есть столько сахара.
+Do we ___ to pay for the drinks? | have | must, should | Нам нужно платить за напитки?
+fix:
+You must to be on time. | to | You must be on time. | После must глагол без to.
+He don't have to work today. | don't | He doesn't have to work today. | С he — doesn't have to.
+You should to call her. | to | You should call her. | После should глагол без to.
+read: Правила отеля для сотрудников
+Staff must arrive ten minutes before their shift. You have to wear your name badge at all times. You mustn't eat at the reception desk. You don't have to speak other languages, but it helps. If you have a problem, you should talk to the manager.
+ru: Сотрудники должны приходить за десять минут до смены. Бейдж с именем нужно носить всегда. За стойкой ресепшена нельзя есть. Знать другие языки не обязательно, но это помогает. Если есть проблема, стоит поговорить с менеджером.
+? Что обязательно носить? | Бейдж с именем | Форму другого цвета | Ничего особенного
+? Знание языков… | не обязательно, но помогает | обязательно | запрещено
+
+# 10 | If… | Если…
+can: Сказать, что будет, если что-то случится, и предупредить
+theory: Первое условное
+If + Present Simple, will + глагол. If it rains, we'll stay at home. После if будущее не ставят, хотя по-русски «если пойдёт дождь».
+> If you're late, you'll miss the bus. | Если опоздаешь, пропустишь автобус.
+> I'll call you if I have time. | Позвоню, если будет время.
+? Как правильно? | If I see Tom, I'll tell him. | If I will see Tom, I'll tell him. | If I see Tom, I tell him tomorrow.
+theory: Когда, как только, пока не
+То же правило после when, as soon as (как только), until (пока не), before, after: I'll call you when I arrive. Не «when I will arrive».
+> I'll text you as soon as I get home. | Напишу, как только доберусь домой.
+> Wait here until I come back. | Жди здесь, пока я не вернусь.
+? «Позвоню, когда приеду»: | I'll call you when I arrive. | I'll call you when I'll arrive. | I call you when I will arrive.
+theory: Might: может быть
+Might + глагол: может быть, возможно. Меньше уверенности, чем will. I might be late. Возможно, опоздаю. Отрицание: might not.
+> Take an umbrella. It might rain. | Возьми зонт. Может пойти дождь.
+> We might not go. | Возможно, мы не пойдём.
+? «Возможно, она придёт»: | She might come. | She might comes. | She mights come.
+words:
+if | если | 🔀 | If you want, I'll help you. | Если хочешь, помогу.
+unless | если не | 🚧 | I won't go unless you come. | Не пойду, если ты не пойдёшь.
+as soon as | как только | 🏃 | Call me as soon as you can. | Позвони, как только сможешь.
+until | до, пока не | 🔚 | Wait until six. | Подожди до шести.
+might | может быть, возможно | 🎲 | I might change my job. | Возможно, я сменю работу.
+miss | пропустить, опоздать на, скучать | 🚌 | Hurry or we'll miss the train! | Быстрее, а то опоздаем на поезд!
+hurry | торопиться | 💨 | Hurry up! | Поторопись!
+careful | осторожный | 🦺 | Be careful! It's slippery. | Осторожно! Скользко.
+get lost | заблудиться | 🧭 | If you don't take a map, you'll get lost. | Без карты заблудишься.
+borrow | брать взаймы | 📚 | Can I borrow your pen? | Можно взять твою ручку?
+pay back | возвращать (долг) | 🔙 | I'll pay you back tomorrow. | Верну тебе завтра.
+decide | решать | ⚖️ | I'll decide when I know more. | Решу, когда буду знать больше.
+dialog: Анна собирается на собеседование в другой отель. Том волнуется.
+Tom: If you take the bus, you'll be late. | Если поедешь на автобусе, опоздаешь.
+Anna: I'll take the tube. If I leave now, I'll be there at ten. | Поеду на метро. Если выйду сейчас, буду там в десять.
+~ I'll take the tube. If I will leave now, I'll be there at ten. / I'll take the tube. If I leave now, I am there at ten.
+Tom: Take an umbrella. It might rain. | Возьми зонт. Может пойти дождь.
+Anna: OK. I'll text you as soon as I finish. | Хорошо. Напишу, как только закончу.
+~ OK. I'll text you as soon as I'll finish. / OK. I text you as soon as I will finish.
+Tom: Good luck! If they offer you the job, we'll celebrate. | Удачи! Если предложат работу, отпразднуем.
+fill:
+If it ___ tomorrow, we'll go to the museum. | rains | will rain, rained | Если завтра будет дождь, пойдём в музей.
+I'll call you when I ___ home. | get | will get, got | Позвоню, когда доберусь домой.
+If you don't hurry, you ___ the train. | 'll miss | miss, missed | Если не поторопишься, опоздаешь на поезд.
+I'm not sure. I ___ go to the party. | might | will to, might to | Не уверена. Может быть, пойду на вечеринку.
+Wait here ___ I come back. | until | as soon, if | Жди здесь, пока я не вернусь.
+I won't go ___ you come with me. | unless | if, when | Я не пойду, если ты не пойдёшь со мной.
+fix:
+If I will have time, I'll visit you. | will | If I have time, I'll visit you. | После if — Present Simple.
+She might comes later. | comes | She might come later. | После might — первая форма.
+I'll tell him when I'll see him. | I'll | I'll tell him when I see him. | После when — Present Simple.
+read: Совет от Джули
+If you get this job, you'll love it. The manager is strict, but if you work hard, she'll help you. Don't be nervous. If they ask about experience, tell them about the cafe. I'll keep my fingers crossed until you call!
+ru: Если тебя возьмут на эту работу, тебе понравится. Менеджер строгая, но если будешь хорошо работать, она поможет. Не волнуйся. Если спросят про опыт, расскажи про кафе. Буду держать кулачки, пока не позвонишь!
+? Что Джули говорит о менеджере? | Строгая, но поможет | Злая | Очень добрая
+? О каком опыте рассказать? | О работе в кафе | Об учёбе | О поездках
+
+# 11 | To do or doing? | To или -ing?
+can: Говорить о желаниях, планах и привычках правильными формами глагола
+theory: Глагол + to
+После want, would like, decide, hope, plan, need, learn, forget, try и некоторых других глагол идёт с to: I want to travel. She decided to stay.
+> I'd like to try it. | Я бы хотела попробовать.
+> Don't forget to call. | Не забудь позвонить.
+? Как правильно? | I decided to stay. | I decided staying. | I decided stay.
+theory: Глагол + -ing
+После like, love, enjoy, hate, don't mind (не против), finish, stop, start, go (go swimming) часто идёт -ing. I enjoy cooking. И после предлогов: I'm good at drawing.
+> She hates getting up early. | Она терпеть не может рано вставать.
+> I don't mind waiting. | Я не против подождать.
+? «Мне нравится плавать» (обычно): | I enjoy swimming. | I enjoy to swim. | I enjoy swim.
+theory: -ing как подлежащее и цель с to
+-ing может быть подлежащим: Swimming is good for you. А to объясняет зачем: I went to the shop to buy milk. По-русски тоже «чтобы».
+> Learning a language takes time. | Изучение языка требует времени.
+> I'm saving money to buy a bike. | Я коплю, чтобы купить велосипед.
+? «Я пришла, чтобы помочь»: | I came to help. | I came for help you. | I came helping.
+words:
+want | хотеть | 🎯 | I want to change my job. | Я хочу сменить работу.
+decide | решать | 🧭 | We decided to stay. | Мы решили остаться.
+hope | надеяться | 🌈 | I hope to see you soon. | Надеюсь скоро увидеться.
+enjoy | получать удовольствие | 😌 | I really enjoy cooking. | Я очень люблю готовить.
+hate | ненавидеть | 😤 | He hates waiting. | Он терпеть не может ждать.
+don't mind | не против | 🙂 | I don't mind working late. | Я не против поработать допоздна.
+try | пытаться, пробовать | 🧗 | Try to relax. | Постарайся расслабиться.
+stop | прекращать, останавливаться | 🛑 | Stop talking! | Хватит болтать!
+remember | помнить, вспомнить | 🧠 | Remember to lock the door. | Не забудь запереть дверь.
+pretend | притворяться | 🎭 | He pretended to be ill. | Он притворился больным.
+good at | хорошо умеющий | 🏅 | She's good at drawing. | Она хорошо рисует.
+look forward to | с нетерпением ждать | 🤩 | I'm looking forward to seeing you. | Жду не дождусь встречи с тобой.
+dialog: Анну взяли на новую работу. Лео поздравляет её в кафе.
+Leo: Congratulations! When do you start? | Поздравляю! Когда начинаешь?
+Anna: On Monday. I'm looking forward to starting! | В понедельник. Жду не дождусь начала!
+~ On Monday. I'm looking forward to start! / On Monday. I'm looking forward start!
+Leo: Do you want to celebrate tonight? | Хочешь отпраздновать сегодня вечером?
+~ Do you want celebrating tonight? / Do you want celebrate tonight?
+Anna: I'd love to, but I need to buy some clothes. | С радостью, но мне нужно купить одежду.
+Leo: No problem. I don't mind waiting. Let's go at eight. | Не проблема. Я подожду. Давай в восемь.
+Anna: Perfect! I promise to be on time. | Отлично! Обещаю прийти вовремя.
+fill:
+I want ___ a new language. | to learn | learning, learn | Я хочу выучить новый язык.
+She enjoys ___ in the morning. | running | to run, run | Она любит бегать по утрам.
+They decided ___ a car. | to buy | buying, buy | Они решили купить машину.
+I'm good at ___ things. | fixing | to fix, fix | Я умею чинить вещи.
+I went to the bank ___ some money. | to get | for get, getting | Я сходила в банк снять деньги.
+___ is my favourite hobby. | Cooking | To cooking, Cook | Готовить — моё любимое хобби.
+fix:
+I'd like visiting London. | visiting | I'd like to visit London. | После would like — to.
+I enjoy to read in bed. | to | I enjoy reading in bed. | После enjoy — -ing.
+He came here for learning English. | for | He came here to learn English. | Цель выражаем через to.
+read: Хобби Анны
+Anna loves walking around London at the weekend. She enjoys taking photos of old buildings. She's also decided to learn to swim, because she's always hated being afraid of water. Her goal is to swim in the sea next summer.
+ru: Анна любит гулять по Лондону по выходным. Ей нравится фотографировать старые здания. А ещё она решила научиться плавать, потому что ей всегда было неприятно бояться воды. Её цель: поплавать в море следующим летом.
+? Что Анна любит фотографировать? | Старые здания | Людей | Море
+? Что она решила сделать? | Научиться плавать | Купить камеру | Переехать к морю
+
+# 12 | Getting around | Как добраться
+can: Спросить дорогу, объяснить маршрут и поговорить о транспорте
+theory: Предлоги движения
+Across (через, на другую сторону), along (вдоль), past (мимо), through (сквозь), into (внутрь), out of (из), up (вверх), down (вниз), over (над, через верх), under (под).
+> Walk along the river. | Идите вдоль реки.
+> Go past the bank and turn left. | Пройдите мимо банка и поверните налево.
+? «Через мост» (на другую сторону): | across the bridge | along the bridge | into the bridge
+theory: Как спросить дорогу
+Excuse me, how do I get to…? Как добраться до…? Is it far? Далеко? Ответ: Go straight on (прямо), turn left / right (поверните налево / направо), take the second turning (второй поворот), it's on the corner (на углу), opposite (напротив).
+> Excuse me, how do I get to the station? | Простите, как пройти к вокзалу?
+> It's opposite the post office. | Это напротив почты.
+? «Поверните направо»: | Turn right. | Go right on. | Take right.
+theory: Something, anything, nothing
+Some- в утверждениях (something, somebody, somewhere), any- в вопросах и после not (anything, anybody), no- сам отрицает (nothing, nobody, nowhere). Не «I don't know nothing».
+> Is there anything I can do? | Я могу чем-нибудь помочь?
+> Nobody knows the way. | Никто не знает дорогу.
+? «Я ничего не вижу»: | I can't see anything. | I can't see nothing. | I can see anything.
+words:
+get to | добраться до | 🗺️ | How do I get to the museum? | Как добраться до музея?
+straight on | прямо | ⬆️ | Go straight on. | Идите прямо.
+turn left / right | повернуть налево / направо | ↩️ | Turn left at the lights. | На светофоре налево.
+corner | угол | 📐 | It's on the corner. | Это на углу.
+opposite | напротив | ↔️ | The bank is opposite the park. | Банк напротив парка.
+bridge | мост | 🌉 | Walk across the bridge. | Перейдите мост.
+along | вдоль, по | 〰️ | Walk along the river. | Идите вдоль реки.
+past | мимо | 🚶‍♂️ | Go past the church. | Пройдите мимо церкви.
+traffic lights | светофор | 🚦 | Stop at the traffic lights. | Остановитесь на светофоре.
+ticket | билет | 🎫 | A return ticket, please. | Билет туда и обратно, пожалуйста.
+platform | платформа | 🚉 | The train leaves from platform 4. | Поезд отходит от четвёртой платформы.
+nobody | никто | 🙅 | Nobody was at home. | Никого не было дома.
+dialog: Турист спрашивает у Анны дорогу у отеля.
+Tourist: Excuse me, how do I get to the Tower Bridge? | Простите, как дойти до Тауэрского моста?
+Anna: Go straight on, then turn right at the traffic lights. | Идите прямо, потом на светофоре направо.
+~ Go straight on, then turn on right at the traffic lights. / Go straightly, then turn right at the traffic lights.
+Tourist: Is it far? | Это далеко?
+Anna: Not really. Walk along the river for ten minutes. | Не очень. Минут десять вдоль реки.
+~ Not really. Walk across the river for ten minutes. / Not really. Walk through the river for ten minutes.
+Tourist: Thank you! Is there anywhere to eat near there? | Спасибо! Там есть где поесть?
+Anna: Yes, there's a nice cafe opposite the bridge. | Да, напротив моста хорошее кафе.
+fill:
+Walk ___ the bridge to the other side. | across | along, into | Перейдите по мосту на другую сторону.
+Excuse me, how do I ___ to the station? | get | go, arrive | Простите, как добраться до вокзала?
+The cafe is ___ the bank. | opposite | front, across of | Кафе напротив банка.
+There's ___ at the door. Can you open it? | somebody | anybody, nobody | Там кто-то за дверью. Откроешь?
+I didn't buy ___ in the shop. | anything | something, nothing | Я ничего не купила в магазине.
+Go ___ the park and turn left. | past | passed, pass | Пройдите мимо парка и поверните налево.
+fix:
+I don't know nothing about it. | nothing | I don't know anything about it. | После not — anything.
+Turn on the left at the corner. | on | Turn left at the corner. | Говорят просто turn left.
+How can I arrive to the museum? | arrive | How can I get to the museum? | Добраться до — get to.
+read: Как доехать до нового отеля
+Take the tube to London Bridge. Go out of the station and walk along the river. Go past the old church and across the small square. The hotel is on the corner, opposite a big bookshop. You can't miss it!
+ru: Доезжайте на метро до станции Лондонский мост. Выйдите со станции и идите вдоль реки. Пройдите мимо старой церкви и через маленькую площадь. Отель на углу, напротив большого книжного магазина. Не промахнётесь!
+? Что напротив отеля? | Книжный магазин | Церковь | Станция
+? Где идти после станции? | Вдоль реки | Через мост | По парку

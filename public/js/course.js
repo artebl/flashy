@@ -1420,6 +1420,7 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     showNext();
   }
   function showNext() {
+    if (!exHost.isConnected) return;
     cur = queue.shift();
     phase = 'answer';
     foot.className = 'cz-foot';
