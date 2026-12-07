@@ -15,6 +15,7 @@ import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from 
 import { ic, confetti, mascot } from './bao.js';
 import { courseSummary } from './course.js';
 import { wikiImage, cachedImage, figure, hasPicture, withPictures } from './ege-media.js';
+import { renderExamHub, renderVariant, renderP2 } from './ege-exam.js';
 import { loadMaps, mapsOfBlock, mapExercises, mapQuiz, mapRenderers, renderAtlas, renderAtlasMap } from './ege-map.js';
 import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce } from './fx.js';
 
@@ -155,6 +156,10 @@ function merge(a, b) {
   m.settings = { ...(b.settings || {}), ...(a.settings || {}) };
   const sa = a.streak || {}, sb = b.streak || {};
   m.streak = (sb.last || '') > (sa.last || '') || (sb.last === sa.last && (sb.count || 0) > (sa.count || 0)) ? sb : sa;
+  m.exams = { ...(b.exams || {}) };
+  for (const [k, v] of Object.entries(a.exams || {})) if (!m.exams[k] || (v.best || 0) >= (m.exams[k].best || 0)) m.exams[k] = v;
+  m.p2 = { ...(b.p2 || {}) };
+  for (const [k, v] of Object.entries(a.p2 || {})) m.p2[k] = Math.max(v, m.p2[k] || 0);
   return m;
 }
 async function pull(key, p) {
@@ -790,7 +795,8 @@ function goalScreen(K, p) {
 const tabs = (key, on) => `<nav class="cz-tabs" aria-label="Режим">
   <a href="#/ege/${key}" class="${on === 'path' ? 'on' : ''}">${ic('path')}<span>Уроки</span></a>
   <a href="#/ege/${key}/ref" class="${on === 'ref' ? 'on' : ''}">${ic(key === 'hist' ? 'clock' : 'book')}<span>Справочник</span></a>
-  ${key === 'hist' ? `<a href="#/ege/${key}/atlas" class="${on === 'atlas' ? 'on' : ''}">${ic('map')}<span>Атлас</span></a>` : ''}</nav>`;
+  ${key === 'hist' ? `<a href="#/ege/${key}/atlas" class="${on === 'atlas' ? 'on' : ''}">${ic('map')}<span>Атлас</span></a>` : ''}
+  <a href="#/ege/${key}/exam" class="${on === 'exam' ? 'on' : ''}">${ic('flag')}<span>Пробник</span></a></nav>`;
 const statsBar = (key, p) => `<div class="cz-stats-bar">
   <a class="cz-chip eg-switch" href="#/courses" title="Все курсы">${ic('back')}<b>${EGE[key].short}</b></a>
   <span class="cz-chip streak${streakNow(p) ? ' lit' : ''}" title="Дней подряд">${ic('flame')}<b>${streakNow(p)}</b></span>
@@ -1109,6 +1115,19 @@ export async function renderAtlasPage(app, route, key, id) {
   if (id) await renderAtlasMap(app, key, head, id); else await renderAtlas(app, key, head, C.blocks);
   const st = $('[data-settings]', app);
   if (st) st.onclick = () => openSettings(key, p, () => renderAtlasPage(app, route, key, id));
+}
+
+/** Пробники и тренажёр второй части. */
+export async function renderExamPage(app, route, key, sub, id) {
+  app.innerHTML = skeleton();
+  const p = load(key);
+  const head = `<div class="cz-page eg-page ex-page">${tabs(key, 'exam')}${statsBar(key, p)}`;
+  const ctx = { load: () => load(key), finish: (q, xp) => { award(q, xp); save(key, q); push(key, q); } };
+  if (sub === 'p2') await renderP2(app, key, head, id, ctx);
+  else if (sub) await renderVariant(app, key, head, sub, ctx);
+  else await renderExamHub(app, key, head, ctx);
+  const st = $('[data-settings]', app);
+  if (st) st.onclick = () => openSettings(key, p, () => renderExamPage(app, route, key, sub, id));
 }
 
 /** Короткая сводка для выбора предмета и главной страницы. */
