@@ -1551,3 +1551,38 @@ html.dark .cz-vig.lock .cz-vig-in { filter: grayscale(1) brightness(.45); }
 .cz-book-ask { display: grid; gap: 2px; margin: 4px 0 14px; padding: 10px 14px; border-radius: var(--z-r-m); background: var(--z-gold-s); }
 .cz-book-ask .cz-hz { font-size: 1.15rem; }
 .cz-book-ask small { color: var(--z-ink-2); }
+
+/* =====================================================================
+ * Пробный экзамен HSK 1.
+ * ===================================================================== */
+.cz-quick-card.c2 { --c: var(--z-plum); --cd: var(--z-plum-d); }
+.cz-quick-card.wide { grid-column: 1 / -1; }
+.cz-mock-hero { display: flex; gap: 14px; align-items: center; margin: 14px 0 18px; }
+.cz-mock-hero h1 { margin: 2px 0 6px; font-size: 1.6rem; }
+.cz-mock-hero .bao.md { flex: none; }
+.cz-mock-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.cz-mock-part { display: grid; gap: 4px; padding: 14px; border-radius: var(--z-r-m); background: var(--z-card); border: 2px solid var(--z-line); }
+.cz-mock-part .ic { font-size: 1.5rem; color: var(--z-plum); }
+.cz-mock-part span { color: var(--z-ink-2); font-size: .9rem; }
+.cz-mock-best { display: flex; align-items: center; gap: 8px; color: var(--z-ink-2); }
+.cz-mock-best .ic { color: var(--z-gold); }
+.cz-page > .cz-btn[data-start] { width: 100%; margin-top: 8px; }
+.cz-exam-part { flex: none; font-weight: 700; font-size: .85rem; color: var(--z-ink-2); white-space: nowrap; }
+.cz-judge { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 6px 0 18px; }
+.cz-emoji.huge { font-size: 5.5rem; line-height: 1; }
+.cz-opts.judge { grid-template-columns: 1fr 1fr; }
+.cz-judge-opt { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.2rem; }
+.cz-judge-opt .ic { font-size: 1.4rem; }
+.cz-mock-score { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 14px 0 0; color: var(--z-cherry); }
+.cz-mock-score.pass { color: var(--z-jade); }
+.cz-mock-score b { font-size: 3.4rem; font-weight: 900; line-height: 1; }
+.cz-mock-score span { font-weight: 700; color: var(--z-ink-2); }
+.cz-mock-wrong { text-align: left; margin: 8px 0 10px; width: 100%; }
+.cz-mock-wrong h2 { font-size: 1.05rem; margin: 14px 0 8px; }
+.cz-mock-err { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; margin-bottom: 6px; border-radius: 12px; border: 2px solid var(--z-line);
+  background: var(--z-card); color: var(--z-ink); text-align: left; cursor: pointer; font: inherit; }
+.cz-mock-err > span:first-child { color: var(--z-ink-2); display: grid; }
+.cz-mock-err-t { flex: 1; min-width: 0; font-size: .92rem; }
+.cz-mock-err-t .muted { display: block; font-size: .85rem; }
+.cz-mock-err > .ic { color: var(--z-ink-2); }
+.cz-end:has(.cz-mock-wrong) { justify-content: flex-start; }
