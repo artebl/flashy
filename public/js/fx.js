@@ -131,221 +131,251 @@ export function haptic(kind) {
 }
 
 /* ------------------------------------------------------------------ праздник */
-const THEMES = {
-  bao: ['#FF6A10', '#FFB54A', '#FFE6A8'],
-  mao: ['#6A45E0', '#A68CFF', '#E4DBFF'],
-  lun: ['#0B9A63', '#4FD99C', '#C9F7E2'],
-  sky: ['#1F7FE0', '#6CB8FF', '#D6ECFF'],
-};
-const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/*
+ * Три сцены, как у больших языковых приложений, но в наших цветах и с нашими маскотами:
+ * 1) comboStrike — серия ответов: плоская толстая молния бьёт прямо в выбранный ответ,
+ *    вспыхивает плашка «Серия ×N», у кнопки трещат искры. Экран не перекрывается.
+ * 2) flyBy — между заданиями: маскот прилетает по дуге с фонариком опыта, цифра набегает, фонарик лопается.
+ * 3) lessonIntro — конец урока: маскот крупным планом в полосах скорости, затем фон стягивается
+ *    в круг и маскот переезжает на своё место на экране итогов.
+ * Движение — WAAPI с пружинистыми кривыми; при «уменьшить движение» сцены короткие и без тряски.
+ */
+const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const rnd = (a, b) => a + Math.random() * (b - a);
-const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-const easeIn = (t) => t * t * t;
+const SPRING = 'cubic-bezier(.22, 1.6, .36, 1)';
+const OUT = 'cubic-bezier(.16, 1, .3, 1)';
+const IN = 'cubic-bezier(.6, 0, .8, .4)';
+const SVGNS = 'http://www.w3.org/2000/svg';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const BOLT = { edge: '#C2410C', fill: '#FFC21A', core: '#FFF4C2' };
 
-/** Молния: ломаная из середины отрезка со смещением, с ответвлениями. */
-function bolt(x0, y0, x1, y1, spread, depth = 7, branchy = true) {
-  let pts = [[x0, y0], [x1, y1]];
-  let off = spread;
-  for (let d = 0; d < depth; d++) {
-    const next = [pts[0]];
-    for (let i = 0; i < pts.length - 1; i++) {
-      const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
-      const mx = (ax + bx) / 2, my = (ay + by) / 2;
-      const nx = -(by - ay), ny = bx - ax, L = Math.hypot(nx, ny) || 1;
-      const k = rnd(-off, off);
-      next.push([mx + (nx / L) * k, my + (ny / L) * k], pts[i + 1]);
-    }
-    pts = next;
-    off *= 0.55;
-  }
-  const branches = [];
-  for (let i = 6; branchy && i < pts.length - 6; i += 6) {
-    if (Math.random() < 0.28) {
-      const [bx, by] = pts[i];
-      const ang = Math.atan2(y1 - y0, x1 - x0) + rnd(-1.1, 1.1);
-      const len = Math.hypot(x1 - x0, y1 - y0) * rnd(0.12, 0.3);
-      branches.push(bolt(bx, by, bx + Math.cos(ang) * len, by + Math.sin(ang) * len, spread * 0.3, 5, false).main);
-    }
-  }
-  return { main: pts, branches };
+function layer(cls) {
+  const el = document.createElement('div');
+  el.className = `fx-layer ${cls || ''}`;
+  el.setAttribute('aria-hidden', 'true');
+  document.body.append(el);
+  return el;
 }
-function strokePath(g, pts) {
-  g.beginPath();
-  g.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
-  g.stroke();
+function svgEl(tag, attrs) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+}
+/** Зигзаг молнии сверху вниз: крупные, «нарисованные» изломы. */
+function zigzag(x0, y0, x1, y1, n = 6) {
+  const pts = [[x0, y0]];
+  for (let i = 1; i < n; i++) {
+    const k = i / n;
+    const side = i % 2 ? 1 : -1;
+    pts.push([x0 + (x1 - x0) * k + side * rnd(26, 46), y0 + (y1 - y0) * k + rnd(-10, 10)]);
+  }
+  pts.push([x1, y1]);
+  return pts;
+}
+const ptsAttr = (pts) => pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
+const polyLen = (pts) => pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
+
+/** Маленькие искры-зигзаги вокруг точки. */
+function sparks(svg, x, y, n, r0, r1) {
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + rnd(-0.3, 0.3), r = rnd(r0, r1);
+    const cx = x + Math.cos(a) * r, cy = y + Math.sin(a) * r;
+    const L = rnd(10, 18), dx = Math.cos(a) * L, dy = Math.sin(a) * L, nx = -Math.sin(a) * 5, ny = Math.cos(a) * 5;
+    const d = `${cx},${cy} ${cx + dx * 0.4 + nx},${cy + dy * 0.4 + ny} ${cx + dx * 0.6 - nx},${cy + dy * 0.6 - ny} ${cx + dx},${cy + dy}`;
+    const g = svgEl('g', {});
+    g.append(svgEl('polyline', { points: d, fill: 'none', stroke: BOLT.edge, 'stroke-width': 6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    g.append(svgEl('polyline', { points: d, fill: 'none', stroke: BOLT.fill, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    svg.append(g);
+    const delay = rnd(0, 120);
+    g.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.1)', offset: 0.25 }, { opacity: 1, offset: 0.45 }, { opacity: 0.2, offset: 0.6 }, { opacity: 1, offset: 0.7 }, { opacity: 0, transform: 'scale(.9)' }],
+      { duration: 520, delay, easing: 'linear', fill: 'both' }).ready.catch(() => {});
+    g.style.transformOrigin = `${cx}px ${cy}px`;
+  }
 }
 
 /**
- * Праздник на весь экран, как короткая сцена:
- * удар молнии с громом → маскот падает сверху и «приземляется» с ударной волной,
- * пылью и тряской экрана → вспышка, искры, надпись по буквам → искрящая аура и мини-разряды.
- * Звук и вибрация идут в такт. epic = большая сцена (конец урока), иначе короткая (серия).
+ * Серия: молния в цель (кнопка ответа или область задания), плашка, искры у кнопки «Дальше».
+ * Не блокирует: ученик может сразу нажать «Дальше».
  */
-export function celebrate({ who = 'bao', title = '', sub = '', theme, epic = false, ms } = {}) {
-  ms ||= epic ? 2600 : 2000;
-  return new Promise((resolve) => {
-    const [c1, c2, c3] = THEMES[theme || who] || THEMES.bao;
-    const el = document.createElement('div');
-    el.className = `fx-cel${epic ? ' epic' : ''}`;
-    el.setAttribute('role', 'status');
-    el.style.setProperty('--fc', c1);
-    el.style.setProperty('--fc2', c2);
-    el.style.setProperty('--fc3', c3);
-    let li = 0;
-    const letters = title.split(' ').map((w) => `<em>${[...w].map((ch) => `<i style="--i:${li++}">${ch}</i>`).join('')}</em>`).join(' ');
-    el.innerHTML = `<div class="fx-stage"><div class="fx-bg"></div><div class="fx-rays"></div><div class="fx-glow"></div>
-      <canvas class="fx-cv"></canvas>
-      <div class="fx-hero"><div class="fx-hero-in">${mascot(who, 'star', 'fx-mascot')}</div></div>
-      <div class="fx-text"><b aria-label="${title}">${letters}</b>${sub ? `<span>${sub}</span>` : ''}</div></div><div class="fx-flash"></div>`;
-    document.body.append(el);
-    const stage = el.querySelector('.fx-stage'), flash = el.querySelector('.fx-flash');
-    const hero = el.querySelector('.fx-hero'), heroIn = el.querySelector('.fx-hero-in');
-    const cv = el.querySelector('.fx-cv'), g = cv.getContext('2d');
-    const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
-    const size = Math.min(W * 0.62, H * 0.34, 300);
-    const cx = W / 2, groundY = H * 0.36 + size * 0.46; // точка «приземления» — низ маскота
-    hero.style.width = `${size}px`;
-
-    let closed = false, raf = 0;
-    const close = () => {
-      if (closed) return;
-      closed = true;
-      el.classList.add('out');
-      setTimeout(() => { cancelAnimationFrame(raf); el.remove(); resolve(); }, 260);
+export function comboStrike({ target, button, shakeEl, n }) {
+  sfx('thunder');
+  haptic('thunder');
+  const W = window.innerWidth, H = window.innerHeight;
+  const tr = (target || document.body).getBoundingClientRect();
+  const x1 = tr.left + tr.width / 2, y1 = tr.top + Math.min(tr.height / 2, 60);
+  const el = layer('fx-strike');
+  const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
+  el.append(svg);
+  const fast = reduced();
+  if (!fast) {
+    const pts = zigzag(x1 + rnd(-60, 60), -30, x1, y1);
+    const L = polyLen(pts);
+    const g = svgEl('g', {});
+    const mk = (stroke, w) => {
+      const pl = svgEl('polyline', { points: ptsAttr(pts), fill: 'none', stroke, 'stroke-width': w, 'stroke-linejoin': 'miter', 'stroke-miterlimit': 6, 'stroke-linecap': 'butt' });
+      pl.style.strokeDasharray = `${L} ${L}`;
+      g.append(pl);
+      return pl;
     };
-    el.addEventListener('pointerdown', close);
-    const onKey = (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); close(); } };
-    document.addEventListener('keydown', onKey, true);
-    const tEnd = setTimeout(close, ms);
-    const cleanupKeys = () => { document.removeEventListener('keydown', onKey, true); clearTimeout(tEnd); };
-    el.addEventListener('transitionend', cleanupKeys, { once: true });
-    setTimeout(cleanupKeys, ms + 400);
+    const lines = [mk(BOLT.edge, 30), mk(BOLT.fill, 21), mk(BOLT.core, 7)];
+    svg.append(g);
+    // удар: молния «прорастает» сверху вниз, держится с мерцанием и уходит в цель
+    lines.forEach((pl) => pl.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0, offset: 0.16 }, { strokeDashoffset: 0, offset: 0.72 }, { strokeDashoffset: -L }],
+      { duration: 620, easing: 'cubic-bezier(.5,0,.5,1)', fill: 'both' }));
+    g.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0.45, offset: 0.36 }, { opacity: 1, offset: 0.42 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: 620, fill: 'both' });
+    // вспышка экрана в момент касания
+    const fl = document.createElement('div');
+    fl.className = 'fx-strike-flash';
+    el.append(fl);
+    fl.animate([{ opacity: 0 }, { opacity: 0.55, offset: 0.12 }, { opacity: 0 }], { duration: 380, delay: 70, fill: 'both' });
+    setTimeout(() => sparks(svg, x1, y1, 7, 26, Math.max(40, tr.width * 0.42)), 100);
+    if (shakeEl) shakeEl.animate([{ transform: 'none' }, { transform: 'translate(-5px, 3px)' }, { transform: 'translate(4px, -3px)' }, { transform: 'translate(-3px, 1px)' }, { transform: 'translate(2px, 0)' }, { transform: 'none' }],
+      { duration: 300, delay: 90, easing: 'linear' });
+  }
+  if (target) target.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.07)', filter: 'brightness(1.25)', offset: 0.3 }, { transform: 'scale(1)', filter: 'brightness(1)' }],
+    { duration: 480, delay: fast ? 0 : 90, easing: OUT });
+  // плашка «Серия ×N»
+  const badge = document.createElement('div');
+  badge.className = 'fx-combo';
+  badge.innerHTML = `<b>Серия</b><i>×${n}</i>`;
+  el.append(badge);
+  const bw = 240;
+  badge.style.left = `${Math.max(10, Math.min(W - bw - 10, x1 - bw / 2))}px`;
+  badge.style.top = `${Math.max(70, tr.top - 22)}px`;
+  badge.animate([{ transform: 'scale(.2) rotate(-10deg)', opacity: 0 }, { transform: 'scale(1.16) rotate(2deg)', opacity: 1, offset: 0.55 }, { transform: 'scale(1) rotate(-3deg)', opacity: 1 }],
+    { duration: 420, delay: fast ? 0 : 110, easing: SPRING, fill: 'both' });
+  badge.animate([{ opacity: 1, transform: 'rotate(-3deg)' }, { opacity: 0, transform: 'translateY(-18px) rotate(-3deg) scale(.9)' }], { duration: 260, delay: 1500, easing: IN, fill: 'forwards' });
+  // искры и вспышка на кнопке «Дальше»
+  if (button) {
+    const br = button.getBoundingClientRect();
+    if (!fast) setTimeout(() => { sparks(svg, br.left + 18, br.top + br.height / 2, 4, 4, 18); sparks(svg, br.right - 18, br.top + br.height / 2, 4, 4, 18); }, 260);
+    button.animate([{ filter: 'none' }, { filter: 'brightness(1.3) saturate(1.3)', offset: 0.3 }, { filter: 'none' }], { duration: 600, delay: 200 });
+  }
+  setTimeout(() => el.remove(), 1900);
+}
 
+/** Фонарик опыта: красный китайский фонарь с числом. */
+function lanternSvg() {
+  return `<svg class="fx-lantern-svg" viewBox="0 0 120 150" aria-hidden="true">
+    <path d="M60 0 V14" stroke="#3D2A1E" stroke-width="3.5"/>
+    <rect x="38" y="12" width="44" height="12" rx="4" fill="#FFC21A" stroke="#3D2A1E" stroke-width="3.2"/>
+    <path d="M14 76 C14 40 36 24 60 24 C84 24 106 40 106 76 C106 112 84 128 60 128 C36 128 14 112 14 76 Z" fill="#F0483E" stroke="#3D2A1E" stroke-width="3.4"/>
+    <path d="M42 28 C30 46 30 106 42 124 M78 28 C90 46 90 106 78 124 M60 24 V128" fill="none" stroke="#C22E2A" stroke-width="3"/>
+    <path d="M24 56 C30 40 44 32 56 31" fill="none" stroke="#FF9A8C" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    <rect x="38" y="126" width="44" height="12" rx="4" fill="#FFC21A" stroke="#3D2A1E" stroke-width="3.2"/>
+    <path d="M52 138 L50 150 M60 138 V150 M68 138 L70 150" stroke="#FFC21A" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/** Перелёт маскота между заданиями после серии. bonus — сколько опыта набегает на фонарике. */
+export function flyBy({ who = 'bao', bonus = 2, host } = {}) {
+  return new Promise((resolve) => {
+    const el = layer('fx-fly');
+    if (host) { const r = host.getBoundingClientRect(); el.style.top = `${Math.max(0, r.top)}px`; }
+    el.innerHTML = `<div class="fx-fly-bg"></div><div class="fx-fly-m">${mascot(who, 'cheer', 'fx-fly-mascot')}</div>
+      <div class="fx-fly-l"><span class="fx-fly-string"></span>${lanternSvg()}<b>+0</b></div>`;
+    const bg = el.querySelector('.fx-fly-bg'), m = el.querySelector('.fx-fly-m'), lan = el.querySelector('.fx-fly-l'), num = lan.querySelector('b');
+    let done = false;
+    const finish = () => { if (done) return; done = true; el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(() => { el.remove(); resolve(); }); };
+    el.addEventListener('pointerdown', finish);
     if (reduced()) {
-      el.classList.add('still');
-      sfx('celebrate'); haptic('celebrate');
+      bg.style.opacity = 1; num.textContent = `+${bonus}`;
+      sfx('combo'); haptic('combo');
+      setTimeout(finish, 900);
       return;
     }
-
-    // ---- сцена
-    const bolts = [], parts = [], rings = [];
-    let shake = 0, flashA = 0;
-    const strike = (x0, y0, x1, y1, life = 220, w = 1) => { bolts.push({ ...bolt(x0, y0, x1, y1, Math.hypot(x1 - x0, y1 - y0) * 0.18), t: 0, life, w }); };
-    const burst = (x, y, n, kind) => {
-      for (let i = 0; i < n; i++) {
-        const a = kind === 'dust' ? rnd(Math.PI * 1.05, Math.PI * 1.95) : rnd(0, Math.PI * 2);
-        const sp = kind === 'dust' ? rnd(1.5, 5) : kind === 'debris' ? rnd(4, 11) : rnd(3, 9);
-        parts.push({ kind, x, y, vx: Math.cos(a) * sp * (kind === 'dust' ? 1.6 : 1), vy: Math.sin(a) * sp, life: kind === 'dust' ? rnd(500, 900) : rnd(450, 900), t: 0,
-          r: kind === 'dust' ? rnd(10, 26) : kind === 'debris' ? rnd(3, 7) : rnd(1.5, 3), rot: rnd(0, 6), vr: rnd(-0.3, 0.3),
-          col: kind === 'debris' ? [c1, c2, '#FFFFFF', '#FFD34D'][i % 4] : '#FFFFFF' });
-      }
+    const W = window.innerWidth;
+    bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, fill: 'forwards' });
+    // прилёт по дуге слева снизу, с наклоном и сплющиванием на остановке
+    m.animate([
+      { transform: `translate(${-W * 0.7}px, 220px) rotate(-35deg) scale(.7)` },
+      { transform: `translate(${-W * 0.25}px, -60px) rotate(-12deg) scale(.95)`, offset: 0.45 },
+      { transform: 'translate(0, 10px) rotate(6deg) scale(1.04, .94)', offset: 0.8 },
+      { transform: 'translate(0, 0) rotate(0) scale(1)' }], { duration: 560, easing: 'cubic-bezier(.3, .7, .4, 1)', fill: 'both' });
+    sfx('tap');
+    // зависание: мягкое покачивание
+    const hover = m.animate([{ translate: '0 0' }, { translate: '0 -8px' }, { translate: '0 0' }], { duration: 700, delay: 560, iterations: 3, easing: 'ease-in-out' });
+    lan.animate([{ transform: 'scale(0) rotate(-20deg)', opacity: 0 }, { transform: 'scale(1.15) rotate(6deg)', opacity: 1, offset: 0.6 }, { transform: 'scale(1) rotate(0)', opacity: 1 }],
+      { duration: 420, delay: 420, easing: SPRING, fill: 'both' });
+    const sw = lan.animate([{ rotate: '-4deg' }, { rotate: '4deg' }, { rotate: '-4deg' }], { duration: 900, delay: 840, iterations: 2, easing: 'ease-in-out' });
+    // счёт: каждая единица — толчок фонаря, щелчок и лёгкая вибрация
+    let k = 0;
+    const tick = () => {
+      if (done) return;
+      k++;
+      num.textContent = `+${k}`;
+      sfx('tap'); haptic('tap');
+      lan.querySelector('svg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14, .9)' }, { transform: 'scale(.96, 1.05)' }, { transform: 'scale(1)' }], { duration: 260, easing: OUT });
+      num.animate([{ transform: 'translateY(6px) scale(.7)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: SPRING });
+      if (k < bonus) setTimeout(tick, 210);
+      else setTimeout(pop, 380);
     };
-    const T = { strike1: 0, strike2: 150, drop: 230, land: epic ? 560 : 520 };
-    const events = [
-      [T.strike1, () => { strike(rnd(W * 0.2, W * 0.4), -20, cx + rnd(-30, 30), groundY - size * 0.3, 260, 1.2); flashA = 0.85; shake = 6; sfx('thunder'); haptic('thunder'); }],
-      [T.strike2, () => { strike(rnd(W * 0.6, W * 0.85), -20, cx + rnd(-40, 40), groundY - size * 0.4, 200, 0.9); flashA = Math.max(flashA, 0.5); }],
-      [T.land - 30, () => { if (epic) strike(W * 0.1, -20, cx - size * 0.3, groundY, 240, 1); }],
-      [T.land, () => {
-        shake = epic ? 22 : 15; flashA = 0.65;
-        rings.push({ t: 0, life: 650, max: Math.max(W, H) * 0.75, w: 14 }, { t: -90, life: 700, max: Math.max(W, H) * 0.5, w: 8 });
-        burst(cx, groundY, epic ? 26 : 18, 'dust'); burst(cx, groundY - size * 0.2, epic ? 46 : 30, 'debris'); burst(cx, groundY - size * 0.4, 40, 'spark');
-        sfx('impact'); haptic('impact');
-        el.classList.add('landed');
-      }],
-      [Math.max(0, T.land - 320), () => { sfx('celebrate'); }],
-      [T.land + 420, () => { strike(cx - size * 0.55, groundY - size * 0.9, cx - size * 0.15, groundY - size * 0.55, 160, 0.5); haptic('tap'); }],
-      [T.land + 760, () => { strike(cx + size * 0.55, groundY - size * 0.95, cx + size * 0.18, groundY - size * 0.6, 160, 0.5); haptic('tap'); }],
-    ];
-    if (epic) events.push([T.land + 1100, () => { strike(rnd(W * 0.3, W * 0.7), -20, cx, groundY - size * 0.5, 220, 0.9); flashA = 0.35; shake = 8; haptic('impact'); burst(cx, groundY - size * 0.5, 30, 'spark'); }]);
-    events.sort((a, b) => a[0] - b[0]);
-    let fired = 0;
-    const t0 = performance.now();
-    let last = t0;
-    const frame = (now) => {
-      const t = now - t0, dt = Math.min(40, now - last); last = now;
-      while (fired < events.length && events[fired][0] <= t) { events[fired][1](); fired++; }
-
-      // маскот: падение → сплющивание при ударе → упругое распрямление → покачивание
-      let y, sx = 1, sy = 1, rot = 0;
-      if (t < T.drop) { y = -H; }
-      else if (t < T.land) { const k = easeIn((t - T.drop) / (T.land - T.drop)); y = -H * 0.9 * (1 - k); sy = 1 + 0.18 * k; sx = 1 - 0.1 * k; rot = -8 * (1 - k); }
-      else {
-        const k = (t - T.land) / 1000;
-        const sq = Math.exp(-k * 7) * Math.cos(k * 28);
-        sy = 1 - 0.28 * sq; sx = 1 + 0.22 * sq;
-        y = -Math.abs(Math.sin(k * 3.2)) * 10 * Math.exp(-k * 0.6);
-        rot = Math.sin(k * 5) * 3 * Math.exp(-k);
+    setTimeout(tick, 860);
+    const pop = () => {
+      if (done) return;
+      sfx('combo'); haptic('combo');
+      sw.cancel(); hover.cancel();
+      const r = lan.getBoundingClientRect();
+      const svg = svgEl('svg', { width: window.innerWidth, height: window.innerHeight, class: 'fx-fly-burst' });
+      el.append(svg);
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2, d = rnd(60, 110), s = rnd(6, 11);
+        const q = svgEl('rect', { x: -s / 2, y: -s / 2, width: s, height: s, rx: 2, fill: i % 3 ? '#FFC21A' : '#F0483E' });
+        const g = svgEl('g', { transform: `translate(${r.left + r.width / 2} ${r.top + r.height / 2})` });
+        g.append(q); svg.append(g);
+        q.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) rotate(${rnd(90, 300)}deg)`, opacity: 0 }], { duration: 520, easing: OUT, fill: 'forwards' });
       }
-      heroIn.style.transform = `translateY(${y}px) rotate(${rot}deg) scale(${sx}, ${sy})`;
-
-      // тряска «земли»: затухающий случайный сдвиг всей сцены
-      if (shake > 0.3) {
-        stage.style.transform = `translate(${rnd(-shake, shake)}px, ${rnd(-shake, shake)}px) rotate(${rnd(-shake, shake) * 0.06}deg)`;
-        shake *= Math.pow(0.86, dt / 16);
-      } else stage.style.transform = '';
-      flash.style.opacity = flashA.toFixed(3);
-      flashA *= Math.pow(0.8, dt / 16);
-
-      // холст: кольца, частицы, молнии
-      g.clearRect(0, 0, W, H);
-      for (const r of rings) {
-        r.t += dt;
-        if (r.t < 0 || r.t > r.life) continue;
-        const k = easeOut(r.t / r.life);
-        g.strokeStyle = `rgba(255,255,255,${(1 - k) * 0.85})`;
-        g.lineWidth = r.w * (1 - k) + 1;
-        g.beginPath(); g.ellipse(cx, groundY, r.max * k, r.max * k * 0.42, 0, 0, Math.PI * 2); g.stroke();
-      }
-      for (let i = parts.length - 1; i >= 0; i--) {
-        const p = parts[i];
-        p.t += dt;
-        if (p.t > p.life) { parts.splice(i, 1); continue; }
-        const f = dt / 16, k = p.t / p.life;
-        p.x += p.vx * f; p.y += p.vy * f;
-        if (p.kind === 'debris') { p.vy += 0.35 * f; p.rot += p.vr * f; }
-        else if (p.kind === 'dust') { p.vx *= 0.94; p.vy *= 0.94; p.r += 0.5 * f; }
-        else { p.vx *= 0.96; p.vy = p.vy * 0.96 - 0.04 * f; }
-        g.save();
-        if (p.kind === 'dust') {
-          g.fillStyle = `rgba(255,255,255,${0.42 * (1 - k)})`;
-          g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill();
-        } else if (p.kind === 'debris') {
-          g.translate(p.x, p.y); g.rotate(p.rot); g.globalAlpha = 1 - k * k;
-          g.fillStyle = p.col; g.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2);
-        } else {
-          g.globalAlpha = 1 - k;
-          g.strokeStyle = '#FFFFFF'; g.lineWidth = p.r; g.lineCap = 'round';
-          g.shadowColor = c3; g.shadowBlur = 8;
-          g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 2.2, p.y - p.vy * 2.2); g.stroke();
-        }
-        g.restore();
-      }
-      g.lineCap = 'round'; g.lineJoin = 'round';
-      for (let i = bolts.length - 1; i >= 0; i--) {
-        const b = bolts[i];
-        b.t += dt;
-        if (b.t > b.life) { bolts.splice(i, 1); continue; }
-        const k = b.t / b.life;
-        const flick = k < 0.15 ? 1 : (Math.sin(b.t * 0.09) > -0.2 ? 1 - k : 0.15);
-        g.save();
-        g.globalAlpha = flick;
-        g.shadowColor = c3; g.shadowBlur = 28;
-        g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 18 * b.w; strokePath(g, b.main);
-        g.shadowBlur = 14;
-        g.strokeStyle = c3; g.lineWidth = 7 * b.w; strokePath(g, b.main);
-        g.strokeStyle = '#FFFFFF'; g.lineWidth = 3 * b.w; strokePath(g, b.main);
-        g.lineWidth = 2 * b.w; for (const br of b.branches) strokePath(g, br);
-        g.restore();
-      }
-      // мелкие искры вокруг маскота после приземления
-      if (t > T.land && Math.random() < 0.35) {
-        const a = rnd(0, Math.PI * 2), R = size * rnd(0.5, 0.75);
-        parts.push({ kind: 'spark', x: cx + Math.cos(a) * R, y: groundY - size * 0.45 + Math.sin(a) * R * 0.8, vx: Math.cos(a) * 1.5, vy: Math.sin(a) * 1.5 - 1, life: 420, t: 0, r: 2, col: '#fff' });
-      }
-      if (!closed) raf = requestAnimationFrame(frame);
+      lan.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)', opacity: 1, offset: 0.4 }, { transform: 'scale(.2)', opacity: 0 }], { duration: 320, easing: IN, fill: 'forwards' });
+      m.animate([{ transform: 'none' }, { transform: 'translate(0, 14px) scale(1.06, .92)', offset: 0.2 }, { transform: `translate(${W * 0.75}px, -360px) rotate(28deg) scale(.7)` }],
+        { duration: 560, delay: 120, easing: 'cubic-bezier(.5, 0, .7, .3)', fill: 'forwards' });
+      bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 480, fill: 'forwards' });
+      setTimeout(finish, 720);
     };
-    raf = requestAnimationFrame(frame);
+    setTimeout(finish, 4500); // страховка
+  });
+}
+
+/**
+ * Конец урока. Сначала крупный план в полосах скорости, затем фон стягивается в круг к target
+ * (герой экрана итогов), а маскот переезжает в его рамку. После этого слой убирается.
+ */
+export function lessonIntro({ who = 'bao', title = 'Урок пройден!', perfect = false, target } = {}) {
+  return new Promise((resolve) => {
+    const el = layer(`fx-intro${perfect ? ' perfect' : ''}`);
+    el.innerHTML = `<div class="fx-intro-bg"><div class="fx-intro-lines"></div></div>
+      <div class="fx-intro-m">${mascot(who, 'star', 'fx-intro-mascot')}</div>
+      <div class="fx-intro-t">${title}</div>`;
+    const bg = el.querySelector('.fx-intro-bg'), m = el.querySelector('.fx-intro-m'), t = el.querySelector('.fx-intro-t');
+    let done = false;
+    const end = () => { if (done) return; done = true; el.remove(); resolve(); };
+    sfx('celebrate'); haptic('celebrate');
+    if (reduced()) { setTimeout(() => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).finished.then(end), 900); el.onclick = end; return; }
+    bg.animate([{ clipPath: 'circle(0% at 50% 45%)' }, { clipPath: 'circle(150% at 50% 45%)' }], { duration: 420, easing: OUT, fill: 'both' });
+    m.animate([{ transform: 'translateY(30vh) scale(.3) rotate(-14deg)', opacity: 0 }, { transform: 'translateY(-2vh) scale(1.12) rotate(4deg)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }],
+      { duration: 620, delay: 80, easing: OUT, fill: 'both' });
+    const float = m.animate([{ translate: '0 0' }, { translate: '0 -10px' }, { translate: '0 0' }], { duration: 900, delay: 700, iterations: Infinity, easing: 'ease-in-out' });
+    t.animate([{ transform: 'translateY(40px) scale(.6)', opacity: 0 }, { transform: 'translateY(-6px) scale(1.08)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }],
+      { duration: 520, delay: 300, easing: SPRING, fill: 'both' });
+    setTimeout(() => haptic('impact'), 380);
+    let leaving = false;
+    const leave = () => {
+      if (leaving) return;
+      leaving = true;
+      float.cancel();
+      const tr = target && target.getBoundingClientRect();
+      const mr = m.getBoundingClientRect();
+      t.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(20px) scale(.9)' }], { duration: 200, easing: IN, fill: 'forwards' });
+      if (!tr || !tr.width) { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(end); return; }
+      const cx = tr.left + tr.width / 2, cy = tr.top + tr.height / 2;
+      const s = tr.width / mr.width;
+      const dx = cx - (mr.left + mr.width / 2), dy = cy - (mr.top + mr.height / 2);
+      m.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }], { duration: 560, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' });
+      const r = Math.max(tr.width, tr.height) * 0.62;
+      bg.animate([{ clipPath: `circle(150% at ${cx}px ${cy}px)` }, { clipPath: `circle(${r}px at ${cx}px ${cy}px)`, opacity: 1, offset: 0.85 }, { clipPath: `circle(${r}px at ${cx}px ${cy}px)`, opacity: 0 }],
+        { duration: 620, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' });
+      setTimeout(end, 640);
+    };
+    el.addEventListener('pointerdown', leave);
+    setTimeout(leave, 1500);
   });
 }

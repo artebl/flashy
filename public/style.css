@@ -1357,62 +1357,6 @@ body.cz-playing .nav { display: none; }
 @media (prefers-reduced-motion: reduce) { .cz-char-m, .cz-char-m .b-body { animation: none; } }
 
 /* =====================================================================
- * Праздник на весь экран: серия ответов и конец урока.
- * ===================================================================== */
-.fx-cel { position: fixed; inset: 0; z-index: 400; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
-  animation: fx-in .12s ease-out both; }
-.fx-cel.out { animation: fx-out .24s ease-in both; }
-@keyframes fx-in { from { opacity: 0; } }
-@keyframes fx-out { to { opacity: 0; transform: scale(1.05); } }
-/* сцена трясётся целиком; фон шире экрана, чтобы при тряске не было видно краёв */
-.fx-stage { position: absolute; inset: 0; will-change: transform; }
-.fx-bg { position: absolute; inset: -48px; background: radial-gradient(120% 80% at 50% 36%, var(--fc2) 0%, var(--fc) 62%); }
-/* грозовое небо до удара: тёмная пелена, которая сходит, когда маскот приземляется */
-.fx-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(110% 80% at 50% 30%, rgba(30,16,48,.55), rgba(10,6,20,.86)); transition: opacity .55s var(--z-out); }
-.fx-cel.landed .fx-bg::after { opacity: 0; }
-.fx-rays { position: absolute; left: 50%; top: 36%; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; opacity: 0;
-  background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.9) 0 7deg, transparent 7deg 22deg);
-  -webkit-mask: radial-gradient(circle, #000 0 8%, transparent 46%); mask: radial-gradient(circle, #000 0 8%, transparent 46%); }
-.fx-cel.landed .fx-rays { opacity: .3; animation: fx-spin 10s linear infinite, fx-rays-in .7s var(--z-out) both; }
-@keyframes fx-spin { to { transform: rotate(360deg); } }
-@keyframes fx-rays-in { from { opacity: 0; scale: .3; } }
-.fx-glow { position: absolute; left: 50%; top: 36%; width: 78vmin; height: 78vmin; margin: -39vmin 0 0 -39vmin; border-radius: 50%; opacity: 0;
-  background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,255,.45) 35%, transparent 70%); }
-.fx-cel.landed .fx-glow { opacity: 1; animation: fx-glow-in .5s var(--z-out) both, fx-breathe 1.6s ease-in-out .5s infinite alternate; }
-@keyframes fx-glow-in { from { transform: scale(.1); opacity: 0; } }
-@keyframes fx-breathe { to { transform: scale(1.08); } }
-.fx-cv { position: absolute; left: 0; top: 0; width: 100vw; height: 100%; pointer-events: none; }
-.fx-hero { position: absolute; left: 50%; top: 36%; translate: -50% -50%; }
-.fx-hero-in { transform-origin: 50% 92%; will-change: transform; transform: translateY(-120vh); }
-.fx-hero .bao { display: block; width: 100%; height: auto; overflow: visible;
-  filter: drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 14px 24px rgba(0,0,0,.22)); }
-.fx-hero .bao .b-shadow { display: none; }
-.fx-cel.landed .fx-hero .bao .b-body { animation: fx-hop .9s ease-in-out .8s infinite alternate; transform-origin: 60px 100px; }
-.fx-hero .b-star-eyes polygon { transform-box: fill-box; transform-origin: center; animation: fx-twinkle .7s ease-in-out .6s infinite alternate; }
-.fx-cel.landed .fx-hero .bao .b-arm { animation: bao-wave .3s ease-in-out .3s 6 alternate; transform-origin: 60px 70px; }
-@keyframes fx-hop { to { transform: translateY(-6px) scale(1.02, .98); } }
-@keyframes fx-twinkle { to { transform: scale(1.3) rotate(20deg); } }
-.fx-text { position: absolute; left: 0; right: 0; top: 63%; text-align: center; color: #fff; padding: 0 20px; }
-.fx-text b { display: block; font: 800 clamp(2.3rem, 10vw, 3.8rem)/1.05 "Rubik", system-ui, sans-serif; letter-spacing: -.02em;
-  text-shadow: 0 4px 0 rgba(0,0,0,.2), 0 6px 26px rgba(0,0,0,.3); }
-.fx-text b em { font-style: normal; white-space: nowrap; }
-.fx-text b i { display: inline-block; font-style: normal; opacity: 0; }
-.fx-cel.landed .fx-text b i { animation: fx-letter .55s cubic-bezier(.2, 1.7, .4, 1) calc(var(--i) * 38ms + 90ms) both; }
-@keyframes fx-letter { 0% { opacity: 0; transform: translateY(46px) scale(.2) rotate(-14deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
-.fx-text > span { display: block; margin-top: 10px; font-weight: 700; font-size: 1.2rem; opacity: 0; text-shadow: 0 2px 10px rgba(0,0,0,.3); }
-.fx-cel.landed .fx-text > span { animation: fx-sub .45s var(--z-out) .55s both; }
-.fx-cel.epic.landed .fx-text > span { animation-delay: .75s; }
-@keyframes fx-sub { from { opacity: 0; transform: translateY(12px); } to { opacity: .95; transform: none; } }
-.fx-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
-/* без анимации: сразу итоговая картинка */
-.fx-cel.still .fx-bg::after, .fx-cel.still .fx-flash { opacity: 0; }
-.fx-cel.still .fx-hero-in { transform: none; }
-.fx-cel.still .fx-rays { opacity: .3; }
-.fx-cel.still .fx-glow { opacity: 1; }
-.fx-cel.still .fx-text b i, .fx-cel.still .fx-text > span { opacity: 1; animation: none; }
-.fx-cel.still .b-star-eyes polygon { animation: none; }
-
-/* =====================================================================
  * Интервальное повторение: карточка «Пора повторить».
  * ===================================================================== */
 .cz-due { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px 14px; border-radius: var(--z-r-m); text-decoration: none; color: var(--z-ink, var(--text));
@@ -1491,3 +1435,58 @@ html.dark .cz-why-btn { background: rgba(0,0,0,.18); }
 @keyframes theme-spin { from { transform: rotate(-90deg) scale(.4); opacity: 0; } }
 html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: background-color .3s, color .3s, border-color .3s, fill .3s !important; }
 @media (prefers-reduced-motion: reduce) { .theme-btn .ic { animation: none; } }
+
+/* =====================================================================
+ * Праздник: серия (молния в ответ), перелёт маскота, конец урока.
+ * ===================================================================== */
+.fx-layer { position: fixed; inset: 0; z-index: 400; pointer-events: none; }
+.fx-layer > svg { position: absolute; inset: 0; overflow: visible; }
+.fx-strike-flash { position: absolute; inset: 0; background: radial-gradient(80% 60% at 50% 40%, #FFF6D6, rgba(255,246,214,0) 70%); opacity: 0; }
+/* плашка серии: толстый контур, как нарисованная наклейка */
+.fx-combo { position: absolute; width: 240px; display: flex; align-items: baseline; justify-content: center; gap: 8px; transform-origin: 50% 70%;
+  font: italic 900 2.5rem/1 "Rubik", system-ui, sans-serif; letter-spacing: .01em; text-transform: uppercase; }
+.fx-combo b, .fx-combo i { font-style: italic; font-weight: 900; color: #FFF4C2; paint-order: stroke fill; -webkit-text-stroke: 9px #C2410C;
+  text-shadow: 0 5px 0 #8A2C07; }
+.fx-combo b { font-size: .62em; color: #FFFFFF; }
+.fx-combo i { color: #FFC21A; }
+/* перелёт маскота */
+.fx-fly { pointer-events: auto; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+.fx-fly-bg { position: absolute; inset: 0; background: var(--z-paper); opacity: 0; }
+.fx-fly-m { position: absolute; left: 50%; top: 22%; width: 160px; margin-left: -80px; will-change: transform; }
+.fx-fly-m .bao { width: 100%; height: auto; overflow: visible; }
+.fx-fly-m .b-shadow { display: none; }
+.fx-fly-l { position: absolute; left: 50%; top: calc(22% + 162px); width: 116px; margin-left: -58px; transform-origin: 50% 0; will-change: transform; }
+.fx-fly-string { position: absolute; left: 50%; top: -30px; width: 3px; height: 34px; margin-left: -1.5px; background: #3D2A1E; border-radius: 2px; }
+.fx-lantern-svg { display: block; width: 100%; height: auto; transform-origin: 50% 40%; filter: drop-shadow(0 8px 18px rgba(240,72,62,.35)); }
+.fx-fly-l b { position: absolute; left: 0; right: 0; top: 41%; text-align: center; font: 900 2.1rem/1 "Rubik", system-ui, sans-serif; color: #fff; paint-order: stroke fill;
+  -webkit-text-stroke: 6px #8F1E1A; }
+/* конец урока: полосы скорости */
+.fx-intro { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fx-intro-bg { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(160deg, #FF8A3D, #FF6B2C 45%, #E4521A); }
+.fx-intro.perfect .fx-intro-bg { background: linear-gradient(160deg, #FFC94A, #FFB020 45%, #F08C12); }
+.fx-intro-lines { position: absolute; inset: -50%; background: repeating-linear-gradient(115deg, rgba(255,255,255,0) 0 60px, rgba(255,255,255,.22) 60px 74px, rgba(255,255,255,0) 74px 150px, rgba(255,255,255,.12) 150px 200px);
+  animation: fx-lines .5s linear infinite; }
+@keyframes fx-lines { to { transform: translate(-87px, 41px); } }
+.fx-intro-m { position: absolute; left: 50%; top: 37%; width: min(62vw, 290px); translate: -50% -50%; will-change: transform; }
+.fx-intro-m .bao { display: block; width: 100%; height: auto; overflow: visible;
+  filter: drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 18px 30px rgba(120,40,0,.3)); }
+.fx-intro-m .b-shadow { display: none; }
+.fx-intro-t { position: absolute; left: 0; right: 0; top: 66%; padding: 0 16px; text-align: center; font: 900 clamp(2.4rem, 11vw, 4rem)/1.05 "Rubik", system-ui, sans-serif;
+  color: #fff; paint-order: stroke fill; -webkit-text-stroke: 10px #B8400D; text-shadow: 0 6px 0 #8A2C07; text-wrap: balance; }
+.fx-intro.perfect .fx-intro-t { -webkit-text-stroke-color: #B86A00; text-shadow: 0 6px 0 #7A4600; }
+/* экран итогов: пока идёт заставка, всё кроме героя скрыто; потом карточки по одной */
+.cz-end.intro > :not(.cz-end-hero), .cz-end.intro .cz-end-hero { visibility: hidden; }
+.cz-end.reveal h1, .cz-end.reveal > p, .cz-end.reveal .cz-perfect { animation: cz-rise .45s var(--z-out) both; }
+.cz-end.reveal > p, .cz-end.reveal .cz-perfect { animation-delay: .08s; }
+.cz-end.reveal .cz-end-btns { animation: cz-rise .45s var(--z-out) 1s both; }
+@keyframes cz-rise { from { opacity: 0; transform: translateY(16px); } }
+.cz-end .cz-stat { animation: none; opacity: 0; transform: scale(.6); }
+.cz-end .cz-stat.in { animation: cz-stat-pop .5s cubic-bezier(.22, 1.6, .36, 1) both; }
+@keyframes cz-stat-pop { from { opacity: 0; transform: scale(.5) translateY(14px); } to { opacity: 1; transform: none; } }
+.cz-end-hero .bao .b-shadow { display: none; }
+.cz-end.reveal .cz-end-hero .bao { animation: cz-hero-bob 1.8s ease-in-out .3s infinite; }
+@keyframes cz-hero-bob { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .fx-intro-lines, .cz-end.reveal .cz-end-hero .bao { animation: none; }
+  .cz-end .cz-stat { opacity: 1; transform: none; }
+}
