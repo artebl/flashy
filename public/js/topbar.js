@@ -41,7 +41,9 @@ function writeJson(key, v) { try { localStorage.setItem(key, JSON.stringify(v));
 /** Серия, опыт и заморозки курса прямо из сохранённого прогресса. */
 export function courseStats(id) {
   const c = byId(id);
-  const p = (c && readJson(c.store)) || {};
+  // У китайского прогресс свой на каждом уровне HSK: берём текущий уровень.
+  const store = c && c.id === 'hsk' ? `flashy-course-hsk${(() => { try { return Number(localStorage.getItem('flashy-hsk-level')) || 1; } catch { return 1; } })()}` : c && c.store;
+  const p = (store && readJson(store)) || {};
   const s = p.streak || {};
   const streak = s.last === todayKey() || s.last === yesterdayKey() ? s.count || 0 : 0;
   const done = Object.keys(p.done || {}).length;

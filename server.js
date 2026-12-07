@@ -639,7 +639,7 @@ route('POST', '/api/progress', async (ctx) => {
 
 /* ============================================================ курсы */
 // Прогресс курса хранится на клиенте и синхронизируется целиком: так курс работает и без сети.
-const COURSES = new Set(['hsk1', 'ege-hist', 'ege-soc', 'en']);
+const COURSES = new Set(['hsk1', 'hsk2', 'hsk3', 'hsk4', 'ege-hist', 'ege-soc', 'en']);
 route('GET', '/api/course/:id', async (ctx) => {
   const user = requireUser(ctx);
   if (!COURSES.has(ctx.params.id)) throw notFound('Курс не найден');

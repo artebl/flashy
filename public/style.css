@@ -648,6 +648,11 @@ body.cz-playing .nav { display: none; }
 .cz-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--z-line); padding: 5px; border-radius: var(--z-r-m); margin: 4px 0 10px; }
 .cz-tabs a { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: var(--z-r-s); font-weight: 700; color: var(--z-ink-2); min-height: 44px; }
 .cz-tabs a:hover { text-decoration: none; color: var(--z-ink); }
+/* Уровень HSK: переключатель над путём курса */
+.cz-levels { display: flex; gap: 6px; margin: 0 0 10px; overflow-x: auto; scrollbar-width: none; }
+.cz-levels a { flex: 1 0 auto; text-align: center; padding: 8px 12px; min-height: 40px; display: flex; align-items: center; justify-content: center; border-radius: var(--z-r-s); border: 2px solid var(--z-line); font-weight: 700; color: var(--z-ink-2); white-space: nowrap; }
+.cz-levels a:hover { text-decoration: none; color: var(--z-ink); border-color: var(--z-line-2); }
+.cz-levels a.on { color: var(--z-ink); border-color: var(--z-hurma); background: var(--z-hurma-s); color: var(--z-hurma-d); }
 .cz-tabs a.on { background: var(--z-card); color: var(--z-hurma); box-shadow: 0 2px 0 var(--z-line-2); }
 .cz-stats-bar { position: relative; z-index: 1; display: flex; gap: 8px; align-items: center; padding: 6px 0; background: var(--z-paper); }
 .cz-grow { flex: 1; }

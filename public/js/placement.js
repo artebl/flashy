@@ -26,7 +26,10 @@ const LEVELS = {
       ['zero', '0', 'Начинаю с нуля', 'Никогда не учил китайский'],
       ['tones', 'Тоны', 'Знаю пиньинь и тоны', 'Читаю пиньинь и слышу четыре тона'],
       ['half', 'HSK 1', 'Знаю около 70 слов', 'Приветствия, числа, семья, «что это?»'],
-      ['hsk1', 'HSK 1+', 'Знаю весь HSK 1', 'Начнём с последнего раздела и пробного экзамена'],
+      ['hsk1', 'HSK 1+', 'Знаю почти весь HSK 1', 'Начнём с последнего раздела и пробного экзамена'],
+      ['hsk2', 'HSK 2', 'Знаю HSK 1', 'Начнём курс HSK 2: прошлое время, сравнения, «因为…所以»'],
+      ['hsk3', 'HSK 3', 'Знаю HSK 2', 'Начнём курс HSK 3: 把, 被, длинные диалоги'],
+      ['hsk4', 'HSK 4', 'Знаю HSK 3', 'Начнём курс HSK 4: тексты о жизни, учёбе и работе'],
     ],
   },
 };
@@ -60,12 +63,15 @@ const TEST = {
     { band: 'HSK 2', q: '因为下雨，所以我们没去。', zh: true, a: ['Так как шёл дождь, мы не пошли.', 'Мы пошли, хотя шёл дождь.', 'Если пойдёт дождь, мы не пойдём.', 'Мы не любим дождь.'] },
     { band: 'HSK 2', q: '他比我高。', zh: true, a: ['Он выше меня.', 'Он ниже меня.', 'Он такого же роста, как я.', 'Он старше меня.'] },
     { band: 'HSK 2', q: '我已经吃过饭了。', zh: true, a: ['Я уже поел.', 'Я ещё не ел.', 'Я поем потом.', 'Я ем сейчас.'] },
+    { band: 'HSK 3', q: '我把作业做完了。', zh: true, a: ['Я доделал домашнее задание.', 'Я ещё делаю домашнее задание.', 'Я не сделал домашнее задание.', 'Мне задали домашнее задание.'] },
+    { band: 'HSK 3', q: '我的自行车被人骑走了。', zh: true, a: ['На моём велосипеде кто-то уехал.', 'Я уехал на велосипеде.', 'Я купил велосипед.', 'Мой велосипед сломался.'] },
+    { band: 'HSK 3', q: '虽然下雨了，___他还是来了。', zh: true, a: ['但是', '所以', '因为', '如果'] },
   ],
 };
 /** Сколько ступеней сдано → с какого уровня начать. */
 const RESULT = {
   en: (passed, firstScore) => (passed === 0 ? (firstScore ? 'a1' : 's') : ['a2', 'b1', 'b2', 'b2'][passed - 1]),
-  hsk: (passed, firstScore) => (passed === 0 ? 'zero' : ['tones', 'half', 'hsk1', 'hsk1'][passed - 1]),
+  hsk: (passed, firstScore) => (passed === 0 ? 'zero' : ['tones', 'half', 'hsk2', 'hsk3', 'hsk4'][passed - 1]),
 };
 
 async function start(id, key) {
@@ -84,7 +90,7 @@ export function renderLevel(app, route, id) {
       ${L.items.map(([k, code, t, sub]) => `<button type="button" class="pl-opt${k === chosen ? ' on' : ''}" role="radio" aria-checked="${k === chosen}" data-k="${k}">
         <span class="pl-code">${esc(code)}</span><span class="pl-t"><b>${esc(t)}</b><small>${esc(sub)}</small></span>${k === rec ? '<span class="pl-rec">по тесту</span>' : ''}</button>`).join('')}
     </div>
-    <a class="pl-test" href="#/level/${id}/test">${ic('target')}<span><b>Не знаю свой уровень</b><small>Мини-тест: 12 вопросов, около двух минут</small></span>${ic('next')}</a>
+    <a class="pl-test" href="#/level/${id}/test">${ic('target')}<span><b>Не знаю свой уровень</b><small>Мини-тест: ${TEST[id].length} вопросов, пара минут</small></span>${ic('next')}</a>
     <div class="pl-foot"><button class="cz-btn" data-go ${chosen ? '' : 'disabled'}>Продолжить</button></div></div>`;
   const goBtn = $('[data-go]', app);
   $$('.pl-opt', app).forEach((b) => (b.onclick = () => {
