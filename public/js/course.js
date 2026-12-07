@@ -137,7 +137,7 @@ const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1)
 const dayBefore = (key) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() - 1); return today(d); };
 
 function blank() {
-  return { v: 2, done: {}, xp: 0, days: {}, streak: { count: 0, last: '' }, words: {}, cards: {}, settings: { pinyin: true, sound: true }, updatedAt: 0 };
+  return { v: 2, done: {}, xp: 0, days: {}, streak: { count: 0, last: '' }, words: {}, cards: {}, srs: {}, settings: { pinyin: true, sound: true }, updatedAt: 0 };
 }
 function load() {
   let p;
@@ -145,6 +145,7 @@ function load() {
   p = { ...blank(), ...(p || {}) };
   p.settings = { ...blank().settings, ...p.settings };
   p.cards ||= {};
+  p.srs ||= {};
   fxPrefs.sound = p.settings.sound !== false;
   fxPrefs.haptics = p.settings.haptics !== false;
   return p;
@@ -166,6 +167,8 @@ function merge(a, b) {
   for (const [k, v] of Object.entries(a.done)) m.done[k] = Math.max(v, m.done[k] || 0);
   for (const [k, v] of Object.entries(a.days)) m.days[k] = Math.max(v, m.days[k] || 0);
   for (const [k, v] of Object.entries(a.words)) if (!m.words[k] || (v.last || 0) > (m.words[k].last || 0)) m.words[k] = v;
+  m.srs = { ...(b.srs || {}) };
+  for (const [k, v] of Object.entries(a.srs || {})) if (!m.srs[k] || (v.t || 0) > (m.srs[k].t || 0)) m.srs[k] = v;
   m.xp = Math.max(a.xp || 0, b.xp || 0);
   const sa = a.streak || {}, sb = b.streak || {};
   m.streak = (sb.last || '') > (sa.last || '') || (sb.last === sa.last && (sb.count || 0) > (sa.count || 0)) ? sb : sa;
@@ -489,6 +492,72 @@ function buildSession(node, p) {
   // Диалог и грамматика: сначала текст или правило, затем упражнения вперемешку.
   const head = ex.filter((e) => e && (e.type === 'story' || e.type === 'tip'));
   return [...head, ...shuffle(ex.filter((e) => e && !head.includes(e)))];
+}
+
+/* ================================================================ интервальное повторение */
+/*
+ * Слова из пройденных уроков возвращаются, когда пора: коробки Лейтнера.
+ * p.srs[hz] = { b: коробка 0…6, d: дата следующего повторения, t: когда менялось }.
+ * Верный ответ в день повторения — слово переезжает в следующую коробку (интервал растёт),
+ * ошибка — обратно в первую, и слово вернётся завтра.
+ */
+const SRS_DAYS = [1, 2, 4, 7, 14, 30, 60];
+const addDays = (key, n) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() + n); return today(d); };
+/** Слова из уже пройденных шагов попадают в повторение (и у тех, кто прошёл уроки до этой функции). */
+function srsSeed(p, now = false) {
+  const t = today();
+  let added = 0;
+  for (const n of COURSE.nodes) {
+    if (!p.done[n.id] || !['words', 'write', 'review'].includes(n.kind)) continue;
+    const ws = n.kind === 'words' ? n.words : n.kind === 'write' ? n.chars.map((c) => c.word) : COURSE.lessons[n.lesson - 1].words;
+    for (const w of ws) if (w && !w.proper && !p.srs[w.hz]) { p.srs[w.hz] = { b: 0, d: now ? t : addDays(t, 1), t: Date.now() }; added++; }
+  }
+  return added;
+}
+/** Один раз переносит в повторение слова уроков, пройденных до появления повторения. */
+function srsInit(p) {
+  if (p.srsInit) return;
+  srsSeed(p, true);
+  p.srsInit = 1;
+  save(p);
+}
+/** Карточка «Пора повторить» для пути, слов и главной. */
+function dueCard(n, cls = '') {
+  return `<a class="cz-due ${cls}" href="#/course/review"><span class="cz-due-ic">${ic('repeat')}</span>
+    <span class="cz-due-t"><b>Пора повторить</b><small>${plural(n, 'слово ждёт', 'слова ждут', 'слов ждут')} повторения</small></span>
+    <span class="cz-due-go">Повторить</span><span class="cz-due-arr">${ic('next')}</span></a>`;
+}
+function srsDue(p) {
+  const t = today();
+  const words = uniqBy(COURSE.allWords.filter((w) => !w.proper && p.srs[w.hz] && p.srs[w.hz].d <= t), (w) => w.hz);
+  return words.sort((a, b) => (p.srs[a.hz].d < p.srs[b.hz].d ? -1 : p.srs[a.hz].d > p.srs[b.hz].d ? 1 : p.srs[a.hz].b - p.srs[b.hz].b));
+}
+/** Первый ответ на слово за занятие двигает его по коробкам. */
+function srsAnswer(p, hz, ok) {
+  const s = p.srs[hz];
+  if (!s) return;
+  const t = today();
+  if (s.d <= t) {
+    s.b = ok ? Math.min(SRS_DAYS.length - 1, s.b + 1) : 0;
+    s.d = addDays(t, ok ? SRS_DAYS[s.b] : 1);
+  } else if (!ok) {
+    s.b = Math.max(0, s.b - 1);
+    s.d = addDays(t, 1);
+  }
+  s.t = Date.now();
+}
+/** Занятие «Повторение»: до 12 слов, которым пора, разными типами заданий. */
+function buildSrs(p) {
+  const due = srsDue(p).slice(0, 12);
+  if (!due.length) return [];
+  const pool = uniqBy(COURSE.allWords.filter((w) => !w.proper && p.srs[w.hz]), (w) => w.hz);
+  const ex = [];
+  const types = ['pickRu', 'listen', 'pickHz', 'pinyin', 'listen'];
+  due.forEach((w, i) => ex.push(wordExercise(w, pool.length >= 6 ? pool : COURSE.allWords.filter((x) => !x.proper), types[i % types.length])));
+  const m = due.length >= 4 ? matchExercise(due.slice(0, 5)) : null;
+  if (m) ex.splice(Math.min(ex.length, 4), 0, m);
+  if (speakOn()) { const w = shuffle(due.filter((x) => hanOf(x.hz).length >= 2))[0]; if (w) ex.push(speakExercise(w)); }
+  return ex.filter(Boolean);
 }
 
 /** Тренировка тонов: иероглифы из пройденных (или первых) уроков. */
@@ -1014,13 +1083,14 @@ function sessionTexts(exercises) {
   return out;
 }
 
-function playSession(app, { node, exercises, practice, title }) {
+function playSession(app, { node, exercises, practice, title, home = '#/course/words' }) {
   let p = load();
   const queue = exercises.filter(Boolean).map((e) => ({ ...e }));
   prefetch(sessionTexts(queue));
   let total = queue.length, doneCount = 0, combo = 0, maxCombo = 0, right = 0, wrongN = 0, answers = 0;
   const started = Date.now();
   const retried = new Map();
+  const srsSeen = new Set();
   let cur = null, ctx = null, phase = 'answer', onKey = null, pendingCel = 0;
   loadSfx();
 
@@ -1035,7 +1105,7 @@ function playSession(app, { node, exercises, practice, title }) {
   const exHost = $('[data-ex]', app), foot = $('[data-foot]', app), fb = $('[data-fb]', app), btn = $('[data-check]', app);
   $('[data-quit]', app).onclick = () => {
     if (doneCount > 1 && !window.confirm('Выйти из урока? Прогресс этого урока не сохранится.')) return;
-    go(practice ? '#/course/words' : `#/course?at=${node.id}`);
+    go(practice ? home : `#/course?at=${node.id}`);
   };
 
   function bar() {
@@ -1101,6 +1171,7 @@ function playSession(app, { node, exercises, practice, title }) {
         st[ok ? 'ok' : 'bad']++;
         st.last = Date.now();
         p.words[w.hz] = st;
+        if (!srsSeen.has(w.hz)) { srsSeen.add(w.hz); srsAnswer(p, w.hz, ok); }
       }
       if (ok) { right++; combo++; maxCombo = Math.max(maxCombo, combo); } else { wrongN++; combo = 0; }
     }
@@ -1158,12 +1229,12 @@ function playSession(app, { node, exercises, practice, title }) {
     if (firstToday) p.streak = { count: before + 1, last: t };
     p.xp += xp;
     p.days[t] = (p.days[t] || 0) + xp;
-    if (!practice) p.done[node.id] = (p.done[node.id] || 0) + 1;
+    if (!practice) { p.done[node.id] = (p.done[node.id] || 0) + 1; srsSeed(p); }
     save(p);
     push(p, answers);
     const secs = Math.round((Date.now() - started) / 1000);
     const nextNode = !practice && COURSE.nodes.find((n) => !p.done[n.id]);
-    const back = practice ? '#/course/words' : '#/course' + (nextNode ? `?at=${nextNode.id}` : '');
+    const back = practice ? home : '#/course' + (nextNode ? `?at=${nextNode.id}` : '');
     const perfect = !wrongN && graded >= 3;
     const head = practice ? (title || 'Тренировка окончена!') : node.kind === 'exam' ? 'Раздел пройден!' : node.kind === 'theory' ? 'Теория пройдена!' : 'Урок пройден!';
     // Карточки после юнита: слова урока (после повторения) или всего раздела (после контрольной).
@@ -1290,8 +1361,10 @@ export async function renderPath(app, route) {
   if (!COURSE) app.innerHTML = skeleton();
   const C = await loadCourse();
   let p = load();
+  srsInit(p);
   const draw = () => {
     const current = C.nodes.find((n) => !p.done[n.id]);
+    const due = srsDue(p).length;
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
     const hello = !doneCount ? 'Привет! Я Бао. Начнём с тонов: это пять минут.'
@@ -1301,6 +1374,7 @@ export async function renderPath(app, route) {
       <div class="cz-hello">${bao(todayXp >= DAILY_GOAL ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/course/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
+      ${due ? dueCard(due) : ''}
       <div class="cz-goal"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, DAILY_GOAL)} / ${DAILY_GOAL} XP</span></div>
         <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / DAILY_GOAL) * 100)}%"></span></div>
         <div class="cz-goal-sub">${doneCount} из ${C.nodes.length} шагов курса</div></div>`;
@@ -1359,7 +1433,7 @@ export async function renderPath(app, route) {
   }
 
   draw();
-  if (state.user) { p = await pull(p); draw(); }
+  if (state.user) { p = await pull(p); srsInit(p); draw(); }
 }
 
 /** Режим «Слова»: карточки по урокам и разделам, тренировки слабых слов и тонов. */
@@ -1367,12 +1441,17 @@ export async function renderWords(app) {
   if (!COURSE) app.innerHTML = skeleton();
   const C = await loadCourse();
   let p = load();
+  srsInit(p);
   const learned = (ws) => ws.filter((w) => p.cards[w.hz]).length;
   const draw = () => {
     const all = C.allWords.filter((w) => !w.proper);
+    const due = srsDue(p).length;
+    const inSrs = Object.keys(p.srs).length;
+    const nextDay = Object.values(p.srs).map((x) => x.d).sort()[0];
     let html = `<div class="cz-page">${tabs('words')}${statsBar(p)}
       <div class="cz-words-hero">${bao('think', 'md')}<div><h1>Слова HSK 1</h1>
         <p class="muted">${learned(uniqBy(all, (w) => w.hz))} из ${uniqBy(all, (w) => w.hz).length} слов отмечены как выученные.</p></div></div>
+      ${due ? dueCard(due) : inSrs ? `<div class="cz-due calm"><span class="cz-due-ic">${ic('check')}</span><span class="cz-due-t"><b>Все слова повторены</b><small>Следующее повторение ${nextDay === addDays(today(), 1) ? 'завтра' : nextDay ? new Date(nextDay + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : 'скоро'}. В повторении ${plural(inSrs, 'слово', 'слова', 'слов')}.</small></span></div>` : ''}
       <div class="cz-quick">
         <a class="cz-quick-card c3" href="#/course/practice">${ic('dumbbell')}<b>Слабые слова</b><span>Те, где чаще ошибки</span></a>
         <a class="cz-quick-card c1" href="#/course/tones">${ic('tone')}<b>Тоны на слух</b><span>Слушаем и узнаём тон</span></a>
@@ -1494,6 +1573,15 @@ export async function renderPractice(app) {
   return playSession(app, { node: null, exercises: buildPractice(load()), practice: true, title: 'Тренировка окончена!' });
 }
 
+export async function renderReview(app) {
+  await loadCourse();
+  const p = load();
+  srsInit(p);
+  const ex = buildSrs(p);
+  if (!ex.length) { go('#/course/words'); return; }
+  return playSession(app, { node: null, exercises: ex, practice: true, title: 'Слова повторены!', home: '#/course' });
+}
+
 export async function renderTones(app) {
   await loadCourse();
   return playSession(app, { node: null, exercises: buildTonePractice(load()), practice: true, title: 'Тоны натренированы!' });
@@ -1526,12 +1614,14 @@ export async function courseSummary(sync = false) {
   const C = await loadCourse();
   let p = load();
   if (sync && state.user) { try { p = await pull(p); } catch { /* офлайн: берём локальный */ } }
+  srsInit(p);
   const current = C.nodes.find((n) => !p.done[n.id]) || null;
   const lessonsDone = C.lessons.filter((L, i) => C.nodes.filter((x) => x.lesson === i + 1).every((x) => p.done[x.id])).length;
   return {
     current, doneCount: C.nodes.filter((n) => p.done[n.id]).length, total: C.nodes.length,
     lessonsDone, lessonsTotal: C.lessons.length, lesson: current ? current.lesson : C.lessons.length,
     lessonTitle: current && current.lesson ? C.lessons[current.lesson - 1].ru : 'Звуки и тоны',
+    due: srsDue(p).length, dueCard: (n) => dueCard(n, 'home-due'),
     streak: streakNow(p), xp: p.xp, todayXp: p.days[today()] || 0, goal: DAILY_GOAL, week: weekHtml(p),
   };
 }
