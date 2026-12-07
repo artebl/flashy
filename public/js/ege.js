@@ -260,7 +260,9 @@ function orderEx(dates) {
 function matchEx(items) {
   const set = [];
   for (const it of shuffle(items)) if (!set.some((x) => factText(x) === factText(it) || factInfo(x) === factInfo(it))) set.push(it);
-  const ws = set.slice(0, 5);
+  // Длинные описания (культура, понятия) на невысоком экране: 4 пары, чтобы всё помещалось над нижней панелью.
+  const long = set.slice(0, 5).some((x) => x.kind !== 'date');
+  const ws = set.slice(0, long && window.innerHeight < 820 ? 4 : 5);
   if (ws.length < 3) return null;
   const dates = ws.every((x) => x.kind === 'date');
   return { type: 'match', ws, dates, label: dates ? 'Соедините даты и события' : 'Найдите пары' };
