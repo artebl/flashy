@@ -22,6 +22,7 @@ SRC = sys.argv[1]
 MODE = sys.argv[2] if len(sys.argv) > 2 else 'clips'
 
 LEVELS = {
+  '0': ("English File 5th Beginner - Student's Book Audio", 'English File Beginner'),
   'a1': ("elementary/English 5th Elementary - Student's Book Audio", 'English File Elementary'),
   'a2': ("pre-intermidiate/English 5th Pre-intermediate - Student's Book Audio", 'English File Pre-intermediate'),
   'b1': ("intermidiate/English 5th Intermediate - Student's Book Audio", 'English File Intermediate'),
@@ -94,6 +95,14 @@ if MODE == 'asr':
   sys.exit()
 
 book = json.load(open(BOOK))
+# The Start unit is a single phonetics lesson. These two short Student's Book
+# tracks are identified as the sound-picture exercises on p. 9 in the Beginner
+# teacher's notes; keep them whole because no printed transcript was supplied.
+beginner_dir = LEVELS['0'][0]
+book['00'] = [
+  {'src': f"{beginner_dir}/EF_5e_Beginner_SB_1.22_new.mp3", 'title': 'English File Beginner · звуковые картинки (1.22)', 'lines': [], 'whole_track': True},
+  {'src': f"{beginner_dir}/EF_5e_Beginner_SB_1.23.mp3", 'title': 'English File Beginner · звуки в словах (1.23)', 'lines': [], 'whole_track': True},
+]
 OUT = os.path.join(PUB, 'en-audio')
 os.makedirs(OUT, exist_ok=True)
 amap_path = os.path.join(PUB, 'en-audio.json')
@@ -104,13 +113,18 @@ for key, tracks in book.items():
     t['clip'] = h
     dst = os.path.join(OUT, h + '.mp3')
     src = os.path.join(SRC, t['src'])
+    if t.get('whole_track'):
+      if not os.path.exists(dst):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-ac', '1', '-ar', '24000', '-b:a', '40k', dst], check=True)
+      continue
     # Keep only recognized speech windows. Concatenate short phrases with a
     # small pause so learners don't hear unrelated exercises from the track.
     lines = sorted(t['lines'], key=lambda x: (x['s'], x['e']))
+    source_duration = dur(src)
     windows = []
     for ln in lines:
       start = max(0, float(ln['s']))
-      end = min(float(ln['e']), dur(src))
+      end = min(float(ln['e']), source_duration)
       if windows and start < windows[-1][1]:
         # Recognition windows can overlap; split at their midpoint.
         mid = (start + windows[-1][1]) / 2
@@ -126,8 +140,9 @@ for key, tracks in book.items():
       filters.append(f"[0:a]atrim=start={start:.3f}:end={end:.3f},asetpts=PTS-STARTPTS[a{i}]")
     labels = ''.join(f'[a{i}]' for i in range(len(windows)))
     filters.append(f'{labels}concat=n={len(windows)}:v=0:a=1[out]')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-filter_complex', ';'.join(filters),
-      '-map', '[out]', '-ac', '1', '-ar', '24000', '-b:a', '40k', dst], check=True)
+    if not os.path.exists(dst):
+      subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-filter_complex', ';'.join(filters),
+        '-map', '[out]', '-ac', '1', '-ar', '24000', '-b:a', '40k', dst], check=True)
     offset = 0.0
     for start, end, ln in windows:
       length = end - start
