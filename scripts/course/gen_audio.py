@@ -5,6 +5,7 @@
 # Мужские роли диалогов: тот же голос, пересинтезированный вокодером WORLD (pyworld) с более низким тоном и формантами.
 # Одиночные слоги третьего тона доводятся до полного контура «вниз и вверх», как его учат в теории.
 # Запуск: MATCHA=/путь/к/моделям python3 scripts/course/gen_audio.py
+# После полной перегенерации снова запусти scripts/course/book_audio.py: он вернёт записи из учебника.
 import sherpa_onnx, numpy as np, json, hashlib, os, re, subprocess, sys, soundfile as sf, pyworld as pw
 d=os.environ.get('MATCHA','/tmp/tts/')
 HERE=os.path.dirname(os.path.abspath(__file__))
