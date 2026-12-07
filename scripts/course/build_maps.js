@@ -66,6 +66,8 @@ const inFrame = (fr, pts) => pts.some(([lat, lon]) => lon >= fr.lon[0] - 1 && lo
 const line = (proj, pts) => pts.map((q) => proj.p(q).map((v) => Math.round(v * 10) / 10));
 
 const out = { w: W, maps: [] };
+// настоящие карты с Wikimedia Commons (public/course/maps/<id>.jpg + credits.json)
+const CREDITS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'course', 'maps', 'credits.json'), 'utf8'));
 const errors = [];
 for (const m of MAPS) {
   const fr = m.frameOverride || FRAMES[m.frame];
@@ -82,7 +84,10 @@ for (const m of MAPS) {
     routes: m.routes.map((r) => ({ n: r.n, who: r.who, when: r.when, ...(r.note ? { note: r.note } : {}), ...(r.dash ? { dash: true } : {}), d: line(proj, r.pts) })),
     labels: (m.labels || []).map((l) => ({ t: l.t, xy: proj.p(l.ll), ...(l.sea ? { sea: true } : {}) })),
     judg: (m.judg || []).map(([ok, s]) => ({ ok, s })),
+    ...(CREDITS[m.id] ? { real: { src: `/course/maps/${CREDITS[m.id].file}`, title: CREDITS[m.id].title, author: CREDITS[m.id].author, license: CREDITS[m.id].license, url: CREDITS[m.id].url } } : {}),
   });
+  if (!CREDITS[m.id]) errors.push(`${m.id}: нет настоящей карты в public/course/maps/credits.json`);
+  else if (!fs.existsSync(path.join(__dirname, '..', '..', 'public', 'course', 'maps', CREDITS[m.id].file))) errors.push(`${m.id}: нет файла ${CREDITS[m.id].file}`);
 }
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
 const file = path.join(__dirname, '..', '..', 'public', 'course', 'ege-maps.json');

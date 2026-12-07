@@ -21,18 +21,22 @@ async function loadExam(key) {
   const d = await r.json();
   d.byVar = new Map(d.variants.map((v) => [v.id, v]));
   d.byP2 = new Map(d.part2.map((t) => [t.id, t]));
+  if (d.max) MAXP[key] = d.max;
   CACHE[key] = d;
   return d;
 }
 
-/** Шкалы перевода первичных баллов в тестовые, ЕГЭ-2026. */
+/**
+ * Шкалы перевода первичных баллов в тестовые, ЕГЭ-2026. Шкала 2027 года ещё не опубликована:
+ * в истории 2027 года 43 первичных балла, 42 и 43 по шкале 2026 года дают 100.
+ */
 const SCALE = {
   hist: [0, 4, 8, 12, 16, 20, 24, 28, 32, 34, 36, 38, 40, 42, 44, 45, 47, 49, 51, 53, 55, 57, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 87, 89, 91, 93, 95, 97, 100],
   soc: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 45, 47, 48, 49, 51, 52, 53, 55, 56, 57, 59, 60, 62, 63, 64, 66, 67, 68, 70, 71, 72, 73, 75, 77, 79, 81, 83, 85, 86, 88, 90, 92, 94, 96, 98, 100],
 };
 const MIN = { hist: { p: 8, t: 32, vuz: 40 }, soc: { p: 21, t: 42, vuz: 45 } };
 export const testScore = (key, prim) => SCALE[key][Math.max(0, Math.min(SCALE[key].length - 1, prim))];
-const MAXP = { hist: 42, soc: 58 };
+const MAXP = { hist: 42, soc: 58 }; // уточняется из файла экзамена (max)
 
 const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[«»"'.,;:!?()\-–—]/g, ' ').replace(/\s+/g, ' ').trim();
 const digits = (s) => String(s || '').replace(/[^0-9]/g, '');
@@ -62,15 +66,20 @@ export function scoreAuto(t, given) {
   if (t.kind === 'short') return t.ans.some((a) => norm(a) === g) ? t.pts : 0;
   if (t.kind === 'order') return g === t.ans ? t.pts : 0;
   if (t.kind === 'multi') {
+    // Порядок цифр не важен. Полный балл — всё верно; на балл меньше — один символ не тот, один лишний или одного не хватает.
     const want = new Set(t.ans.split('')), got = new Set(g.split(''));
-    let err = 0;
-    for (const x of want) if (!got.has(x)) err++;
-    for (const x of got) if (!want.has(x)) err++;
-    return Math.max(0, t.pts - err * (t.pts > 1 ? 1 : t.pts));
+    let miss = 0, extra = 0;
+    for (const x of want) if (!got.has(x)) miss++;
+    for (const x of got) if (!want.has(x)) extra++;
+    if (!miss && !extra) return t.pts;
+    if (t.pts < 2) return 0;
+    return miss <= 1 && extra <= 1 ? t.pts - 1 : 0;
   }
-  // соответствие и таблица: ошибка в позиции снимает балл
-  let err = Math.abs(g.length - t.ans.length);
-  for (let i = 0; i < Math.min(g.length, t.ans.length); i++) if (g[i] !== t.ans[i]) err++;
+  // соответствие и таблица: лишние символы — 0 баллов; каждая неверная позиция снимает балл
+  if (g.length > t.ans.length) return 0;
+  let err = t.ans.length - g.length;
+  for (let i = 0; i < g.length; i++) if (g[i] !== t.ans[i]) err++;
+  if (t.kind === 'table' && t.pts === 3) return err === 0 ? 3 : err === 1 ? 2 : err <= 3 ? 1 : 0;
   return Math.max(0, t.pts - err);
 }
 const ansText = (t) => (t.kind === 'short' ? t.ans[0] : t.ans);
@@ -133,12 +142,14 @@ function selfCheck(t, answer) {
     <div class="ex-sc-mine"><h4>Ваш ответ</h4>${answer ? `<p>${esc(answer).replace(/\n/g, '<br>')}</p>` : '<p class="muted">Ответа нет</p>'}</div>
     <div class="ex-sc-model"><h4>Эталон</h4>${md(t.answer)}</div>
     <h4 class="ex-sc-h">Отметьте, что есть в вашем ответе</h4>
-    <div class="ex-sc-list">${t.checks.map((c, j) => `<label class="ex-chk"><input type="checkbox" data-c="${j}" data-p="${c.p}"><span>${md(c.t)}</span><b>+${c.p}</b></label>`).join('')}</div>
+    <div class="ex-sc-list">${t.checks.map((c, j) => `<label class="ex-chk"><input type="checkbox" data-c="${j}" data-p="${c.p}"><span>${md(c.t)}</span>${t.scale ? '' : `<b>+${c.p}</b>`}</label>`).join('')}</div>
     ${t.crit ? `<details class="ex-crit"><summary>Критерии оценивания</summary>${md(t.crit)}</details>` : ''}
     <p class="ex-sc-sum">Ваш балл: <b data-sum>0</b> из ${t.pts}</p></div>`;
 }
 function wireSelfCheck(root, t, onChange) {
-  const sum = () => Math.min(t.pts, $$('[data-c]', root).filter((c) => c.checked).reduce((s, c) => s + Number(c.dataset.p), 0));
+  const marked = () => $$('[data-c]', root).filter((c) => c.checked);
+  // scale: перевод числа отмеченных элементов в баллы (критерии ФИПИ «три элемента — 2 балла, два — 1»)
+  const sum = () => (t.scale ? t.scale[marked().length] : Math.min(t.pts, marked().reduce((s, c) => s + Number(c.dataset.p), 0)));
   $$('[data-c]', root).forEach((c) => (c.onchange = () => { const v = sum(); $('[data-sum]', root).textContent = v; onChange(v); }));
   return sum;
 }
@@ -167,9 +178,9 @@ export async function renderExamHub(app, key, head, ctx) {
     <h2 class="ex-h2">Тренажёр второй части</h2>
     <p class="ex-note">Каждое задание с эталоном и критериями. Пишите ответ полностью, как на экзамене, потом сверяйтесь.</p>
     ${[...groups.entries()].sort((a, b) => a[0] - b[0]).map(([n, ts]) => `<details class="eg-acc ex-p2"><summary><span class="eg-acc-n">${n}</span>
-      <span class="eg-acc-t"><b>${esc(D.p2names[n] || `Задание ${n}`)}</b><small>${ts.length} заданий · до ${balls(ts[0].pts)}${ts.filter((t) => (p.p2 || {})[t.id] != null).length ? ` · решено ${ts.filter((t) => (p.p2 || {})[t.id] != null).length}` : ''}</small></span>
+      <span class="eg-acc-t"><b>${esc(D.p2names[n] || `Задание ${n}`)}</b><small>${ts.length} заданий · до ${ts[0].pts} ${ts[0].pts === 1 ? 'балла' : 'баллов'}${ts.filter((t) => (p.p2 || {})[t.id] != null).length ? ` · решено ${ts.filter((t) => (p.p2 || {})[t.id] != null).length}` : ''}</small></span>
       <span class="eg-acc-ar" aria-hidden="true">${ic('next')}</span></summary><div class="eg-acc-body"><ul class="ex-p2-list">${ts.map((t) => `<li><a href="#/ege/${key}/exam/p2/${t.id}"><span>${esc(t.title)}</span>${(p.p2 || {})[t.id] != null ? `<b>${p.p2[t.id]}/${t.pts}</b>` : ''}${ic('next')}</a></li>`).join('')}</ul></div></details>`).join('')}
-    <p class="cz-foot-note">Задания составлены для Flashy по спецификации ЕГЭ-2026 и не повторяют реальные КИМ. Шкала перевода баллов: 2026 год.</p>`;
+    <p class="cz-foot-note">${key === 'hist' ? 'Формат ЕГЭ-2027 (22 задания, 43 балла) сверен со сборником ФИПИ «ЕГЭ-2027. История. 30 вариантов» под ред. И.А. Артасова. Задания составлены для Flashy и не повторяют задания сборника. Шкала перевода баллов 2027 года ещё не опубликована, используется шкала 2026 года.' : 'Задания составлены для Flashy по спецификации ЕГЭ-2026 и не повторяют реальные КИМ. Шкала перевода баллов: 2026 год.'}</p>`;
 }
 
 /** Одно задание второй части: ответ, эталон, самопроверка. */
@@ -299,7 +310,7 @@ function review(app, key, head, V, draft, ctx) {
  */
 const NAMES = {
   hist: { 1: 'События и годы', 2: 'Хронология событий', 3: 'Процессы и факты', 4: 'Таблица', 5: 'События и участники',
-    6: 'Исторический источник', 7: 'Памятники культуры', 8: 'Изображение: марка, плакат', 9: 'Карта или схема' },
+    6: 'Исторический источник', 7: 'Памятники культуры', 8: 'Изображение: марка, плакат, медаль', 9: 'Карта или схема (задания 9–12)' },
   soc: { 1: 'Пропущенное слово', 2: 'Суждения: человек и общество', 3: 'Обобщающее понятие', 4: 'Соответствие: человек и общество', 5: 'Суждения: экономика',
     6: 'Соответствие: экономика', 7: 'Экономика: ситуация', 8: 'Суждения: социальные отношения', 9: 'Обобщающее понятие (2)', 10: 'Соответствие: политика',
     11: 'Суждения: политика', 12: 'Полномочия органов власти', 13: 'Суждения: право и Конституция', 14: 'Соответствие: право', 15: 'Право: ситуация', 16: 'Данные опроса' },
@@ -362,6 +373,27 @@ function generated(key, C) {
 }
 function uniqBy(arr, f) { const s = new Set(); return arr.filter((x) => { const k = f(x); if (s.has(k)) return false; s.add(k); return true; }); }
 
+/** Задания 9–12 по каждой схеме атласа: три объекта по описанию и суждения к схеме. Подписи на схеме скрыты. */
+async function mapGroups() {
+  const M = await loadMaps().catch(() => ({ maps: [] }));
+  const out = [];
+  for (const m of M.maps) {
+    const named = m.places.filter((p) => p.note && !m.places.some((q) => q !== p && q.n === p.n));
+    if (named.length < 3 || !m.judg || m.judg.length < 5) continue;
+    const r = seeded(9000 + out.length);
+    const [a, b, c] = sh(named, r);
+    const opts = sh(m.judg, r);
+    const ask = (p) => `Назовите объект (город, место сражения), обозначенный на схеме, с которым связано: «${p.note}».`;
+    out.push({ ref: `map-${m.id}`, tasks: [
+      { n: 9, pts: 1, kind: 'short', text: `Рассмотрите схему «${m.title}» и выполните задания 9–12. Подписи городов на схеме скрыты.`, map: m.id, mapOpts: { labels: false }, ask: ask(c), ans: [c.n] },
+      { n: 10, pts: 1, kind: 'short', ask: ask(a), ans: [a.n] },
+      { n: 11, pts: 1, kind: 'short', ask: ask(b), ans: [b.n] },
+      { n: 12, pts: 2, kind: 'multi', text: 'Какие суждения, относящиеся к схеме, являются верными? Запишите цифры, под которыми они указаны.', opts: opts.map((j) => j.s), ans: opts.map((j, i) => (j.ok ? String(i + 1) : '')).join('') },
+    ] });
+  }
+  return out;
+}
+
 /** Банк по номерам: Map номер → [{ ref, tasks }]. Схема 9–12 по истории идёт одним блоком. */
 async function bank(key) {
   if (BANKS[key]) return BANKS[key];
@@ -387,7 +419,9 @@ async function bank(key) {
     if (key === 'hist' && m) { const t15 = D.byP2.get(`${m[1]}-15`); if (t15 && t15.text && !t.src) task = { ...t, src: t15.text }; }
     add(t.n, `p2:${t.id}`, [task]);
   }
+  for (const t of D.bank1 || []) add(t.n, `b:${t.id}`, [t]);
   for (const g of generated(key, C)) add(g.n, g.ref, [g.t]);
+  if (key === 'hist') for (const grp of await mapGroups()) add(9, grp.ref, grp.tasks);
   BANKS[key] = B;
   return B;
 }

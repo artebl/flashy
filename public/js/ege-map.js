@@ -212,10 +212,10 @@ export async function renderAtlas(app, key, head, blocks) {
   const D = await loadMaps();
   const groups = blocks.map((b) => ({ b, maps: D.maps.filter((m) => m.block === b.n) })).filter((g) => g.maps.length);
   app.innerHTML = `${head}
-    <div class="egm-intro"><p>Схемы как в заданиях ЕГЭ 9–12: походы, сражения, города. Откройте схему, изучите легенду, потом проверьте себя: «что здесь?», «найдите на карте», «чей поход?».</p>
+    <div class="egm-intro"><p>Настоящие исторические карты и учебные схемы как в заданиях ЕГЭ 9–12: походы, сражения, города. Откройте карту, сверьте её со схемой и легендой, потом проверьте себя: «что здесь?», «найдите на карте», «чей поход?».</p>
       <a class="cz-btn small" href="#/ege/${key}/train/maps">${ic('dumbbell')} Тренировать все карты</a></div>
     ${groups.map(({ b, maps }) => `<section class="egm-group"><h2><span class="eg-acc-n">${b.n}</span>${esc(b.title)}</h2>
-      <div class="egm-list">${maps.map((m) => `<a class="egm-card" href="#/ege/${key}/atlas/${m.id}"><span class="egm-thumb">${mapSvg(m, { labels: false, areaLabels: false, aria: m.title, slice: true })}</span>
+      <div class="egm-list">${maps.map((m) => `<a class="egm-card" href="#/ege/${key}/atlas/${m.id}"><span class="egm-thumb">${m.real ? `<img src="${esc(m.real.src)}" alt="" loading="lazy" decoding="async">` : mapSvg(m, { labels: false, areaLabels: false, aria: m.title, slice: true })}</span>
         <span class="egm-card-t"><b>${esc(m.title)}</b><small>${esc(m.sub)}</small></span></a>`).join('')}</div></section>`).join('')}`;
 }
 
@@ -240,6 +240,9 @@ export async function renderAtlasMap(app, key, head, id) {
   app.innerHTML = `${head}
     <a class="egm-back" href="#/ege/${key}/atlas">${ic('back')} Все схемы</a>
     <h1 class="egm-title">${esc(m.title)} <small>${esc(m.sub)}</small></h1>
+    ${m.real ? `<figure class="egm-real"><a href="${esc(m.real.src)}" target="_blank" rel="noopener" aria-label="Открыть карту целиком"><img src="${esc(m.real.src)}" alt="${esc(m.real.title)}" decoding="async"></a>
+      <figcaption>${esc(m.real.title)}. ${esc(m.real.author)}, ${esc(m.real.license)}. <a href="${esc(m.real.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>
+    <h2 class="egm-sub">Схема для заданий</h2>` : ''}
     <div data-mapslot></div>
     <div class="egm-tip" data-tip hidden aria-live="polite"></div>
     <div class="egm-tools"><label class="cz-switch"><input type="checkbox" data-hide><span></span>Скрыть подписи и проверить себя</label>

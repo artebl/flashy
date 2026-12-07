@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /*
  * Собирает пробники ЕГЭ: scripts/course/ege/exam-*.js → public/course/ege-exam-*.json.
- * Проверяет формат ответов и сумму баллов варианта (история 42, обществознание 58).
+ * Проверяет формат ответов и сумму баллов варианта: число заданий и максимум берутся из файла (n, max),
+ * по умолчанию история — 21 задание и 42 балла, обществознание — 25 и 58.
+ * Банк первой части (bank1) уходит в тренажёр «Свой вариант» вместе с заданиями вариантов.
  */
 'use strict';
 const fs = require('node:fs');
@@ -12,6 +14,7 @@ const LET = 'АБВГДЕЖЗ';
 
 for (const [key, cfg] of Object.entries(SRC)) {
   const D = require(path.join(__dirname, 'ege', cfg.file));
+  cfg.n = D.n || cfg.n; cfg.max = D.max || cfg.max;
   const errors = [];
   const checkTask = (t, where) => {
     const w = `${where}, задание ${t.n}`;
@@ -20,9 +23,14 @@ for (const [key, cfg] of Object.entries(SRC)) {
       if (!t.answer || !(t.checks || []).length) errors.push(`${w}: нет эталона или критериев`);
       const sum = (t.checks || []).reduce((s, c) => s + c.p, 0);
       if (sum < t.pts) errors.push(`${w}: элементов самопроверки меньше, чем баллов`);
+      if (t.scale) {
+        if (t.scale.length !== t.checks.length + 1) errors.push(`${w}: шкала не по числу элементов`);
+        if (Math.max(...t.scale) !== t.pts) errors.push(`${w}: максимум шкалы не равен баллу задания`);
+      }
       return;
     }
     if (t.kind === 'short') { if (!Array.isArray(t.ans) || !t.ans.length) errors.push(`${w}: нет вариантов ответа`); return; }
+    if (t.kind === 'match' && new Set(t.right).size !== t.right.length) errors.push(`${w}: повтор в правом столбце`);
     if (!/^\d+$/.test(t.ans)) errors.push(`${w}: ответ должен быть цифрами`);
     const nOpts = t.right ? t.right.length : t.list ? t.list.length : t.opts ? t.opts.length : 0;
     for (const d of t.ans) if (Number(d) < 1 || Number(d) > nOpts) errors.push(`${w}: цифра ${d} вне списка`);
@@ -51,10 +59,15 @@ for (const [key, cfg] of Object.entries(SRC)) {
     bank.push({ ...t, id: `${v.id}-${t.n}`, title: t.title || `${D.p2names[t.n] || 'Задание'}: ${v.title.toLowerCase()}` });
   }
   bank.forEach((t) => { t.kind = 'open'; checkTask(t, `банк ${t.id}`); });
-  const out = { format: D.format, howto: D.howto, minutes: D.minutes, p2names: D.p2names, variants, part2: bank };
+  const ids = new Set();
+  for (const t of bank) { if (ids.has(t.id)) errors.push(`банк: повтор id ${t.id}`); ids.add(t.id); }
+  const bank1 = (D.bank1 || []).map((t, i) => { checkTask(t, `банк1 №${i}`); return { ...t, id: `b${t.n}-${i}` }; });
+  const out = { format: D.format, howto: D.howto, minutes: D.minutes, n: cfg.n, max: cfg.max, p2names: D.p2names, variants, bank1, part2: bank };
   if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
   const file = path.join(__dirname, '..', '..', 'public', 'course', `ege-exam-${key}.json`);
   fs.writeFileSync(file, JSON.stringify(out));
-  console.log(`ege-exam-${key}.json: вариантов ${variants.length}, заданий второй части в тренажёре ${bank.length}, ${(fs.statSync(file).size / 1024).toFixed(0)} КБ`);
+  const per = {};
+  for (const t of [...bank1, ...bank]) per[t.n] = (per[t.n] || 0) + 1;
+  console.log(`ege-exam-${key}.json: вариантов ${variants.length}, банк части 1 ${bank1.length}, части 2 ${bank.length} (${Object.entries(per).map(([n, c]) => `${n}: ${c}`).join(', ')}), ${(fs.statSync(file).size / 1024).toFixed(0)} КБ`);
 }
 void LET;
