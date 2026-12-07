@@ -1363,55 +1363,55 @@ body.cz-playing .nav { display: none; }
 /* =====================================================================
  * Праздник на весь экран: серия ответов и конец урока.
  * ===================================================================== */
-.fx-cel { position: fixed; inset: 0; z-index: 400; overflow: hidden; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  background: radial-gradient(120% 80% at 50% 38%, var(--fc2) 0%, var(--fc) 62%); animation: fx-in .18s ease-out both; }
-.fx-cel.out { animation: fx-out .22s ease-in both; }
+.fx-cel { position: fixed; inset: 0; z-index: 400; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  animation: fx-in .12s ease-out both; }
+.fx-cel.out { animation: fx-out .24s ease-in both; }
 @keyframes fx-in { from { opacity: 0; } }
-@keyframes fx-out { to { opacity: 0; transform: scale(1.04); } }
-.fx-rays { position: absolute; left: 50%; top: 38%; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; opacity: .32;
+@keyframes fx-out { to { opacity: 0; transform: scale(1.05); } }
+/* сцена трясётся целиком; фон шире экрана, чтобы при тряске не было видно краёв */
+.fx-stage { position: absolute; inset: 0; will-change: transform; }
+.fx-bg { position: absolute; inset: -48px; background: radial-gradient(120% 80% at 50% 36%, var(--fc2) 0%, var(--fc) 62%); }
+/* грозовое небо до удара: тёмная пелена, которая сходит, когда маскот приземляется */
+.fx-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(110% 80% at 50% 30%, rgba(30,16,48,.55), rgba(10,6,20,.86)); transition: opacity .55s var(--z-out); }
+.fx-cel.landed .fx-bg::after { opacity: 0; }
+.fx-rays { position: absolute; left: 50%; top: 36%; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; opacity: 0;
   background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.9) 0 7deg, transparent 7deg 22deg);
-  -webkit-mask: radial-gradient(circle, #000 0 8%, transparent 46%); mask: radial-gradient(circle, #000 0 8%, transparent 46%);
-  animation: fx-spin 9s linear infinite, fx-rays-in .5s var(--z-out) both; }
+  -webkit-mask: radial-gradient(circle, #000 0 8%, transparent 46%); mask: radial-gradient(circle, #000 0 8%, transparent 46%); }
+.fx-cel.landed .fx-rays { opacity: .3; animation: fx-spin 10s linear infinite, fx-rays-in .7s var(--z-out) both; }
 @keyframes fx-spin { to { transform: rotate(360deg); } }
-@keyframes fx-rays-in { from { opacity: 0; scale: .4; } }
-.fx-glow { position: absolute; left: 50%; top: 38%; width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,255,.5) 35%, transparent 70%); animation: fx-glow-in .45s var(--z-out) both; }
-@keyframes fx-glow-in { from { transform: scale(.2); opacity: 0; } }
-.fx-cloud { position: absolute; left: 0; right: 0; top: 52%; height: 60%; }
-.fx-cloud i { position: absolute; border-radius: 50%; background: rgba(255,255,255,.22); animation: fx-cloud-in .6s var(--z-out) both; }
-.fx-cloud i:nth-child(1) { width: 70vmin; height: 70vmin; left: -12vmin; top: 6%; }
-.fx-cloud i:nth-child(2) { width: 80vmin; height: 80vmin; right: -20vmin; top: -4%; animation-delay: .05s; }
-.fx-cloud i:nth-child(3) { width: 46vmin; height: 46vmin; left: 34%; top: 18%; animation-delay: .1s; }
-.fx-cloud i:nth-child(4) { width: 120vmax; height: 60vmax; left: 50%; margin-left: -60vmax; top: 40%; background: rgba(255,255,255,.16); }
-@keyframes fx-cloud-in { from { transform: translateY(30%); opacity: 0; } }
-.fx-hero { position: absolute; left: 50%; top: 38%; width: min(58vmin, 280px); translate: -50% -50%; animation: fx-hero-in .62s cubic-bezier(.18, 1.5, .4, 1) .08s both; }
-.fx-hero .bao { width: 100%; height: auto; overflow: visible; filter: drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 12px 22px rgba(0,0,0,.16)); }
+@keyframes fx-rays-in { from { opacity: 0; scale: .3; } }
+.fx-glow { position: absolute; left: 50%; top: 36%; width: 78vmin; height: 78vmin; margin: -39vmin 0 0 -39vmin; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,255,.45) 35%, transparent 70%); }
+.fx-cel.landed .fx-glow { opacity: 1; animation: fx-glow-in .5s var(--z-out) both, fx-breathe 1.6s ease-in-out .5s infinite alternate; }
+@keyframes fx-glow-in { from { transform: scale(.1); opacity: 0; } }
+@keyframes fx-breathe { to { transform: scale(1.08); } }
+.fx-cv { position: absolute; left: 0; top: 0; width: 100vw; height: 100%; pointer-events: none; }
+.fx-hero { position: absolute; left: 50%; top: 36%; translate: -50% -50%; }
+.fx-hero-in { transform-origin: 50% 92%; will-change: transform; transform: translateY(-120vh); }
+.fx-hero .bao { display: block; width: 100%; height: auto; overflow: visible;
+  filter: drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 14px 24px rgba(0,0,0,.22)); }
 .fx-hero .bao .b-shadow { display: none; }
-.fx-hero .bao .b-body { animation: fx-hop .9s ease-in-out .7s infinite alternate; transform-origin: 60px 100px; }
-.fx-hero .b-star-eyes polygon { transform-box: fill-box; transform-origin: center; animation: fx-twinkle .8s ease-in-out .5s infinite alternate; }
-.fx-hero .bao.cheer .b-arm, .fx-hero .bao.star .b-arm { animation: bao-wave .3s ease-in-out .5s 6 alternate; transform-origin: 60px 70px; }
-@keyframes fx-hero-in { 0% { transform: translateY(70vh) scale(.5) rotate(-12deg); } 70% { transform: translateY(-4%) scale(1.06) rotate(3deg); } 100% { transform: none; } }
+.fx-cel.landed .fx-hero .bao .b-body { animation: fx-hop .9s ease-in-out .8s infinite alternate; transform-origin: 60px 100px; }
+.fx-hero .b-star-eyes polygon { transform-box: fill-box; transform-origin: center; animation: fx-twinkle .7s ease-in-out .6s infinite alternate; }
+.fx-cel.landed .fx-hero .bao .b-arm { animation: bao-wave .3s ease-in-out .3s 6 alternate; transform-origin: 60px 70px; }
 @keyframes fx-hop { to { transform: translateY(-6px) scale(1.02, .98); } }
-@keyframes fx-twinkle { to { transform: scale(1.25) rotate(18deg); } }
-.fx-spark { position: absolute; width: 30px; height: 30px; color: #fff; opacity: 0; animation: fx-spark 1.1s ease-out both; }
-.fx-spark svg { width: 100%; height: 100%; display: block; }
-.fx-spark.s0 { left: 22%; top: 22%; animation-delay: .35s; }
-.fx-spark.s1 { left: 72%; top: 17%; width: 22px; height: 22px; animation-delay: .45s; }
-.fx-spark.s2 { left: 78%; top: 40%; width: 36px; height: 36px; animation-delay: .55s; }
-.fx-spark.s3 { left: 16%; top: 45%; width: 24px; height: 24px; animation-delay: .5s; }
-.fx-spark.s4 { left: 60%; top: 10%; width: 18px; height: 18px; animation-delay: .7s; }
-.fx-spark.s5 { left: 33%; top: 56%; width: 20px; height: 20px; animation-delay: .8s; }
-.fx-spark.s6 { left: 66%; top: 55%; width: 26px; height: 26px; animation-delay: .62s; }
-@keyframes fx-spark { 0% { opacity: 0; transform: scale(0) rotate(-40deg); } 35% { opacity: 1; transform: scale(1.15) rotate(10deg); } 100% { opacity: 0; transform: scale(.6) rotate(40deg); } }
-.fx-text { position: absolute; left: 0; right: 0; top: 64%; text-align: center; color: #fff; padding: 0 24px; animation: fx-text-in .4s cubic-bezier(.2, 1.5, .4, 1) .38s both; }
-.fx-text b { display: block; font: 800 clamp(2.2rem, 9vw, 3.4rem)/1.05 "Rubik", system-ui, sans-serif; letter-spacing: -.02em; text-shadow: 0 4px 0 rgba(0,0,0,.14); }
-.fx-text span { display: block; margin-top: 8px; font-weight: 700; font-size: 1.15rem; opacity: .92; }
-@keyframes fx-text-in { from { opacity: 0; transform: translateY(16px) scale(.85); } }
-@media (prefers-reduced-motion: reduce) {
-  .fx-rays, .fx-hero, .fx-hero .bao .b-body, .fx-spark, .fx-text, .fx-cloud i, .fx-glow, .fx-hero .b-star-eyes polygon { animation: none !important; }
-  .fx-spark { opacity: .8; }
-}
-.fx-text b { text-shadow: 0 3px 0 rgba(0,0,0,.2), 0 4px 22px rgba(0,0,0,.28); }
-.fx-text span { text-shadow: 0 2px 10px rgba(0,0,0,.3); }
-.fx-cloud i { background: rgba(255,255,255,.14); }
-.fx-cloud i:nth-child(3) { display: none; }
+@keyframes fx-twinkle { to { transform: scale(1.3) rotate(20deg); } }
+.fx-text { position: absolute; left: 0; right: 0; top: 63%; text-align: center; color: #fff; padding: 0 20px; }
+.fx-text b { display: block; font: 800 clamp(2.3rem, 10vw, 3.8rem)/1.05 "Rubik", system-ui, sans-serif; letter-spacing: -.02em;
+  text-shadow: 0 4px 0 rgba(0,0,0,.2), 0 6px 26px rgba(0,0,0,.3); }
+.fx-text b em { font-style: normal; white-space: nowrap; }
+.fx-text b i { display: inline-block; font-style: normal; opacity: 0; }
+.fx-cel.landed .fx-text b i { animation: fx-letter .55s cubic-bezier(.2, 1.7, .4, 1) calc(var(--i) * 38ms + 90ms) both; }
+@keyframes fx-letter { 0% { opacity: 0; transform: translateY(46px) scale(.2) rotate(-14deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+.fx-text > span { display: block; margin-top: 10px; font-weight: 700; font-size: 1.2rem; opacity: 0; text-shadow: 0 2px 10px rgba(0,0,0,.3); }
+.fx-cel.landed .fx-text > span { animation: fx-sub .45s var(--z-out) .55s both; }
+.fx-cel.epic.landed .fx-text > span { animation-delay: .75s; }
+@keyframes fx-sub { from { opacity: 0; transform: translateY(12px); } to { opacity: .95; transform: none; } }
+.fx-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+/* без анимации: сразу итоговая картинка */
+.fx-cel.still .fx-bg::after, .fx-cel.still .fx-flash { opacity: 0; }
+.fx-cel.still .fx-hero-in { transform: none; }
+.fx-cel.still .fx-rays { opacity: .3; }
+.fx-cel.still .fx-glow { opacity: 1; }
+.fx-cel.still .fx-text b i, .fx-cel.still .fx-text > span { opacity: 1; animation: none; }
+.fx-cel.still .b-star-eyes polygon { animation: none; }

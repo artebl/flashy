@@ -90,3 +90,28 @@ save('streak', finish(reverb(mix([(0, whoosh(.35), .45), (0.22, marimba(N(79), .
 # Тап по варианту: короткий деревянный щелчок
 save('tap', finish(mix([(0, marimba(N(84), .12, .03, .6), 1.0)], 0.15), peak=.5, tail=.005))
 print('ok', sorted(os.listdir(OUT)))
+
+# гром: резкий треск (белый шум с быстрым спадом) + низкий раскатистый гул
+def lowpass(x, fc):
+    a = np.exp(-2*np.pi*fc/SR); y = np.zeros_like(x); acc = 0.0
+    for i in range(len(x)):
+        acc = (1-a)*x[i] + a*acc; y[i] = acc
+    return y
+def thunder(d=1.4):
+    n = int(SR*d); t = np.arange(n)/SR
+    crack = rng.standard_normal(n) * np.exp(-t/0.035)
+    crack = crack - lowpass(crack, 900) * 0.7
+    rumble = lowpass(lowpass(rng.standard_normal(n), 140), 140) * 9
+    rumble *= np.minimum(t/0.05, 1) * np.exp(-t/0.45) * (1 + 0.5*np.sin(2*np.pi*7*t))
+    return crack*0.9 + rumble
+save('thunder', finish(reverb(thunder(), .25, 1.0), peak=.85))
+
+# удар о землю: суб-бас с падающей частотой, щелчок атаки и короткий шумовой «бах»
+def impact(d=0.9):
+    n = int(SR*d); t = np.arange(n)/SR
+    f = 38 + 70*np.exp(-t/0.09)
+    sub = np.sin(2*np.pi*np.cumsum(f)/SR) * np.minimum(t/0.003, 1) * np.exp(-t/0.28)
+    click = rng.standard_normal(n) * np.exp(-t/0.006)
+    body = lowpass(rng.standard_normal(n), 500) * 4 * np.exp(-t/0.08)
+    return sub*1.2 + click*0.35 + body
+save('impact', finish(reverb(impact(), .12, .6), peak=.9))
