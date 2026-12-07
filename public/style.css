@@ -649,7 +649,7 @@ body.cz-playing .nav { display: none; }
 .cz-tabs a { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: var(--z-r-s); font-weight: 700; color: var(--z-ink-2); min-height: 44px; }
 .cz-tabs a:hover { text-decoration: none; color: var(--z-ink); }
 .cz-tabs a.on { background: var(--z-card); color: var(--z-hurma); box-shadow: 0 2px 0 var(--z-line-2); }
-.cz-stats-bar { position: sticky; top: var(--nav-h, 56px); z-index: 6; display: flex; gap: 8px; align-items: center; padding: 6px 0; background: var(--z-paper); }
+.cz-stats-bar { position: relative; z-index: 1; display: flex; gap: 8px; align-items: center; padding: 6px 0; background: var(--z-paper); }
 .cz-grow { flex: 1; }
 .cz-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; padding: 6px 12px 6px 9px; border-radius: 99px; background: var(--z-card); border: 2px solid var(--z-line); font-variant-numeric: tabular-nums; }
 .cz-chip.streak { color: var(--z-ink-2); }
@@ -1586,3 +1586,74 @@ html.dark .cz-vig.lock .cz-vig-in { filter: grayscale(1) brightness(.45); }
 .cz-mock-err-t .muted { display: block; font-size: .85rem; }
 .cz-mock-err > .ic { color: var(--z-ink-2); }
 .cz-end:has(.cz-mock-wrong) { justify-content: flex-start; }
+
+/* ================================================================ цель дня, заморозки, напоминания */
+:root { --z-ice: #3BA9F5; --z-ice-d: #1E86D0; --z-ice-s: #E1F2FE; }
+html.dark { --z-ice-s: #16324A; }
+.cz-chip.ice { cursor: pointer; color: var(--z-ink-2); font: inherit; font-weight: 700; }
+.cz-chip.ice.lit { color: var(--z-ice-d); }
+html.dark .cz-chip.ice.lit { color: var(--z-ice); }
+.cz-chip.ice:active { transform: scale(.94); }
+.cz-goal-top { align-items: center; }
+.cz-goal-top b { margin-right: auto; }
+.cz-goal-edit { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--z-ink-2); cursor: pointer; margin: -4px -6px -4px 0; }
+.cz-goal-edit .ic { width: 17px; height: 17px; }
+@media (hover: hover) { .cz-goal-edit:hover { background: var(--z-line); color: var(--z-ink); } }
+.cz-goal.met .cz-meter > span { background: var(--z-jade); }
+.cz-goal.met .cz-goal-top span { color: var(--z-jade-t); }
+html.dark .cz-goal.met .cz-goal-top span { color: var(--z-jade); }
+
+.cz-week .frozen i { background: var(--z-ice); }
+.cz-freeze-got { display: flex; gap: 12px; align-items: center; text-align: left; background: var(--z-ice-s); border-radius: var(--z-r-m); padding: 12px 14px; margin: 0 auto 14px; max-width: 360px;
+  animation: cz-freeze-in .5s .4s var(--z-ease) both; }
+.cz-freeze-got > .ic { flex: none; width: 34px; height: 34px; color: var(--z-ice-d); }
+.cz-freeze-got b { display: block; }
+.cz-freeze-got span { font-size: .9rem; color: var(--z-ink-2); }
+@keyframes cz-freeze-in { from { opacity: 0; transform: translateY(10px) scale(.94); } }
+
+.cz-goal-ring { position: relative; width: 190px; height: 190px; margin: 8px auto 14px; }
+.cz-goal-ring > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.cz-goal-ring > svg circle { fill: none; stroke-width: 13; stroke-linecap: round; }
+.cz-goal-ring .rg-bg { stroke: var(--z-line); }
+.cz-goal-ring .rg-fg { stroke: var(--z-jade); stroke-dasharray: 100; stroke-dashoffset: 100; animation: cz-ring 0.9s .1s var(--z-out) forwards; }
+@keyframes cz-ring { to { stroke-dashoffset: calc(100 - 100 * var(--k)); } }
+.cz-goal-ring-in { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2px; animation: cz-ring-pop .45s .75s var(--z-ease) both; }
+.cz-goal-ring-in .ic { width: 30px; height: 30px; color: var(--z-jade); }
+.cz-goal-ring-in b { font-size: 2.6rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.cz-goal-ring-in span { font-size: .85rem; color: var(--z-ink-2); font-weight: 600; }
+@keyframes cz-ring-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+
+.cz-goal-pick .cz-say-row { margin: 0 0 14px; }
+.cz-goal-opts { display: grid; gap: 8px; margin-bottom: 16px; }
+.cz-goal-opt { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "n x" "m x"; align-items: center; text-align: left; gap: 0 12px; padding: 12px 16px; font: inherit; color: var(--z-ink);
+  background: var(--z-card); border: 2px solid var(--z-line-2); border-radius: var(--z-r-m); box-shadow: 0 3px 0 var(--z-line-2); cursor: pointer; transition: transform .12s, border-color .15s; }
+.cz-goal-opt b { grid-area: n; }
+.cz-goal-opt span { grid-area: m; font-size: .85rem; color: var(--z-ink-2); }
+.cz-goal-opt i { grid-area: x; font-style: normal; font-weight: 800; color: var(--z-gold-t); font-variant-numeric: tabular-nums; }
+.cz-goal-opt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--z-line-2); }
+.cz-goal-opt.on { border-color: var(--z-hurma); box-shadow: 0 3px 0 var(--z-hurma-d); background: var(--z-hurma-s); }
+html.dark .cz-goal-opt.on { background: #3A2216; }
+html.dark .cz-goal-opt i { color: var(--z-gold); }
+
+.cz-set-h { font-size: .95rem; margin: 4px 0 8px; }
+.cz-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+.cz-seg button { display: grid; gap: 1px; justify-items: center; padding: 8px 4px; font: inherit; color: var(--z-ink); background: var(--z-card); border: 2px solid var(--z-line-2);
+  border-radius: var(--z-r-s); cursor: pointer; }
+.cz-seg button b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.cz-seg button span { font-size: .72rem; color: var(--z-ink-2); }
+.cz-seg button.on { border-color: var(--z-hurma); background: var(--z-hurma-s); }
+html.dark .cz-seg button.on { background: #3A2216; }
+.cz-remind { display: flex; align-items: center; gap: 10px; }
+.cz-time { font: inherit; font-weight: 700; padding: 6px 10px; border-radius: var(--z-r-s); border: 2px solid var(--z-line-2); background: var(--z-card); color: var(--z-ink); }
+.cz-time:disabled { opacity: .5; }
+.cz-set-note { font-size: .85rem; color: var(--z-ink-2); margin: 2px 0 10px; }
+
+.cz-freeze-sheet { text-align: center; }
+.cz-freeze-ic { position: relative; width: 96px; height: 96px; margin: 4px auto 10px; border-radius: 50%; background: var(--z-ice-s); display: grid; place-items: center; color: var(--z-ice-d);
+  animation: cz-ring-pop .5s var(--z-ease) both; }
+.cz-freeze-ic .ic { width: 54px; height: 54px; }
+.cz-freeze-ic b { position: absolute; right: -6px; bottom: 2px; background: var(--z-ice-d); color: #fff; font-size: .8rem; padding: 3px 8px; border-radius: 99px; border: 3px solid var(--z-card); }
+.cz-freeze-sheet p { color: var(--z-ink-2); line-height: 1.45; }
+.cz-chest-gain .ice { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; color: var(--z-ice-d); }
+@media (prefers-reduced-motion: reduce) { .cz-goal-ring .rg-fg { animation: none; stroke-dashoffset: calc(100 - 100 * var(--k)); } .cz-goal-ring-in, .cz-freeze-got, .cz-freeze-ic { animation: none; } }
+.cz-unit-block > .cz-unit::before { height: 40px; }

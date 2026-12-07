@@ -11,10 +11,14 @@
 import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural } from './core.js';
 import { loadHanziWriter, HZ_GRID } from './study.js';
 import { bao, ic, confetti, mascot } from './bao.js';
-import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, loadSfx } from './fx.js';
+import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, loadSfx, glideTo, landBounce } from './fx.js';
 
 const KEY = 'flashy-course-hsk1';
 const DAILY_GOAL = 30;
+/** Варианты цели дня (XP). */
+const GOALS = [[10, 'Лёгкая', '5 минут'], [20, 'Обычная', '10 минут'], [30, 'Серьёзная', '15 минут'], [50, 'Интенсив', '25 минут']];
+const goalOf = (p) => (p.settings && GOALS.some((g) => g[0] === p.settings.goal) ? p.settings.goal : DAILY_GOAL);
+const FREEZE_MAX = 2;
 const PUNCT = /[，。！？、：；,.!?:;“”"'（）()…—\s]/g;
 
 /* Имена героев учебника: в словарях уроков их нет, но во фразах они нужны целиком. */
@@ -146,7 +150,7 @@ const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1)
 const dayBefore = (key) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() - 1); return today(d); };
 
 function blank() {
-  return { v: 2, done: {}, xp: 0, days: {}, streak: { count: 0, last: '' }, words: {}, cards: {}, srs: {}, chests: {}, settings: { pinyin: true, sound: true }, updatedAt: 0 };
+  return { v: 2, done: {}, xp: 0, days: {}, streak: { count: 0, last: '' }, words: {}, cards: {}, srs: {}, chests: {}, freeze: { n: 1, t: 0 }, frozen: {}, settings: { pinyin: true, sound: true, goal: DAILY_GOAL, remind: false, remindAt: '19:00' }, updatedAt: 0 };
 }
 function load() {
   let p;
@@ -156,6 +160,9 @@ function load() {
   p.cards ||= {};
   p.srs ||= {};
   p.chests ||= {};
+  p.freeze ||= { n: 1, t: 0 };
+  p.frozen ||= {};
+  applyFreeze(p);
   fxPrefs.sound = p.settings.sound !== false;
   fxPrefs.haptics = p.settings.haptics !== false;
   return p;
@@ -163,6 +170,32 @@ function load() {
 function save(p) {
   p.updatedAt = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* память переполнена — прогресс останется на сервере */ }
+}
+/** Заморозка серии: пропущенные дни закрываются заморозками, если их хватает. Возвращает, сколько потрачено. */
+function applyFreeze(p) {
+  const t = today(), last = p.streak.last;
+  if (!last || !p.streak.count || !p.freeze.n) return 0;
+  const missed = [];
+  for (let d = dayBefore(t); d > last && missed.length <= p.freeze.n; d = dayBefore(d)) missed.push(d);
+  if (!missed.length || missed.length > p.freeze.n) return 0;
+  p.freeze = { n: p.freeze.n - missed.length, t: Date.now() };
+  for (const d of missed) p.frozen[d] = 1;
+  p.streak = { ...p.streak, last: dayBefore(t) };
+  p.frozeNote = (p.frozeNote || 0) + missed.length;
+  save(p);
+  return missed.length;
+}
+/** Начисляет опыт за занятие: серия, цель дня, заработанная заморозка. */
+function award(p, xp) {
+  const t = today(), goal = goalOf(p);
+  const was = p.days[t] || 0;
+  const firstToday = p.streak.last !== t;
+  if (firstToday) p.streak = { count: streakNow(p) + 1, last: t };
+  p.xp += xp;
+  p.days[t] = was + xp;
+  let freezeEarned = false;
+  if (firstToday && p.streak.count % 7 === 0 && p.freeze.n < FREEZE_MAX) { p.freeze = { n: p.freeze.n + 1, t: Date.now() }; freezeEarned = true; }
+  return { firstToday, goalHit: was < goal && was + xp >= goal, freezeEarned };
 }
 /** Серия «на сегодня»: если вчера не занимались, она прервалась. */
 function streakNow(p) {
@@ -181,6 +214,10 @@ function merge(a, b) {
   m.srs = { ...(b.srs || {}) };
   for (const [k, v] of Object.entries(a.srs || {})) if (!m.srs[k] || (v.t || 0) > (m.srs[k].t || 0)) m.srs[k] = v;
   m.xp = Math.max(a.xp || 0, b.xp || 0);
+  const fa = a.freeze || { n: 1, t: 0 }, fb = b.freeze || { n: 1, t: 0 };
+  m.freeze = (fb.t || 0) > (fa.t || 0) ? fb : fa;
+  m.frozen = { ...(b.frozen || {}), ...(a.frozen || {}) };
+  m.settings = { ...(b.settings || {}), ...(a.settings || {}) };
   const sa = a.streak || {}, sb = b.streak || {};
   m.streak = (sb.last || '') > (sa.last || '') || (sb.last === sa.last && (sb.count || 0) > (sa.count || 0)) ? sb : sa;
   return m;
@@ -1487,15 +1524,12 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     let xp = practice ? 5 : node.kind === 'exam' ? 20 : 10;
     if (!wrongN && graded) xp += 5;
     xp += Math.floor(maxCombo / 5) * 2;
-    const t = today();
-    const before = streakNow(p);
-    const firstToday = p.streak.last !== t;
-    if (firstToday) p.streak = { count: before + 1, last: t };
-    p.xp += xp;
-    p.days[t] = (p.days[t] || 0) + xp;
+    const aw = award(p, xp);
+    const firstToday = aw.firstToday;
     if (!practice) { p.done[node.id] = (p.done[node.id] || 0) + 1; srsSeed(p); }
     save(p);
     push(p, answers);
+    scheduleReminders(p);
     const secs = Math.round((Date.now() - started) / 1000);
     const nextStep = !practice && nextNode(p);
     const back = practice ? home : '#/course' + (nextStep ? `?at=${nextStep.id}` : '');
@@ -1531,18 +1565,18 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     }, 260 + i * 240));
     setTimeout(() => beep('win'), 260 + 3 * 240);
     $('[data-go]', app).focus({ preventScroll: true });
-    const showStreak = () => {
-      app.innerHTML = `<div class="cz-end">
-        <div class="cz-streak-big">${ic('flame')}<span>${p.streak.count}</span></div>
-        <h1>${plural(p.streak.count, 'день', 'дня', 'дней')} подряд!</h1>
-        <div class="cz-week">${weekHtml(p)}</div>
-        <div class="cz-say-row">${bao('happy', 'md')}<p class="cz-bubble-say">Заходите завтра, и огонёк станет ещё больше.</p></div>
-        <div class="cz-end-btns"><button class="cz-btn" data-go>Продолжить</button></div></div>`;
-      beep('streak');
-      $('[data-go]', app).onclick = () => go(back);
+    // после итогов: серия, затем цель дня (по одному экрану)
+    const screens = [];
+    if (firstToday) screens.push(() => streakScreen(p, aw.freezeEarned));
+    if (aw.goalHit) screens.push(() => goalScreen(p));
+    const step = () => {
+      const s = screens.shift();
+      if (!s) return go(back);
+      app.innerHTML = s();
+      $('[data-go]', app).onclick = step;
       $('[data-go]', app).focus({ preventScroll: true });
     };
-    $('[data-go]', app).onclick = () => (firstToday ? showStreak() : go(back));
+    $('[data-go]', app).onclick = step;
   }
 
   function cleanupAll() {
@@ -1592,7 +1626,100 @@ function weekHtml(p) {
   const days = [];
   for (let k = 6; k >= 0; k--) { const x = new Date(d); x.setDate(d.getDate() - k); days.push(x); }
   const names = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-  return days.map((x) => `<span class="${p.days[today(x)] ? 'on' : ''}${today(x) === today() ? ' today' : ''}"><b>${names[x.getDay()]}</b><i>${p.days[today(x)] ? ic('flame') : ''}</i></span>`).join('');
+  return days.map((x) => { const k = today(x), on = p.days[k], fr = !on && p.frozen && p.frozen[k];
+    return `<span class="${on ? 'on' : fr ? 'frozen' : ''}${k === today() ? ' today' : ''}"><b>${names[x.getDay()]}</b><i>${on ? ic('flame') : fr ? ic('ice') : ''}</i></span>`; }).join('');
+}
+
+/** Экран серии после первого занятия за день. */
+function streakScreen(p, freezeEarned) {
+  beep('streak');
+  return `<div class="cz-end">
+    <div class="cz-streak-big">${ic('flame')}<span>${p.streak.count}</span></div>
+    <h1>${plural(p.streak.count, 'день', 'дня', 'дней')} подряд!</h1>
+    <div class="cz-week">${weekHtml(p)}</div>
+    ${freezeEarned ? `<div class="cz-freeze-got">${ic('ice')}<div><b>Новая заморозка</b><span>Неделя без пропусков. Если пропустите день, серия не сгорит.</span></div></div>` : ''}
+    <div class="cz-say-row">${bao('happy', 'md')}<p class="cz-bubble-say">Заходите завтра, и огонёк станет ещё больше.</p></div>
+    <div class="cz-end-btns"><button class="cz-btn" data-go>Продолжить</button></div></div>`;
+}
+/** Экран «цель дня выполнена». */
+function goalScreen(p) {
+  const g = goalOf(p), xp = p.days[today()] || 0;
+  setTimeout(() => { const r = $('.cz-goal-ring'); if (r) { const b = r.getBoundingClientRect(); confetti(b.left + b.width / 2, b.top + b.height / 2); } sfx('combo'); haptic('combo'); }, 520);
+  return `<div class="cz-end goal">
+    <div class="cz-goal-ring" style="--k:${Math.min(1, xp / g)}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="rg-bg"/><circle cx="60" cy="60" r="52" class="rg-fg" pathLength="100"/></svg>
+      <div class="cz-goal-ring-in">${ic('target')}<b>${xp}</b><span>из ${g} XP</span></div></div>
+    <h1>Цель дня выполнена!</h1>
+    <p class="muted">${esc(GOALS.find((x) => x[0] === g)[1])} цель: ${g} XP. Завтра будет новая.</p>
+    <div class="cz-end-btns"><button class="cz-btn" data-go>Продолжить</button></div></div>`;
+}
+
+/* ---------------------------------------------------------------- напоминания */
+const REMIND_IDS = [101, 102, 103, 104, 105, 106, 107];
+const REMIND_TEXT = [
+  ['Бао скучает', 'Пять минут китайского, и огонёк серии горит дальше.'],
+  ['Мао заварил чай', 'Самое время для короткого урока.'],
+  ['Лун ждёт на дорожке', 'Один урок, и цель дня ваша.'],
+  ['Не дайте серии погаснуть', 'Загляните в Flashy, урок займёт пару минут.'],
+];
+/** Приложение для iPhone: локальные уведомления на ближайшие 7 дней (сегодня пропускаем, если цель уже есть). */
+const notif = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+async function scheduleReminders(p) {
+  const LN = notif();
+  if (!LN) return;
+  try {
+    await LN.cancel({ notifications: REMIND_IDS.map((id) => ({ id })) });
+    if (!p.settings.remind) return;
+    const [h, m] = (p.settings.remindAt || '19:00').split(':').map(Number);
+    const now = new Date(), met = (p.days[today()] || 0) >= goalOf(p);
+    const list = [];
+    for (let k = 0; k < 7; k++) {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k, h, m);
+      if (at <= now || (k === 0 && met)) continue;
+      const [title, body] = REMIND_TEXT[(at.getDate() + k) % REMIND_TEXT.length];
+      list.push({ id: REMIND_IDS[k], title, body, schedule: { at, allowWhileIdle: true } });
+    }
+    if (list.length) await LN.schedule({ notifications: list });
+  } catch { /* нет разрешения: просто без напоминаний */ }
+}
+async function askNotify() {
+  const LN = notif();
+  if (!LN) return false;
+  try { const r = await LN.requestPermissions(); return r.display === 'granted'; } catch { return false; }
+}
+
+/** Лист выбора цели дня. */
+function openGoal(p, redraw) {
+  const bg = document.createElement('div');
+  bg.className = 'modal-backdrop';
+  const cur = goalOf(p);
+  bg.innerHTML = `<div class="modal cz-modal cz-goal-pick"><div class="cz-say-row">${bao('happy', 'md')}<p class="cz-bubble-say">Сколько занимаемся в день?</p></div>
+    <div class="cz-goal-opts" role="radiogroup" aria-label="Цель дня">${GOALS.map(([xp, name, min]) => `<button role="radio" aria-checked="${xp === cur}" class="cz-goal-opt${xp === cur ? ' on' : ''}" data-g="${xp}"><b>${name}</b><span>${min} в день</span><i>${xp} XP</i></button>`).join('')}</div>
+    <div class="row end"><button class="cz-btn small" data-close>Готово</button></div></div>`;
+  document.body.append(bg);
+  $$('[data-g]', bg).forEach((b) => (b.onclick = () => {
+    p.settings.goal = Number(b.dataset.g); save(p); push(p); scheduleReminders(p);
+    $$('[data-g]', bg).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+    sfx('tap'); haptic('tap');
+  }));
+  const close = () => { bg.remove(); redraw(); };
+  $('[data-close]', bg).onclick = close;
+  bg.onclick = (ev) => { if (ev.target === bg) close(); };
+}
+/** Лист про заморозки серии. */
+function openFreeze(p, note = 0) {
+  const bg = document.createElement('div');
+  bg.className = 'modal-backdrop';
+  bg.innerHTML = `<div class="modal cz-modal cz-freeze-sheet">
+    <div class="cz-freeze-ic">${ic('ice')}<b>${p.freeze.n}/${FREEZE_MAX}</b></div>
+    <h2>${note ? `Заморозка спасла серию!` : 'Заморозка серии'}</h2>
+    <p>${note ? `Вы пропустили ${plural(note, 'день', 'дня', 'дней')}, но огонёк не погас: ${note > 1 ? 'сработали заморозки' : 'сработала заморозка'}. Серия: ${plural(p.streak.count, 'день', 'дня', 'дней')}.`
+    : 'Если пропустить день, заморозка сработает сама, и серия не сгорит. Новая заморозка даётся за каждые 7 дней подряд, держать можно две.'}</p>
+    <div class="row end"><button class="cz-btn small" data-close>${note ? 'Ура' : 'Понятно'}</button></div></div>`;
+  document.body.append(bg);
+  const close = () => bg.remove();
+  $('[data-close]', bg).onclick = close;
+  bg.onclick = (ev) => { if (ev.target === bg) close(); };
+  if (note) { sfx('combo'); haptic('ok'); }
 }
 
 /* ================================================================ страницы */
@@ -1602,6 +1729,7 @@ const tabs = (on) => `<nav class="cz-tabs" aria-label="Режим">
 const statsBar = (p) => `<div class="cz-stats-bar">
   <span class="cz-chip streak${streakNow(p) ? ' lit' : ''}" title="Дней подряд">${ic('flame')}<b>${streakNow(p)}</b></span>
   <span class="cz-chip xp" title="Опыт">${ic('bolt')}<b>${p.xp}</b></span>
+  <button class="cz-chip ice${p.freeze.n ? ' lit' : ''}" data-freeze title="Заморозки серии" aria-label="Заморозки серии: ${p.freeze.n}">${ic('ice')}<b>${p.freeze.n}</b></button>
   <span class="cz-grow"></span>
   <button class="cz-icon-btn" data-settings title="Настройки курса" aria-label="Настройки курса">${ic('gear')}</button></div>`;
 const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel tabs"></div><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
@@ -1617,10 +1745,28 @@ function openSettings(p, redraw) {
     <label class="cz-switch"><input type="checkbox" data-s="sound" ${s.sound ? 'checked' : ''}><span></span>Звуки ответов и награды</label>
     <label class="cz-switch"><input type="checkbox" data-s="haptics" ${s.haptics !== false ? 'checked' : ''}><span></span>Вибрация</label>
     <label class="cz-switch"><input type="checkbox" data-s="speak" ${s.speak !== false ? 'checked' : ''}><span></span>Задания на говорение (микрофон)</label>
+    <hr><h3 class="cz-set-h">Цель дня</h3>
+    <div class="cz-seg" role="radiogroup" aria-label="Цель дня">${GOALS.map(([xp, name]) => `<button role="radio" aria-checked="${xp === goalOf(p)}" class="${xp === goalOf(p) ? 'on' : ''}" data-goal="${xp}"><b>${xp}</b><span>${name}</span></button>`).join('')}</div>
+    <h3 class="cz-set-h">Напоминание</h3>
+    ${notif() ? `<div class="cz-remind"><label class="cz-switch"><input type="checkbox" data-remind ${s.remind ? 'checked' : ''}><span></span>Каждый день в</label>
+      <input type="time" class="cz-time" data-remind-at value="${esc(s.remindAt || '19:00')}" ${s.remind ? '' : 'disabled'}></div>
+      <p class="cz-set-note">Если цель дня уже выполнена, в этот день напоминания не будет.</p>`
+    : `<p class="cz-set-note">Напоминания приходят в приложении Flashy для iPhone. На сайте их нет, чтобы не просить доступ к уведомлениям браузера.</p>`}
     <hr><button class="btn danger-ghost" data-reset>Сбросить прогресс курса</button>
     <div class="row end"><button class="cz-btn small" data-close>Готово</button></div></div>`;
   document.body.append(bg);
   $$('[data-s]', bg).forEach((c) => (c.onchange = () => { p.settings[c.dataset.s] = c.checked; fxPrefs.sound = p.settings.sound !== false; fxPrefs.haptics = p.settings.haptics !== false; if (c.checked && c.dataset.s === 'haptics') haptic('ok'); if (c.dataset.s === 'speak') delete p.settings.noSpeakUntil; save(p); push(p); }));
+  $$('[data-goal]', bg).forEach((b) => (b.onclick = () => {
+    p.settings.goal = Number(b.dataset.goal); save(p); push(p); scheduleReminders(p);
+    $$('[data-goal]', bg).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+    sfx('tap'); haptic('tap');
+  }));
+  const rm = $('[data-remind]', bg), rt = $('[data-remind-at]', bg);
+  if (rm) rm.onchange = async () => {
+    if (rm.checked && !(await askNotify())) { rm.checked = false; toast('Разрешите уведомления для Flashy в настройках iPhone'); return; }
+    p.settings.remind = rm.checked; rt.disabled = !rm.checked; save(p); push(p); scheduleReminders(p);
+  };
+  if (rt) rt.onchange = () => { p.settings.remindAt = rt.value || '19:00'; save(p); push(p); scheduleReminders(p); };
   $('[data-close]', bg).onclick = () => { bg.remove(); redraw(); };
   bg.onclick = (ev) => { if (ev.target === bg) { bg.remove(); redraw(); } };
   $('[data-reset]', bg).onclick = () => {
@@ -1673,14 +1819,15 @@ export async function renderPath(app, route) {
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
     const hello = !doneCount ? 'Привет! Я Бао. Начнём с тонов: это пять минут.'
       : !current ? 'Курс пройден! Повторяйте слова в режиме «Слова».'
-        : todayXp >= DAILY_GOAL ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title.toLowerCase()}. Поехали?`;
+        : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title.toLowerCase()}. Поехали?`;
     let html = `<div class="cz-page">${tabs('course')}${statsBar(p)}
-      <div class="cz-hello">${bao(todayXp >= DAILY_GOAL ? 'happy' : 'idle', 'md')}
+      <div class="cz-hello">${bao(todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/course/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
       ${due ? dueCard(due) : ''}
-      <div class="cz-goal"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, DAILY_GOAL)} / ${DAILY_GOAL} XP</span></div>
-        <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / DAILY_GOAL) * 100)}%"></span></div>
+      <div class="cz-goal${todayXp >= goalOf(p) ? ' met' : ''}"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, goalOf(p))} / ${goalOf(p)} XP</span>
+        <button class="cz-goal-edit" data-goal-edit aria-label="Изменить цель дня">${ic('pencil')}</button></div>
+        <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / goalOf(p)) * 100)}%"></span></div>
         <div class="cz-goal-sub">${doneCount} из ${C.nodes.length} шагов курса</div></div>`;
     const startNodes = C.nodes.filter((x) => x.lesson === 0);
     const sections = [{ n: 0, title: 'Старт', lessons: startNodes.length ? [0] : [] }, ...C.sections];
@@ -1740,7 +1887,7 @@ export async function renderPath(app, route) {
       jump.setAttribute('aria-label', 'К текущему шагу');
       jump.innerHTML = ic('next');
       app.querySelector('.cz-page').append(jump);
-      jump.onclick = () => curEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      jump.onclick = () => { sfx('tap'); haptic('tap'); glideTo(curEl, { land: () => { landBounce(curEl); haptic('ok'); } }); };
       const io = new IntersectionObserver(([e]) => {
         jump.classList.toggle('show', !e.isIntersecting);
         jump.classList.toggle('up', e.boundingClientRect.top < 0);
@@ -1748,6 +1895,9 @@ export async function renderPath(app, route) {
       io.observe(curEl);
     }
     $('[data-settings]', app).onclick = () => openSettings(p, draw);
+    $('[data-freeze]', app).onclick = () => openFreeze(p);
+    const ge = $('[data-goal-edit]', app); if (ge) ge.onclick = () => openGoal(p, draw);
+    if (p.frozeNote) { const n = p.frozeNote; delete p.frozeNote; save(p); setTimeout(() => openFreeze(p, n), 400); }
     const target = route.query.at || (current && current.id);
     const el = target && document.getElementById('n-' + target);
     if (el && (route.query.at || doneCount)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
@@ -1762,6 +1912,8 @@ export async function renderPath(app, route) {
     p.xp += gain;
     const t = today();
     p.days[t] = (p.days[t] || 0) + gain;
+    const ice = Object.keys(p.chests).length % 3 === 0 && p.freeze.n < FREEZE_MAX;
+    if (ice) p.freeze = { n: p.freeze.n + 1, t: Date.now() };
     save(p);
     push(p);
     b.classList.remove('ready');
@@ -1774,7 +1926,7 @@ export async function renderPath(app, route) {
       confetti(r.left + r.width / 2, r.top + r.height / 3);
       const tag = document.createElement('span');
       tag.className = 'cz-chest-gain';
-      tag.innerHTML = `${ic('bolt')}+${gain} XP`;
+      tag.innerHTML = `${ic('bolt')}+${gain} XP${ice ? ` <span class="ice">${ic('ice')}+1</span>` : ''}`;
       b.parentElement.append(tag);
       setTimeout(() => { tag.remove(); draw(); }, 1300);
     }, 420);
@@ -1808,7 +1960,7 @@ export async function renderWords(app) {
   const C = await loadCourse();
   let p = load();
   srsInit(p);
-  const learned = (ws) => ws.filter((w) => p.cards[w.hz]).length;
+  const learned = (ws) => ws.filter((w) => p.cards[w.hz] || p.srs[w.hz]).length;
   const draw = () => {
     const all = C.allWords.filter((w) => !w.proper);
     const due = srsDue(p).length;
@@ -1816,7 +1968,7 @@ export async function renderWords(app) {
     const nextDay = Object.values(p.srs).map((x) => x.d).sort()[0];
     let html = `<div class="cz-page">${tabs('words')}${statsBar(p)}
       <div class="cz-words-hero">${bao('think', 'md')}<div><h1>Слова HSK 1</h1>
-        <p class="muted">${learned(uniqBy(all, (w) => w.hz))} из ${uniqBy(all, (w) => w.hz).length} слов отмечены как выученные.</p></div></div>
+        <p class="muted">${learned(uniqBy(all, (w) => w.hz))} из ${uniqBy(all, (w) => w.hz).length} слов уже в прогрессе. Слова пройденных уроков попадают сюда сами.</p></div></div>
       ${due ? dueCard(due) : inSrs ? `<div class="cz-due calm"><span class="cz-due-ic">${ic('check')}</span><span class="cz-due-t"><b>Все слова повторены</b><small>Следующее повторение ${nextDay === addDays(today(), 1) ? 'завтра' : nextDay ? new Date(nextDay + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : 'скоро'}. В повторении ${plural(inSrs, 'слово', 'слова', 'слов')}.</small></span></div>` : ''}
       <div class="cz-quick">
         <a class="cz-quick-card c3" href="#/course/practice">${ic('dumbbell')}<b>Слабые слова</b><span>Те, где чаще ошибки</span></a>
@@ -1839,6 +1991,7 @@ export async function renderWords(app) {
     }
     app.innerHTML = html + '</div>';
     $('[data-settings]', app).onclick = () => openSettings(p, draw);
+    $('[data-freeze]', app).onclick = () => openFreeze(p);
   };
   const meter = (a, b) => `<span class="cz-wrow-m"><span class="cz-meter sm"><span style="width:${b ? (a / b) * 100 : 0}%"></span></span><small>${a}/${b}</small></span>`;
   draw();
@@ -1909,14 +2062,20 @@ export async function renderCards(app, route, scope) {
   function end() {
     document.removeEventListener('keydown', onKey);
     document.body.classList.remove('cz-playing');
-    p.xp += 5; const t = today(); p.days[t] = (p.days[t] || 0) + 5;
-    if (p.streak.last !== t) p.streak = { count: streakNow(p) + 1, last: t };
-    save(p); push(p, total);
+    const aw = award(p, 5);
+    save(p); push(p, total); scheduleReminders(p);
+    const screens = [];
+    if (aw.firstToday) screens.push(() => streakScreen(p, aw.freezeEarned));
+    if (aw.goalHit) screens.push(() => goalScreen(p));
+    const step = () => { const sc = screens.shift(); if (!sc) return summary(); app.innerHTML = sc(); $('[data-go]', app).onclick = step; $('[data-go]', app).focus({ preventScroll: true }); };
+    const summary = () => {
     app.innerHTML = `<div class="cz-end"><div class="cz-end-hero">${bao('cheer', 'xl')}</div><h1>Все карточки пройдены!</h1>
       <p class="muted">${esc(title)}: ${plural(total, 'слово', 'слова', 'слов')} выучено, +5 XP.</p>
       <div class="cz-end-btns"><a class="cz-btn ghost" href="#/course/cards/${scope}?r=${Date.now()}">${ic('replay')} Ещё раз</a><a class="cz-btn" href="#/course/words">К словам</a></div></div>`;
     beep('win');
     confetti();
+    };
+    step();
   }
   onKey = (ev) => {
     if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); if (!flipped) flip(); else answer(true); }
@@ -2059,9 +2218,8 @@ function runMock(app) {
     const p = load();
     p.mock = { best: Math.max(total, (p.mock && p.mock.best) || 0), last: total, at: Date.now(), n: ((p.mock && p.mock.n) || 0) + 1 };
     const gain = pass ? 30 : 10;
-    p.xp += gain;
-    p.days[today()] = (p.days[today()] || 0) + gain;
-    save(p); push(p, answers.length);
+    award(p, gain);
+    save(p); push(p, answers.length); scheduleReminders(p);
     const wrong = answers.filter((a) => !a.ok);
     app.innerHTML = `<div class="cz-end intro">
       <div class="cz-end-hero">${mascot('lun', 'star', 'xl')}</div>
@@ -2122,6 +2280,7 @@ export async function courseSummary(sync = false) {
   let p = load();
   if (sync && state.user) { try { p = await pull(p); } catch { /* офлайн: берём локальный */ } }
   srsInit(p);
+  scheduleReminders(p);
   const current = nextNode(p);
   const lessonsDone = C.lessons.filter((L, i) => C.nodes.filter((x) => x.lesson === i + 1).every((x) => p.done[x.id])).length;
   return {
@@ -2129,6 +2288,6 @@ export async function courseSummary(sync = false) {
     lessonsDone, lessonsTotal: C.lessons.length, lesson: current ? current.lesson : C.lessons.length,
     lessonTitle: current && current.lesson ? C.lessons[current.lesson - 1].ru : 'Звуки и тоны',
     due: srsDue(p).length, dueCard: (n) => dueCard(n, 'home-due'),
-    streak: streakNow(p), xp: p.xp, todayXp: p.days[today()] || 0, goal: DAILY_GOAL, week: weekHtml(p),
+    streak: streakNow(p), xp: p.xp, todayXp: p.days[today()] || 0, goal: goalOf(p), freeze: p.freeze.n, week: weekHtml(p),
   };
 }

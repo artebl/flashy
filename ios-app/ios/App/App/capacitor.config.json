@@ -13,6 +13,7 @@
 	},
 	"appendUserAgent": "FlashyApp",
 	"packageClassList": [
-		"HapticsPlugin"
+		"HapticsPlugin",
+		"LocalNotificationsPlugin"
 	]
 }
