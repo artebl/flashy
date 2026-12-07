@@ -470,7 +470,7 @@ function lineExercise(ln, L, type) {
     if (ruShort) opts.push('buildRu');
     opts.push('sentRu');
     const t = L.texts.find((x) => x.n === ln.text);
-    if (t && ln.i + 1 < t.lines.length) opts.push('reply');
+    if (t && ln.i + 1 < t.lines.length && t.lines[ln.i + 1].who !== ln.who) opts.push('reply');
     type = pick(opts);
   }
   if (type === 'buildZh' || type === 'listenZh') {
