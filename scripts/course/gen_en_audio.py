@@ -48,8 +48,7 @@ def spoken(t):
   return t
 
 amap_path = os.path.join(PUB, 'en-audio.json')
-# записи учебников (en_book_audio.py) хранятся как «хэш@начало-конец» и при пересинтезе не трогаются
-amap = {k: v for k, v in (json.load(open(amap_path)) if os.path.exists(amap_path) else {}).items() if '@' in v}
+amap = {}
 tts = None
 todo = []
 for key, (text, voice) in items.items():
@@ -72,7 +71,7 @@ if todo:
       '-ac', '1', '-ar', '24000', '-b:a', '48k', os.path.join(OUT, h + '.mp3')], check=True)
     if i % 100 == 0: print(i, text[:50], flush=True)
 # лишние клипы от старых версий текста удаляем
-keep = {v.split('@')[0] for v in amap.values()}
+keep = set(amap.values())
 for f in os.listdir(OUT):
   if f.endswith('.mp3') and f[:-4] not in keep: os.remove(os.path.join(OUT, f))
 json.dump(amap, open(amap_path, 'w'), ensure_ascii=False, separators=(',', ':'))

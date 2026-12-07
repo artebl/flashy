@@ -15,7 +15,7 @@
  *   pair   — похожие звуки на слух (ship или sheep);
  *   blitz  — 60 секунд на неправильные глаголы: верно или нет.
  */
-import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
+import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer, ttsSupported } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, micSession } from './fx.js';
@@ -27,8 +27,8 @@ const DAILY_GOAL = 30;
 const FREEZE_MAX = 2;
 const PASS = 0.6;
 const CHUNK = 7;
-const KIND_IC = { theory: 'bulb', sounds: 'tone', words: 'star', chat: 'chat', grammar: 'puzzle', read: 'book', listen: 'headphones', review: 'repeat', blitz: 'bolt', exam: 'flag' };
-const KIND_NAME = { theory: 'Теория', sounds: 'Звуки на слух', words: 'Слова', chat: 'Переписка', grammar: 'Грамматика', read: 'Чтение и аудирование', listen: 'Аудио из учебника', review: 'Повторение', blitz: 'Блиц', exam: 'Тест уровня' };
+const KIND_IC = { theory: 'bulb', sounds: 'tone', words: 'star', chat: 'chat', grammar: 'puzzle', read: 'book', review: 'repeat', blitz: 'bolt', exam: 'flag' };
+const KIND_NAME = { theory: 'Теория', sounds: 'Звуки на слух', words: 'Слова', chat: 'Переписка', grammar: 'Грамматика', read: 'Чтение и аудирование', review: 'Повторение', blitz: 'Блиц', exam: 'Тест уровня' };
 const PRAISE = ['Отлично!', 'Верно!', 'Так держать!', 'Здорово!', 'Great!', 'Well done!', 'Точно!'];
 const MALE = new Set(['Tom', 'Leo', 'Marco', 'Tourist', 'Guest', 'Daniel', 'Sam']);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -75,7 +75,6 @@ function prepare(c) {
       if (u.dialog) add('chat', { sfx: 'd' });
       if (u.fill.length || u.fix.length) add('grammar', { sfx: 'g' });
       if (u.read) add('read', { sfx: 'r' });
-      if (u.listen && u.listen.length) add('listen', { sfx: 'l' });
       if (u.words.length) add('review', { sfx: 'x' });
       if ((L.key === 'a1' && u.n === 12) || (L.key === 'a2' && u.n === 5) || (L.key === 'b1' && u.n === 4)) add('blitz', { sfx: 'v', title: 'Блиц: неправильные глаголы' });
     }
@@ -204,25 +203,48 @@ function loadClip(id) {
   }
   return bufs.get(id);
 }
+let voices = [];
+const refreshVoices = () => { if (ttsSupported) voices = speechSynthesis.getVoices().filter((v) => /^en[-_]/i.test(v.lang)); };
+if (ttsSupported) { refreshVoices(); speechSynthesis.addEventListener?.('voiceschanged', refreshVoices); }
+const MALE_V = /Daniel|Arthur|George|Oliver|Rishi|Male|Guy|Ryan|Thomas|Fred|Alex|Aaron|Gordon|Lee/i;
+const FEMALE_V = /Serena|Kate|Martha|Stephanie|Female|Sonia|Libby|Samantha|Karen|Moira|Tessa|Fiona|Susan|Victoria|Allison|Ava|Zoe/i;
+/** Голос браузера: британский, если есть; для мужских ролей мужской. */
+function voiceFor(who) {
+  if (!voices.length) refreshVoices();
+  const male = who && MALE.has(who);
+  const rank = (v) => (/GB|UK/i.test(v.lang) || /UK|British/i.test(v.name) ? 4 : /US/i.test(v.lang) ? 2 : 1)
+    + (/Natural|Neural|Premium|Enhanced|Online|Google/i.test(v.name) ? 3 : 0)
+    + ((male ? MALE_V : FEMALE_V).test(v.name) ? 5 : (male ? FEMALE_V : MALE_V).test(v.name) ? -5 : 0);
+  return [...voices].sort((a, b) => rank(b) - rank(a))[0] || null;
+}
 let playing = null;
 let sayToken = 0;
 function stopSay() {
   sayToken++;
   if (playing) { try { playing.stop(); } catch { /* ignore */ } playing = null; }
+  if (ttsSupported) speechSynthesis.cancel();
   $$('.cz-say.on').forEach((b) => b.classList.remove('on'));
 }
-/** Воспроизводит только сопоставленную запись из учебника; без неё ничего не синтезирует. */
+/** Произнести: клип курса, если он есть, иначе голос браузера. btn пульсирует, пока звучит. */
 function say(text, { slow = false, who = null, onEnd = null, btn = null } = {}) {
   text = String(text || '').replace(/___/g, '').trim();
   stopSay();
   if (!text) return;
   const my = sayToken;
   const done = () => { if (my !== sayToken) return; playing = null; if (btn) btn.classList.remove('on'); if (onEnd) onEnd(); };
-  // Клип может быть отрезком записи учебника: «id@начало-конец» в секундах.
-  const [id, span] = String(clipFor(text, who) || '').split('@');
-  if (!id || !audioCtx()) { if (btn) btn.disabled = true; return; }
   if (btn) btn.classList.add('on');
-  const [from, to] = span ? span.split('-').map(Number) : [0, 0];
+  const tts = () => {
+    if (!ttsSupported) { setTimeout(done, 300); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voiceFor(who);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+    u.rate = slow ? 0.65 : 0.92;
+    u.onend = done;
+    u.onerror = done;
+    speechSynthesis.speak(u);
+  };
+  const id = clipFor(text, who);
+  if (!id || !audioCtx()) return tts();
   loadClip(id).then((buf) => {
     if (my !== sayToken) return;
     const c = audioCtx();
@@ -233,16 +255,12 @@ function say(text, { slow = false, who = null, onEnd = null, btn = null } = {}) 
     src.connect(c.destination);
     src.onended = done;
     playing = { stop: () => { src.onended = null; src.stop(); } };
-    if (span) src.start(0, from, Math.max(0.1, to - from)); else src.start();
-  }).catch(() => { if (my === sayToken) done(); });
+    src.start();
+  }).catch(() => { if (my === sayToken) tts(); });
 }
 const speakerBtn = (big) => `<button class="cz-say${big ? ' big' : ''}" data-say title="Послушать" aria-label="Послушать">${ic('speaker')}</button>${big ? `<button class="cz-say slow" data-slow title="Медленно" aria-label="Послушать медленно">${ic('slow')}</button>` : ''}`;
-/** Подключает только записи, реально найденные в аудио учебника. */
+/** Подключает кнопки «послушать» и «медленно» внутри host к тексту. */
 function wireSay(host, text, who, auto = true) {
-  if (!clipFor(String(text || '').replace(/___/g, '').trim(), who)) {
-    $$('[data-say], [data-slow]', host).forEach((b) => b.remove());
-    return;
-  }
   $$('[data-say]', host).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); say(text, { who, btn: b }); }));
   $$('[data-slow]', host).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); say(text, { who, slow: true, btn: b }); }));
   if (auto) say(text, { who, btn: $('[data-say]', host) });
@@ -362,19 +380,6 @@ function buildSession(C, node, p) {
     const short = shuffle(sents.filter((s) => wordsOf(s.en).length >= 3 && wordsOf(s.en).length <= 8));
     if (short[0]) ex.push({ type: 'typeLine', s: short[0] });
     if (short[1]) ex.push(buildEx(C, short[1], sents, true));
-    return ex;
-  }
-  if (node.kind === 'listen') {
-    const lines = u.listen.flatMap((t) => t.lines.map((ln) => ({ en: ln.en, ru: '' })));
-    const ok = lines.filter((s) => wordsOf(s.en).length >= 4 && wordsOf(s.en).length <= 11);
-    for (const t of u.listen) ex.push({ type: 'bookTrack', t });
-    const picks = shuffle(ok).slice(0, 5);
-    picks.slice(0, 2).forEach((s) => ex.push(buildEx(C, s, lines, true)));
-    picks.slice(2, 4).forEach((s) => {
-      const d = shuffle(lines.filter((x) => x !== s && wordsOf(x.en).length >= 3)).slice(0, 2);
-      ex.push({ type: 'mcq', label: 'Какая фраза прозвучала?', prompt: `<div class="cz-prompt">${speakerBtn(true)}</div>`, sayText: s.en, opts: shuffle([s, ...d]).map((x) => opt(esc(x.en), x === s)), right: esc(s.en) });
-    });
-    if (picks[4] && wordsOf(picks[4].en).length <= 8) ex.push({ type: 'typeLine', s: picks[4] });
     return ex;
   }
   if (node.kind === 'review') {
@@ -683,24 +688,6 @@ const RENDER = {
     wireSay(host, r.text, null, false);
     $('[data-tr]', host).onclick = (ev) => { const t = $('.en-read-ru', host); t.hidden = !t.hidden; ev.currentTarget.classList.toggle('on', !t.hidden); };
     return silent(ctx, 'К вопросам');
-  },
-  /** Запись из учебника целиком: плеер и расшифровка, строка подсвечивается, по строке можно перемотать. */
-  bookTrack(host, ctx, e) {
-    const t = e.t;
-    host.innerHTML = `<p class="cz-label">Аудио из учебника</p>
-      <div class="en-read en-book"><h2>${esc(t.title)}</h2>
-        <audio controls preload="metadata" src="/course/en-audio/${esc(t.clip)}.mp3"></audio>
-        <div class="cz-row"><button class="cz-btn ghost small" data-tr>${ic('eye')} Текст записи</button></div>
-        <div class="en-book-lines" hidden>${t.lines.map((ln, i) => `<button type="button" class="en-book-ln" data-i="${i}">${esc(ln.en)}</button>`).join('')}</div></div>
-      <p class="eg-hint">В записи оставлены только размеченные фразы. Откройте текст и нажмите на строку, чтобы услышать её ещё раз.</p>`;
-    stopSay();
-    const au = $('audio', host);
-    const lns = $$('.en-book-ln', host);
-    au.ontimeupdate = () => { const tm = au.currentTime; lns.forEach((b, i) => b.classList.toggle('on', tm >= t.lines[i].s && tm < t.lines[i].e)); };
-    lns.forEach((b) => (b.onclick = () => { au.currentTime = t.lines[b.dataset.i].s; au.play(); }));
-    $('[data-tr]', host).onclick = (ev) => { const box = $('.en-book-lines', host); box.hidden = !box.hidden; ev.currentTarget.classList.toggle('on', !box.hidden); };
-    ctx.ready(true, 'Дальше');
-    return { check: () => { au.pause(); return { ok: true, silent: true }; } };
   },
   pairsDemo(host, ctx, e) {
     host.innerHTML = `<p class="cz-label">Похожие слова</p><p class="muted center-text">Нажимайте и слушайте разницу. Потом будем угадывать на слух.</p>
@@ -1147,7 +1134,6 @@ const NODE_WHAT = {
   chat: 'Сначала слушаете диалог, потом переписываетесь сами: выбирайте свою реплику',
   grammar: 'Вставить слово, найти ошибку, собрать фразу',
   read: 'Короткий текст: послушать, прочитать, ответить, записать фразу на слух',
-  listen: 'Настоящие записи из учебника: послушать целиком, потом собрать и записать фразы на слух',
   review: 'Слова и фразы юнита вперемешку, слабые первыми',
   blitz: '60 секунд на неправильные глаголы: верна ли форма. Зачёт от 10 ответов',
   exam: 'Задания по всем юнитам уровня без подсказок. Зачёт от 60%',

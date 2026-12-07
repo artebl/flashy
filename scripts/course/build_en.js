@@ -117,16 +117,6 @@ for (const file of FILES) {
   });
 }
 
-// Записи из учебников (scripts/course/en_book_audio.py): шаг «Аудио из учебника» в юните.
-const BOOK = path.join(__dirname, 'en-book.json');
-if (fs.existsSync(BOOK)) {
-  const book = JSON.parse(fs.readFileSync(BOOK, 'utf8'));
-  for (const L of course.levels) for (const u of L.units) {
-    const tr = (book[`${L.code.toLowerCase()}${u.n}`] || []).filter((t) => t.clip && t.lines.length >= 3);
-    if (tr.length) u.listen = tr.map((t) => ({ title: t.title, clip: t.clip, lines: t.lines.map(({ en, s, e }) => ({ en, s, e })) }));
-  }
-}
-
 // Проверки целостности.
 for (const L of course.levels) for (const u of L.units) {
   const where = `${L.code} юнит ${u.n}`;
