@@ -1408,6 +1408,18 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     if (ctx && ctx.cleanup) ctx.cleanup();
     stopSay();
     if (!queue.length) return finish();
+    // старое задание уезжает влево и гаснет, потом въезжает новое
+    if (exHost.childElementCount && exHost.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      phase = 'leaving';
+      btn.disabled = true;
+      foot.className = 'cz-foot';
+      exHost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-28px)' }], { duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })
+        .finished.then((a) => { exHost.getAnimations().forEach((x) => x.cancel()); exHost.innerHTML = ''; showNext(); }, () => showNext());
+      return;
+    }
+    showNext();
+  }
+  function showNext() {
     cur = queue.shift();
     phase = 'answer';
     foot.className = 'cz-foot';
