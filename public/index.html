@@ -34,20 +34,9 @@
   <meta name="format-detection" content="telephone=no">
 </head>
 <body>
-  <header class="nav">
+  <header class="nav tb">
     <a class="logo" href="#/" aria-label="Flashy, на главную"><span class="logo-mark"></span><span class="logo-word">Flash<b>y</b></span></a>
-    <nav class="mode-switch" aria-label="Режим">
-      <a class="mode-btn course" href="#/courses" data-mode="course"><span class="mode-btn-ic" data-ic="path"></span><span class="mode-btn-t"><b>Курсы</b><small>языки и ЕГЭ</small></span></a>
-      <a class="mode-btn cards" href="#/cards" data-mode="cards"><span class="mode-btn-ic" data-ic="cards"></span><span class="mode-btn-t"><b>Карточки</b><small>наборы и тесты</small></span></a>
-    </nav>
-    <div id="nav-right"></div>
-    <nav class="subnav" id="subnav" aria-label="Карточки" hidden>
-      <a href="#/cards" data-nav="/cards">Обзор</a>
-      <a href="#/catalog" data-nav="/catalog">Готовые</a>
-      <a href="#/library" data-nav="/library" data-auth>Мои</a>
-      <a href="#/stats" data-nav="/stats" data-auth>Статистика</a>
-      <a href="#/search" data-nav="/search">Поиск</a>
-    </nav>
+    <div class="tb-bar" id="topbar"></div>
   </header>
   <div id="offline-bar" hidden>Нет подключения к интернету: показаны сохранённые данные. Прогресс отправится, когда сеть вернётся.</div>
   <div id="install-hint" hidden>

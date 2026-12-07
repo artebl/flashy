@@ -13,6 +13,7 @@
  */
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
+import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { courseSummary } from './course.js';
 import { enSummary } from './en.js';
 import { wikiImage, cachedImage, figure, hasPicture, withPictures } from './ege-media.js';
@@ -799,14 +800,6 @@ const tabs = (key, on) => `<nav class="cz-tabs" aria-label="Режим">
   <a href="#/ege/${key}/ref" class="${on === 'ref' ? 'on' : ''}">${ic(key === 'hist' ? 'clock' : 'book')}<span>Справочник</span></a>
   ${key === 'hist' ? `<a href="#/ege/${key}/atlas" class="${on === 'atlas' ? 'on' : ''}">${ic('map')}<span>Атлас</span></a>` : ''}
   <a href="#/ege/${key}/exam" class="${on === 'exam' ? 'on' : ''}">${ic('flag')}<span>Пробник</span></a></nav>`;
-const statsBar = (key, p) => `<div class="cz-stats-bar">
-  <a class="cz-chip eg-switch" href="#/courses" title="Все курсы">${ic('back')}<b>${EGE[key].short}</b></a>
-  <span class="cz-chip streak${streakNow(p) ? ' lit' : ''}" title="Дней подряд">${ic('flame')}<b>${streakNow(p)}</b></span>
-  <span class="cz-chip xp" title="Опыт">${ic('bolt')}<b>${p.xp}</b></span>
-  <a class="cz-chip league" href="#/course/league" title="Недельная лига" aria-label="Недельная лига">${ic('trophy')}</a>
-  <span class="cz-chip ice${p.freeze.n ? ' lit' : ''}" title="Заморозки серии: ${p.freeze.n}">${ic('ice')}<b>${p.freeze.n}</b></span>
-  <span class="cz-grow"></span>
-  <button class="cz-icon-btn" data-settings title="Настройки курса" aria-label="Настройки курса">${ic('gear')}</button></div>`;
 const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel tabs"></div><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
   <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div>`;
 const colorOf = (n) => `c${n % 5}`;
@@ -816,15 +809,17 @@ const dueCard = (key, n) => `<a class="cz-due" href="#/ege/${key}/train/due"><sp
 function openSettings(key, p, redraw) {
   const bg = document.createElement('div');
   bg.className = 'modal-backdrop';
-  bg.innerHTML = `<div class="modal cz-modal"><h2>Настройки курса</h2>
+  bg.innerHTML = `<div class="modal cz-modal"><h2>Настройки</h2>
     <label class="cz-switch"><input type="checkbox" data-s="sound" ${p.settings.sound ? 'checked' : ''}><span></span>Звуки ответов и награды</label>
     <label class="cz-switch"><input type="checkbox" data-s="haptics" ${p.settings.haptics !== false ? 'checked' : ''}><span></span>Вибрация</label>
     <hr><h3 class="cz-set-h">Цель дня</h3>
     <div class="cz-seg" role="radiogroup" aria-label="Цель дня">${GOALS.map(([xp, name]) => `<button role="radio" aria-checked="${xp === goalOf(p)}" class="${xp === goalOf(p) ? 'on' : ''}" data-goal="${xp}"><b>${xp}</b><span>${name}</span></button>`).join('')}</div>
     <p class="cz-set-note">Прогресс хранится в этом браузере и, если вы вошли, в аккаунте.</p>
+    <hr>${commonSettingsHtml()}
     <hr><button class="btn danger-ghost" data-reset>Сбросить прогресс курса</button>
     <div class="row end"><button class="cz-btn small" data-close>Готово</button></div></div>`;
   document.body.append(bg);
+  bindCommonSettings(bg, () => bg.remove());
   $$('[data-s]', bg).forEach((c) => (c.onchange = () => { p.settings[c.dataset.s] = c.checked; fxPrefs.sound = p.settings.sound !== false; fxPrefs.haptics = p.settings.haptics !== false; save(key, p); push(key, p); }));
   $$('[data-goal]', bg).forEach((b) => (b.onclick = () => {
     p.settings.goal = Number(b.dataset.goal); save(key, p); push(key, p);
@@ -866,7 +861,7 @@ export async function renderPath(app, route, key) {
     const hello = !doneCount ? C.hello
       : !current ? 'Курс пройден! Повторяйте факты в разделе справочника и решайте пробник ещё раз.'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title}. Поехали?`;
-    let html = `<div class="cz-page eg-page">${tabs(key, 'path')}${statsBar(key, p)}
+    let html = `<div class="cz-page eg-page">${tabs(key, 'path')}
       <div class="cz-hello">${mascot(K.who, todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/ege/${key}/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
@@ -916,7 +911,7 @@ export async function renderPath(app, route, key) {
       jump.onclick = () => { sfx('tap'); haptic('tap'); glideTo(curEl, { land: () => { landBounce(curEl); haptic('ok'); } }); };
       new IntersectionObserver(([e]) => { jump.classList.toggle('show', !e.isIntersecting); jump.classList.toggle('up', e.boundingClientRect.top < 0); }).observe(curEl);
     }
-    $('[data-settings]', app).onclick = () => openSettings(key, p, draw);
+    setCourse(key, { onSettings: () => openSettings(key, p, draw), info: { label: 'ЕГЭ', from: 'Старт', to: '100', pct: (doneCount / C.nodes.length) * 100 } });
     const target = qv(route, 'at') || (current && current.id);
     const el = target && document.getElementById('n-' + target);
     if (el && (qv(route, 'at') || doneCount)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
@@ -1061,7 +1056,7 @@ export async function renderRef(app, route, key) {
   const learned = (it) => { const s = p.srs[it.id]; return s ? (s.b >= 3 ? 'm' : 'l') : ''; };
   const opened = openSet();
   const word = { date: ['дата', 'даты', 'дат'], person: ['личность', 'личности', 'личностей'], term: ['понятие', 'понятия', 'понятий'], culture: ['памятник', 'памятника', 'памятников'], judg: ['суждение', 'суждения', 'суждений'] }[kind];
-  let html = `<div class="cz-page eg-page">${tabs(key, 'ref')}${statsBar(key, p)}
+  let html = `<div class="cz-page eg-page">${tabs(key, 'ref')}
     ${due ? dueCard(key, due) : ''}
     <div class="eg-ref-kinds" role="tablist">${kinds.map(([k, t]) => `<a role="tab" aria-selected="${k === kindQ}" class="${k === kindQ ? 'on' : ''}" href="#/ege/${key}/ref?k=${k}">${t}<small>${C.items.filter((x) => x.kind === KIND_OF[k]).length}</small></a>`).join('')}</div>
     <div class="eg-ref-tools"><input class="eg-search" type="search" placeholder="Поиск по всем периодам" value="${esc(qv(route, 'q'))}" aria-label="Поиск по справочнику" data-q>
@@ -1094,7 +1089,7 @@ export async function renderRef(app, route, key) {
   if (!found) html += `<p class="eg-empty">Ничего не нашлось. Попробуйте другое слово или год.</p>`;
   html += `<p class="cz-foot-note">Нажмите на период, чтобы раскрыть список, и на факт, чтобы открыть подробную карточку. Зелёная точка: вы уже отвечали; двойная: держится в памяти больше недели.</p></div>`;
   app.innerHTML = html;
-  $('[data-settings]', app).onclick = () => openSettings(key, p, () => renderRef(app, route, key));
+  setCourse(key, { onSettings: () => openSettings(key, p, () => renderRef(app, route, key)) });
   $$('.eg-acc', app).forEach((d) => d.addEventListener('toggle', () => {
     if (q) return;
     const s = openSet(), id = `${key}-${kindQ}-${d.dataset.b}`;
@@ -1113,23 +1108,21 @@ export async function renderAtlasPage(app, route, key, id) {
   app.innerHTML = skeleton();
   const C = await loadCourse(key);
   const p = load(key);
-  const head = `<div class="cz-page eg-page egm-page">${tabs(key, 'atlas')}${statsBar(key, p)}`;
+  const head = `<div class="cz-page eg-page egm-page">${tabs(key, 'atlas')}`;
   if (id) await renderAtlasMap(app, key, head, id); else await renderAtlas(app, key, head, C.blocks);
-  const st = $('[data-settings]', app);
-  if (st) st.onclick = () => openSettings(key, p, () => renderAtlasPage(app, route, key, id));
+  setCourse(key, { onSettings: () => openSettings(key, p, () => renderAtlasPage(app, route, key, id)) });
 }
 
 /** Пробники и тренажёр второй части. */
 export async function renderExamPage(app, route, key, sub, id) {
   app.innerHTML = skeleton();
   const p = load(key);
-  const head = `<div class="cz-page eg-page ex-page">${tabs(key, 'exam')}${statsBar(key, p)}`;
+  const head = `<div class="cz-page eg-page ex-page">${tabs(key, 'exam')}`;
   const ctx = { load: () => load(key), finish: (q, xp) => { award(q, xp); save(key, q); push(key, q); } };
   if (sub === 'p2') await renderP2(app, key, head, id, ctx);
   else if (sub) await renderVariant(app, key, head, sub, ctx);
   else await renderExamHub(app, key, head, ctx);
-  const st = $('[data-settings]', app);
-  if (st) st.onclick = () => openSettings(key, p, () => renderExamPage(app, route, key, sub, id));
+  setCourse(key, { onSettings: () => openSettings(key, p, () => renderExamPage(app, route, key, sub, id)) });
 }
 
 /** Короткая сводка для выбора предмета и главной страницы. */

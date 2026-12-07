@@ -11,6 +11,7 @@
 import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural } from './core.js';
 import { loadHanziWriter, HZ_GRID } from './study.js';
 import { bao, ic, confetti, mascot } from './bao.js';
+import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, loadSfx, glideTo, landBounce } from './fx.js';
 
 const KEY = 'flashy-course-hsk1';
@@ -141,9 +142,11 @@ function prepare(c) {
 
 /* ================================================================ прогресс */
 /** Где продолжать: первый непройденный шаг после самого дальнего пройденного. */
+/** С какого шага начинать: выбранный уровень (p.from — номер урока, с которого старт). */
+const startIdx = (p) => (p.from ? Math.max(0, COURSE.nodes.findIndex((n) => n.lesson >= p.from)) : 0);
 function nextNode(p) {
-  let last = -1;
-  COURSE.nodes.forEach((n, i) => { if (p.done[n.id]) last = i; });
+  let last = startIdx(p) - 1;
+  COURSE.nodes.forEach((n, i) => { if (p.done[n.id] && i > last) last = i; });
   return COURSE.nodes.slice(last + 1).find((n) => !p.done[n.id]) || COURSE.nodes.find((n) => !p.done[n.id]) || null;
 }
 const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1805,13 +1808,6 @@ export async function renderLeague(app) {
 const tabs = (on) => `<nav class="cz-tabs" aria-label="Режим">
   <a href="#/course" class="${on === 'course' ? 'on' : ''}">${ic('path')}<span>Уроки</span></a>
   <a href="#/course/words" class="${on === 'words' ? 'on' : ''}">${ic('cards')}<span>Слова</span></a></nav>`;
-const statsBar = (p) => `<div class="cz-stats-bar">
-  <span class="cz-chip streak${streakNow(p) ? ' lit' : ''}" title="Дней подряд">${ic('flame')}<b>${streakNow(p)}</b></span>
-  <span class="cz-chip xp" title="Опыт">${ic('bolt')}<b>${p.xp}</b></span>
-  <a class="cz-chip league" href="#/course/league" title="Недельная лига" aria-label="Недельная лига">${ic('trophy')}</a>
-  <button class="cz-chip ice${p.freeze.n ? ' lit' : ''}" data-freeze title="Заморозки серии" aria-label="Заморозки серии: ${p.freeze.n}">${ic('ice')}<b>${p.freeze.n}</b></button>
-  <span class="cz-grow"></span>
-  <button class="cz-icon-btn" data-settings title="Настройки курса" aria-label="Настройки курса">${ic('gear')}</button></div>`;
 const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel tabs"></div><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
   <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div>`;
 const unitColor = (n) => (n === 0 ? 'c5' : `c${(n - 1) % 5}`);
@@ -1820,7 +1816,7 @@ function openSettings(p, redraw) {
   const s = p.settings;
   const bg = document.createElement('div');
   bg.className = 'modal-backdrop';
-  bg.innerHTML = `<div class="modal cz-modal"><h2>Настройки курса</h2>
+  bg.innerHTML = `<div class="modal cz-modal"><h2>Настройки</h2>
     <label class="cz-switch"><input type="checkbox" data-s="pinyin" ${s.pinyin ? 'checked' : ''}><span></span>Пиньинь над иероглифами</label>
     <label class="cz-switch"><input type="checkbox" data-s="sound" ${s.sound ? 'checked' : ''}><span></span>Звуки ответов и награды</label>
     <label class="cz-switch"><input type="checkbox" data-s="haptics" ${s.haptics !== false ? 'checked' : ''}><span></span>Вибрация</label>
@@ -1832,9 +1828,11 @@ function openSettings(p, redraw) {
       <input type="time" class="cz-time" data-remind-at value="${esc(s.remindAt || '19:00')}" ${s.remind ? '' : 'disabled'}></div>
       <p class="cz-set-note">Если цель дня уже выполнена, в этот день напоминания не будет.</p>`
     : `<p class="cz-set-note">Напоминания приходят в приложении Flashy для iPhone. На сайте их нет, чтобы не просить доступ к уведомлениям браузера.</p>`}
+    <hr>${commonSettingsHtml()}
     <hr><button class="btn danger-ghost" data-reset>Сбросить прогресс курса</button>
     <div class="row end"><button class="cz-btn small" data-close>Готово</button></div></div>`;
   document.body.append(bg);
+  bindCommonSettings(bg, () => bg.remove());
   $$('[data-s]', bg).forEach((c) => (c.onchange = () => { p.settings[c.dataset.s] = c.checked; fxPrefs.sound = p.settings.sound !== false; fxPrefs.haptics = p.settings.haptics !== false; if (c.checked && c.dataset.s === 'haptics') haptic('ok'); if (c.dataset.s === 'speak') delete p.settings.noSpeakUntil; save(p); push(p); }));
   $$('[data-goal]', bg).forEach((b) => (b.onclick = () => {
     p.settings.goal = Number(b.dataset.goal); save(p); push(p); scheduleReminders(p);
@@ -1891,16 +1889,22 @@ export async function renderPath(app, route) {
   if (!COURSE) app.innerHTML = skeleton();
   const C = await loadCourse();
   let p = load();
+  // Первый вход: сначала спрашиваем уровень.
+  if (!Object.keys(p.done).length && !p.from && !levelChosen()) {
+    if (state.user) p = await pull(p);
+    if (!Object.keys(p.done).length && !p.from) return go('#/level/hsk');
+  }
   srsInit(p);
   const draw = () => {
     const current = nextNode(p);
     const due = srsDue(p).length;
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
-    const hello = !doneCount ? 'Привет! Я Бао. Начнём с тонов: это пять минут.'
+    const hello = !doneCount && p.from ? `Привет! Начинаем с урока ${p.from}. Уроки выше открыты, к ним можно вернуться.`
+      : !doneCount ? 'Привет! Я Бао. Начнём с тонов: это пять минут.'
       : !current ? 'Курс пройден! Повторяйте слова в режиме «Слова».'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title.toLowerCase()}. Поехали?`;
-    let html = `<div class="cz-page">${tabs('course')}${statsBar(p)}
+    let html = `<div class="cz-page">${tabs('course')}
       <div class="cz-hello">${bao(todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/course/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
@@ -1937,7 +1941,7 @@ export async function renderPath(app, route) {
             const nd = it.nd;
             const isDone = !!p.done[nd.id];
             const isCur = current && nd.id === current.id;
-            const locked = !isDone && !isCur;
+            const locked = !isDone && !isCur && C.nodes.indexOf(nd) >= startIdx(p);
             html += `<div class="cz-node-wrap" style="--off:${off}px">
               ${isCur ? '<div class="cz-start">Начать</div>' : ''}
               <button class="cz-node ${nd.kind} ${unitColor(n)}${isDone ? ' done' : ''}${isCur ? ' cur' : ''}${locked ? ' lock' : ''}" data-node="${nd.id}" id="n-${nd.id}" aria-label="${esc(nd.title)}${locked ? ', ещё закрыт' : ''}">
@@ -1974,13 +1978,12 @@ export async function renderPath(app, route) {
       });
       io.observe(curEl);
     }
-    $('[data-settings]', app).onclick = () => openSettings(p, draw);
-    $('[data-freeze]', app).onclick = () => openFreeze(p);
+    setCourse('hsk', { onSettings: () => openSettings(p, draw), onFreeze: () => openFreeze(p), info: { label: 'HSK 1', from: 'HSK 1', to: 'HSK 2', pct: (doneCount / C.nodes.length) * 100 } });
     const ge = $('[data-goal-edit]', app); if (ge) ge.onclick = () => openGoal(p, draw);
     if (p.frozeNote) { const n = p.frozeNote; delete p.frozeNote; save(p); setTimeout(() => openFreeze(p, n), 400); }
     const target = route.query.at || (current && current.id);
     const el = target && document.getElementById('n-' + target);
-    if (el && (route.query.at || doneCount)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+    if (el && (route.query.at || doneCount || p.from)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
   };
 
   function openChest(b) {
@@ -2046,7 +2049,7 @@ export async function renderWords(app) {
     const due = srsDue(p).length;
     const inSrs = Object.keys(p.srs).length;
     const nextDay = Object.values(p.srs).map((x) => x.d).sort()[0];
-    let html = `<div class="cz-page">${tabs('words')}${statsBar(p)}
+    let html = `<div class="cz-page">${tabs('words')}
       <div class="cz-words-hero">${bao('think', 'md')}<div><h1>Слова HSK 1</h1>
         <p class="muted">${learned(uniqBy(all, (w) => w.hz))} из ${uniqBy(all, (w) => w.hz).length} слов уже в прогрессе. Слова пройденных уроков попадают сюда сами.</p></div></div>
       ${due ? dueCard(due) : inSrs ? `<div class="cz-due calm"><span class="cz-due-ic">${ic('check')}</span><span class="cz-due-t"><b>Все слова повторены</b><small>Следующее повторение ${nextDay === addDays(today(), 1) ? 'завтра' : nextDay ? new Date(nextDay + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : 'скоро'}. В повторении ${plural(inSrs, 'слово', 'слова', 'слов')}.</small></span></div>` : ''}
@@ -2071,8 +2074,7 @@ export async function renderWords(app) {
       html += '</div>';
     }
     app.innerHTML = html + '</div>';
-    $('[data-settings]', app).onclick = () => openSettings(p, draw);
-    $('[data-freeze]', app).onclick = () => openFreeze(p);
+    setCourse('hsk', { onSettings: () => openSettings(p, draw), onFreeze: () => openFreeze(p) });
   };
   const meter = (a, b) => `<span class="cz-wrow-m"><span class="cz-meter sm"><span style="width:${b ? (a / b) * 100 : 0}%"></span></span><small>${a}/${b}</small></span>`;
   draw();
@@ -2356,6 +2358,19 @@ export async function renderGuide(app, route, n) {
 }
 
 /** Сводка курса для главной: где остановились, серия, цель дня и неделя. sync — подтянуть прогресс с сервера. */
+const levelChosen = () => { try { return !!localStorage.getItem('flashy-level-hsk'); } catch { return false; } };
+/** Выбор уровня китайского: старт с нужного урока, уроки до него открыты. */
+export async function placeAt(level) {
+  const C = await loadCourse();
+  const p = load();
+  p.from = { zero: 0, tones: 1, half: 7, hsk1: 13 }[level] || 0;
+  save(p); push(p);
+  try { localStorage.setItem('flashy-level-hsk', level); } catch { /* ignore */ }
+  const first = C.nodes[startIdx(p)];
+  const lastDone = Math.max(-1, ...C.nodes.map((n, i) => (p.done[n.id] ? i : -1)));
+  return lastDone > C.nodes.indexOf(first) ? `#/course?at=${first.id}` : '#/course';
+}
+
 export async function courseSummary(sync = false) {
   const C = await loadCourse();
   let p = load();

@@ -119,3 +119,22 @@ test('полный сценарий', async () => {
   assert.equal((await a('DELETE', `/api/sets/${priv.id}`)).status, 200);
   assert.equal((await a('GET', `/api/sets/${priv.id}`)).status, 404);
 });
+
+test('типы наборов: английский, HSK с пиньинем, задания ФИПИ', async () => {
+  const a = client();
+  await a('POST', '/api/auth/register', { username: 'kinds', password: 'secret1' });
+  const r = (await a('POST', '/api/sets', { title: 'HSK', kind: 'hsk', termLang: 'zh', defLang: 'ru',
+    cards: [{ term: '天气', definition: 'погода', extra: { py: 'tiānqì' } }] })).data;
+  let s = (await a('GET', `/api/sets/${r.id}`)).data;
+  assert.equal(s.kind, 'hsk');
+  assert.equal(s.cards[0].py, 'tiānqì');
+  await a('PUT', `/api/sets/${r.id}`, { title: 'ЕГЭ', kind: 'ege', cards: [{ id: s.cards[0].id, term: '1480', definition: 'Стояние на Угре', extra: { task: 'h-date' } }] });
+  s = (await a('GET', `/api/sets/${r.id}`)).data;
+  assert.equal(s.kind, 'ege');
+  assert.equal(s.cards[0].task, 'h-date');
+  assert.equal(s.cards[0].py, undefined);
+  const bad = (await a('POST', '/api/sets', { title: 'x', kind: 'nope', cards: [{ term: 'a', definition: 'b' }] })).data;
+  assert.equal((await a('GET', `/api/sets/${bad.id}`)).data.kind, '');
+  const lib = (await a('GET', '/api/library')).data;
+  assert.ok(lib.sets.some((x) => x.kind === 'ege'));
+});

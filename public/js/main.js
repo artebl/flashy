@@ -5,25 +5,27 @@ import * as K from './course.js';
 import * as E from './ege.js';
 import * as EN from './en.js';
 import { bao, ic } from './bao.js';
+import * as TB from './topbar.js';
+import * as PL from './placement.js';
 
 const app = $('#app');
 const logoMark = $('.logo-mark');
 if (logoMark) logoMark.innerHTML = bao('happy');
 document.querySelectorAll('[data-ic]').forEach((el) => (el.innerHTML = ic(el.dataset.ic)));
 /** Режим по адресу: курс, карточки или нейтральные страницы (главная, вход, настройки). */
-const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') || path === '/en' || path.startsWith('/en/') ? 'course'
+const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') || path === '/en' || path.startsWith('/en/') || path.startsWith('/level') ? 'course'
   : path === '/' || /^\/(login|register|settings)/.test(path) ? '' : 'cards');
 let cleanup = null;
 
 const ROUTES = [
-  [/^\/$/, (g, r) => P.renderHome(g, r)],
+  [/^\/$/, () => { location.replace(TB.homeTarget()); }],
+  [/^\/level\/(en|hsk)$/, (g, r, m) => PL.renderLevel(g, r, m[1])],
+  [/^\/level\/(en|hsk)\/test$/, (g, r, m) => PL.renderTest(g, r, m[1])],
   [/^\/cards$/, (g, r) => P.renderCardsHub(g, r)],
   [/^\/login$/, (g, r) => P.renderAuth(g, r, 'login')],
   [/^\/register$/, (g, r) => P.renderAuth(g, r, 'register')],
   [/^\/library$/, (g, r) => P.renderLibrary(g, r)],
   [/^\/search$/, (g, r) => P.renderSearch(g, r)],
-  [/^\/catalog$/, (g, r) => P.renderCatalog(g, r)],
-  [/^\/catalog\/credits$/, (g) => P.renderCatalogCredits(g)],
   [/^\/create$/, (g, r) => P.renderEditor(g, r, null)],
   [/^\/import$/, (g, r) => P.renderImport(g, r)],
   [/^\/settings$/, (g, r) => P.renderSettings(g, r)],
@@ -107,10 +109,7 @@ async function router() {
   const r = currentRoute();
   { const lc = /^\/course(\/|$)/.test(r.path) && r.path !== '/course/league' ? 'hsk' : /^\/en(\/|$)/.test(r.path) ? 'en' : (r.path.match(/^\/ege\/(hist|soc)/) || [])[1]; if (lc) try { localStorage.setItem('flashy-last-course', lc); } catch { /* ignore */ } }
   const found = ROUTES.find(([re]) => re.test(r.path));
-  document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', r.path === a.dataset.nav || r.path.startsWith(a.dataset.nav + '/')));
-  const mode = modeOf(r.path);
-  document.querySelectorAll('[data-mode]').forEach((a) => { a.classList.toggle('on', a.dataset.mode === mode); if (a.dataset.mode === mode) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $('#subnav').hidden = mode !== 'cards' || /^\/sets\/\d+\/\w+$/.test(r.path) || r.path === '/review';
+  TB.onRoute(modeOf(r.path));
   document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor|hanzi)$/.test(r.path) || r.path === '/review');
   // «Загрузка…» только если страница правда грузится, иначе старая сразу сменяется новой с мягким появлением
   app.classList.remove('page-in', 'page-in-up');
@@ -149,22 +148,7 @@ async function onHashChange() {
   await router();
 }
 
-function drawNav() {
-  const u = state.user;
-  const dark = document.documentElement.classList.contains('dark');
-  $('#nav-right').innerHTML = `<button class="theme-btn" type="button" data-theme-toggle title="${dark ? 'Светлая тема' : 'Тёмная тема'}" aria-label="${dark ? 'Включить светлую тему' : 'Включить тёмную тему'}">${ic(dark ? 'sun' : 'moon')}</button>` + (u
-    ? `<a class="nav-user" href="#/settings" title="Настройки"><span class="nav-ava">${esc(u.username.slice(0, 1).toUpperCase())}</span><span class="nav-name">${esc(u.username)}</span></a>`
-    : '<a class="btn small" href="#/login">Войти</a>');
-  $('[data-theme-toggle]').onclick = () => {
-    const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-    try { localStorage.setItem('flashy-theme', next); } catch { /* приватный режим */ }
-    document.documentElement.classList.add('theme-anim');
-    window.__applyTheme();
-    setTimeout(() => document.documentElement.classList.remove('theme-anim'), 400);
-    drawNav();
-  };
-  document.querySelectorAll('#subnav [data-auth]').forEach((a) => (a.hidden = !u));
-}
+const drawNav = () => TB.draw();
 
 document.addEventListener('auth-changed', drawNav);
 // Высота шапки меняется на телефоне (две строки): липкие заголовки страниц встают сразу под ней.

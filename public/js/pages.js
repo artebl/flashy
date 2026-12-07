@@ -3,7 +3,7 @@ import {
   LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState, hanziSide, hanziSize,
 } from './core.js';
 import { ic, bao } from './bao.js';
-import { courseSummary } from './course.js';
+import { flag } from './topbar.js';
 
 /* ================================================================ общие */
 
@@ -24,95 +24,74 @@ function needLogin(app) {
     <a class="btn primary" href="#/login?next=${encodeURIComponent(location.hash)}">Войти</a></div>`;
 }
 
-/* ============================================================= главная */
+/* ============================================================ карточки */
 
-/** Главная: только вход в два режима. Курс крупно, карточки вторым планом. */
-export async function renderHome(app) {
-  const [sum, home] = await Promise.all([
-    courseSummary(false).catch(() => null),
-    state.user ? api('/api/home').catch(() => null) : null,
-  ]);
-  const due = home && home.review ? home.review.due : 0;
-  const s = sum || { current: null, doneCount: 0, total: 1, lessonsDone: 0, lessonsTotal: 15, lesson: 0, lessonTitle: '', streak: 0, todayXp: 0, goal: 30, week: '' };
-  const started = s.doneCount > 0;
-  const pct = Math.round((s.doneCount / s.total) * 100);
-  const say = !started ? 'Привет! Я Бао. Научу китайскому с нуля: по пять минут в день.'
-    : !s.current ? 'Курс пройден! Повторяем слова, чтобы не забылись.'
-      : s.todayXp >= s.goal ? 'Цель дня есть! Можно ещё урок, если хочется.' : 'С возвращением! Продолжим с того места, где остановились.';
-  const cta = s.current ? `<a class="cz-btn home-go" href="#/course/play/${s.current.id}">${started ? 'Продолжить урок' : 'Попробовать первый урок'}</a>`
-    : '<a class="cz-btn home-go" href="#/course/words">Повторить слова</a>';
-  app.innerHTML = `<div class="home">
-    <section class="home-course">
-      <div class="home-bao">${bao(started ? 'happy' : 'cheer')}<p class="home-say">${esc(say)}</p></div>
-      <div class="home-main">
-        <span class="home-k">Курс · китайский с нуля</span>
-        <h1>${started && s.current ? `Урок ${s.lesson || 0}: ${esc(s.lessonTitle)}` : 'Заговори по-китайски<br>до уровня HSK 1'}</h1>
-        ${started ? `<div class="home-meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Пройдено курса"><span style="width:${Math.max(pct, 2)}%"></span></div>
-          <div class="home-stats"><span>${ic('flame')}<b>${s.streak}</b> ${plural(s.streak, 'день', 'дня', 'дней').replace(/^\d+ /, '')} подряд</span>
-            <span>${ic('bolt')}<b>${Math.min(s.todayXp, s.goal)}/${s.goal}</b> XP сегодня</span><span>${ic('book')}<b>${s.lessonsDone}/${s.lessonsTotal}</b> уроков</span></div>`
-          : `<ul class="home-points"><li>${ic('tone')}Тоны на слух, с первого дня</li><li>${ic('brush')}Прописи иероглифов</li><li>${ic('mic')}Говорите вслух, Бао проверит</li></ul>`}
-        ${cta}
-        ${s.due && s.dueCard ? s.dueCard(s.due) : ''}
-        ${started && s.week ? `<div class="cz-week home-week">${s.week}</div>` : ''}
-      </div>
-    </section>
-    <a class="home-cards ege" href="#/courses">
-      <span class="home-cards-ic">${ic('cap')}</span>
-      <span class="home-cards-t"><b>ЕГЭ: история и обществознание</b><span>С нуля до высокого балла: даты, личности, культура, понятия и контрольные по кодификатору ФИПИ</span></span>
-      ${ic('next', 'home-arrow')}</a>
-    <a class="home-cards" href="#/cards">
-      <span class="home-cards-ic">${ic('cards')}</span>
-      <span class="home-cards-t"><b>Карточки</b><span>${due ? `К повторению: ${termsWord(due)}` : 'Готовые наборы на 10 600 слов и свои колоды'}</span></span>
-      ${ic('next', 'home-arrow')}</a>
-    ${state.user ? '' : '<p class="home-login"><a href="#/login">Войдите</a>, чтобы прогресс сохранялся на всех устройствах.</p>'}
-  </div>`;
+/**
+ * Типы наборов. Каждый тип — свои поля карточки с понятными подписями и примерами,
+ * языки озвучки ставятся сами. В базе это всё те же «термин — определение», поэтому
+ * все режимы изучения работают с любым типом.
+ */
+export const KINDS = {
+  en: { name: 'Английский', hint: 'Слово, перевод, пример', flag: 'gb', termLang: 'en', defLang: 'ru', title: 'Например, «Еда и напитки»',
+    fields: [['term', 'Слово или фраза', 'apple'], ['definition', 'Перевод', 'яблоко'], ['example', 'Пример', 'I eat an apple every day.', true]] },
+  hsk: { name: 'Китайский', hint: 'Иероглифы, пиньинь, перевод', flag: 'cn', termLang: 'zh', defLang: 'ru', title: 'Например, «HSK 2: погода»',
+    fields: [['term', 'Иероглифы', '苹果'], ['py', 'Пиньинь', 'píngguǒ'], ['definition', 'Перевод', 'яблоко'], ['example', 'Пример', '我喜欢吃苹果。', true]] },
+  ege: { name: 'ЕГЭ', hint: 'Задания ФИПИ: даты, понятия, суждения', flag: 'hist', termLang: 'ru', defLang: 'ru', title: 'Например, «Даты XVI века»',
+    fields: [['term', 'Вопрос', ''], ['definition', 'Ответ', ''], ['example', 'Пояснение', '', true]] },
+  '': { name: 'Свои карточки', hint: 'Любая тема и язык', flag: 'cards', termLang: '', defLang: '', title: 'Например, «Биология, глава 3»',
+    fields: [['term', 'Термин', ''], ['definition', 'Определение', ''], ['example', 'Пример', '', true]] },
+};
+const KIND_ORDER = ['en', 'hsk', 'ege', ''];
+/** Задания ЕГЭ в формате ФИПИ: подписи полей и примеры. */
+export const EGE_TASKS = {
+  hist: [
+    ['h-date', 'Дата и событие', 'Год или дата', '1480', 'Событие', 'Стояние на реке Угре'],
+    ['h-person', 'Личность и деятельность', 'Исторический деятель', 'А. Л. Ордин-Нащокин', 'Что сделал', 'Новоторговый устав 1667 года'],
+    ['h-process', 'Процесс и факт', 'Процесс или явление', 'Опричнина', 'Факт, который к нему относится', 'Учреждение опричного войска'],
+    ['h-culture', 'Памятник культуры', 'Памятник', 'Храм Василия Блаженного', 'Автор, время, особенности', 'Барма и Постник, 1555–1561'],
+    ['h-term', 'Термин', 'Термин', 'Местничество', 'Значение', 'Назначение на должности по знатности рода'],
+    ['h-source', 'Работа с источником', 'Отрывок и вопрос', '«…Великий князь стоял на Угре…» Назовите князя', 'Ответ', 'Иван III'],
+  ],
+  soc: [
+    ['s-term', 'Понятие и определение', 'Понятие', 'Инфляция', 'Определение', 'Устойчивый рост общего уровня цен'],
+    ['s-signs', 'Признаки понятия', 'Понятие', 'Государство', 'Признаки', 'Суверенитет, публичная власть, налоги, право'],
+    ['s-judge', 'Верно или неверно', 'Суждение', 'Рыночная экономика основана на частной собственности', 'Верно или неверно, почему', 'Верно'],
+    ['s-example', 'Пример и понятие', 'Ситуация', 'Гражданин взял ипотеку на квартиру', 'Понятие', 'Кредит, договор займа'],
+    ['s-plan', 'План (задание 25)', 'Тема плана', 'Политические партии', 'Пункты плана', '1) Понятие 2) Функции 3) Виды'],
+  ],
+};
+const egeTask = (code) => [...EGE_TASKS.hist, ...EGE_TASKS.soc].find((t) => t[0] === code);
+const kindOf = (k) => KINDS[k] ? k : '';
+const kindFlag = (s) => flag(KINDS[kindOf(s.kind)].flag);
+
+function setRow(s) {
+  return `<a class="fc-row" href="#/sets/${s.id}"><span class="fc-row-f">${kindFlag(s)}</span>
+    <span class="fc-row-t"><b>${esc(s.title)}</b><small>${termsWord(s.termCount)}${s.visibility === 'private' ? ' · только мне' : s.visibility === 'unlisted' ? ' · по ссылке' : ''}</small></span>${ic('next', 'fc-row-go')}</a>`;
 }
 
-/** Режим «Карточки»: повторение, свои наборы, готовые наборы. */
+/** Карточки: создать набор нужного типа, свои наборы, повторение. Ничего лишнего. */
 export async function renderCardsHub(app) {
-  if (!state.user) {
-    app.innerHTML = `<div class="page-head"><h1>Карточки</h1></div>
-      <p class="hub-lead">Свои наборы и готовые колоды: заучивание, тест, письмо, подбор и ещё пять режимов.</p>
-      ${catalogBanner()}
-      <section class="features">
-        <div><span class="f-ic">${ic('link')}</span><b>Импорт из Quizlet и Knowt</b><p>Вставьте ссылку на набор, текст экспорта или используйте закладку-букмарклет.</p></div>
-        <div><span class="f-ic">${ic('eye')}</span><b>Общий и приватный доступ</b><p>Публикуйте наборы всем, делитесь по ссылке или держите приватно.</p></div>
-        <div><span class="f-ic">${ic('cap')}</span><b>Папки и классы</b><p>Группируйте наборы и делитесь ими с учениками по коду приглашения.</p></div>
-      </section>
-      <div class="row center"><a class="btn primary big" href="#/register">Создать аккаунт</a><a class="btn big" href="#/login">Войти</a></div>`;
-    return;
-  }
-  const d = await api('/api/home');
-  const sk = d.streak || { streak: 0, activeToday: false };
-  app.innerHTML = `<div class="page-head"><h1>Карточки
-      <a class="streak ${sk.activeToday ? 'on' : ''}" href="#/stats" title="${sk.activeToday ? 'Сегодня вы уже занимались' : 'Позанимайтесь сегодня, чтобы продлить серию'}">${ic('flame')} ${plural(sk.streak, 'день', 'дня', 'дней')}</a></h1>
-      <div class="row wrap head-actions"><a class="btn primary" href="#/create">+ Создать набор</a><a class="btn" href="#/import">Импорт из Quizlet / Knowt</a></div></div>
-    ${reviewBox(d.review)}
-    ${catalogBanner()}
-    ${d.assignments && d.assignments.length ? `<h2>Задания</h2><div class="assign-list">${d.assignments.map((a) => `<a class="assign compact" href="#/sets/${a.setId}/learn">
-      <div><b>${esc(a.setTitle)}</b><div class="muted small-text">${ic('cap')} ${esc(a.className)} · ${dueLabel(a.dueAt)}</div></div>
-      <span class="muted small-text">${a.mastered} / ${a.termCount}</span></a>`).join('')}</div>` : ''}
-    <h2>Недавние</h2>${setGrid(d.recent, 'Вы ещё ничего не открывали. Создайте или импортируйте первый набор.')}
-    <h2>Популярное</h2>${setGrid(d.popular, 'Пока нет публичных наборов.')}`;
-}
-
-const COURSE_MARK = { english: ['EN', 'sky'], chinese: ['中', 'hurma'], 'ege-history': ['Ист', 'plum'], 'ege-social': ['Общ', 'jade'] };
-/** Значок курса каталога: короткая подпись на цветной плашке вместо эмодзи-флага. */
-const courseMark = (c) => { const [t, col] = COURSE_MARK[c.id] || [c.title.slice(0, 2), 'hurma']; return `<span class="course-mark ${col}">${esc(t)}</span>`; };
-
-function catalogBanner() {
-  return `<a class="catalog-banner" href="#/catalog">
-    <span class="cb-icons">${ic('cards')}</span>
-    <span><b>Готовые наборы</b><br><span class="muted">Английский A1–C1, китайский HSK 1–6, ЕГЭ по истории и обществознанию: около 10 600 карточек с примерами и картинками</span></span>
-    <span class="btn primary">Открыть</span></a>`;
-}
-
-function reviewBox(r) {
-  if (!r || (!r.due && !r.tracked)) return '';
-  if (!r.due) return '<div class="review-box done"><div><b>' + ic('check') + ' На сегодня всё повторено</b><p class="muted">Следующие карточки подойдут к повторению позже.</p></div></div>';
-  return `<div class="review-box"><div><b>${ic('repeat')} Пора повторить: ${termsWord(r.due)}</b>
-      <div class="row wrap">${r.sets.slice(0, 6).map((s) => `<a class="pill link" href="#/sets/${s.id}/review">${esc(s.title)} · ${s.due}</a>`).join('')}</div></div>
-    <a class="btn primary" href="#/review">Начать повторение</a></div>`;
+  const [home, lib] = state.user ? await Promise.all([api('/api/home').catch(() => null), api('/api/library').catch(() => null)]) : [null, null];
+  const due = home && home.review ? home.review.due : 0;
+  const sets = lib ? lib.sets : [];
+  const kinds = KIND_ORDER.map((k) => `<a class="fc-kind" href="${state.user ? `#/create?kind=${k || 'own'}` : `#/login?next=${encodeURIComponent(`#/create?kind=${k || 'own'}`)}`}">
+      <span class="fc-kind-f">${flag(KINDS[k].flag)}</span><span class="fc-kind-t"><b>${KINDS[k].name}</b><small>${KINDS[k].hint}</small></span></a>`).join('');
+  app.innerHTML = `<div class="fc-page">
+    <h1 class="fc-title">Карточки</h1>
+    ${due ? `<a class="fc-due" href="#/review"><span class="fc-due-ic">${ic('repeat')}</span><span><b>Пора повторить</b><small>${termsWord(due)} ждут повторения</small></span><span class="cz-btn small">Повторить</span></a>` : ''}
+    ${home && home.assignments && home.assignments.length ? `<h2 class="fc-h">Задания класса</h2><div class="fc-list">${home.assignments.map((a) => `<a class="fc-row" href="#/sets/${a.setId}/learn"><span class="fc-row-f">${ic('cap')}</span>
+      <span class="fc-row-t"><b>${esc(a.setTitle)}</b><small>${esc(a.className)} · ${dueLabel(a.dueAt)} · ${a.mastered} из ${a.termCount}</small></span>${ic('next', 'fc-row-go')}</a>`).join('')}</div>` : ''}
+    <h2 class="fc-h">Новый набор</h2>
+    <div class="fc-kinds">${kinds}</div>
+    <h2 class="fc-h">Мои наборы${sets.length > 8 ? '<a href="#/library">Все</a>' : ''}</h2>
+    ${!state.user ? `<div class="fc-empty">${bao('idle', 'md')}<p><a href="#/login">Войдите</a>, чтобы создавать наборы и учить их на любом устройстве.</p></div>`
+      : sets.length ? `<div class="fc-list">${sets.slice(0, 8).map(setRow).join('')}</div>`
+        : `<div class="fc-empty">${bao('think', 'md')}<p>Здесь появятся ваши наборы. Выберите тип выше и добавьте первые карточки.</p></div>`}
+    <nav class="fc-more" aria-label="Ещё">
+      <a href="#/import">${ic('download')}<span>Импорт из Quizlet</span></a>
+      <a href="#/search">${ic('eye')}<span>Найти набор</span></a>
+      ${state.user ? `<a href="#/library?tab=folders">${ic('folder')}<span>Папки и классы</span></a><a href="#/stats">${ic('chart')}<span>Статистика</span></a>` : ''}
+    </nav></div>`;
 }
 
 /* =============================================================== вход */
@@ -285,66 +264,46 @@ export async function renderSet(app, route, id) {
     if (sort === 'alpha') cards.sort((a, b) => plain(a.term).localeCompare(plain(b.term), 'ru'));
     if (sort === 'progress') cards.sort((a, b) => (set.progress[a.id]?.level ?? -1) - (set.progress[b.id]?.level ?? -1));
     if (starredOnly) cards = cards.filter((c) => starred.has(c.id));
-    app.innerHTML = `
-      <div class="set-head">
-        <h1>${esc(set.title)}</h1>
-        ${set.description ? `<p class="set-desc">${rich(set.description)}</p>` : ''}
-        <div class="row wrap muted">
-          <span>Автор: <a href="#/users/${encodeURIComponent(set.author)}">${esc(set.author)}</a></span>
-          <span>· ${termsWord(set.termCount)}</span>
-          <span>· ${set.visibility === 'public' ? 'публичный' : set.visibility === 'unlisted' ? 'доступ по ссылке' : 'приватный'}</span>
-          ${set.sourceUrl ? `<span>· <a href="${esc(set.sourceUrl)}" target="_blank" rel="noopener noreferrer">источник</a></span>` : ''}
-        </div>
-      </div>
-      <div class="modes">${MODES.filter(([k]) => (k !== 'review' || state.user) && (k !== 'diagram' || (set.diagram && pinned(set.cards).length >= 2)) && (k !== 'tutor' || (state.ai && state.user)) && (k !== 'hanzi' || hanziSide(set.cards))).map(([k, ic, l]) => `<a class="mode" href="#/sets/${set.id}/${k}${k === 'review' || k === 'tutor' ? '' : q}"><span class="mode-ic">${ic}</span>${l}${k === 'review' && set.dueCount ? `<span class="badge">${set.dueCount}</span>` : ''}</a>`).join('')}</div>
-      ${state.user ? `<label class="toggle"><input type="checkbox" data-starred-only ${starredOnly ? 'checked' : ''} ${starred.size ? '' : 'disabled'}>
-        Учить только избранные (${starred.size})</label>` : '<p class="muted"><a href="#/login">Войдите</a>, чтобы сохранять прогресс и отмечать избранное.</p>'}
-      <div class="row wrap">
-        ${set.isOwner ? `<a class="btn" href="#/sets/${set.id}/edit">${ic('pencil')} Изменить</a>` : ''}
-        ${state.user ? '<button class="btn" data-act="copy">' + ic('file') + ' Копировать к себе</button><button class="btn" data-act="add">' + ic('folder') + ' В папку / класс</button>' : ''}
-        ${set.isOwner ? `<label class="field inline vis-select"><span>Доступ:</span><select data-vis>
-          <option value="public" ${set.visibility === 'public' ? 'selected' : ''}>Общий</option>
-          <option value="unlisted" ${set.visibility === 'unlisted' ? 'selected' : ''}>По ссылке</option>
-          <option value="private" ${set.visibility === 'private' ? 'selected' : ''}>Приватный</option>
-        </select></label>` : ''}
-        <button class="btn" data-act="share">${ic('link')} Поделиться</button>
-        <button class="btn" data-act="export">${ic('download')} Экспорт</button>
-        <button class="btn" data-act="print">${ic('print')} Печать</button>
-        ${set.isOwner ? '<button class="btn danger-ghost" data-act="delete">' + ic('trash') + ' Удалить</button>' : ''}
-      </div>
-      ${state.user ? `<div class="progress-box">
-        <div class="progress-bar">
-          <span class="pb-m" style="flex:${st.mastered}"></span><span class="pb-l" style="flex:${st.learning}"></span><span class="pb-n" style="flex:${st.notStudied}"></span>
-        </div>
-        <div class="row wrap"><span class="dot m"></span>Выучено: ${st.mastered}<span class="dot l"></span>Ещё учу: ${st.learning}<span class="dot n"></span>Не изучено: ${st.notStudied}
-          <button class="btn small ghost" data-act="reset">Сбросить прогресс</button></div>
-        ${hard.length ? `<div class="hard-terms"><b>Трудные термины:</b> ${hard.map((c) => `<span class="pill muted" title="ошибок: ${set.progress[c.id].incorrect}">${esc(plain(c.term))}</span>`).join(' ')}
-          <button class="btn small" data-act="star-hard">★ В избранное</button></div>` : ''}
-      </div>` : ''}
-      ${set.diagram ? `<h2>Диаграмма</h2>${diagramHtml(set.diagram, set.cards
+    const modes = MODES.filter(([k]) => k !== 'learn' && (k !== 'review' || state.user) && (k !== 'diagram' || (set.diagram && pinned(set.cards).length >= 2)) && (k !== 'tutor' || (state.ai && state.user)) && (k !== 'hanzi' || hanziSide(set.cards)));
+    const anyProgress = st.mastered + st.learning > 0;
+    const task = set.kind === 'ege' ? (c) => (c.task && egeTask(c.task) ? `<span class="fc-badge">${esc(egeTask(c.task)[1])}</span>` : '') : () => '';
+    app.innerHTML = `<div class="fc-page fc-set">
+      <div class="fc-edit-top"><a class="fc-back" href="#/cards" aria-label="К карточкам">${ic('back')}</a><span class="fc-grow"></span>
+        ${set.isOwner ? `<a class="fc-ic big" href="#/sets/${set.id}/edit" title="Изменить" aria-label="Изменить набор">${ic('pencil')}</a>` : ''}
+        <button class="fc-ic big" data-act="share" title="Поделиться" aria-label="Поделиться">${ic('link')}</button>
+        <button class="fc-ic big" data-act="more" title="Ещё" aria-label="Ещё действия">${ic('dots')}</button></div>
+      <div class="fc-set-head"><span class="fc-set-f">${kindFlag(set)}</span><div><h1>${esc(set.title)}</h1>
+        <p>${termsWord(set.termCount)}${set.isOwner ? '' : ` · <a href="#/users/${encodeURIComponent(set.author)}">${esc(set.author)}</a>`}${set.sourceUrl ? ` · <a href="${esc(set.sourceUrl)}" target="_blank" rel="noopener noreferrer">источник</a>` : ''}</p></div></div>
+      ${set.description ? `<p class="fc-desc">${rich(set.description)}</p>` : ''}
+      <a class="cz-btn fc-learn" href="#/sets/${set.id}/learn${q}">${ic('brain')} Учить</a>
+      <div class="fc-modes">${modes.map(([k, icon, l]) => `<a class="fc-mode" href="#/sets/${set.id}/${k}${k === 'review' || k === 'tutor' ? '' : q}">${icon}<span>${l}</span>${k === 'review' && set.dueCount ? `<b class="fc-dot">${set.dueCount}</b>` : ''}</a>`).join('')}</div>
+      ${state.user && anyProgress ? `<div class="fc-prog"><div class="progress-bar">
+          <span class="pb-m" style="flex:${st.mastered}"></span><span class="pb-l" style="flex:${st.learning}"></span><span class="pb-n" style="flex:${st.notStudied}"></span></div>
+        <div class="fc-prog-k"><span><i class="dot m"></i>Выучено ${st.mastered}</span><span><i class="dot l"></i>Учу ${st.learning}</span><span><i class="dot n"></i>Новые ${st.notStudied}</span></div>
+        ${hard.length ? `<p class="fc-hard">Трудные: ${hard.map((c) => esc(plain(c.term))).join(', ')} <button class="fc-link" data-act="star-hard">в избранное</button></p>` : ''}</div>` : ''}
+      ${!state.user ? '<p class="fc-note"><a href="#/login">Войдите</a>, чтобы сохранять прогресс и отмечать избранное.</p>' : ''}
+      ${set.diagram ? `<h2 class="fc-h">Диаграмма</h2>${diagramHtml(set.diagram, set.cards
         .map((c, i) => ({ c, i }))
         .filter(({ c }) => c.dx != null)
         .map(({ c, i }) => ({ key: c.id, x: c.dx, y: c.dy, label: i + 1, title: plain(c.term) })), 'view')}` : ''}
-      <div class="terms-head row">
-        <h2>Термины (${set.cards.length})</h2>
-        <select data-sort>
+      <div class="fc-terms-head"><h2 class="fc-h">Карточки</h2>
+        ${state.user && starred.size ? `<label class="fc-only"><input type="checkbox" data-starred-only ${starredOnly ? 'checked' : ''}> Избранные (${starred.size})</label>` : ''}
+        <select data-sort aria-label="Порядок">
           <option value="original" ${sort === 'original' ? 'selected' : ''}>По порядку</option>
           <option value="alpha" ${sort === 'alpha' ? 'selected' : ''}>По алфавиту</option>
           ${state.user ? `<option value="progress" ${sort === 'progress' ? 'selected' : ''}>По прогрессу</option>` : ''}
-        </select>
-        ${state.user ? `<button class="btn small ghost" data-act="star-all">${starred.size === set.cards.length ? '☆ Снять все' : '★ Отметить все'}</button>` : ''}
-      </div>
-      <div class="term-list">${cards.map((c) => {
+        </select></div>
+      <div class="fc-terms">${cards.map((c) => {
         const p = set.progress[c.id];
         const lvl = !p ? '' : p.level >= 2 ? '<span class="lvl m" title="Выучено"></span>' : '<span class="lvl l" title="Ещё учу"></span>';
-        return `<div class="term-row" data-id="${c.id}">
-          <div class="t-term">${lvl}${set.diagram && c.dx != null ? `<span class="pin-num">${set.cards.indexOf(c) + 1}</span>` : ''}<span class="${hanziSize(c.term)}">${rich(c.term)}</span></div>
-          <div class="t-def">${rich(c.definition)}${c.example ? `<div class="t-example">${rich(c.example)}</div>` : ''}${img(c.image, 'thumb')}</div>
-          <div class="t-actions">
-            <button class="icon" data-say="term" title="Озвучить термин">${ic('speaker')}</button>
-            ${state.user ? `<button class="icon star ${starred.has(c.id) ? 'on' : ''}" data-star title="Избранное">${starred.has(c.id) ? '★' : '☆'}</button>` : ''}
+        return `<div class="fc-term" data-id="${c.id}">
+          <div class="fc-term-a">${task(c)}<span class="fc-term-w">${lvl}${set.diagram && c.dx != null ? `<span class="pin-num">${set.cards.indexOf(c) + 1}</span>` : ''}<span class="${hanziSize(c.term)}">${rich(c.term)}</span></span>${c.py ? `<small class="fc-py">${esc(c.py)}</small>` : ''}</div>
+          <div class="fc-term-b">${rich(c.definition)}${c.example ? `<div class="t-example">${rich(c.example)}</div>` : ''}${img(c.image, 'thumb')}</div>
+          <div class="fc-term-act">
+            <button class="fc-ic" data-say="term" title="Озвучить" aria-label="Озвучить">${ic('speaker')}</button>
+            ${state.user ? `<button class="fc-ic star${starred.has(c.id) ? ' on' : ''}" data-star title="Избранное" aria-label="Избранное">${ic('star')}</button>` : ''}
           </div></div>`;
-      }).join('')}</div>`;
+      }).join('')}</div></div>`;
     bind();
   }
 
@@ -364,11 +323,11 @@ export async function renderSet(app, route, id) {
       } catch (e) { toast(e.message, 'err'); vis.value = set.visibility; }
     };
     $$('[data-say]', app).forEach((b) => (b.onclick = () => {
-      const c = set.cards.find((x) => x.id === Number(b.closest('.term-row').dataset.id));
+      const c = set.cards.find((x) => x.id === Number(b.closest('.fc-term').dataset.id));
       sayTerm(c, set.termLang);
     }));
     $$('[data-star]', app).forEach((b) => (b.onclick = async () => {
-      const cid = Number(b.closest('.term-row').dataset.id);
+      const cid = Number(b.closest('.fc-term').dataset.id);
       const on = !starred.has(cid);
       on ? starred.add(cid) : starred.delete(cid);
       draw();
@@ -378,6 +337,33 @@ export async function renderSet(app, route, id) {
   }
 
   const actions = {
+    more() {
+      const items = [
+        state.user && ['copy', 'file', 'Копировать к себе'],
+        state.user && ['add', 'folder', 'В папку или класс'],
+        ['export', 'download', 'Экспорт текста'],
+        ['print', 'print', 'Печать'],
+        state.user && set.cards.length && ['star-all', 'star', starred.size === set.cards.length ? 'Снять все звёздочки' : 'Отметить все звёздочкой'],
+        state.user && ['reset', 'repeat', 'Сбросить прогресс'],
+        set.isOwner && ['delete', 'trash', 'Удалить набор'],
+      ].filter(Boolean);
+      modal(`<h2>Набор</h2>${set.isOwner ? `<label class="fc-field"><span>Кто видит набор</span><select data-vis>
+          <option value="private" ${set.visibility === 'private' ? 'selected' : ''}>Только я (и мои классы)</option>
+          <option value="unlisted" ${set.visibility === 'unlisted' ? 'selected' : ''}>Все, у кого есть ссылка</option>
+          <option value="public" ${set.visibility === 'public' ? 'selected' : ''}>Все, набор есть в поиске</option></select></label>` : ''}
+        <div class="fc-menu">${items.map(([k, i, l]) => `<button class="fc-menu-i${k === 'delete' ? ' danger' : ''}" data-m="${k}">${ic(i)}<span>${l}</span></button>`).join('')}</div>`, (root, close) => {
+        $$('[data-m]', root).forEach((b) => (b.onclick = () => { close(); actions[b.dataset.m](); }));
+        const vis = $('[data-vis]', root);
+        if (vis) vis.onchange = async () => {
+          const v = vis.value;
+          try {
+            await api(`/api/sets/${set.id}/visibility`, { method: 'PUT', body: { visibility: v } });
+            set.visibility = v;
+            toast(v === 'public' ? 'Набор виден всем и есть в поиске' : v === 'unlisted' ? 'Набор откроется по ссылке' : 'Набор видите только вы и ваши классы');
+          } catch (e) { toast(e.message, 'err'); vis.value = set.visibility; }
+        };
+      });
+    },
     async 'star-hard'() {
       const ids = hardTerms().map((c) => c.id).filter((cid) => !starred.has(cid));
       try {
@@ -430,7 +416,7 @@ export async function renderSet(app, route, id) {
       if (!(await confirmDialog(`Удалить набор «${set.title}»? Это действие нельзя отменить.`))) return;
       await api(`/api/sets/${set.id}`, { method: 'DELETE' });
       toast('Набор удалён');
-      go('#/library');
+      go('#/cards');
     },
     async reset() {
       if (!(await confirmDialog('Сбросить весь прогресс по этому набору?', 'Сбросить'))) return;
@@ -502,74 +488,93 @@ export async function renderEditor(app, route, id) {
     const s = await api(`/api/sets/${id}`);
     if (!s.isOwner) { app.innerHTML = '<p class="empty">Редактировать может только автор.</p>'; return; }
     data = { title: s.title, description: s.description, visibility: s.visibility, termLang: s.termLang, defLang: s.defLang, sourceUrl: s.sourceUrl,
-      diagram: s.diagram || '', cards: s.cards.map((c) => ({ ...c })) };
+      diagram: s.diagram || '', kind: kindOf(s.kind), cards: s.cards.map((c) => ({ ...c })) };
   } else {
-    data = { title: '', description: '', visibility: 'public', termLang: '', defLang: '', sourceUrl: '', diagram: '', cards: [] };
+    const qk = route.query.get('kind');
+    data = { title: '', description: '', visibility: 'private', termLang: '', defLang: '', sourceUrl: '', diagram: '', kind: qk === 'own' ? '' : kindOf(qk || 'en'), cards: [] };
     if (route.query.get('draft')) {
       try {
         const d = JSON.parse(sessionStorage.getItem('flashy:draft') || 'null');
-        if (d) Object.assign(data, d, { cards: (d.cards || []).map((c) => ({ term: c.term || '', definition: c.definition || '', image: c.image || '' })) });
+        if (d) Object.assign(data, d, { kind: data.kind, cards: (d.cards || []).map((c) => ({ term: c.term || '', definition: c.definition || '', image: c.image || '' })) });
       } catch { /* ignore */ }
       sessionStorage.removeItem('flashy:draft');
     }
-    if (!data.cards.length) data.cards = Array.from({ length: 5 }, () => ({ term: '', definition: '', image: '' }));
+    if (!data.cards.length) data.cards = Array.from({ length: 3 }, () => ({ term: '', definition: '', image: '' }));
   }
+  // Предмет ЕГЭ: по заданиям карточек, иначе история.
+  let subj = data.cards.some((c) => (c.task || '').startsWith('s-')) ? 'soc' : 'hist';
   const folderId = route.query.get('folder');
   let dirty = false;
+  const touch = () => { dirty = true; editState.dirty = true; };
+  const K = () => KINDS[data.kind];
   const langOpts = (v) => LANGS.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('');
 
-  app.innerHTML = `<div class="page-head sticky-head"><h1>${id ? 'Редактирование набора' : 'Новый набор'}</h1>
-      <div class="row">${id ? `<a class="btn ghost" href="#/sets/${id}">Отмена</a>` : ''}<button class="btn primary" data-save>${id ? 'Сохранить' : 'Создать'}</button></div></div>
-    <div class="editor-meta">
-      <input class="title-input" name="title" placeholder="Название, например «Биология, глава 3»" value="${esc(data.title)}">
-      <textarea name="description" rows="2" placeholder="Описание (необязательно)">${esc(data.description)}</textarea>
-      <div class="row wrap">
-        <label class="field inline"><span>Доступ</span><select name="visibility">
-          <option value="public" ${data.visibility === 'public' ? 'selected' : ''}>Всем</option>
-          <option value="unlisted" ${data.visibility === 'unlisted' ? 'selected' : ''}>По ссылке</option>
-          <option value="private" ${data.visibility === 'private' ? 'selected' : ''}>Только мне (и моим классам)</option></select></label>
-        <label class="field inline"><span>Язык терминов</span><select name="termLang">${langOpts(data.termLang)}</select></label>
-        <label class="field inline"><span>Язык определений</span><select name="defLang">${langOpts(data.defLang)}</select></label>
-      </div>
-      <div class="row wrap">
-        <button class="btn" data-import>⤓ Импорт (текст / Quizlet)</button>
-        <button class="btn" data-swap>⇄ Поменять термины и определения</button>
-        <button class="btn ghost" data-clean>Удалить пустые</button>
-        ${state.ai ? '<button class="btn" data-ai>' + ic('sparkle') + ' Карточки из конспекта</button>' : ''}
-        <button class="btn" data-diagram>${ic('map')} ${data.diagram ? 'Заменить диаграмму' : 'Добавить диаграмму'}</button>
-      </div>
-      <div class="diagram-edit"></div>
-    </div>
-    <div class="fmt-bar" role="toolbar" aria-label="Оформление текста">
-      <button type="button" class="fmt" data-fmt="**" title="Жирный (Ctrl+B)"><b>Ж</b></button>
-      <button type="button" class="fmt" data-fmt="*" title="Курсив (Ctrl+I)"><i>К</i></button>
-      <button type="button" class="fmt" data-fmt="__" title="Подчёркнутый (Ctrl+U)"><u>П</u></button>
-      <button type="button" class="fmt" data-fmt="==" title="Выделение (Ctrl+Shift+H)"><mark>В</mark></button>
-      <span class="muted small-text">Выделите текст в карточке и нажмите кнопку</span>
-    </div>
-    <div class="card-editor"></div>
-    <button class="add-card" data-add>+ Добавить карточку</button>
-    <div class="row end"><button class="btn primary big" data-save>${id ? 'Сохранить' : 'Создать'}</button></div>`;
+  app.innerHTML = `<div class="fc-page fc-edit">
+    <div class="fc-edit-top"><a class="fc-back" href="${id ? `#/sets/${id}` : '#/cards'}" aria-label="Назад">${ic('back')}</a>
+      <h1>${id ? 'Изменить набор' : 'Новый набор'}</h1><button class="cz-btn small" data-save>${id ? 'Сохранить' : 'Создать'}</button></div>
+    <div class="fc-types" role="radiogroup" aria-label="Тип карточек">${KIND_ORDER.map((k) => `<button type="button" role="radio" class="fc-type" data-kind="${k}" aria-checked="${k === data.kind}">${flag(KINDS[k].flag)}<span>${KINDS[k].name}</span></button>`).join('')}</div>
+    <div class="fc-subj" data-subj-wrap></div>
+    <input class="fc-title-in" name="title" placeholder="${esc(K().title)}" value="${esc(data.title)}" aria-label="Название набора" autocomplete="off">
+    <div class="diagram-edit"></div>
+    <div class="fc-cards"></div>
+    <button class="fc-add" type="button" data-add>${ic('plus')} Добавить карточку</button>
+    <details class="fc-extra"><summary>Ещё настройки</summary>
+      <div class="fc-extra-in">
+        <label class="fc-field"><span>Описание</span><textarea name="description" rows="2" placeholder="Необязательно">${esc(data.description)}</textarea></label>
+        <label class="fc-field"><span>Кто видит набор</span><select name="visibility">
+          <option value="private" ${data.visibility === 'private' ? 'selected' : ''}>Только я (и мои классы)</option>
+          <option value="unlisted" ${data.visibility === 'unlisted' ? 'selected' : ''}>Все, у кого есть ссылка</option>
+          <option value="public" ${data.visibility === 'public' ? 'selected' : ''}>Все, набор есть в поиске</option></select></label>
+        <div class="fc-langs" data-langs ${data.kind ? 'hidden' : ''}>
+          <label class="fc-field"><span>Язык терминов</span><select name="termLang">${langOpts(data.termLang)}</select></label>
+          <label class="fc-field"><span>Язык определений</span><select name="defLang">${langOpts(data.defLang)}</select></label></div>
+        <div class="fc-tools">
+          <button class="btn" type="button" data-import>${ic('download')} Импорт из Quizlet или текста</button>
+          ${state.ai ? `<button class="btn" type="button" data-ai>${ic('note')} Карточки из конспекта</button>` : ''}
+          <button class="btn" type="button" data-swap>${ic('shuffle')} Поменять стороны</button>
+          <button class="btn" type="button" data-diagram>${ic('map')} ${data.diagram ? 'Заменить диаграмму' : 'Диаграмма'}</button>
+        </div>
+        <p class="fc-note">Выделите текст в поле и нажмите Ctrl+B (жирный), Ctrl+I (курсив), Ctrl+U (подчёркнутый), Ctrl+Shift+H (выделение).</p>
+      </div></details>
+    <div class="fc-save-bar"><button class="cz-btn" data-save>${id ? 'Сохранить' : 'Создать набор'}</button></div></div>`;
 
-  const list = $('.card-editor', app);
+  const list = $('.fc-cards', app);
+  const meta = (n) => $(`[name=${n}]`, app);
+
+  // Поля карточки по типу набора. У ЕГЭ подписи берутся из выбранного задания ФИПИ.
+  function fieldsOf(c) {
+    if (data.kind !== 'ege') return K().fields;
+    const t = egeTask(c.task) || EGE_TASKS[subj][0];
+    return [['term', t[2], t[3]], ['definition', t[4], t[5]], ['example', 'Пояснение', 'Почему так, как запомнить', true]];
+  }
+  const drawSubj = () => {
+    $('[data-subj-wrap]', app).innerHTML = data.kind === 'ege' ? `<div class="fc-seg" role="radiogroup" aria-label="Предмет">
+      ${[['hist', 'История'], ['soc', 'Обществознание']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${subj === k}" data-subj="${k}">${l}</button>`).join('')}</div>` : '';
+    $$('[data-subj]', app).forEach((b) => (b.onclick = () => {
+      subj = b.dataset.subj;
+      data.cards.forEach((c) => { if (!c.task || !egeTask(c.task) || !c.task.startsWith(subj[0])) c.task = EGE_TASKS[subj][0][0]; });
+      touch(); drawSubj(); drawCards();
+    }));
+  };
   const drawCards = () => {
-    list.innerHTML = data.cards.map((c, i) => `<div class="edit-card" data-i="${i}">
-      <div class="edit-card-head"><span class="num">${i + 1}</span>
-        <div class="row">${data.diagram ? (c.dx != null
-          ? `<button class="icon on" data-pin-card title="Переставить точку на диаграмме">${ic('pin')}</button><button class="icon" data-unpin title="Убрать точку">✕</button>`
-          : `<button class="icon ${pinning === i ? 'on' : ''}" data-pin-card title="Отметить на диаграмме">${ic('pin')}</button>`) : ''}
-        ${c.audio
-          ? '<button class="icon" data-play title="Прослушать запись">' + ic('play') + '</button><button class="icon" data-rmaudio title="Удалить запись">' + ic('mute') + '</button>'
-          : '<button class="icon" data-audio title="Записать произношение термина">' + ic('mic') + '</button>'}
-        <button class="icon" data-up title="Вверх">↑</button><button class="icon" data-down title="Вниз">↓</button>
-        <button class="icon" data-del title="Удалить">${ic('trash')}</button></div></div>
-      <div class="edit-card-body">
-        <label><textarea rows="1" data-f="term" placeholder="Термин">${esc(c.term)}</textarea><small>ТЕРМИН</small></label>
-        <label><textarea rows="1" data-f="definition" placeholder="Определение">${esc(c.definition)}</textarea><small>ОПРЕДЕЛЕНИЕ</small></label>
-        <label class="ex-field"><textarea rows="1" data-f="example" placeholder="Пример употребления (необязательно)">${esc(c.example || '')}</textarea><small>ПРИМЕР</small></label>
-        <div class="img-slot">${c.image ? `<img src="${esc(c.image)}" referrerpolicy="no-referrer" alt=""><button class="icon" data-rmimg title="Убрать картинку">×</button>`
-          : '<button class="icon" data-img title="Добавить изображение">' + ic('image') + '</button>'}</div>
-      </div></div>`).join('');
+    list.innerHTML = data.cards.map((c, i) => {
+      const fs = fieldsOf(c);
+      const showEx = !!(c.example || c._ex);
+      return `<div class="fc-card" data-i="${i}">
+        <div class="fc-card-head"><span class="fc-num">${i + 1}</span>
+          ${data.kind === 'ege' ? `<select class="fc-task" data-task aria-label="Тип задания">${EGE_TASKS[subj].map((t) => `<option value="${t[0]}" ${(c.task || EGE_TASKS[subj][0][0]) === t[0] ? 'selected' : ''}>${t[1]}</option>`).join('')}</select>` : '<span class="fc-grow"></span>'}
+          ${data.diagram ? `<button type="button" class="fc-ic${c.dx != null || pinning === i ? ' on' : ''}" data-pin-card title="Точка на диаграмме" aria-label="Точка на диаграмме">${ic('pin')}</button>` : ''}
+          ${c.audio ? `<button type="button" class="fc-ic on" data-play title="Прослушать запись" aria-label="Прослушать запись">${ic('play')}</button><button type="button" class="fc-ic" data-rmaudio title="Удалить запись" aria-label="Удалить запись">${ic('mute')}</button>`
+            : `<button type="button" class="fc-ic" data-audio title="Записать произношение" aria-label="Записать произношение">${ic('mic')}</button>`}
+          <button type="button" class="fc-ic" data-img title="Картинка" aria-label="Добавить картинку">${ic('image')}</button>
+          <button type="button" class="fc-ic" data-del title="Удалить карточку" aria-label="Удалить карточку">${ic('trash')}</button></div>
+        <div class="fc-card-body">
+          ${fs.filter(([f, , , opt]) => !opt || showEx).map(([f, label, ph]) => `<label class="fc-f${f === 'py' ? ' py' : ''}"><span>${esc(label)}</span>
+            <textarea rows="1" data-f="${f}" placeholder="${esc(ph || '')}" ${f === 'term' && data.kind === 'hsk' ? 'lang="zh"' : ''}>${esc(c[f] || '')}</textarea></label>`).join('')}
+          ${fs.some(([, , , opt]) => opt) && !showEx ? `<button type="button" class="fc-add-ex" data-ex>${ic('plus')} ${esc(fs.find(([, , , o]) => o)[1].toLowerCase())}</button>` : ''}
+          ${c.image ? `<div class="fc-img"><img src="${esc(c.image)}" referrerpolicy="no-referrer" alt=""><button type="button" class="fc-ic" data-rmimg aria-label="Убрать картинку">${ic('close')}</button></div>` : ''}
+        </div></div>`;
+    }).join('');
     $$('textarea', list).forEach(autosize);
     drawDiagram();
   };
@@ -579,31 +584,25 @@ export async function renderEditor(app, route, id) {
   const dEdit = $('.diagram-edit', app);
   function drawDiagram() {
     const btn = $('[data-diagram]', app);
-    if (btn) btn.innerHTML = `${ic('map')} ${data.diagram ? 'Заменить диаграмму' : 'Добавить диаграмму'}`;
+    if (btn) btn.innerHTML = `${ic('map')} ${data.diagram ? 'Заменить диаграмму' : 'Диаграмма'}`;
     if (!data.diagram) { dEdit.innerHTML = ''; return; }
     const pins = data.cards.map((c, i) => ({ c, i })).filter(({ c }) => c.dx != null)
       .map(({ c, i }) => ({ key: i, x: c.dx, y: c.dy, label: i + 1, title: plain(c.term), cls: pinning === i ? 'active' : '' }));
     const target = pinning != null && data.cards[pinning];
     dEdit.innerHTML = `<div class="row wrap diagram-hint">${target
         ? `<b>Нажмите на картинку, чтобы отметить карточку ${pinning + 1}${target.term.trim() ? ` «${esc(plain(target.term))}»` : ''}</b><button class="btn small ghost" data-pin-cancel>Отмена</button>`
-        : '<span class="muted">Нажмите ' + ic('pin') + ' у карточки, затем место на картинке. Точки нумеруются как карточки.</span>'}
+        : '<span class="muted">Нажмите ' + ic('pin') + ' у карточки, затем место на картинке.</span>'}
         <button class="btn small danger-ghost" data-diagram-rm>Убрать диаграмму</button></div>
       ${diagramHtml(data.diagram, pins, target ? 'placing' : '')}`;
     const fig = $('.diagram', dEdit);
     fig.onclick = (e) => {
       const pin = e.target.closest('[data-pin]');
-      if (pinning == null) {
-        if (pin) { pinning = Number(pin.dataset.pin); drawCards(); }
-        return;
-      }
+      if (pinning == null) { if (pin) { pinning = Number(pin.dataset.pin); drawCards(); } return; }
       const r = $('img', fig).getBoundingClientRect();
       const c = data.cards[pinning];
       c.dx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
       c.dy = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-      pinning = null;
-      dirty = true;
-      editState.dirty = true;
-      drawCards();
+      pinning = null; touch(); drawCards();
     };
     const cancel = $('[data-pin-cancel]', dEdit);
     if (cancel) cancel.onclick = () => { pinning = null; drawCards(); };
@@ -611,70 +610,65 @@ export async function renderEditor(app, route, id) {
       if (!(await confirmDialog('Убрать диаграмму и все точки на ней?', 'Убрать'))) return;
       data.diagram = '';
       data.cards.forEach((c) => { c.dx = c.dy = null; });
-      pinning = null;
-      dirty = true;
-      editState.dirty = true;
-      drawCards();
+      pinning = null; touch(); drawCards();
     };
   }
+
+  $$('[data-kind]', app).forEach((b) => (b.onclick = () => {
+    data.kind = b.dataset.kind;
+    $$('[data-kind]', app).forEach((x) => x.setAttribute('aria-checked', x === b));
+    meta('title').placeholder = K().title;
+    $('[data-langs]', app).hidden = !!data.kind;
+    if (data.kind === 'ege') data.cards.forEach((c) => { if (!egeTask(c.task)) c.task = EGE_TASKS[subj][0][0]; });
+    touch(); drawSubj(); drawCards();
+  }));
+
   const aiBtn = $('[data-ai]', app);
   if (aiBtn) aiBtn.onclick = () => aiCardsDialog((res) => {
     data.cards = data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image || c.audio).concat(res.cards.map((c) => ({ ...c, image: '', audio: '' })));
     if (!data.title.trim() && res.title) { data.title = res.title; meta('title').value = res.title; }
-    dirty = true;
-    editState.dirty = true;
-    drawCards();
+    touch(); drawCards();
     toast(`Добавлено ${termsWord(res.cards.length)}. Проверьте их перед сохранением.`);
   });
-  $('[data-diagram]', app).onclick = () => imageDialog((url) => { data.diagram = url; dirty = true; editState.dirty = true; drawCards(); dEdit.scrollIntoView({ behavior: 'smooth' }); });
+  $('[data-diagram]', app).onclick = () => imageDialog((url) => { data.diagram = url; touch(); drawCards(); dEdit.scrollIntoView({ behavior: 'smooth' }); });
+  drawSubj();
   drawCards();
 
-  const meta = (n) => $(`[name=${n}]`, app);
-  ['title', 'description', 'visibility', 'termLang', 'defLang'].forEach((n) => (meta(n).oninput = () => { data[n] = meta(n).value; dirty = true; editState.dirty = true; }));
+  ['title', 'description', 'visibility', 'termLang', 'defLang'].forEach((n) => (meta(n).oninput = () => { data[n] = meta(n).value; touch(); }));
 
   list.addEventListener('input', (e) => {
     const ta = e.target.closest('textarea[data-f]');
     if (!ta) return;
-    data.cards[Number(ta.closest('.edit-card').dataset.i)][ta.dataset.f] = ta.value;
+    data.cards[Number(ta.closest('.fc-card').dataset.i)][ta.dataset.f] = ta.value;
     autosize(ta);
-    dirty = true;
-    editState.dirty = true;
+    touch();
+  });
+  list.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-task]');
+    if (!sel) return;
+    data.cards[Number(sel.closest('.fc-card').dataset.i)].task = sel.value;
+    touch(); drawCards();
   });
   list.addEventListener('keydown', (e) => {
-    // Tab в последнем определении — новая карточка, как в оригинале.
-    const ta = e.target.closest('textarea[data-f="definition"]');
-    if (e.key === 'Tab' && !e.shiftKey && ta && Number(ta.closest('.edit-card').dataset.i) === data.cards.length - 1) {
-      e.preventDefault();
-      addCard();
-    }
+    // Enter или Tab в последнем поле последней карточки — новая карточка, как в Quizlet.
+    const ta = e.target.closest('textarea[data-f]');
+    if (!ta) return;
+    const card = ta.closest('.fc-card');
+    const last = Number(card.dataset.i) === data.cards.length - 1 && ta === $$('textarea[data-f]', card).filter((t) => t.dataset.f !== 'example').pop();
+    if (last && ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'Enter' && !e.shiftKey))) { e.preventDefault(); addCard(); }
   });
   list.addEventListener('click', async (e) => {
-    const card = e.target.closest('.edit-card');
+    const card = e.target.closest('.fc-card');
     if (!card) return;
     const i = Number(card.dataset.i);
-    if (e.target.closest('[data-del]')) { data.cards.splice(i, 1); dirty = true; editState.dirty = true; drawCards(); }
-    else if (e.target.closest('[data-up]') && i > 0) { [data.cards[i - 1], data.cards[i]] = [data.cards[i], data.cards[i - 1]]; dirty = true; editState.dirty = true; drawCards(); }
-    else if (e.target.closest('[data-down]') && i < data.cards.length - 1) { [data.cards[i + 1], data.cards[i]] = [data.cards[i], data.cards[i + 1]]; dirty = true; editState.dirty = true; drawCards(); }
-    else if (e.target.closest('[data-rmimg]')) { data.cards[i].image = ''; dirty = true; editState.dirty = true; drawCards(); }
-    else if (e.target.closest('[data-img]')) imageDialog((url) => { data.cards[i].image = url; dirty = true; editState.dirty = true; drawCards(); });
-    else if (e.target.closest('[data-audio]')) audioDialog((url) => { data.cards[i].audio = url; dirty = true; editState.dirty = true; drawCards(); });
+    if (e.target.closest('[data-del]')) { data.cards.splice(i, 1); if (!data.cards.length) data.cards.push({ term: '', definition: '', image: '' }); touch(); drawCards(); }
+    else if (e.target.closest('[data-ex]')) { data.cards[i]._ex = true; drawCards(); const t = $(`.fc-card[data-i="${i}"] textarea[data-f="example"]`, list); if (t) t.focus(); }
+    else if (e.target.closest('[data-rmimg]')) { data.cards[i].image = ''; touch(); drawCards(); }
+    else if (e.target.closest('[data-img]')) imageDialog((url) => { data.cards[i].image = url; touch(); drawCards(); });
+    else if (e.target.closest('[data-audio]')) audioDialog((url) => { data.cards[i].audio = url; touch(); drawCards(); });
     else if (e.target.closest('[data-play]')) new Audio(data.cards[i].audio).play().catch((err) => toast(err.message, 'err'));
-    else if (e.target.closest('[data-rmaudio]')) { data.cards[i].audio = ''; dirty = true; editState.dirty = true; drawCards(); }
+    else if (e.target.closest('[data-rmaudio]')) { data.cards[i].audio = ''; touch(); drawCards(); }
     else if (e.target.closest('[data-pin-card]')) { pinning = pinning === i ? null : i; drawCards(); dEdit.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-    else if (e.target.closest('[data-unpin]')) { data.cards[i].dx = data.cards[i].dy = null; dirty = true; editState.dirty = true; drawCards(); }
-  });
-
-  // Оформление: последнее поле карточки, где стоял курсор.
-  let lastField = null;
-  list.addEventListener('focusin', (e) => { if (e.target.matches('textarea[data-f]')) lastField = e.target; });
-  const applyFmt = (ta, mark) => {
-    if (!ta || !ta.isConnected) return toast('Сначала выделите текст в карточке', 'err');
-    toggleMark(ta, mark);
-    ta.dispatchEvent(new Event('input', { bubbles: true }));
-  };
-  $$('[data-fmt]', app).forEach((b) => {
-    b.onmousedown = (e) => e.preventDefault(); // не забираем фокус у поля
-    b.onclick = () => applyFmt(lastField, b.dataset.fmt);
   });
   list.addEventListener('keydown', (e) => {
     const ta = e.target.closest('textarea[data-f]');
@@ -683,14 +677,16 @@ export async function renderEditor(app, route, id) {
     const mark = k === 'b' || k === 'и' ? '**' : k === 'i' || k === 'ш' ? '*' : k === 'u' || k === 'г' ? '__' : e.shiftKey && (k === 'h' || k === 'р') ? '==' : null;
     if (!mark) return;
     e.preventDefault();
-    applyFmt(ta, mark);
+    toggleMark(ta, mark);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
   function addCard() {
-    data.cards.push({ term: '', definition: '', image: '', audio: '' });
+    data.cards.push({ term: '', definition: '', image: '', audio: '', task: data.kind === 'ege' ? (data.cards[data.cards.length - 1] || {}).task : undefined });
     drawCards();
-    const last = $$('.edit-card', list).pop();
+    const last = $$('.fc-card', list).pop();
     $('textarea', last).focus();
+    last.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
   $('[data-add]', app).onclick = addCard;
   $('[data-swap]', app).onclick = () => {
@@ -698,11 +694,8 @@ export async function renderEditor(app, route, id) {
     [data.termLang, data.defLang] = [data.defLang, data.termLang];
     meta('termLang').value = data.termLang;
     meta('defLang').value = data.defLang;
-    dirty = true;
-    editState.dirty = true;
-    drawCards();
+    touch(); drawCards();
   };
-  $('[data-clean]', app).onclick = () => { data.cards = data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image || c.audio); dirty = true; editState.dirty = true; drawCards(); };
   $('[data-import]', app).onclick = () =>
     modal('<h2>Импорт карточек</h2><div data-panel></div>', (root, close) => {
       importPanel($('[data-panel]', root), (res) => {
@@ -712,15 +705,18 @@ export async function renderEditor(app, route, id) {
         if (res.sourceUrl) data.sourceUrl = res.sourceUrl;
         if (res.termLang && !data.termLang) { data.termLang = res.termLang.slice(0, 2); meta('termLang').value = data.termLang; }
         if (res.defLang && !data.defLang) { data.defLang = res.defLang.slice(0, 2); meta('defLang').value = data.defLang; }
-        dirty = true;
-        drawCards();
-        close();
+        touch(); drawCards(); close();
         toast(`Добавлено: ${termsWord(res.cards.length)}`);
       }, 'Добавить в набор');
     }, { wide: true });
 
   $$('[data-save]', app).forEach((b) => (b.onclick = async () => {
-    const body = { ...data, cards: data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image), folderId };
+    if (!data.title.trim()) { meta('title').focus(); meta('title').classList.add('need'); toast('Придумайте название набора', 'err'); return; }
+    const cards = data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image)
+      .map(({ _ex, py, task, ...c }) => ({ ...c, extra: { py: data.kind === 'hsk' ? py || '' : '', task: data.kind === 'ege' ? task || EGE_TASKS[subj][0][0] : '' } }));
+    if (!cards.length) { toast('Заполните хотя бы одну карточку', 'err'); $('textarea', list)?.focus(); return; }
+    const body = { ...data, cards, folderId };
+    if (data.kind) { body.termLang = K().termLang; body.defLang = K().defLang; }
     if (!LANGS.some(([k]) => k === body.termLang)) body.termLang = '';
     if (!LANGS.some(([k]) => k === body.defLang)) body.defLang = '';
     try {
@@ -1387,174 +1383,4 @@ export async function renderStats(app) {
         <div class="t-def">${rich(c.definition)}<div class="muted small-text"><a href="#/sets/${c.setId}">${esc(c.setTitle)}</a> · ошибок: ${c.incorrect}, верно: ${c.correct}</div></div>
         <div></div></div>`).join('')}</div>`
       : '<p class="empty">Ошибок пока нет. Здесь появятся термины, на которых вы чаще ошибаетесь.</p>'}`;
-}
-
-/* ===================================================== готовые наборы */
-
-const catalogTitle = (course, s) => s.title.split(' · ').pop();
-/** Название набора без префикса курса: для результатов поиска, где наборы из разных уровней вперемешку. */
-const catalogLongTitle = (s) => s.title.split(' · ').slice(1).join(' · ') || s.title;
-/** Тема набора: название без «(1/3)», чтобы части одной темы собирались в одну кнопку. */
-const topicOf = (s) => catalogTitle(null, s).replace(/\s*\(\d+\/\d+\)\s*$/, '');
-
-/** Делит наборы уровня на темы, если это сокращает список (английский: «Дом и вещи (1/3)…» → «Дом и вещи»). */
-function catalogTopics(group) {
-  const map = new Map();
-  for (const s of group.sets) {
-    const t = topicOf(s);
-    if (!map.has(t)) map.set(t, []);
-    map.get(t).push(s);
-  }
-  const topics = [...map].map(([title, sets]) => ({ title, sets }));
-  if (group.sets.length > 8 && topics.length < group.sets.length) return topics;
-  // Длинный уровень без тем (HSK 5–6: «часть 1…50») делим на блоки по 10 частей.
-  if (group.sets.length > 12) {
-    const blocks = [];
-    let word = 0;
-    for (let i = 0; i < group.sets.length; i += 10) {
-      const sets = group.sets.slice(i, i + 10);
-      const n = sets.reduce((a, s) => a + s.count, 0);
-      blocks.push({ title: `Слова ${word + 1}–${word + n}`, sets, plain: true });
-      word += n;
-    }
-    return blocks;
-  }
-  return null;
-}
-
-const catHref = (course, level, topic) =>
-  '#/catalog' + (course ? `?course=${encodeURIComponent(course.id)}` : '') +
-  (level != null ? `&level=${level}` : '') + (topic != null ? `&topic=${encodeURIComponent(topic)}` : '');
-
-/** Каталог готовых наборов по шагам: курс → уровень → тема → наборы. Набор создаётся в базе при первом открытии. */
-export async function renderCatalog(app, route) {
-  const d = await api('/api/catalog');
-  if (!d.courses.length) { app.innerHTML = '<p class="empty">Каталог пока пуст.</p>'; return; }
-  const course = d.courses.find((c) => c.id === route.query.get('course')) || null;
-  const levelIdx = course ? Number(route.query.get('level')) : NaN;
-  const group = course && Number.isInteger(levelIdx) && route.query.get('level') !== null ? course.groups[levelIdx] || null : null;
-  const topics = group ? catalogTopics(group) : null;
-  const topicName = group && topics ? route.query.get('topic') : null;
-  const topic = topicName != null ? topics.find((t) => t.title === topicName) || null : null;
-  let q = '';
-
-  const progressOf = (sets) => {
-    let total = 0, done = 0;
-    for (const s of sets) {
-      total += s.count;
-      const id = d.opened[s.slug];
-      if (id && d.mastered[id]) done += Math.min(d.mastered[id].mastered, s.count);
-    }
-    return total ? Math.round((100 * done) / total) : 0;
-  };
-  const bar = (pct) => (pct ? `<div class="cat-progress"><span style="width:${pct}%"></span></div>` : '');
-  const allSets = (c) => c.groups.flatMap((g) => g.sets);
-
-  function tile(s, title) {
-    const id = d.opened[s.slug];
-    const m = id && d.mastered[id];
-    const pct = m ? Math.round((100 * m.mastered) / s.count) : 0;
-    return `<button class="tile cat-tile" data-slug="${esc(s.slug)}">
-      ${s.image ? `<img class="cat-img" src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-      <div class="tile-title">${esc(title || catalogTitle(course, s))}</div>
-      <div class="cat-sample muted">${esc(s.sample.map(plain).join(' · '))}</div>
-      <div class="tile-meta"><span class="pill">${termsWord(s.count)}</span>
-        ${m ? `<span class="pill ${pct >= 100 ? 'ok' : ''}">${pct >= 100 ? '✓ выучено' : `выучено ${pct}%`}</span>` : ''}</div>
-      ${m ? `<div class="cat-progress"><span style="width:${pct}%"></span></div>` : ''}</button>`;
-  }
-
-  /** Большая кнопка-переход на следующий шаг каталога. */
-  function stepButton(href, icon, title, meta, desc, pct) {
-    return `<a class="cat-step" href="${href}">
-      ${icon ? `<span class="cat-step-ic">${icon}</span>` : ''}
-      <span class="cat-step-body"><b>${esc(title)}</b>${desc ? `<span class="muted cat-step-desc">${esc(desc)}</span>` : ''}
-        <span class="muted small-text">${esc(meta)}</span>${bar(pct)}</span>
-      <span class="cat-step-arrow" aria-hidden="true">›</span></a>`;
-  }
-
-  const crumbs = [`<a href="#/catalog">Все курсы</a>`];
-  if (course) crumbs.push(group ? `<a href="${catHref(course)}">${esc(course.title)}</a>` : `<span>${esc(course.title)}</span>`);
-  if (group) crumbs.push(topic ? `<a href="${catHref(course, levelIdx)}">${esc(group.title)}</a>` : `<span>${esc(group.title)}</span>`);
-  if (topic) crumbs.push(`<span>${esc(topic.title)}</span>`);
-  const crumbsHtml = course ? `<nav class="crumbs">${crumbs.join('<span class="crumb-sep">›</span>')}</nav>` : '';
-
-  let heading, intro = '', body, searchable = null;
-  if (!course) {
-    heading = 'Готовые наборы';
-    intro = '<p class="muted">Выберите курс, затем уровень и тему. Наборы собраны из открытых источников: учите, копируйте к себе и меняйте как угодно.</p>';
-    body = `<div class="cat-steps courses">${d.courses.map((c) => stepButton(catHref(c), courseMark(c), c.title,
-      `${plural(c.groups.length, 'раздел', 'раздела', 'разделов')} · ${termsWord(c.cardCount)}`, '', progressOf(allSets(c)))).join('')}</div>
-      <p class="center-text"><a class="btn ghost small" href="#/catalog/credits">Источники и лицензии</a></p>`;
-  } else if (!group) {
-    heading = course.title;
-    intro = `<p class="muted">${esc(course.description)}</p>`;
-    searchable = allSets(course);
-    body = `<div class="cat-steps">${course.groups.map((g, i) => stepButton(catHref(course, i), '', g.title,
-      `${plural(g.sets.length, 'набор', 'набора', 'наборов')} · ${termsWord(g.sets.reduce((a, s) => a + s.count, 0))}`, g.description, progressOf(g.sets))).join('')}</div>
-      <details class="cat-sources"><summary>Откуда эти карточки</summary><ul>${course.sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></details>`;
-  } else if (topics && !topic) {
-    heading = group.title;
-    intro = group.description ? `<p class="muted">${esc(group.description)}</p>` : '';
-    searchable = group.sets;
-    body = `<div class="cat-steps">${topics.map((t) => stepButton(catHref(course, levelIdx, t.title),
-      !t.plain && t.sets[0].image ? `<img src="${esc(t.sets[0].image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '', t.title,
-      `${t.sets.length > 1 ? plural(t.sets.length, 'часть', 'части', 'частей') + ' · ' : ''}${termsWord(t.sets.reduce((a, s) => a + s.count, 0))}`,
-      t.sets.flatMap((s) => s.sample).slice(0, 6).map(plain).join(' · '), progressOf(t.sets))).join('')}</div>`;
-  } else {
-    const sets = topic ? topic.sets : group.sets;
-    heading = topic ? topic.title : group.title;
-    intro = !topic && group.description ? `<p class="muted">${esc(group.description)}</p>` : '';
-    searchable = sets.length > 8 ? sets : null;
-    body = `<div class="grid">${sets.map((s) => tile(s)).join('')}</div>`;
-  }
-
-  function searchHtml() {
-    const ql = q.toLowerCase();
-    const found = searchable.filter((s) => s.title.toLowerCase().includes(ql) || s.sample.some((t) => plain(t).toLowerCase().includes(ql)));
-    return found.length ? `<div class="grid">${found.map((s) => tile(s, catalogLongTitle(s))).join('')}</div>` : '<p class="empty">Ничего не найдено.</p>';
-  }
-
-  app.innerHTML = `${crumbsHtml}<div class="page-head"><h1>${esc(heading)}</h1></div>${intro}
-    ${searchable ? '<input class="search-inline cat-search" type="search" placeholder="Найти набор или слово">' : ''}
-    <div data-groups>${body}</div>`;
-
-  if (searchable) {
-    $('.cat-search', app).oninput = (e) => {
-      q = e.target.value.trim();
-      $('[data-groups]', app).innerHTML = q ? searchHtml() : body;
-    };
-  }
-  $('[data-groups]', app).onclick = async (e) => {
-    const t = e.target.closest('[data-slug]');
-    if (!t || t.disabled) return;
-    t.disabled = true;
-    try {
-      const { id } = await api(`/api/catalog/${t.dataset.slug}/open`, { method: 'POST' });
-      go(`#/sets/${id}`);
-    } catch (err) {
-      toast(err.message, 'error');
-      t.disabled = false;
-    }
-  };
-}
-
-/** Авторы и лицензии картинок и текстов каталога. */
-export async function renderCatalogCredits(app) {
-  const [index, credits] = await Promise.all([
-    fetch('/library/index.json').then((r) => r.json()),
-    fetch('/library/credits.json').then((r) => r.json()),
-  ]);
-  const bySet = new Map();
-  for (const c of credits) {
-    if (!bySet.has(c.set)) bySet.set(c.set, []);
-    bySet.get(c.set).push(c);
-  }
-  app.innerHTML = `<div class="page-head"><h1>Источники и лицензии</h1><a class="btn ghost" href="#/catalog">← К наборам</a></div>
-    ${index.courses.map((c) => `<h2>${esc(c.title)}</h2><ul>${c.sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`).join('')}
-    <p>${esc(index.openmoji)}.</p>
-    <h2>Изображения из Wikimedia Commons</h2>
-    <p class="muted">Портреты, картины и фотографии в наборах по истории. Нажмите на название файла, чтобы открыть его страницу с полным описанием.</p>
-    ${[...bySet].map(([set, list]) => `<details class="credits"><summary>${esc(set)} (${list.length})</summary><ul>
-      ${list.map((c) => `<li><a href="${esc(c.page)}" target="_blank" rel="noopener noreferrer">${esc(c.file.replace(/_/g, ' '))}</a>
-        · ${esc(c.author || 'автор не указан')}, ${esc(c.license)}</li>`).join('')}</ul></details>`).join('')}`;
 }
