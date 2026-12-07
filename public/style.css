@@ -2679,3 +2679,16 @@ html.dark .fc-badge { color: #FFA06E; }
   .cz-opt.small { padding-top: 9px; padding-bottom: 9px; }
 }
 @media (max-height: 760px) { .cz-opt { line-height: 1.35; } .cz-opt:not(.small) { font-size: 1rem; } }
+/* диаграмма опроса (обществознание, задание 9) */
+.ex-chart { margin: 10px 0; padding: 12px 14px; border: 1px solid var(--z-line); border-radius: 12px; display: grid; gap: 10px; }
+.ex-chart figcaption { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--z-ink-2); }
+.ex-cleg::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--z-sky); }
+.ex-cleg.g1::before { background: var(--z-plum); }
+.ex-crow { display: grid; grid-template-columns: minmax(120px, 36%) 1fr; gap: 10px; align-items: center; font-size: .9rem; line-height: 1.3; }
+.ex-cbars { display: grid; gap: 3px; }
+.ex-cb { display: grid; grid-template-columns: 1fr 2.2em; gap: 6px; align-items: center; }
+.ex-cb > span { display: block; height: 12px; }
+.ex-cb i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--z-sky); min-width: 2px; }
+.ex-cb.g1 i { background: var(--z-plum); }
+.ex-cb b { font-size: .8rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .ex-crow { grid-template-columns: 1fr; gap: 4px; } }

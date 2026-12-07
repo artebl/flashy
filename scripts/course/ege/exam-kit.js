@@ -45,9 +45,23 @@ function order(evs) {
   return { n: 2, pts: 1, kind: 'order', text: 'Расположите в хронологической последовательности исторические события. Запишите цифры, которыми обозначены исторические события, в правильной последовательности.', opts: opts.map((e) => e[1]), ans };
 }
 
+/**
+ * Соответствие «позиции → категории» (обществознание): категории справа идут в заданном порядке
+ * и повторяются в ответе. items — [[позиция, номер категории с 1] ×4–5].
+ */
+function cls(n, pts, text, [leftH, rightH], cats, items) {
+  const left = shuffle(items, items.map((x) => x[0]).join('|'));
+  return { n, pts, kind: 'match', text, leftH, rightH, left: left.map((x) => x[0]), right: cats, ans: left.map((x) => String(x[1])).join('') };
+}
+
+/** Выбор из списка с заданным баллом (обществознание: 1 балл за 1, 9, 12; 2 балла за остальные). */
+function pick(n, pts, text, judg, more = {}) {
+  return { ...multi(n, text, judg, more), pts };
+}
+
 /** Открытое задание: checks — [[текст, баллы], …]. */
 function open(n, pts, title, o) {
   return { n, pts, kind: 'open', title, ...o, checks: o.checks.map(([t, p]) => ({ t, p })) };
 }
 
-module.exports = { match, table, multi, order, open, shuffle };
+module.exports = { match, table, multi, order, open, shuffle, cls, pick };
