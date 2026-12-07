@@ -595,12 +595,12 @@ const RENDER = {
   story(host, ctx, e) {
     const d = e.u.dialog;
     host.innerHTML = `<p class="cz-label">Диалог · ${esc(e.u.ru)}</p><p class="cz-scene">${esc(d.scene)}</p>
+      <div class="cz-row cz-story-ctl"><button class="cz-btn ghost small" data-all>${ic('play')} Слушать диалог</button><button class="cz-btn ghost small" data-tr>${ic('eye')} Перевод</button></div>
       <div class="cz-story">${d.lines.map((ln, i) => `<div class="cz-line${MALE.has(ln.who) ? ' right' : ''}">
         <div class="cz-who">${esc(ln.who)}</div>
         <div class="cz-bubble"><div class="en-sent">${esc(ln.en)}</div>
           <button class="cz-say" data-line="${i}" title="Послушать" aria-label="Послушать">${ic('speaker')}</button>
-          <div class="cz-tr" hidden>${esc(ln.ru)}</div></div></div>`).join('')}</div>
-      <div class="cz-row"><button class="cz-btn ghost small" data-all>${ic('play')} Слушать диалог</button><button class="cz-btn ghost small" data-tr>${ic('eye')} Перевод</button></div>`;
+          <div class="cz-tr" hidden>${esc(ln.ru)}</div></div></div>`).join('')}</div>`;
     $$('[data-line]', host).forEach((b) => (b.onclick = () => { const ln = d.lines[b.dataset.line]; say(ln.en, { who: ln.who, btn: b }); }));
     $('[data-tr]', host).onclick = (ev) => {
       const show = $$('.cz-tr', host).some((x) => x.hidden);

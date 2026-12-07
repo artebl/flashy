@@ -843,12 +843,12 @@ const RENDER = {
   story(host, ctx, e) {
     const { L, t } = e;
     host.innerHTML = `<p class="cz-label">Урок ${L.n}, текст ${t.n}</p><p class="cz-scene">${esc(t.scene)}</p>
+      <div class="cz-row cz-story-ctl"><button class="cz-btn ghost small" data-all>${ic('play')} Слушать диалог</button><button class="cz-btn ghost small" data-tr>${ic('eye')} Перевод</button></div>
       <div class="cz-story">${t.lines.map((ln, i) => `<div class="cz-line${i % 2 ? ' right' : ''}">
         <div class="cz-who">${esc(ln.who)}<span>${esc(NAMES[ln.who] || COURSE.dict.get(ln.who)?.py || '')}</span></div>
         <div class="cz-bubble"><div class="cz-sent">${sentenceHtml(ln.tokens, ln.zh)}</div>
           <button class="cz-say" data-line="${i}" title="Послушать" aria-label="Послушать">${ic('speaker')}</button>
-          <div class="cz-tr" hidden>${esc(ln.ru)}</div></div></div>`).join('')}</div>
-      <div class="cz-row"><button class="cz-btn ghost small" data-all>${ic('play')} Слушать диалог</button><button class="cz-btn ghost small" data-tr>${ic('eye')} Перевод</button></div>`;
+          <div class="cz-tr" hidden>${esc(ln.ru)}</div></div></div>`).join('')}</div>`;
     $$('[data-line]', host).forEach((b) => (b.onclick = () => { const ln = t.lines[b.dataset.line]; say(ln.zh, false, ln.who, null, b); }));
     $('[data-tr]', host).onclick = (ev) => {
       const show = $$('.cz-tr', host).some((x) => x.hidden);
@@ -1183,7 +1183,7 @@ async function writeEx(host, ctx, e) {
   host.innerHTML = `<p class="cz-label">Пропись</p>
     <div class="cz-wr-head"><span class="cz-hz big" data-big>${esc(c.ch)}</span><div><div class="cz-wr-py">${esc(c.py)}${speakerBtn()}</div>
       <div class="muted"><span data-word>${wordHtml}</span> · ${esc(word.py)} — ${esc(word.ru)}</div></div></div>
-    <div class="hz-steps" data-steps></div><p class="muted center-text" data-info>Загрузка…</p>
+    <div class="hz-steps" data-steps><span class="hz-step">&nbsp;</span></div><p class="muted center-text" data-info>Загрузка…</p>
     <div class="hz-box cz-wr-box" data-box>${HZ_GRID}<div class="hz-target"></div></div>
     <div class="cz-row" data-ctrl></div>`;
   $('[data-say]', host).onclick = (ev) => say(c.ch, false, null, null, ev.currentTarget);
@@ -1191,7 +1191,16 @@ async function writeEx(host, ctx, e) {
   let HW;
   try { HW = await loadHanziWriter(); } catch (err) { $('[data-info]', host).textContent = err.message; ctx.ready(true, 'Пропустить'); return { check: () => ({ ok: true, silent: true }) }; }
   const box = $('[data-box]', host);
-  const size = Math.max(200, Math.min(320, window.innerWidth - 60, window.innerHeight - 380));
+  // Поле прописи подгоняем под экран: всё, от заголовка до кнопки «Заново», должно помещаться над нижней панелью.
+  const fitSize = () => {
+    const foot = document.querySelector('[data-foot]');
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    let top = 0; // offsetTop, а не getBoundingClientRect: на входе упражнение ещё едет анимацией
+    for (let el = box; el; el = el.offsetParent) top += el.offsetTop;
+    const avail = vh - top - (foot ? foot.offsetHeight : 96) - 86; // ряд кнопок под полем и воздух над панелью
+    return Math.round(Math.max(150, Math.min(320, window.innerWidth - 60, avail)));
+  };
+  let size = fitSize();
   box.style.width = box.style.height = size + 'px';
   const cs = getComputedStyle(document.documentElement);
   const v = (n) => cs.getPropertyValue(n).trim();
@@ -1207,6 +1216,8 @@ async function writeEx(host, ctx, e) {
     ctx.cleanup();
     $('.hz-target', host).innerHTML = '';
     const st = stages[si];
+    size = fitSize();
+    box.style.width = box.style.height = size + 'px';
     // По памяти — без подсказки: иероглиф в заголовке и в слове скрыт.
     $('[data-big]', host).textContent = st === 'free' ? '？' : c.ch;
     $('[data-word]', host).innerHTML = st === 'free' ? [...word.hz].map((x) => (x === c.ch ? '<b>□</b>' : esc(x))).join('') : wordHtml;

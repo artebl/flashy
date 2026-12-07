@@ -2632,3 +2632,46 @@ html.dark .fc-badge { color: #FFA06E; }
 .tb-tiles.cards .tb-tile { padding-inline: 0; }
 .tb-tiles.cards .tb-tile b { font-size: clamp(.78rem, 3.6vw, .9rem); line-height: 1.15; text-align: center; }
 .tb-tiles.cards .tb-tile-ic { width: min(72px, 100%); }
+
+/* ---- пропись на низких экранах: всё помещается над нижней панелью */
+@media (max-height: 640px) {
+  .cz-ex:has(.cz-wr-box) { padding-top: 6px; }
+  .cz-ex:has(.cz-wr-box) > .cz-label { font-size: 1.15rem; margin: 0 0 8px; }
+  .cz-ex:has(.cz-wr-box) .cz-hz.big { font-size: 2.6rem; }
+  .cz-ex:has(.cz-wr-box) .cz-wr-head { margin-bottom: 6px; }
+  .cz-ex:has(.cz-wr-box) .hz-steps { margin-bottom: 4px; }
+  .cz-ex:has(.cz-wr-box) [data-info] { margin: 4px 0; }
+  .cz-ex:has(.cz-wr-box) .cz-row { margin-top: 8px; }
+}
+@media (max-width: 520px) {
+  .cz-char:has(.cz-prompt.sent) { margin-bottom: 14px; }
+  .cz-char:has(.cz-prompt.sent) .cz-char-m { width: 66px; }
+  .cz-char:has(.cz-prompt.sent) .cz-char-bubble { margin-bottom: 18px; padding: 10px 12px; }
+  .cz-char-bubble .cz-prompt.sent { display: block; }
+  .cz-char-bubble .cz-prompt.sent::after { content: ""; display: table; clear: both; }
+  .cz-char-bubble .cz-prompt.sent > .cz-say { float: left; width: 40px; height: 40px; margin: 6px 10px 0 0; }
+  .cz-char-bubble .cz-sent { font-size: 1.3rem; line-height: 2; }
+}
+
+/* ---- уроки на невысоких экранах: плотнее сверху и снизу, чтобы упражнение помещалось над нижней панелью */
+.cz-foot::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% + 2px); height: 22px; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--z-paper) 0%, transparent), var(--z-paper)); }
+@media (max-height: 760px) {
+  .cz-play { padding-top: max(8px, env(safe-area-inset-top)); }
+  .cz-top { height: 40px; }
+  .cz-ex { padding: 10px 0 18px; }
+  .cz-label { font-size: 1.28rem; margin: 0 0 12px; }
+  .cz-prompt { margin: 4px 0 16px; }
+  .cz-opts { gap: 10px; }
+  .cz-opt { padding-top: 11px; padding-bottom: 11px; min-height: 52px; }
+  .cz-answer { min-height: 60px; margin-bottom: 14px; }
+  .cz-foot-in { padding-top: 10px; padding-bottom: max(12px, env(safe-area-inset-bottom)); gap: 10px; }
+  .cz-check { padding: 13px; }
+}
+.cz-row.cz-story-ctl { justify-content: flex-start; margin: 0 0 14px; }
+@media (max-height: 760px) {
+  .en-chat-body { min-height: min(220px, 22vh); }
+  .en-chat-opts { margin-top: 10px; }
+  .cz-opt.small { padding-top: 9px; padding-bottom: 9px; }
+}
+@media (max-height: 760px) { .cz-opt { line-height: 1.35; } .cz-opt:not(.small) { font-size: 1rem; } }
