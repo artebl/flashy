@@ -46,7 +46,7 @@ export async function renderHome(app) {
       <div class="home-bao">${bao(started ? 'happy' : 'cheer')}<p class="home-say">${esc(say)}</p></div>
       <div class="home-main">
         <span class="home-k">Курс · китайский с нуля</span>
-        <h1>${started && s.current ? `Урок ${s.lesson || 0}: ${esc(s.lessonTitle)}` : 'Заговори по-китайски<br>до уровня HSK 1'}</h1>
+        <h1>${started && s.current ? `Урок ${s.lesson || 0}: ${esc(s.lessonTitle)}` : `Заговори по-китайски<br>до уровня HSK ${s.level || 1}`}</h1>
         ${started ? `<div class="home-meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Пройдено курса"><span style="width:${Math.max(pct, 2)}%"></span></div>
           <div class="home-stats"><span>${ic('flame')}<b>${s.streak}</b> ${plural(s.streak, 'день', 'дня', 'дней').replace(/^\d+ /, '')} подряд</span>
             <span>${ic('bolt')}<b>${Math.min(s.todayXp, s.goal)}/${s.goal}</b> XP сегодня</span><span>${ic('book')}<b>${s.lessonsDone}/${s.lessonsTotal}</b> уроков</span></div>`

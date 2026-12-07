@@ -1,5 +1,6 @@
 /*
- * Курс «HSK 1 с нуля»: путь уроков по учебнику 新HSK教程 1.
+ * Курс китайского «HSK с нуля»: путь уроков по учебникам 新HSK教程 1–3 и HSK Standard Course 4.
+ * Уровень (HSK 1–4) выбирается на странице курса, у каждого уровня свой прогресс (flashy-course-hskN).
  * Каждый урок учебника — юнит пути: слова каждого текста, прописи новых иероглифов,
  * диалог, грамматика и повторение; после каждых трёх уроков — контрольная раздела.
  * Перед каждым уроком короткая интерактивная теория, в самом начале юнит «Звуки и тоны».
@@ -13,7 +14,24 @@ import { loadHanziWriter, HZ_GRID } from './study.js';
 import { bao, ic, confetti, mascot } from './bao.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, loadSfx, glideTo, landBounce } from './fx.js';
 
-const KEY = 'flashy-course-hsk1';
+/* Уровни HSK: у каждого свой файл курса (/course/hskN.json), своя озвучка и свой прогресс. */
+export const HSK_LEVELS = [1, 2, 3, 4];
+const LEVEL_KEY = 'flashy-hsk-level';
+/** Текущий уровень HSK (выбранный на странице курса). */
+export function hskLevel() {
+  let n = 1;
+  try { n = Number(localStorage.getItem(LEVEL_KEY)) || 1; } catch { /* ignore */ }
+  return HSK_LEVELS.includes(n) ? n : 1;
+}
+/** Переключить уровень HSK: следующий рендер загрузит его курс и прогресс. */
+export function setHskLevel(n) {
+  n = Number(n);
+  if (!HSK_LEVELS.includes(n)) return;
+  try { localStorage.setItem(LEVEL_KEY, String(n)); } catch { /* ignore */ }
+}
+let LEVEL = hskLevel();
+const courseId = () => `hsk${LEVEL}`;
+const keyOf = () => `flashy-course-${courseId()}`;
 const DAILY_GOAL = 30;
 /** Варианты цели дня (XP). */
 const GOALS = [[10, 'Лёгкая', '5 минут'], [20, 'Обычная', '10 минут'], [30, 'Серьёзная', '15 минут'], [50, 'Интенсив', '25 минут']];
@@ -22,30 +40,42 @@ const FREEZE_MAX = 2;
 const PUNCT = /[，。！？、：；,.!?:;“”"'（）()…—\s]/g;
 
 /* Имена героев учебника: в словарях уроков их нет, но во фразах они нужны целиком. */
-const NAMES = {
+const BASE_NAMES = {
   王一飞: 'Wáng Yīfēi', 小语: 'Xiǎoyǔ', 李文: 'Lǐ Wén', 陈天中: 'Chén Tiānzhōng', 白家月: 'Bái Jiāyuè', 安妮: 'Ānnī',
   刘明: 'Liú Míng', 王一雪: 'Wáng Yīxuě', 杨同乐: 'Yáng Tónglè', 刘小雪: 'Liú Xiǎoxuě', 刘小明: 'Liú Xiǎomíng',
   一飞: 'Yīfēi', 家月: 'Jiāyuè', 同乐: 'Tónglè', 小胡: 'Xiǎo Hú', 小雪: 'Xiǎoxuě', 小明: 'Xiǎomíng', 天中: 'Tiānzhōng',
   学生们: 'xuéshengmen', 售货员: 'shòuhuòyuán', 服务员: 'fúwùyuán',
 };
+/** Имена героев текущего уровня: общие + из файла курса (поле names). */
+let NAMES = BASE_NAMES;
 
 /* ================================================================ данные курса */
 let COURSE = null;
+const loading = new Map();
 async function loadCourse() {
-  if (COURSE) return COURSE;
-  const res = await fetch('/course/hsk1.json');
-  if (!res.ok) throw new Error('Не удалось загрузить курс');
-  const [data, audio, theory, book] = await Promise.all([
-    res.json(),
-    fetch('/course/audio.json').then((r) => r.json()).catch(() => ({})),
-    fetch('/course/theory.json').then((r) => r.json()).catch(() => ({})),
-    fetch('/course/workbook.json').then((r) => r.json()).catch(() => ({ lessons: {} })),
-  ]);
-  AUDIO = audio;
-  data.theory = theory;
-  data.book = book.lessons || {};
-  COURSE = prepare(data);
-  return COURSE;
+  LEVEL = hskLevel();
+  if (COURSE && COURSE.level === LEVEL) return COURSE;
+  const lv = LEVEL;
+  if (!loading.has(lv)) {
+    // У HSK 1 файлы без суффикса (так они появились первыми), у остальных уровней — с суффиксом -hskN.
+    const extra = (name) => `/course/${lv === 1 ? name : `${name}-hsk${lv}`}.json`;
+    const opt = (url, dflt) => fetch(url).then((r) => (r.ok ? r.json() : dflt)).catch(() => dflt);
+    loading.set(lv, (async () => {
+      const res = await fetch(`/course/hsk${lv}.json`);
+      if (!res.ok) throw new Error('Не удалось загрузить курс');
+      const [data, audio, theory, book] = await Promise.all([
+        res.json(), opt(extra('audio'), {}), opt(extra('theory'), {}), opt(extra('workbook'), { lessons: {} }),
+      ]);
+      data.level = lv;
+      data.audio = audio;
+      data.theory = theory;
+      data.book = book.lessons || {};
+      return prepare(data);
+    })().finally(() => loading.delete(lv)));
+  }
+  const c = await loading.get(lv);
+  if (lv === hskLevel()) { COURSE = c; AUDIO = c.audio; MALES = new Set([...MALE_ROLES, ...(c.males || [])]); NAMES = { ...BASE_NAMES, ...(c.names || {}) }; }
+  return COURSE || c;
 }
 
 const isHan = (ch) => /[㐀-鿿]/.test(ch);
@@ -70,7 +100,14 @@ function prepare(c) {
     });
     L.texts.forEach((t) => t.lines.forEach((ln, i) => { ln.lesson = L.n; ln.text = t.n; ln.i = i; ln.id = `${L.n}.${t.n}.${i}`; }));
   }
-  for (const [hz, py] of Object.entries(NAMES)) if (!dict.has(hz)) dict.set(hz, { hz, py, ru: '', name: true });
+  for (const [hz, py] of Object.entries({ ...BASE_NAMES, ...(c.names || {}) })) if (!dict.has(hz)) dict.set(hz, { hz, py, ru: '', name: true });
+  // Слова прошлых уровней (поле prev) нужны для пиньиня и подсказок во фразах; в уроки они не входят.
+  for (const w of c.prev || []) {
+    if (!dict.has(w.hz)) dict.set(w.hz, { ...w, prev: true });
+    const ch = hanOf(w.hz), sy = syllables(w.py);
+    if (ch.length === sy.length) ch.forEach((x, k) => { if (!charPy.has(x)) charPy.set(x, sy[k]); });
+  }
+  for (const [ch, py] of Object.entries(c.chars || {})) if (!charPy.has(ch)) charPy.set(ch, py);
   const maxLen = Math.max(...[...dict.keys()].map((k) => k.length));
 
   /** Делит фразу на слова курса (жадно, самое длинное совпадение). */
@@ -154,7 +191,7 @@ function blank() {
 }
 function load() {
   let p;
-  try { p = JSON.parse(localStorage.getItem(KEY)); } catch { p = null; }
+  try { p = JSON.parse(localStorage.getItem(keyOf())); } catch { p = null; }
   p = { ...blank(), ...(p || {}) };
   p.settings = { ...blank().settings, ...p.settings };
   p.cards ||= {};
@@ -169,7 +206,7 @@ function load() {
 }
 function save(p) {
   p.updatedAt = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* память переполнена — прогресс останется на сервере */ }
+  try { localStorage.setItem(keyOf(), JSON.stringify(p)); } catch { /* память переполнена — прогресс останется на сервере */ }
 }
 /** Заморозка серии: пропущенные дни закрываются заморозками, если их хватает. Возвращает, сколько потрачено. */
 function applyFreeze(p) {
@@ -226,14 +263,14 @@ function merge(a, b) {
 async function pull(p) {
   if (!state.user) return p;
   try {
-    const r = await api('/api/course/hsk1');
+    const r = await api(`/api/course/${courseId()}`);
     if (r.data) { const m = merge(p, r.data); save(m); return m; }
   } catch { /* офлайн — работаем с локальным */ }
   return p;
 }
 function push(p, answers = 0) {
   if (!state.user) return;
-  api('/api/course/hsk1', { method: 'PUT', body: { data: p, answers } }).catch(() => {});
+  api(`/api/course/${courseId()}`, { method: 'PUT', body: { data: p, answers } }).catch(() => {});
 }
 
 /* ================================================================ звук */
@@ -256,9 +293,11 @@ function beep(kind) {
 
 let AUDIO = {};
 const MALE_ROLES = new Set(['李文', '陈天中', '刘明', '杨同乐', '刘小明', '胡医生']);
+/** Мужские роли текущего уровня: общие + из файла курса (поле males). */
+let MALES = MALE_ROLES;
 const bufs = new Map(); // id → Promise<{ buf, url }>
 function clipFor(text, who) {
-  const first = who && MALE_ROLES.has(who) ? 'm' : 'f';
+  const first = who && MALES.has(who) ? 'm' : 'f';
   return AUDIO[`${first}|${text}`] || AUDIO[`${first === 'm' ? 'f' : 'm'}|${text}`];
 }
 function loadClip(id) {
@@ -685,7 +724,7 @@ const exampleHtml = ([zh, py, ru], i) => `<button class="cz-ex-line" data-exi="$
  * ctx.ready(bool) включает кнопку «Проверить», ctx.done(ok) — для упражнений без проверки.
  */
 /** Маскот-рассказчик с репликой в облачке. Мужские роли диалогов озвучивает Лун, женские Мао. */
-function whoMascot(who) { return !who ? pick(['bao', 'mao', 'lun']) : MALE_ROLES.has(who) ? 'lun' : 'mao'; }
+function whoMascot(who) { return !who ? pick(['bao', 'mao', 'lun']) : MALES.has(who) ? 'lun' : 'mao'; }
 const charSay = (inner, who) => `<div class="cz-char">${mascot(whoMascot(who), 'idle', 'cz-char-m')}<div class="cz-char-bubble">${inner}</div></div>`;
 
 const RENDER = {
@@ -747,7 +786,7 @@ const RENDER = {
   /** Рабочая тетрадь: короткое вступление. */
   bookIntro(host, ctx, e) {
     host.innerHTML = `<div class="cz-learn"><div class="cz-learn-head">${bao('think', 'sm')}<div class="cz-bubble-say"><p class="cz-learn-k">Рабочая тетрадь · урок ${e.L.n}</p><h2>Задания как на экзамене</h2></div></div>
-      <p class="cz-learn-text">Это задания из раздела «Чтение» рабочей тетради к учебнику: подобрать ответ на вопрос, вставить пропущенное слово и понять короткий текст. Такие же будут на HSK 1.</p></div>`;
+      <p class="cz-learn-text">Это задания из раздела «Чтение» рабочей тетради к учебнику: подобрать ответ на вопрос, вставить пропущенное слово и понять короткий текст. Такие же будут на экзамене HSK ${LEVEL}.</p></div>`;
     ctx.ready(true, 'Начать');
     return { check: () => ({ ok: true, silent: true }) };
   },
@@ -1554,7 +1593,7 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     app.innerHTML = `<div class="cz-end${showIntro ? ' intro' : ''}">
       <div class="cz-end-hero">${bao('star', 'xl')}</div>
       <h1>${perfect ? 'Идеально!' : head}</h1>
-      ${perfect ? `<p class="cz-perfect">${ic('star')} ${pick(['Ни одной ошибки. Кто разрешил так хорошо?', 'Без единой ошибки', 'Чистая победа, ни одного промаха'])}</p>` : '<p class="muted">Каждое занятие приближает к HSK 1.</p>'}
+      ${perfect ? `<p class="cz-perfect">${ic('star')} ${pick(['Ни одной ошибки. Кто разрешил так хорошо?', 'Без единой ошибки', 'Чистая победа, ни одного промаха'])}</p>` : `<p class="muted">Каждое занятие приближает к HSK ${LEVEL}.</p>`}
       <div class="cz-stats">
         <div class="cz-stat xp"><b>Опыт</b><span>${ic('bolt')}<i data-count="${xp}">0</i></span></div>
         <div class="cz-stat acc"><b>${acc >= 90 ? 'Отлично' : acc >= 70 ? 'Хорошо' : 'Точность'}</b><span>${ic('target')}<i data-count="${acc}" data-suffix="%">0</i></span></div>
@@ -1772,7 +1811,7 @@ export async function renderLeague(app) {
     return;
   }
   app.innerHTML = `<div class="cz-page league" aria-busy="true">${tabs('')}<div class="cz-skel hello"></div>${'<div class="cz-skel bar"></div>'.repeat(5)}</div>`;
-  if (p.updatedAt) await api('/api/course/hsk1', { method: 'PUT', body: { data: p, answers: 0 } }).catch(() => {});
+  if (p.updatedAt) await api(`/api/course/${courseId()}`, { method: 'PUT', body: { data: p, answers: 0 } }).catch(() => {});
   const r = await api('/api/league');
   const [name, , c, d] = LEAGUES[r.tier];
   const n = r.list.length;
@@ -1850,7 +1889,7 @@ function openSettings(p, redraw) {
   $('[data-close]', bg).onclick = () => { bg.remove(); redraw(); };
   bg.onclick = (ev) => { if (ev.target === bg) { bg.remove(); redraw(); } };
   $('[data-reset]', bg).onclick = () => {
-    if (!window.confirm('Сбросить весь прогресс курса HSK 1? Это нельзя отменить.')) return;
+    if (!window.confirm(`Сбросить весь прогресс курса HSK ${LEVEL}? Это нельзя отменить.`)) return;
     Object.assign(p, { ...blank(), settings: p.settings });
     save(p); push(p);
     bg.remove(); redraw();
@@ -1887,8 +1926,13 @@ function vignette([who, mood, prop]) {
   return `<div class="cz-vig-in">${svg.replace('</svg>', `${PROPS[prop] || ''}</svg>`).replace('viewBox="0 0 120 112"', 'viewBox="0 0 120 124"')}</div>`;
 }
 
+/** Переключатель уровня HSK над путём курса. */
+const levelBar = () => `<nav class="cz-levels" aria-label="Уровень HSK">${HSK_LEVELS.map((n) => `<a href="#/course?level=${n}" class="${n === LEVEL ? 'on' : ''}"${n === LEVEL ? ' aria-current="page"' : ''}>HSK ${n}</a>`).join('')}</nav>`;
+
 export async function renderPath(app, route) {
-  if (!COURSE) app.innerHTML = skeleton();
+  const lq = route.query && (typeof route.query.get === 'function' ? route.query.get('level') : route.query.level);
+  if (lq) setHskLevel(lq);
+  if (!COURSE || COURSE.level !== hskLevel()) app.innerHTML = skeleton();
   const C = await loadCourse();
   let p = load();
   srsInit(p);
@@ -1897,10 +1941,10 @@ export async function renderPath(app, route) {
     const due = srsDue(p).length;
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
-    const hello = !doneCount ? 'Привет! Я Бао. Начнём с тонов: это пять минут.'
+    const hello = !doneCount ? (C.nodes[0] && C.nodes[0].kind === 'theory' && !C.nodes[0].lesson ? 'Привет! Я Бао. Начнём с тонов: это пять минут.' : `Привет! Я Бао. Начнём HSK ${LEVEL} с первого урока.`)
       : !current ? 'Курс пройден! Повторяйте слова в режиме «Слова».'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title.toLowerCase()}. Поехали?`;
-    let html = `<div class="cz-page">${tabs('course')}${statsBar(p)}
+    let html = `<div class="cz-page">${tabs('course')}${levelBar()}${statsBar(p)}
       <div class="cz-hello">${bao(todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/course/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
@@ -1956,7 +2000,7 @@ export async function renderPath(app, route) {
       }
       if (sec.n) html += `<a class="cz-unit-cards" href="#/course/cards/s${sec.n}">${ic('cards')}<span>Слова раздела ${sec.n} карточками</span></a>`;
     }
-    html += '<p class="cz-foot-note">Материал курса: учебник «新HSK教程 1». Озвучка: дикторский голос (Matcha-TTS, корпус Baker).</p></div>';
+    html += `<p class="cz-foot-note">Материал курса: ${esc(C.source || 'учебник «新HSK教程 1»')}. Озвучка: записи дикторов из аудио к учебнику${LEVEL === 1 ? ', остальное — нейросетевой голос (Matcha-TTS, корпус Baker)' : ', остальное — голос браузера'}.</p></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     $$('[data-chest]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openChest(b); }));
@@ -2047,14 +2091,14 @@ export async function renderWords(app) {
     const inSrs = Object.keys(p.srs).length;
     const nextDay = Object.values(p.srs).map((x) => x.d).sort()[0];
     let html = `<div class="cz-page">${tabs('words')}${statsBar(p)}
-      <div class="cz-words-hero">${bao('think', 'md')}<div><h1>Слова HSK 1</h1>
+      <div class="cz-words-hero">${bao('think', 'md')}<div><h1>Слова HSK ${LEVEL}</h1>
         <p class="muted">${learned(uniqBy(all, (w) => w.hz))} из ${uniqBy(all, (w) => w.hz).length} слов уже в прогрессе. Слова пройденных уроков попадают сюда сами.</p></div></div>
       ${due ? dueCard(due) : inSrs ? `<div class="cz-due calm"><span class="cz-due-ic">${ic('check')}</span><span class="cz-due-t"><b>Все слова повторены</b><small>Следующее повторение ${nextDay === addDays(today(), 1) ? 'завтра' : nextDay ? new Date(nextDay + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : 'скоро'}. В повторении ${plural(inSrs, 'слово', 'слова', 'слов')}.</small></span></div>` : ''}
       <div class="cz-quick">
         <a class="cz-quick-card c3" href="#/course/practice">${ic('dumbbell')}<b>Слабые слова</b><span>Те, где чаще ошибки</span></a>
         <a class="cz-quick-card c1" href="#/course/tones">${ic('tone')}<b>Тоны на слух</b><span>Слушаем и узнаём тон</span></a>
         <a class="cz-quick-card c4 wide" href="#/course/league">${ic('trophy')}<b>Недельная лига</b><span>Соревнуйтесь по опыту, поднимайтесь до Драконьей лиги</span></a>
-        <a class="cz-quick-card c2 wide" href="#/course/mock">${ic('flag')}<b>Пробный экзамен HSK 1</b><span>${p.mock && p.mock.best ? `Лучший результат ${p.mock.best} из 200` : '40 заданий, как на настоящем экзамене'}</span></a>
+        ${Object.keys(C.book).length ? `<a class="cz-quick-card c2 wide" href="#/course/mock">${ic('flag')}<b>Пробный экзамен HSK ${LEVEL}</b><span>${p.mock && p.mock.best ? `Лучший результат ${p.mock.best} из 200` : '40 заданий, как на настоящем экзамене'}</span></a>` : ''}
       </div>`;
     for (const sec of C.sections) {
       const ws = uniqBy(sec.lessons.flatMap((n) => C.lessons[n - 1].words.filter((w) => !w.proper)), (w) => w.hz);
@@ -2230,11 +2274,12 @@ function buildMock() {
 }
 
 export async function renderMock(app) {
-  await loadCourse();
+  const C = await loadCourse();
+  if (!Object.keys(C.book).length) { go('#/course/words'); return; } // пробник собран из рабочей тетради, она есть не у всех уровней
   const p = load();
   const best = p.mock && p.mock.best;
   app.innerHTML = `<div class="cz-page"><a class="cz-back" href="#/course/words">${ic('back')} Назад</a>
-    <div class="cz-mock-hero">${mascot('lun', 'happy', 'md')}<div><p class="cz-learn-k">Пробный экзамен</p><h1>HSK 1, как настоящий</h1>
+    <div class="cz-mock-hero">${mascot('lun', 'happy', 'md')}<div><p class="cz-learn-k">Пробный экзамен</p><h1>HSK ${LEVEL}, как настоящий</h1>
       <p class="muted">40 заданий: аудирование и чтение, по 5 баллов. Порог сдачи — 120 из 200. Подсказок по ходу не будет, разбор ошибок в конце.</p></div></div>
     <div class="cz-mock-parts">
       <div class="cz-mock-part">${ic('speaker')}<b>Аудирование</b><span>20 заданий · слова, картинки, короткие фразы</span></div>
@@ -2305,7 +2350,7 @@ function runMock(app) {
     app.innerHTML = `<div class="cz-end intro">
       <div class="cz-end-hero">${mascot('lun', 'star', 'xl')}</div>
       <h1>${pass ? 'Экзамен сдан!' : 'Почти получилось'}</h1>
-      <p class="muted">${pass ? 'С таким результатом HSK 1 вам по силам.' : `До порога не хватило ${MOCK_PASS - total} баллов. Разбор ошибок ниже.`}</p>
+      <p class="muted">${pass ? 'С таким результатом HSK ${LEVEL} вам по силам.' : `До порога не хватило ${MOCK_PASS - total} баллов. Разбор ошибок ниже.`}</p>
       <div class="cz-mock-score ${pass ? 'pass' : ''}"><b data-count="${total}">0</b><span>из 200</span></div>
       <div class="cz-stats">
         <div class="cz-stat acc"><b>Аудирование</b><span>${ic('speaker')}<i data-count="${ls}">0</i></span></div>
@@ -2365,7 +2410,7 @@ export async function courseSummary(sync = false) {
   const current = nextNode(p);
   const lessonsDone = C.lessons.filter((L, i) => C.nodes.filter((x) => x.lesson === i + 1).every((x) => p.done[x.id])).length;
   return {
-    current, doneCount: C.nodes.filter((n) => p.done[n.id]).length, total: C.nodes.length,
+    level: LEVEL, current, doneCount: C.nodes.filter((n) => p.done[n.id]).length, total: C.nodes.length,
     lessonsDone, lessonsTotal: C.lessons.length, lesson: current ? current.lesson : C.lessons.length,
     lessonTitle: current && current.lesson ? C.lessons[current.lesson - 1].ru : 'Звуки и тоны',
     due: srsDue(p).length, dueCard: (n) => dueCard(n, 'home-due'),
