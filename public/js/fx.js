@@ -379,3 +379,54 @@ export function lessonIntro({ who = 'bao', title = 'Урок пройден!', p
     setTimeout(leave, 1500);
   });
 }
+
+/* ================================================================ камера: плавный подлёт */
+/** Кривая Безье как функция времени (для анимаций на requestAnimationFrame). */
+export function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const X = (t) => ((ax * t + bx) * t + cx) * t, Y = (t) => ((ay * t + by) * t + cy) * t, dX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    let t = x;
+    for (let i = 0; i < 6; i++) { const d = dX(t); if (Math.abs(d) < 1e-6) break; t -= (X(t) - x) / d; }
+    return Y(Math.min(1, Math.max(0, t)));
+  };
+}
+const glideEase = bezier(0.45, 0, 0.12, 1);
+let glideStop = null;
+/**
+ * Прокрутка «камерой»: мягкий разгон, длинное торможение на подлёте, в конце цель слегка подпрыгивает.
+ * Палец или колесо прерывают полёт сразу.
+ */
+export function glideTo(el, { offset = 0, land } = {}) {
+  if (glideStop) glideStop();
+  const r = el.getBoundingClientRect();
+  const from = window.scrollY;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const to = Math.max(0, Math.min(max, from + r.top + r.height / 2 - window.innerHeight / 2 + offset));
+  const dist = Math.abs(to - from);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const done = () => { if (land) land(); };
+  if (dist < 2 || reduce) { window.scrollTo(0, to); done(); return; }
+  const dur = Math.min(1150, 420 + Math.sqrt(dist) * 14);
+  const t0 = performance.now();
+  let raf = 0;
+  const stop = () => { cancelAnimationFrame(raf); off(); glideStop = null; };
+  const off = () => { removeEventListener('wheel', stop); removeEventListener('touchstart', stop); removeEventListener('keydown', stop); };
+  addEventListener('wheel', stop, { passive: true }); addEventListener('touchstart', stop, { passive: true }); addEventListener('keydown', stop);
+  glideStop = stop;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur);
+    window.scrollTo(0, from + (to - from) * glideEase(k));
+    if (k < 1) raf = requestAnimationFrame(step);
+    else { off(); glideStop = null; done(); }
+  };
+  raf = requestAnimationFrame(step);
+}
+/** Цель «приземлилась»: короткое сжатие и отскок. */
+export function landBounce(el) {
+  if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.animate([
+    { transform: 'scale(1)' }, { transform: 'scale(1.12, .9)', offset: 0.3 }, { transform: 'scale(.95, 1.06)', offset: 0.6 }, { transform: 'scale(1)' },
+  ], { duration: 460, easing: 'cubic-bezier(.3,.7,.4,1)' });
+}
