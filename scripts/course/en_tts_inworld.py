@@ -90,7 +90,8 @@ def main():
             print('ok', t)
         return
     # Свои старые t-ключи пересобираем: если для текста появилась запись из учебника, синтез не нужен.
-    audio = {k: v for k, v in audio.items() if not v.startswith('t-')}
+    # Kokoro (k-, en_tts_inworld → en_tts_kokoro) уступает Clive: после пополнения кредитов Clive заменит его.
+    audio = {k: v for k, v in audio.items() if not v.startswith(('t-', 'k-'))}
     todo = [t for t in ordered(words, sents) if f'n|{t}' not in audio and spoken(t)]
     print('без записи из учебника:', len(todo), 'текстов,', sum(len(spoken(t)) for t in todo), 'символов')
     made, stop = {}, threading.Event()
