@@ -136,8 +136,8 @@ export function haptic(kind) {
  * 1) comboStrike — серия ответов: плоская толстая молния бьёт прямо в выбранный ответ,
  *    вспыхивает плашка «Серия ×N», у кнопки трещат искры. Экран не перекрывается.
  * 2) flyBy — между заданиями: маскот прилетает по дуге с фонариком опыта, цифра набегает, фонарик лопается.
- * 3) lessonIntro — конец урока: маскот крупным планом в полосах скорости, затем фон стягивается
- *    в круг и маскот переезжает на своё место на экране итогов.
+ * 3) lessonIntro — конец урока: маскот выпрыгивает на фоне лучей, приземляется со сжатием, вспышка с искрами,
+ *    буквы заголовка по одной; затем фон стягивается в круг и маскот перелетает на своё место на экране итогов.
  * Движение — WAAPI с пружинистыми кривыми; при «уменьшить движение» сцены короткие и без тряски.
  */
 const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -342,41 +342,118 @@ export function flyBy({ who = 'bao', bonus = 2, host } = {}) {
 export function lessonIntro({ who = 'bao', title = 'Урок пройден!', perfect = false, target } = {}) {
   return new Promise((resolve) => {
     const el = layer(`fx-intro${perfect ? ' perfect' : ''}`);
-    el.innerHTML = `<div class="fx-intro-bg"><div class="fx-intro-lines"></div></div>
+    const safe = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    let n = 0;
+    // Буквы по одной, слова не рвутся при переносе.
+    const letters = title.split(' ').map((w) => `<span class="fx-w">${[...w].map((ch) => `<span class="fx-ch" data-i="${n++}">${safe(ch)}</span>`).join('')}</span>`).join(' ');
+    const rays = Array.from({ length: 14 }, (_, i) => {
+      const a = (i * 2 * Math.PI) / 14, b = a + Math.PI / 14, R = 160;
+      return `<polygon points="0,0 ${(R * Math.cos(a)).toFixed(1)},${(R * Math.sin(a)).toFixed(1)} ${(R * Math.cos(b)).toFixed(1)},${(R * Math.sin(b)).toFixed(1)}"/>`;
+    }).join('');
+    el.innerHTML = `<div class="fx-intro-bg"><svg class="fx-intro-rays" viewBox="-100 -100 200 200" aria-hidden="true">${rays}</svg></div>
+      <div class="fx-intro-ring"></div><div class="fx-intro-glow"></div>
       <div class="fx-intro-m">${mascot(who, 'star', 'fx-intro-mascot')}</div>
-      <div class="fx-intro-t">${title}</div>`;
-    const bg = el.querySelector('.fx-intro-bg'), m = el.querySelector('.fx-intro-m'), t = el.querySelector('.fx-intro-t');
+      <div class="fx-intro-t">${letters}</div>`;
+    const bg = el.querySelector('.fx-intro-bg'), raysEl = el.querySelector('.fx-intro-rays'), ring = el.querySelector('.fx-intro-ring'),
+      glow = el.querySelector('.fx-intro-glow'), m = el.querySelector('.fx-intro-m'), t = el.querySelector('.fx-intro-t'), chars = [...el.querySelectorAll('.fx-ch')];
     let done = false;
     const end = () => { if (done) return; done = true; el.remove(); resolve(); };
     sfx('celebrate'); haptic('celebrate');
-    if (reduced()) { setTimeout(() => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).finished.then(end), 900); el.onclick = end; return; }
-    bg.animate([{ clipPath: 'circle(0% at 50% 45%)' }, { clipPath: 'circle(150% at 50% 45%)' }], { duration: 420, easing: OUT, fill: 'both' });
-    m.animate([{ transform: 'translateY(30vh) scale(.3) rotate(-14deg)', opacity: 0 }, { transform: 'translateY(-2vh) scale(1.12) rotate(4deg)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }],
-      { duration: 620, delay: 80, easing: OUT, fill: 'both' });
-    const float = m.animate([{ translate: '0 0' }, { translate: '0 -10px' }, { translate: '0 0' }], { duration: 900, delay: 700, iterations: Infinity, easing: 'ease-in-out' });
-    t.animate([{ transform: 'translateY(40px) scale(.6)', opacity: 0 }, { transform: 'translateY(-6px) scale(1.08)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }],
-      { duration: 520, delay: 300, easing: SPRING, fill: 'both' });
-    setTimeout(() => haptic('impact'), 380);
+    if (reduced()) {
+      el.classList.add('live');
+      setTimeout(() => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).finished.then(end), 1000);
+      el.onclick = end;
+      return;
+    }
+    const timers = [];
+    const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+
+    // 1. Фон раскрывается кругом снизу, откуда пришло последнее нажатие; лучи разворачиваются и медленно крутятся.
+    bg.animate([{ clipPath: 'circle(0% at 50% 100%)' }, { clipPath: 'circle(150% at 50% 100%)' }], { duration: 460, easing: OUT, fill: 'both' });
+    raysEl.animate([{ transform: 'scale(.2) rotate(-40deg)', opacity: 0 }, { transform: 'scale(1) rotate(0deg)', opacity: 1 }], { duration: 700, delay: 120, easing: OUT, fill: 'both' });
+    const spin = raysEl.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 30000, iterations: Infinity });
+
+    // 2. Маскот выпрыгивает снизу: растягивается в полёте, зависает в верхней точке, падает, сжимается при приземлении, отскакивает.
+    m.animate([
+      { transform: 'translateY(60vh) scale(.55, .55) rotate(-10deg)', opacity: 0, easing: 'cubic-bezier(.15,.75,.35,1)' },
+      { transform: 'translateY(-9vh) scale(.9, 1.14) rotate(4deg)', opacity: 1, offset: 0.34, easing: 'cubic-bezier(.3,0,.6,1)' },
+      { transform: 'translateY(-12vh) scale(1.02, .99) rotate(0deg)', opacity: 1, offset: 0.5, easing: 'cubic-bezier(.6,0,.9,.5)' },
+      { transform: 'translateY(0) scale(1.2, .8)', opacity: 1, offset: 0.68, easing: 'cubic-bezier(.2,.8,.4,1)' },
+      { transform: 'translateY(-2.6vh) scale(.94, 1.07)', opacity: 1, offset: 0.82, easing: 'cubic-bezier(.4,0,.6,1)' },
+      { transform: 'translateY(0) scale(1.04, .97)', opacity: 1, offset: 0.92 },
+      { transform: 'none', opacity: 1 },
+    ], { duration: 820, delay: 80, fill: 'both' });
+    const LAND = 80 + 820 * 0.68;
+
+    // 3. Приземление: ударная волна, искры по дугам, вспышка за спиной; маскот машет руками.
+    later(LAND, () => {
+      haptic('impact');
+      el.classList.add('live');
+      ring.animate([{ transform: 'translate(-50%, -50%) scale(.3)', opacity: 0.9 }, { transform: 'translate(-50%, -50%) scale(2.6)', opacity: 0 }], { duration: 560, easing: OUT, fill: 'both' });
+      glow.animate([{ transform: 'translate(-50%, -50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%, -50%) scale(1.15)', opacity: 1, offset: 0.35 }, { transform: 'translate(-50%, -50%) scale(1)', opacity: 0.85 }],
+        { duration: 500, easing: OUT, fill: 'both' });
+      raysEl.animate([{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], { duration: 380, easing: 'ease-out' });
+      const mr = m.getBoundingClientRect(), cx = mr.left + mr.width / 2, cy = mr.top + mr.height * 0.55;
+      const colors = perfect ? ['#FFFFFF', '#FFF4C2', '#FF8A3D'] : ['#FFFFFF', '#FFD25C', '#FFF4C2'];
+      for (let i = 0; i < 16; i++) {
+        const s = document.createElement('i');
+        s.className = `fx-spark${i % 3 === 0 ? ' dot' : ''}`;
+        s.style.left = `${cx}px`; s.style.top = `${cy}px`; s.style.color = colors[i % colors.length];
+        el.append(s);
+        const a = (i / 16) * Math.PI * 2 + rnd(-0.15, 0.15), r = mr.width * rnd(0.55, 0.85), sz = rnd(0.9, 1.5);
+        const x = Math.cos(a) * r, y = Math.sin(a) * r * 0.8;
+        s.animate([
+          { transform: 'translate(-50%, -50%) scale(0) rotate(0deg)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${sz}) rotate(90deg)`, opacity: 1, offset: 0.45 },
+          { transform: `translate(calc(-50% + ${x * 1.15}px), calc(-50% + ${y * 1.15 + 46}px)) scale(0) rotate(180deg)`, opacity: 0 },
+        ], { duration: rnd(640, 820), easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' });
+      }
+    });
+
+    // 4. Заголовок: буквы выскакивают по одной с перелётом и лёгким поворотом, в конце всё слово «вдыхает».
+    const T0 = LAND + 40;
+    chars.forEach((c, i) => {
+      const rot = (i % 2 ? 1 : -1) * rnd(8, 16);
+      c.animate([
+        { transform: `translateY(.7em) scale(.2) rotate(${rot}deg)`, opacity: 0, easing: 'cubic-bezier(.2,.9,.3,1.1)' },
+        { transform: `translateY(-.14em) scale(1.16) rotate(${-rot / 4}deg)`, opacity: 1, offset: 0.55, easing: 'ease-in-out' },
+        { transform: 'translateY(.03em) scale(.97)', opacity: 1, offset: 0.8 },
+        { transform: 'none', opacity: 1 },
+      ], { duration: 440, delay: T0 + i * 32, fill: 'both' });
+    });
+    later(T0 + chars.length * 32 + 380, () => t.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-in-out' }));
+
+    // 5. Уход: буквы осыпаются, маскот приседает и перелетает на своё место, фон стягивается к нему.
     let leaving = false;
     const leave = () => {
       if (leaving) return;
       leaving = true;
-      float.cancel();
+      timers.forEach(clearTimeout);
+      el.classList.remove('live');
+      [...chars].reverse().forEach((c, i) => c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(.5em) scale(.6)' }], { duration: 180, delay: i * 12, easing: IN, fill: 'forwards' }));
+      glow.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+      raysEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' });
       const tr = target && target.getBoundingClientRect();
       const mr = m.getBoundingClientRect();
-      t.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(20px) scale(.9)' }], { duration: 200, easing: IN, fill: 'forwards' });
-      if (!tr || !tr.width) { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(end); return; }
+      if (!tr || !tr.width) { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(() => { spin.cancel(); end(); }); return; }
       const cx = tr.left + tr.width / 2, cy = tr.top + tr.height / 2;
       const s = tr.width / mr.width;
       const dx = cx - (mr.left + mr.width / 2), dy = cy - (mr.top + mr.height / 2);
-      m.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }], { duration: 560, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' });
+      m.getAnimations().forEach((a) => a.cancel());
+      m.animate([
+        { transform: 'none' },
+        { transform: 'translateY(2%) scale(1.08, .9)', offset: 0.16, easing: 'cubic-bezier(.3,0,.2,1)' },
+        { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 40}px) scale(${(1 + s) / 2 * 0.96}, ${(1 + s) / 2 * 1.05})`, offset: 0.58, easing: 'cubic-bezier(.4,0,.5,1)' },
+        { transform: `translate(${dx}px, ${dy}px) scale(${s})` },
+      ], { duration: 620, fill: 'forwards' });
       const r = Math.max(tr.width, tr.height) * 0.62;
       bg.animate([{ clipPath: `circle(150% at ${cx}px ${cy}px)` }, { clipPath: `circle(${r}px at ${cx}px ${cy}px)`, opacity: 1, offset: 0.85 }, { clipPath: `circle(${r}px at ${cx}px ${cy}px)`, opacity: 0 }],
-        { duration: 620, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' });
-      setTimeout(end, 640);
+        { duration: 640, delay: 60, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' });
+      setTimeout(() => { spin.cancel(); end(); }, 700);
     };
-    el.addEventListener('pointerdown', leave);
-    setTimeout(leave, 1500);
+    el.addEventListener('pointerdown', () => { if (performance.now() - started > 600) leave(); });
+    const started = performance.now();
+    later(2300, leave);
   });
 }
 
