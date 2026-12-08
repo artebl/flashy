@@ -15,7 +15,7 @@
  *   pair   — похожие звуки на слух (ship или sheep);
  *   blitz  — 60 секунд на неправильные глаголы: верно или нет.
  */
-import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer, ttsSupported } from './core.js';
+import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, micSession } from './fx.js';
@@ -65,7 +65,8 @@ function prepare(c) {
       if (u.dialog) u.dialog.lines.forEach((ln, i) => { ln.i = i; ln.unit = u; c.lines.push(ln); });
       const add = (kind, extra = {}) => nodes.push({ id: `${u.key}${extra.sfx || kind[0]}`, kind, level: L.key, unit: u.key, u, title: KIND_NAME[kind], ...extra });
       if (u.theory.length) add('theory');
-      if (u.pairs.length) add('sounds', { sfx: 'p' });
+      u.pairs = u.pairs.filter((pr) => hasClip(pr.a) && hasClip(pr.b));
+      if (u.pairs.length >= 2) add('sounds', { sfx: 'p' });
       const parts = Math.ceil(u.words.length / CHUNK);
       const size = Math.ceil(u.words.length / Math.max(1, parts));
       for (let k = 0; k < parts; k++) {
@@ -204,49 +205,25 @@ function loadClip(id) {
   }
   return bufs.get(id);
 }
-let voices = [];
-const refreshVoices = () => { if (ttsSupported) voices = speechSynthesis.getVoices().filter((v) => /^en[-_]/i.test(v.lang)); };
-if (ttsSupported) { refreshVoices(); speechSynthesis.addEventListener?.('voiceschanged', refreshVoices); }
-const MALE_V = /Daniel|Arthur|George|Oliver|Rishi|Male|Guy|Ryan|Thomas|Fred|Alex|Aaron|Gordon|Lee/i;
-const FEMALE_V = /Serena|Kate|Martha|Stephanie|Female|Sonia|Libby|Samantha|Karen|Moira|Tessa|Fiona|Susan|Victoria|Allison|Ava|Zoe/i;
-/** Голос браузера: британский, если есть; для мужских ролей мужской. */
-function voiceFor(who) {
-  if (!voices.length) refreshVoices();
-  const male = who && MALE.has(who);
-  const rank = (v) => (/GB|UK/i.test(v.lang) || /UK|British/i.test(v.name) ? 4 : /US/i.test(v.lang) ? 2 : 1)
-    + (/Natural|Neural|Premium|Enhanced|Online|Google/i.test(v.name) ? 3 : 0)
-    + ((male ? MALE_V : FEMALE_V).test(v.name) ? 5 : (male ? FEMALE_V : MALE_V).test(v.name) ? -5 : 0);
-  return [...voices].sort((a, b) => rank(b) - rank(a))[0] || null;
-}
 let playing = null;
 let sayToken = 0;
 function stopSay() {
   sayToken++;
   if (playing) { try { playing.stop(); } catch { /* ignore */ } playing = null; }
-  if (ttsSupported) speechSynthesis.cancel();
   $$('.cz-say.on').forEach((b) => b.classList.remove('on'));
 }
-/** Произнести: запись из учебника (целиком или отрезок «id@начало-конец»), если она есть, иначе голос браузера. */
+/** Есть ли у текста запись из учебника (озвучка курса только из записей, без голоса браузера). */
+const hasClip = (text, who = null) => !!clipFor(String(text || '').replace(/___/g, '').trim(), who);
+/** Произнести: отрезок записи из учебника («id@начало-конец» в секундах). Без записи молчим. */
 function say(text, { slow = false, who = null, onEnd = null, btn = null } = {}) {
   text = String(text || '').replace(/___/g, '').trim();
   stopSay();
   if (!text) return;
   const my = sayToken;
   const done = () => { if (my !== sayToken) return; playing = null; if (btn) btn.classList.remove('on'); if (onEnd) onEnd(); };
-  // Клип может быть отрезком записи учебника: «id@начало-конец» в секундах.
-  if (btn) btn.classList.add('on');
-  const tts = () => {
-    if (!ttsSupported) { setTimeout(done, 300); return; }
-    const u = new SpeechSynthesisUtterance(text);
-    const v = voiceFor(who);
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
-    u.rate = slow ? 0.65 : 0.92;
-    u.onend = done;
-    u.onerror = done;
-    speechSynthesis.speak(u);
-  };
   const [id, span] = String(clipFor(text, who) || '').split('@');
-  if (!id || !audioCtx()) return tts();
+  if (!id || !audioCtx()) { if (onEnd) setTimeout(done, 0); return; }
+  if (btn) btn.classList.add('on');
   const [from, to] = span ? span.split('-').map(Number) : [0, 0];
   loadClip(id).then((buf) => {
     if (my !== sayToken) return;
@@ -259,11 +236,18 @@ function say(text, { slow = false, who = null, onEnd = null, btn = null } = {}) 
     src.onended = done;
     playing = { stop: () => { src.onended = null; src.stop(); } };
     if (span) src.start(0, from, Math.max(0.1, to - from)); else src.start();
-  }).catch(() => { if (my === sayToken) tts(); });
+  }).catch(() => { if (my === sayToken) done(); });
+}
+/** Несколько записей подряд (формы неправильного глагола). */
+function sayChain(list) {
+  const xs = list.filter((t) => hasClip(t));
+  const next = (i) => { if (i < xs.length) say(xs[i], { onEnd: () => setTimeout(() => next(i + 1), 200) }); };
+  next(0);
 }
 const speakerBtn = (big) => `<button class="cz-say${big ? ' big' : ''}" data-say title="Послушать" aria-label="Послушать">${ic('speaker')}</button>${big ? `<button class="cz-say slow" data-slow title="Медленно" aria-label="Послушать медленно">${ic('slow')}</button>` : ''}`;
-/** Подключает кнопки «послушать» и «медленно» внутри host к тексту. */
+/** Подключает кнопки «послушать» и «медленно» внутри host к тексту; без записи кнопки убираются. */
 function wireSay(host, text, who, auto = true) {
+  if (!hasClip(text, who)) { $$('[data-say], [data-slow]', host).forEach((b) => b.remove()); return; }
   $$('[data-say]', host).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); say(text, { who, btn: b }); }));
   $$('[data-slow]', host).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); say(text, { who, slow: true, btn: b }); }));
   if (auto) say(text, { who, btn: $('[data-say]', host) });
@@ -281,6 +265,7 @@ function others(C, w, pool, n, key = (x) => x.en) {
 }
 function wordEx(C, w, pool, type) {
   type ||= pick(['pickRu', 'pickEn', 'listen', w.img ? 'pickImg' : 'pickRu', 'spell']);
+  if (type === 'listen' && !hasClip(w.en)) type = 'pickEn';
   const right = `<b>${esc(w.en)}</b> — ${esc(w.ru)}`;
   if (type === 'spell') return { type: 'spell', w, right };
   if (type === 'pickImg') {
@@ -308,7 +293,7 @@ function buildEx(C, s, pool, listen = false) {
   const mine = wordsOf(s.en);
   const set = new Set(mine.map((x) => x.toLowerCase()));
   const extra = shuffle(uniqBy(pool.flatMap((x) => wordsOf(x.en)).filter((x) => !set.has(x.toLowerCase())), (x) => x.toLowerCase())).slice(0, Math.min(4, Math.max(2, 11 - mine.length)));
-  return { type: 'build', s, listen, bank: shuffle([...mine, ...extra].map((t, k) => ({ t, k }))) };
+  return { type: 'build', s, listen: listen && hasClip(s.en, s.who), bank: shuffle([...mine, ...extra].map((t, k) => ({ t, k }))) };
 }
 const buildable = (s) => wordsOf(s.en).length <= 10;
 /** Предложения юнита для заданий: реплики, примеры к словам, готовые фразы грамматики. */
@@ -381,7 +366,7 @@ function buildSession(C, node, p) {
     ex.push({ type: 'reading', r: u.read });
     u.read.qs.forEach((q) => ex.push({ type: 'mcq', label: esc(q.ask), prompt: `<details class="en-peek"><summary>${ic('eye')} Текст</summary><p>${esc(u.read.text)}</p></details>`, opts: shuffle(q.opts.map((o, i) => opt(esc(o), i === q.a))), right: esc(q.opts[q.a]) }));
     const short = shuffle(sents.filter((s) => wordsOf(s.en).length >= 3 && wordsOf(s.en).length <= 8));
-    if (short[0]) ex.push({ type: 'typeLine', s: short[0] });
+    if (short[0]) ex.push(hasClip(short[0].en, short[0].who) ? { type: 'typeLine', s: short[0] } : buildEx(C, short[0], sents));
     if (short[1]) ex.push(buildEx(C, short[1], sents, true));
     return ex;
   }
@@ -423,10 +408,11 @@ function buildExam(C, L, p) {
   for (const u of shuffle(units.filter((x) => x.fix.length)).slice(0, 4)) ex.push(fixEx(pick(u.fix)));
   for (const u of shuffle(units).slice(0, 3)) {
     const q = pick(u.read.qs);
-    ex.push({ type: 'mcq', label: `Послушайте и ответьте: ${esc(q.ask)}`, prompt: `<div class="cz-prompt">${speakerBtn(true)}</div>`, sayText: u.read.text, opts: shuffle(q.opts.map((o, i) => opt(esc(o), i === q.a))), right: `${esc(q.opts[q.a])}<br><span class="muted">${esc(u.read.text)}</span>` });
+    const heard = hasClip(u.read.text);
+    ex.push({ type: 'mcq', label: `${heard ? 'Послушайте' : 'Прочитайте'} и ответьте: ${esc(q.ask)}`, prompt: heard ? `<div class="cz-prompt">${speakerBtn(true)}</div>` : `<p class="en-read-t">${esc(u.read.text)}</p>`, sayText: heard ? u.read.text : '', opts: shuffle(q.opts.map((o, i) => opt(esc(o), i === q.a))), right: `${esc(q.opts[q.a])}<br><span class="muted">${esc(u.read.text)}</span>` });
   }
   const sents = units.flatMap(unitSents);
-  for (const s of shuffle(sents.filter((x) => wordsOf(x.en).length >= 3 && wordsOf(x.en).length <= 7)).slice(0, 2)) ex.push({ type: 'typeLine', s });
+  for (const s of shuffle(sents.filter((x) => wordsOf(x.en).length >= 3 && wordsOf(x.en).length <= 7 && hasClip(x.en, x.who))).slice(0, 2)) ex.push({ type: 'typeLine', s });
   return shuffle(ex.filter(Boolean));
 }
 
@@ -495,7 +481,7 @@ const RENDER = {
     host.innerHTML = `<div class="cz-learn">
       <div class="cz-learn-head">${mascot('bao', 'idle', 'sm')}<div class="cz-bubble-say"><p class="cz-learn-k">Теория · ${esc(e.u.ru)}</p><h2>${esc(c.t)}</h2></div></div>
       <p class="cz-learn-text">${esc(c.text)}</p>
-      ${c.ex.length ? `<div class="cz-ex-list">${c.ex.map(([en, ru], i) => `<button class="cz-ex-line" data-exi="${i}"><span class="cz-ex-say">${ic('speaker')}</span><span><span class="en-sent">${esc(en)}</span><span class="cz-ex-ru">${esc(ru)}</span></span></button>`).join('')}</div>` : ''}</div>`;
+      ${c.ex.length ? `<div class="cz-ex-list">${c.ex.map(([en, ru], i) => `<button class="cz-ex-line${hasClip(en) ? '' : ' mute'}" data-exi="${i}">${hasClip(en) ? `<span class="cz-ex-say">${ic('speaker')}</span>` : ''}<span><span class="en-sent">${esc(en)}</span><span class="cz-ex-ru">${esc(ru)}</span></span></button>`).join('')}</div>` : ''}</div>`;
     $$('[data-exi]', host).forEach((b) => (b.onclick = () => say(c.ex[b.dataset.exi][0], { btn: b })));
     if (c.ex.length && !/^[a-z]+, [a-z]+$/.test(c.ex[0][0])) say(c.ex[0][0], { btn: $('[data-exi]', host) });
     return silent(ctx, 'Понятно');
@@ -506,7 +492,7 @@ const RENDER = {
       <div class="cz-intro">${w.img ? `<div class="cz-emoji">${w.img}</div>` : ''}
         <div class="en-intro-w">${esc(w.en)}</div><div class="cz-intro-py">${speakerBtn(true)}</div>
         <div class="cz-intro-ru">${esc(w.ru)}</div>
-        <button class="en-intro-ex" data-ex>${ic('speaker')}<span><b>${esc(w.ex)}</b><small>${esc(w.exRu)}</small></span></button></div>`;
+        <button class="en-intro-ex${hasClip(w.ex) ? '' : ' mute'}" data-ex>${hasClip(w.ex) ? ic('speaker') : ''}<span><b>${esc(w.ex)}</b><small>${esc(w.exRu)}</small></span></button></div>`;
     wireSay(host, w.en, null, true);
     $('[data-ex]', host).onclick = (ev) => say(w.ex, { btn: ev.currentTarget });
     return silent(ctx, 'Дальше');
@@ -541,7 +527,7 @@ const RENDER = {
   /** Диктант слова: слушаем, видим перевод, пишем. */
   spell(host, ctx, e) {
     const w = e.w;
-    host.innerHTML = `<p class="cz-label">Диктант: напишите слово</p>
+    host.innerHTML = `<p class="cz-label">${hasClip(w.en) ? 'Диктант: напишите слово' : 'Напишите по-английски'}</p>
       <div class="cz-char">${mascot('mao', 'idle', 'cz-char-m')}<div class="cz-char-bubble"><div class="cz-prompt">${speakerBtn(true)}</div><div class="en-sub">${esc(w.ru)}</div></div></div>
       <input class="eg-input en-input" data-in autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Пишите по-английски" aria-label="Ответ">
       <p class="eg-hint">${w.en.length} ${plural(w.en.replace(/\s/g, '').length, 'буква', 'буквы', 'букв').replace(/^\d+ /, '')}${/\s/.test(w.en) ? ', есть пробел' : ''}</p>`;
@@ -611,11 +597,11 @@ const RENDER = {
   story(host, ctx, e) {
     const d = e.u.dialog;
     host.innerHTML = `<p class="cz-label">Диалог · ${esc(e.u.ru)}</p><p class="cz-scene">${esc(d.scene)}</p>
-      <div class="cz-row cz-story-ctl"><button class="cz-btn ghost small" data-all>${ic('play')} Слушать диалог</button><button class="cz-btn ghost small" data-tr>${ic('eye')} Перевод</button></div>
+      <div class="cz-row cz-story-ctl">${d.lines.some((ln) => hasClip(ln.en, ln.who)) ? `<button class="cz-btn ghost small" data-all>${ic('play')} Слушать диалог</button>` : ''}<button class="cz-btn ghost small" data-tr>${ic('eye')} Перевод</button></div>
       <div class="cz-story">${d.lines.map((ln, i) => `<div class="cz-line${MALE.has(ln.who) ? ' right' : ''}">
         <div class="cz-who">${esc(ln.who)}</div>
         <div class="cz-bubble"><div class="en-sent">${esc(ln.en)}</div>
-          <button class="cz-say" data-line="${i}" title="Послушать" aria-label="Послушать">${ic('speaker')}</button>
+          ${hasClip(ln.en, ln.who) ? `<button class="cz-say" data-line="${i}" title="Послушать" aria-label="Послушать">${ic('speaker')}</button>` : ''}
           <div class="cz-tr" hidden>${esc(ln.ru)}</div></div></div>`).join('')}</div>`;
     $$('[data-line]', host).forEach((b) => (b.onclick = () => { const ln = d.lines[b.dataset.line]; say(ln.en, { who: ln.who, btn: b }); }));
     $('[data-tr]', host).onclick = (ev) => {
@@ -623,12 +609,15 @@ const RENDER = {
       $$('.cz-tr', host).forEach((x) => (x.hidden = !show));
       ev.currentTarget.classList.toggle('on', show);
     };
-    $('[data-all]', host).onclick = () => {
+    const all = $('[data-all]', host);
+    if (all) all.onclick = () => {
       const lines = $$('.cz-line', host);
       const play = (i) => {
+        // Реплики без записи пропускаем.
+        while (i < d.lines.length && !hasClip(d.lines[i].en, d.lines[i].who)) i++;
         lines.forEach((x, k) => x.classList.toggle('playing', k === i));
         if (i >= d.lines.length) return;
-        say(d.lines[i].en, { who: d.lines[i].who, btn: $$('[data-line]', host)[i], onEnd: () => setTimeout(() => host.isConnected && play(i + 1), 250) });
+        say(d.lines[i].en, { who: d.lines[i].who, btn: $(`[data-line="${i}"]`, host), onEnd: () => setTimeout(() => host.isConnected && play(i + 1), 250) });
       };
       play(0);
     };
@@ -1305,7 +1294,7 @@ export async function renderWords(app, route) {
       const lr = ws.filter((w) => p.srs[w.id]).length;
       html += `<details class="eg-acc"${q ? ' open' : ''}><summary><span class="eg-acc-n en-lv-n">${esc(L.code)}</span>
         <span class="eg-acc-t"><b>${u.n}. ${esc(u.ru)}</b><small>${plural(ws.length, 'слово', 'слова', 'слов')}${lr ? ` · в повторении ${lr}` : ''}</small></span><span class="eg-acc-ar" aria-hidden="true">${ic('next')}</span></summary>
-        <ul class="en-wlist">${ws.map((w) => { const s = p.srs[w.id]; return `<li class="${s ? (s.b >= 3 ? 'm' : 'l') : ''}"><button data-w="${w.id}"><span class="en-wl-e">${w.img || ''}</span><b>${esc(w.en)}</b><span>${esc(w.ru)}</span>${ic('speaker', 'en-wl-s')}</button></li>`; }).join('')}</ul></details>`;
+        <ul class="en-wlist">${ws.map((w) => { const s = p.srs[w.id]; return `<li class="${s ? (s.b >= 3 ? 'm' : 'l') : ''}"><button data-w="${w.id}"><span class="en-wl-e">${w.img || ''}</span><b>${esc(w.en)}</b><span>${esc(w.ru)}</span>${hasClip(w.en) ? ic('speaker', 'en-wl-s') : ''}</button></li>`; }).join('')}</ul></details>`;
     }
   }
   if (!found) html += '<p class="eg-empty">Ничего не нашлось.</p>';
@@ -1337,7 +1326,7 @@ export async function renderGym(app) {
     <h2 class="cz-section-title">Неправильные глаголы</h2>
     <div class="en-verbs">${C.verbs.map((v) => `<button data-v="${esc(v.base)}"><b>${esc(v.base)}</b><span>${esc(v.past)}</span><span>${esc(v.pp)}</span><small>${esc(v.ru)}</small></button>`).join('')}</div></div>`;
   setCourse('en', { onSettings: () => openSettings(p, () => renderGym(app)) });
-  $$('[data-v]', app).forEach((b) => (b.onclick = () => { const v = C.verbs.find((x) => x.base === b.dataset.v); say(`${v.base}, ${v.past}, ${v.pp}`.replace(/ \/ /g, ', ')); }));
+  $$('[data-v]', app).forEach((b) => (b.onclick = () => { const v = C.verbs.find((x) => x.base === b.dataset.v); sayChain(`${v.base}, ${v.past}, ${v.pp}`.replace(/ \/ /g, ', ').split(', ')); }));
 }
 
 const levelChosen = () => { try { return !!localStorage.getItem('flashy-level-en'); } catch { return false; } };
