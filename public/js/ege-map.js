@@ -312,9 +312,8 @@ function centerOn(box) {
   sc.scrollTop = Math.max(0, fy * r.height - sc.clientHeight / 2);
 }
 export function wireZoom(root) {
-  // на узком экране схемы «вблизи» (атлас, «что здесь?», «найдите») сразу увеличены, остальные целиком
-  $$('.egm-box[data-near]', root).forEach((box) => { if (box.clientWidth && box.clientWidth < 560) box.classList.add('big'); });
-  requestAnimationFrame(() => { fitMap(root); $$('.egm-box.big', root).forEach(centerOn); });
+  // схема сразу видна целиком; увеличение только по кнопке с глазом
+  requestAnimationFrame(() => fitMap(root));
   $$('[data-zoom]', root).forEach((b) => (b.onclick = () => {
     const box = b.closest('.egm-box');
     const on = box.classList.toggle('big');
@@ -422,11 +421,13 @@ const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 /* ================================================================ отрисовка в плеере */
 /** choice — общий рендер вариантов из ege.js (передаётся, чтобы не было циклического импорта). */
 export function mapRenderers(choice) {
+  loadAtlasPhotos();
   return {
     mapStudy(host, ctx, e) {
       host.innerHTML = `<p class="cz-label">Изучите схему</p><h2 class="egm-h">${esc(e.m.title)} <small>${esc(e.m.sub)}</small></h2>
-        ${mapBox(e.m, { animate: true, near: true })}<p class="egm-lead">${esc(e.m.lead)}</p>${legend(e.m)}`;
+        ${mapBox(e.m, { animate: true })}${atlasBtn(e.m.id)}<p class="egm-lead">${esc(e.m.lead)}</p>${legend(e.m)}`;
       wireZoom(host);
+      wireAtlasBtn(host, e.m);
       ctx.ready(true, 'Запомнил');
       return { check: () => ({ ok: true, silent: true }) };
     },
@@ -475,8 +476,49 @@ export function mapRenderers(choice) {
 }
 
 /* ================================================================ фото карты из атласа */
-let atlasPhotos = null;
-const loadAtlasPhotos = () => (atlasPhotos ||= fetch('/course/maps/atlas.json').then((r) => r.json()).catch(() => ({})));
+let atlasPhotos = null, atlasReady = null;
+const loadAtlasPhotos = () => (atlasPhotos ||= fetch('/course/maps/atlas.json').then((r) => r.json()).catch(() => ({})).then((P) => (atlasReady = P)));
+
+/** Кнопка атласа: если листы уже загружены, видна сразу (без сдвига вёрстки). */
+const atlasBtn = (id) => `<div class="egm-atl-row"><button type="button" class="cz-btn small ghost atl-btn" data-atlas${atlasReady?.[id]?.length ? '' : ' hidden'}
+  title="Нажмите, чтобы открыть. Удерживайте, чтобы взглянуть">${ic('map')} Показать атлас</button></div>`;
+
+/** Короткое нажатие открывает атлас целиком (закрыть крестиком), удержание показывает его, пока кнопка нажата. */
+function wireAtlasBtn(root, m) {
+  loadAtlasPhotos().then((P) => {
+    const sheets = P[m.id], b = $('[data-atlas]', root);
+    if (!sheets?.length || !b) return;
+    b.hidden = false;
+    let timer = 0, peek = null, skipUntil = 0;
+    const preload = () => { const im = new Image(); im.src = sheets[0].src; };
+    const end = () => {
+      clearTimeout(timer); timer = 0;
+      if (peek) { peek(); peek = null; skipUntil = Date.now() + 500; }
+    };
+    b.onpointerdown = (ev) => {
+      if (ev.button !== 0) return;
+      preload();
+      try { b.setPointerCapture(ev.pointerId); } catch { /* старые браузеры */ }
+      timer = setTimeout(() => { timer = 0; peek = peekAtlas(sheets[0], b); haptic('tap'); }, 260);
+    };
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = end;
+    b.oncontextmenu = (ev) => ev.preventDefault();
+    b.onfocus = b.onmouseenter = preload;
+    b.onclick = () => { if (Date.now() < skipUntil) return; openAtlas(sheets, m.title, b); };
+  });
+}
+
+/** Взгляд на карту из атласа: карточка вырастает из кнопки и исчезает, когда кнопку отпускают. */
+function peekAtlas(sh, from) {
+  const v = document.createElement('div');
+  v.className = 'atl-peek';
+  v.setAttribute('aria-hidden', 'true');
+  v.innerHTML = `<figure class="atl-peek-card"><img src="${esc(sh.src)}" width="${sh.w}" height="${sh.h}" alt=""><figcaption>${esc(sh.cap)}</figcaption></figure>`;
+  document.body.appendChild(v);
+  const card = v.firstElementChild, r = from.getBoundingClientRect();
+  card.style.transformOrigin = `${r.left + r.width / 2 - card.offsetLeft}px ${r.top + r.height / 2 - card.offsetTop}px`;
+  return () => { v.classList.add('out'); setTimeout(() => v.remove(), 140); };
+}
 
 /** Полноэкранный просмотр страниц атласа: листы переключаются, нажатие на карту увеличивает её до натурального размера. */
 function openAtlas(sheets, title, opener) {
@@ -549,7 +591,7 @@ export async function renderAtlasMap(app, key, head, id) {
   if (!m) { app.innerHTML = `${head}<p class="eg-empty">Схема не найдена. <a href="#/ege/${key}/atlas">К атласу</a></p>`; return; }
   let hideLabels = false;
   const draw = () => {
-    $('[data-mapslot]', app).innerHTML = mapBox(m, { labels: !hideLabels, animate: true, near: true });
+    $('[data-mapslot]', app).innerHTML = mapBox(m, { labels: !hideLabels, animate: true });
     wireZoom(app);
     $$('.egm-place', app).forEach((g) => (g.onclick = () => showPlace(g.dataset.place, g)));
   };
@@ -567,19 +609,14 @@ export async function renderAtlasMap(app, key, head, id) {
     <div data-mapslot></div>
     <div class="egm-tip" data-tip hidden aria-live="polite"></div>
     <div class="egm-tools"><label class="cz-switch"><input type="checkbox" data-hide><span></span>Скрыть подписи и проверить себя</label>
-      <span class="egm-tools-b"><button class="cz-btn small ghost" data-atlas hidden>${ic('map')} Показать атлас</button>
+      <span class="egm-tools-b"><button type="button" class="cz-btn small ghost atl-btn" data-atlas hidden title="Нажмите, чтобы открыть. Удерживайте, чтобы взглянуть">${ic('map')} Показать атлас</button>
       <a class="cz-btn small" href="#/ege/${key}/train/map-${m.id}">${ic('dumbbell')} Тренировать эту карту</a></span></div>
     <p class="egm-lead">${esc(m.lead)}</p>
     <h2 class="egm-sub">Легенда</h2>${legend(m)}${m.src ? `<p class="egm-src">По карте: ${esc(m.src.atlas)}, с. ${esc(m.src.pages)}</p>` : ''}
     <h2 class="egm-sub">Объекты на схеме</h2>
     <div class="egm-places">${m.places.map((p) => `<button class="egm-pl ${p.kind}" data-pl="${esc(p.n)}"><b>${esc(p.n)}</b>${p.note ? `<small>${esc(p.note)}</small>` : ''}</button>`).join('')}</div>`;
   draw();
-  loadAtlasPhotos().then((P) => {
-    const sheets = P[m.id], b = $('[data-atlas]', app);
-    if (!sheets?.length || !b) return;
-    b.hidden = false;
-    b.onclick = () => openAtlas(sheets, m.title, b);
-  });
+  wireAtlasBtn(app, m);
   $('[data-hide]', app).onchange = (ev) => { hideLabels = ev.target.checked; $('[data-tip]', app).hidden = true; draw(); };
   $$('[data-pl]', app).forEach((b) => (b.onclick = () => {
     const g = $$('.egm-place', app).find((x) => x.dataset.place === b.dataset.pl);
