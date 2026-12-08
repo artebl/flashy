@@ -19,7 +19,7 @@ let cleanup = null;
 
 const ROUTES = [
   [/^\/$/, () => { location.replace(TB.homeTarget()); }],
-  [/^\/level\/(en|hsk)$/, (g, r, m) => PL.renderLevel(g, r, m[1])],
+  [/^\/level\/(en|hsk|hist|soc)$/, (g, r, m) => PL.renderLevel(g, r, m[1])],
   [/^\/level\/(en|hsk)\/test$/, (g, r, m) => PL.renderTest(g, r, m[1])],
   [/^\/cards$/, (g, r) => P.renderCardsHub(g, r)],
   [/^\/login$/, (g, r) => P.renderAuth(g, r, 'login')],
@@ -61,6 +61,7 @@ const ROUTES = [
   [/^\/en$/, (g, r) => EN.renderPath(g, r)],
   [/^\/en\/words$/, (g, r) => EN.renderWords(g, r)],
   [/^\/en\/gym$/, (g) => EN.renderGym(g)],
+  [/^\/en\/guide\/([a-z0-9]+)$/, (g, r, m) => EN.renderGuide(g, r, m[1])],
   [/^\/en\/play\/([a-z0-9]+)$/, (g, r, m) => EN.renderPlay(g, r, m[1])],
   [/^\/en\/train\/([a-z]+)$/, (g, r, m) => EN.renderTrain(g, r, m[1])],
   [/^\/courses$/, (g) => E.renderCourses(g)],
@@ -107,7 +108,7 @@ async function router() {
   document.body.classList.remove('cz-playing');
   document.querySelectorAll('.modal-backdrop').forEach((m) => m.remove());
   const r = currentRoute();
-  { const lc = /^\/course(\/|$)/.test(r.path) && r.path !== '/course/league' ? 'hsk' : /^\/en(\/|$)/.test(r.path) ? 'en' : (r.path.match(/^\/ege\/(hist|soc)/) || [])[1]; if (lc) try { localStorage.setItem('flashy-last-course', lc); } catch { /* ignore */ } }
+  { const lc = /^\/course(\/|$)/.test(r.path) && r.path !== '/course/league' ? 'hsk' : /^\/en(\/|$)/.test(r.path) ? 'en' : (r.path.match(/^\/ege\/(hist|soc)/) || [])[1]; if (lc) { try { localStorage.setItem('flashy-last-course', lc); } catch { /* ignore */ } TB.addCourse(lc); } }
   const found = ROUTES.find(([re]) => re.test(r.path));
   TB.onRoute(modeOf(r.path));
   document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor|hanzi)$/.test(r.path) || r.path === '/review');

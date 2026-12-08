@@ -18,7 +18,7 @@
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
-import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, micSession } from './fx.js';
+import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, micSession, wireBank, fillBar } from './fx.js';
 
 const ID = 'en';
 const STORE = 'flashy-course-en';
@@ -546,20 +546,8 @@ const RENDER = {
       : `<div class="cz-prompt sent"><div class="cz-ru">${esc(e.s.ru)}</div></div>`;
     host.innerHTML = `<p class="cz-label">${e.listen ? 'Соберите то, что услышали' : 'Переведите на английский'}</p>${prompt}
       <div class="cz-answer" data-answer></div><div class="cz-bank" data-bank>${e.bank.map((t) => `<button class="cz-tile" data-k="${t.k}">${esc(t.t)}</button>`).join('')}</div>`;
-    const answer = $('[data-answer]', host);
-    const chosen = [];
-    const redraw = () => {
-      answer.innerHTML = chosen.map((t) => `<button class="cz-tile" data-a="${t.k}">${esc(t.t)}</button>`).join('');
-      $$('[data-k]', host).forEach((b) => b.classList.toggle('used', chosen.some((t) => String(t.k) === b.dataset.k)));
-      $$('[data-a]', answer).forEach((b) => (b.onclick = () => { chosen.splice(chosen.findIndex((t) => String(t.k) === b.dataset.a), 1); redraw(); }));
-      ctx.ready(chosen.length > 0);
-    };
-    $$('[data-k]', host).forEach((b) => (b.onclick = () => {
-      if (b.classList.contains('used')) return;
-      haptic('tap');
-      chosen.push(e.bank.find((x) => String(x.k) === b.dataset.k));
-      redraw();
-    }));
+    let chosen = [];
+    wireBank(host, { onChange: (keys) => { chosen = keys.map((k) => e.bank.find((x) => String(x.k) === k)); ctx.ready(chosen.length > 0); } });
     if (e.listen) wireSay(host, e.s.en, e.s.who, true);
     return {
       check() {
@@ -912,7 +900,7 @@ function playSession(app, C, { node, exercises, practice, title }) {
   };
   const bar = () => {
     if (!$('.cz-bar span', app)) return;
-    $('.cz-bar span', app).style.width = `${Math.max(3, Math.min(100, (doneCount / total) * 100))}%`;
+    fillBar($('.cz-bar', app), (doneCount / total) * 100, combo);
     const cb = $('[data-combo]', app);
     const html = combo >= 2 ? `${ic('flame')}<b>${combo}</b>` : '';
     if (cb.innerHTML !== html) { cb.innerHTML = html; cb.classList.remove('pop'); void cb.offsetWidth; if (html) cb.classList.add('pop'); }
@@ -1199,7 +1187,8 @@ export async function renderPath(app, route) {
         const done = nodes.filter((x) => p.done[x.id]).length;
         html += `<section class="cz-unit-block"><div class="cz-unit ${unitColor(L, u)}" id="u-${u.key}"><div class="cz-unit-txt">
           <div class="cz-unit-k">${L.key === 's' ? 'Старт' : `${L.code} · юнит ${u.n}`} · ${done}/${nodes.length}</div>
-          <div class="cz-unit-t">${esc(u.ru)}</div><div class="en-unit-can">${esc(u.can)}</div></div></div><div class="cz-path">`;
+          <div class="cz-unit-t">${esc(u.ru)}</div></div>
+          <a class="cz-guide" href="#/en/guide/${u.key}" title="Справочник юнита" aria-label="Справочник: ${esc(u.ru)}">${ic('book')}</a></div><div class="cz-path">`;
         nodes.forEach((nd, i) => {
           const off = Math.round(Math.sin((i * Math.PI) / 2.6) * 56);
           const isDone = !!p.done[nd.id], isCur = current && nd.id === current.id, locked = !isDone && !isCur && nd.index > lastIdx;
@@ -1219,7 +1208,7 @@ export async function renderPath(app, route) {
           ${p.best[nd.id] ? `<div class="eg-best">${p.best[nd.id]}%</div>` : ''}</div></div></section>`;
       }
     }
-    html += `<p class="cz-foot-note">Порядок тем идёт за учебниками English File уровней Elementary, Pre-intermediate и Intermediate. Тексты, диалоги и задания курса написаны для flashy, озвучка синтезом речи.</p></div>`;
+    html += `<p class="cz-foot-note">Порядок тем идёт за учебниками English File уровней Elementary, Pre-intermediate и Intermediate. Тексты, диалоги и задания курса написаны для flashy, озвучка: записи из учебников, остальное синтезом речи.</p></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     const curEl = current && document.getElementById('n-' + current.id);
@@ -1255,6 +1244,26 @@ export async function renderPath(app, route) {
   }
   draw();
   if (state.user) { p = await pull(p); draw(); }
+}
+
+/** Справочник юнита: чему научимся, правила с примерами, слова и диалог с озвучкой. */
+export async function renderGuide(app, route, key) {
+  const C = await loadCourse();
+  const L = C.levels.find((x) => x.units.some((u) => u.key === key));
+  const u = L && L.units.find((x) => x.key === key);
+  if (!u) throw new Error('Юнит не найден');
+  const sayBtn = (t, who = '') => (hasClip(t, who || null) ? `<button class="cz-say" data-t="${esc(t)}" data-who="${esc(who)}" aria-label="Послушать">${ic('speaker')}</button>` : '');
+  app.innerHTML = `<div class="cz-page guide en-guide">
+    <a class="cz-back" href="#/en">${ic('back')} К пути</a>
+    <div class="cz-unit ${unitColor(L, u)}"><div class="cz-unit-txt"><div class="cz-unit-k">${L.key === 's' ? 'Старт' : `${esc(L.code)} · юнит ${u.n}`} · справочник</div><div class="cz-unit-t">${esc(u.ru)}</div></div></div>
+    ${u.can ? `<p class="en-guide-can"><b>Научимся:</b> ${esc(u.can)}</p>` : ''}
+    ${u.theory?.length ? `<h2>Правила</h2>${u.theory.map((c) => `<div class="cz-tip"><b>${esc(c.t)}</b><p>${esc(c.text)}</p>
+      ${(c.ex || []).map(([en, ru]) => `<div class="cz-gline">${sayBtn(en)}<div><span class="en-sent">${esc(en)}</span><div class="muted">${esc(ru)}</div></div></div>`).join('')}</div>`).join('')}` : ''}
+    ${u.words?.length ? `<h2>Слова</h2><div class="en-guide-words">${u.words.map((w) => `<div class="cz-gline">${sayBtn(w.en)}<div><b>${esc(w.en)}</b> · ${esc(w.ru)}${w.ex ? `<div class="muted">${esc(w.ex)}</div>` : ''}</div></div>`).join('')}</div>` : ''}
+    ${u.dialog ? `<h2>Диалог</h2><p class="cz-scene">${esc(u.dialog.scene)}</p>${u.dialog.lines.map((ln) => `<div class="cz-gline">${sayBtn(ln.en, ln.who)}<div><b>${esc(ln.who)}:</b> ${esc(ln.en)}<div class="muted">${esc(ln.ru)}</div></div></div>`).join('')}` : ''}
+  </div>`;
+  $$('[data-t]', app).forEach((b) => (b.onclick = () => say(b.dataset.t, { who: b.dataset.who || null, btn: b })));
+  return () => stopSay();
 }
 
 export async function renderPlay(app, route, id) {
