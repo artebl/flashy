@@ -1940,49 +1940,69 @@ html.dark .eg-rel-i.date { color: #FF9A66; }
 @media (prefers-reduced-motion: reduce) { .eg-sheet, .eg-acc-body { animation: none; } .eg-fig-skel { animation: none; } }
 
 /* ---------- атлас и задания по картам ---------- */
-.egm-box { position: relative; margin: 8px 0 10px; border-radius: 16px; overflow: hidden; border: 2px solid var(--z-line); background: var(--z-card); }
+.egm-box { position: relative; margin: 8px 0 10px; border-radius: 6px; overflow: hidden; border: 2px solid #1A1A1A; background: #fff; }
 .egm-scroll { overflow: auto; overscroll-behavior: contain; max-height: 62vh; -webkit-overflow-scrolling: touch; }
 .egm-svg { display: block; width: 100%; height: auto; font-family: inherit; }
 .egm-box.big .egm-svg { width: 200%; }
 @media (max-width: 560px) { .egm-box.big .egm-svg { width: 175%; } }
 .egm-zoom { position: absolute; right: 8px; bottom: 8px; width: 38px; height: 38px; background: var(--z-card); box-shadow: 0 2px 0 var(--z-line-2); }
 .egm-box.big .egm-zoom { background: var(--z-plum); color: #fff; }
-.egm-sea { fill: #DCEBF0; }
-.egm-land { fill: #F3E6CC; stroke: #C9B48E; stroke-width: 1.6; stroke-linejoin: round; }
-.egm-lake { fill: #DCEBF0; stroke: #9DBFD3; stroke-width: 1.4; }
-.egm-river { fill: none; stroke: #7EAACB; stroke-width: calc(2.6px * var(--mk, 1)); stroke-linecap: round; stroke-linejoin: round; }
-html.dark .egm-sea, html.dark .egm-lake { fill: #1B2A31; }
-html.dark .egm-land { fill: #3A3127; stroke: #5A4B3B; }
-html.dark .egm-river { stroke: #3F6E8E; }
-html.dark .egm-lake { stroke: #3F6E8E; }
-.egm-t { font-size: var(--fs); font-weight: 700; fill: #2B211A; paint-order: stroke; stroke: #FFF8EF; stroke-width: calc(var(--fs) * .24); stroke-linejoin: round; }
-.egm-t.end { text-anchor: end; }
-.egm-t.area { font-size: calc(var(--fs) * .78); font-weight: 800; letter-spacing: .08em; fill: #8C7558; stroke: none; text-anchor: middle; }
-.egm-t.sea { font-size: calc(var(--fs) * .8); font-style: italic; font-weight: 600; fill: #5D8BAA; stroke: none; text-anchor: middle; }
-.egm-t.q { fill: #fff; stroke: #8B54E8; stroke-width: 9px; font-size: calc(var(--fs) * 1.5); font-weight: 900; }
-html.dark .egm-t { fill: #F6EEE6; stroke: #1A1410; }
-html.dark .egm-t.area { fill: #B7A184; }
-html.dark .egm-t.sea { fill: #6E9DBE; }
-.egm-city { fill: #fff; stroke: #2B211A; stroke-width: calc(4px * var(--mk, 1)); }
-.egm-battle { stroke: #B3261E; stroke-width: calc(6px * var(--mk, 1)); stroke-linecap: round; }
-html.dark .egm-city { fill: #1A1410; stroke: #F6EEE6; }
-html.dark .egm-battle { stroke: #FF6B5E; }
-.egm-ring { fill: rgba(139,84,232,.18); stroke: #8B54E8; stroke-width: 5; animation: egmPulse 1.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+/* Схемы в формате ЕГЭ: белый лист, серое море, чёрные контуры, курсив с засечками.
+   Лист светлый в обеих темах — как распечатанный вариант. */
+.egm-svg { --sea: #DEDEDE; --land: #FFFFFF; --ink: #111111; --halo: #FFFFFF; --line: #1A1A1A; --river: #4A4A4A;
+  font-family: Georgia, 'Times New Roman', 'PT Serif', serif; }
+.egm-sea { fill: var(--sea); }
+.egm-land { fill: var(--land); }
+.egm-coast { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-linejoin: round; }
+.egm-lake { fill: var(--sea); stroke: var(--line); stroke-width: 1.2; }
+.egm-river { fill: none; stroke: var(--river); stroke-width: calc(1.5px * var(--mk, 1)); stroke-linecap: round; stroke-linejoin: round; }
+/* территории: без заливки, только границы; главная (Россия) — двойной линией, присоединённые — штриховкой */
+.egm-area { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 14 5 3 5; stroke-linejoin: round; }
+.egm-area.rus { stroke-width: 7; stroke-dasharray: none; }
+.egm-area-in { fill: none; stroke: #fff; stroke-width: 3; stroke-linejoin: round; }
+.egm-area.won, .egm-area.hatch { stroke-dasharray: 3 4; stroke-width: 2.2; }
+.egm-area.lost { stroke-dasharray: 3 4; stroke-width: 2.2; }
+.egm-area.q { stroke: var(--z-hurma, #E8743B); stroke-width: 5; stroke-dasharray: none; }
+.egm-hatch { stroke: #3A3A3A; stroke-width: 1.3; }
+.egm-dot { fill: #3A3A3A; }
+.egm-border { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 14 5 3 5; }
+/* линии фронта: сплошная, штрих, точки, штрих-пунктир — как в легенде схем ЕГЭ */
+.egm-border.front { stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: none; }
+.egm-border.front.f2 { stroke-dasharray: 13 7; stroke-linecap: butt; }
+.egm-border.front.f3 { stroke-dasharray: 0.1 8; stroke-width: 4.6; }
+.egm-border.front.f4 { stroke-dasharray: 18 6 0.1 6; }
+.egm-sw .egm-border.front { stroke-width: 2.4; }
+.egm-sw .egm-border.front.f2 { stroke-dasharray: 6 3; }
+.egm-sw .egm-border.front.f3 { stroke-dasharray: 0.1 4.4; stroke-width: 3.2; }
+.egm-sw .egm-border.front.f4 { stroke-dasharray: 8 3 0.1 3; }
+.egm-t { font-size: calc(var(--fs) * .86); font-style: italic; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--halo); stroke-width: calc(var(--fs) * .22); stroke-linejoin: round; }
+.egm-t.end { text-anchor: end; } .egm-t.mid { text-anchor: middle; }
+.egm-t.area { font-size: calc(var(--fs) * .7); font-style: normal; font-weight: 400; letter-spacing: .16em; fill: #333; text-anchor: middle; stroke-width: calc(var(--fs) * .16); }
+.egm-t.people { font-size: calc(var(--fs) * .62); font-style: normal; font-weight: 400; letter-spacing: .1em; fill: #333; stroke-width: calc(var(--fs) * .16); text-anchor: middle; text-transform: uppercase; }
+.egm-t.sea { font-size: calc(var(--fs) * .74); font-weight: 400; fill: #3A3A3A; stroke: none; text-anchor: middle; letter-spacing: .08em; }
+.egm-t.river { font-size: calc(var(--fs) * .6); font-weight: 400; fill: #2A2A2A; stroke-width: calc(var(--fs) * .14); text-anchor: middle; }
+.egm-city { fill: #fff; stroke: var(--line); stroke-width: calc(2.2px * var(--mk, 1)); }
+.egm-battle { fill: none; stroke: var(--line); stroke-width: calc(2.6px * var(--mk, 1)); stroke-linecap: round; }
+.egm-battle.hilt { stroke-width: calc(4.6px * var(--mk, 1)); stroke-linecap: butt; }
+.egm-battle-halo { fill: none; stroke: #fff; stroke-width: calc(7px * var(--mk, 1)); stroke-linecap: round; }
+.egm-qm circle, .egm-rn circle { fill: #fff; stroke: var(--line); stroke-width: 3; }
+.egm-qm text, .egm-rn text { font-size: 25px; font-weight: 700; font-style: normal; text-anchor: middle; fill: var(--line); }
+.egm-qm circle { stroke: var(--z-hurma, #E8743B); stroke-width: 4; }
+.egm-ring { fill: none; stroke: var(--z-hurma, #E8743B); stroke-width: 4; animation: egmPulse .9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 @keyframes egmPulse { to { transform: scale(1.25); } }
-.egm-route { fill: none; stroke-width: calc(6px * var(--mk, 1)); stroke-linecap: round; stroke-linejoin: round; }
-.egm-route.enemy { stroke: #D23F3F; }
-.egm-route.rus { stroke: #2563C9; }
-.egm-route.trade { stroke: #8A6A3A; stroke-width: calc(4.5px * var(--mk, 1)); }
-.egm-route.dash { stroke-dasharray: .012 .01; }
-.egm-route.draw:not(.dash) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: egmDraw 1.6s cubic-bezier(.4,0,.2,1) .2s forwards; }
-@keyframes egmDraw { to { stroke-dashoffset: 0; } }
-.egm-head.enemy { fill: #D23F3F; } .egm-head.rus { fill: #2563C9; } .egm-head.trade { fill: #8A6A3A; }
-html.dark .egm-route.rus { stroke: #5B95F0; } html.dark .egm-head.rus { fill: #5B95F0; }
-html.dark .egm-route.enemy { stroke: #F0625E; } html.dark .egm-head.enemy { fill: #F0625E; }
-.egm-rn circle { fill: #fff; stroke: #2B211A; stroke-width: 3; }
-.egm-rn text { font-size: 24px; font-weight: 800; text-anchor: middle; fill: #2B211A; }
+/* стрелки: клин (главный удар) и тонкая (рейд, отступление, флот, путь) */
+.egm-wedge { stroke: var(--line); stroke-width: 1.6; stroke-linejoin: round; }
+.egm-wedge.enemy2 { stroke-dasharray: 6 4; }
+.egm-route { fill: none; stroke: var(--line); stroke-width: calc(2.6px * var(--mk, 1)); stroke-linecap: round; stroke-linejoin: round; }
+.egm-route-halo { fill: none; stroke: #fff; stroke-opacity: .9; stroke-width: calc(7px * var(--mk, 1)); stroke-linecap: round; stroke-linejoin: round; }
+.egm-route.dash { stroke-dasharray: 11 6; }
+.egm-route.trade { stroke-width: calc(2px * var(--mk, 1)); stroke-dasharray: 2 5; }
+.egm-head { fill: var(--line); }
+.egm-wedge.draw, .egm-thin.draw { animation: egmIn .28s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes egmIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .egm-ring { animation: none; } .egm-wedge.draw, .egm-thin.draw { animation: none; } }
 .egm-place { cursor: pointer; }
-.egm-place.on .egm-city { fill: #8B54E8; }
+.egm-place.on .egm-city { fill: var(--line); }
 .egm-pick { cursor: pointer; outline: none; }
 .egm-hit { fill: transparent; }
 .egm-pick:hover .egm-hit, .egm-pick:focus-visible .egm-hit { fill: rgba(139,84,232,.15); }
@@ -1995,14 +2015,8 @@ html.dark .egm-route.enemy { stroke: #F0625E; } html.dark .egm-head.enemy { fill
 .egm-legend { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; font-size: .92rem; }
 .egm-legend li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.35; }
 .egm-legend small { display: block; color: var(--z-ink-2); }
-.egm-sw { flex: none; width: 34px; height: 6px; border-radius: 3px; margin-top: 8px; background: #2563C9; }
-.egm-sw.enemy { background: #D23F3F; } .egm-sw.trade { background: #8A6A3A; }
-.egm-sw.dash { background: none; height: 0; border-top: 5px dashed currentColor; margin-top: 9px; }
-.egm-sw.dash.rus { color: #2563C9; } .egm-sw.dash.enemy { color: #D23F3F; } .egm-sw.dash.trade { color: #8A6A3A; }
-.egm-sw.city { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--z-ink); margin: 2px 10px 0 10px; }
-.egm-sw.battle { width: 16px; height: 16px; background: none; margin: 2px 9px 0; position: relative; }
-.egm-sw.battle::before, .egm-sw.battle::after { content: ''; position: absolute; left: 7px; top: -2px; width: 3px; height: 20px; border-radius: 2px; background: #B3261E; transform: rotate(45deg); }
-.egm-sw.battle::after { transform: rotate(-45deg); }
+.egm-sw { flex: none; width: 44px; height: 22px; margin-top: 1px; padding: 0 2px; background: #fff; border-radius: 4px; box-sizing: content-box; --line: #1A1A1A; }
+html.dark .egm-sw { outline: 1px solid var(--z-line); }
 .egm-intro { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 4px 0 12px; }
 .egm-intro p { flex: 1 1 280px; margin: 0; color: var(--z-ink-2); line-height: 1.5; }
 .egm-intro .cz-btn { width: auto; }
@@ -2011,14 +2025,10 @@ html.dark .egm-route.enemy { stroke: #F0625E; } html.dark .egm-head.enemy { fill
 .egm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .egm-card { display: grid; border-radius: var(--z-r-m); overflow: hidden; background: var(--z-card); border: 2px solid var(--z-line); box-shadow: 0 3px 0 var(--z-line); color: var(--z-ink); transition: transform .15s; }
 .egm-card:hover { text-decoration: none; border-color: var(--z-plum); transform: translateY(-2px); }
-.egm-thumb { display: block; height: 130px; overflow: hidden; background: #DCEBF0; }
-html.dark .egm-thumb { background: #1B2A31; }
+.egm-thumb { display: block; height: 130px; overflow: hidden; background: #DEDEDE; border-bottom: 1px solid var(--z-line); }
 .egm-thumb .egm-svg, .egm-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.egm-real { margin: 0 0 18px; border-radius: var(--z-r-m); overflow: hidden; border: 2px solid var(--z-line); background: var(--z-card); }
-.egm-real img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: contain; background: #F4EFE4; }
-html.dark .egm-real img { background: #2A2620; }
-.egm-real figcaption { padding: 8px 12px; font-size: 13px; line-height: 1.4; color: var(--z-ink-2); }
-.egm-thumb .egm-route { stroke-width: 9; }
+.egm-src { margin: 6px 0 14px; font-size: 13px; color: var(--z-ink-2); }
+.egm-thumb .egm-route { stroke-width: 5; }
 .egm-card-t { display: grid; gap: 2px; padding: 10px 12px; line-height: 1.3; }
 .egm-card-t small { color: var(--z-ink-2); }
 .egm-back { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; margin: 2px 0 6px; }
@@ -2033,12 +2043,10 @@ html.dark .egm-real img { background: #2A2620; }
 .egm-places { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 .egm-pl { all: unset; box-sizing: border-box; cursor: pointer; padding: 8px 10px 8px 30px; border-radius: 12px; border: 1px solid var(--z-line); background: var(--z-card); line-height: 1.35; position: relative; }
 .egm-pl::before { content: ''; position: absolute; left: 10px; top: 13px; width: 10px; height: 10px; border-radius: 50%; border: 2.5px solid var(--z-ink); box-sizing: border-box; }
-.egm-pl.battle::before { content: '×'; border: 0; width: auto; height: auto; top: 4px; left: 9px; color: #B3261E; font-weight: 900; font-size: 1.3rem; line-height: 1; }
-html.dark .egm-pl.battle::before { color: #FF6B5E; }
+.egm-pl.battle::before { content: "×"; border: 0; width: auto; height: auto; top: 4px; left: 9px; color: var(--z-ink); font-weight: 900; font-size: 1.3rem; line-height: 1; }
 .egm-pl small { display: block; color: var(--z-ink-2); font-size: .84rem; }
 .egm-pl:hover { border-color: var(--z-plum); }
 .egm-pl:focus-visible { outline: 3px solid var(--z-plum); }
-@media (prefers-reduced-motion: reduce) { .egm-route.draw:not(.dash) { animation: none; stroke-dashoffset: 0; } .egm-ring { animation: none; } }
 
 /* ---------- картинки в заданиях ---------- */
 .eg-quiz-fig img { max-height: 300px; }
@@ -2692,3 +2700,8 @@ html.dark .fc-badge { color: #FFA06E; }
 .ex-cb.g1 i { background: var(--z-plum); }
 .ex-cb b { font-size: .8rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .ex-crow { grid-template-columns: 1fr; gap: 4px; } }
+/* настройки: удаление аккаунта спрятано под раскрывашку */
+.acc-del { margin-top: 18px; }
+.acc-del summary { cursor: pointer; color: var(--z-cherry, var(--bad)); font-weight: 500; min-height: 44px; display: flex; align-items: center; }
+.acc-del form { margin-top: 6px; }
+.btn[hidden] { display: none; } /* .btn задаёт inline-flex и перебивал атрибут hidden */

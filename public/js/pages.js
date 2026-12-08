@@ -1304,7 +1304,11 @@ export function renderSettings(app) {
     <p class="muted small-text">Flashy можно установить на телефон или компьютер как приложение. Открытые наборы доступны и без интернета.</p>
     <button class="btn" data-install ${installPrompt ? '' : 'hidden'}>${ic('phone')} Установить приложение</button>
     <p class="muted small-text" data-install-hint ${installPrompt ? 'hidden' : ''}>На iPhone: «Поделиться» → «На экран „Домой“». В Chrome и Edge: значок установки в адресной строке.</p>
-    <hr><button class="btn danger-ghost" data-logout>Выйти из аккаунта</button></div>`;
+    <hr><button class="btn danger-ghost" data-logout>Выйти из аккаунта</button>
+    <details class="acc-del"><summary>Удалить аккаунт</summary>
+      <p class="muted small-text">Наборы, папки, классы, прогресс и статистика удалятся без возможности восстановления.</p>
+      <form data-del><label class="field"><span>Пароль для подтверждения</span><input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn danger-ghost">Удалить навсегда</button></form></details></div>`;
   const inst = $('[data-install]', app);
   if (inst) inst.onclick = async () => {
     if (!installPrompt) return;
@@ -1313,9 +1317,23 @@ export function renderSettings(app) {
     installPrompt = null;
     inst.hidden = true;
   };
-  $('form', app).onsubmit = async (e) => {
+  $('form:not([data-del])', app).onsubmit = async (e) => {
     e.preventDefault();
     try { await api('/api/auth/password', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) }); toast('Пароль изменён'); e.target.reset(); }
+    catch (err) { toast(err.message, 'err'); }
+  };
+  const forget = () => {
+    // Сохранённые для офлайна данные принадлежат этому аккаунту.
+    if (window.caches) caches.delete('flashy-api').catch(() => {});
+    try { localStorage.removeItem('flashy:outbox'); } catch { /* ignore */ }
+    state.user = null;
+    document.dispatchEvent(new Event('auth-changed'));
+    go('#/');
+  };
+  $('[data-del]', app).onsubmit = async (e) => {
+    e.preventDefault();
+    if (!(await confirmDialog('Удалить аккаунт и все данные? Это нельзя отменить.', 'Удалить'))) return;
+    try { await api('/api/auth/delete', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) }); toast('Аккаунт удалён'); forget(); }
     catch (err) { toast(err.message, 'err'); }
   };
   $('[data-logout]', app).onclick = async () => {
