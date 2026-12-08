@@ -474,6 +474,63 @@ export function mapRenderers(choice) {
   };
 }
 
+/* ================================================================ фото карты из атласа */
+let atlasPhotos = null;
+const loadAtlasPhotos = () => (atlasPhotos ||= fetch('/course/maps/atlas.json').then((r) => r.json()).catch(() => ({})));
+
+/** Полноэкранный просмотр страниц атласа: листы переключаются, нажатие на карту увеличивает её до натурального размера. */
+function openAtlas(sheets, title, opener) {
+  let i = 0;
+  const v = document.createElement('div');
+  v.className = 'atl-view';
+  v.setAttribute('role', 'dialog');
+  v.setAttribute('aria-modal', 'true');
+  v.setAttribute('aria-label', `Карта из атласа: ${title}`);
+  v.innerHTML = `<div class="atl-bar"><b class="atl-cap" aria-live="polite"></b>
+      ${sheets.length > 1 ? `<div class="atl-pg" role="tablist" aria-label="Листы атласа">${sheets.map((_, k) => `<button role="tab" data-pg="${k}" aria-label="Лист ${k + 1}">${k + 1}</button>`).join('')}</div>` : ''}
+      <button class="atl-x" data-x aria-label="Закрыть">${ic('close')}</button></div>
+    <div class="atl-scroll"><img class="atl-img" alt="" decoding="async"></div>
+    <p class="atl-hint">Нажмите на карту, чтобы увеличить</p>`;
+  const img = $('.atl-img', v), box = $('.atl-scroll', v);
+  const show = (k) => {
+    i = k;
+    const sh = sheets[k];
+    v.classList.remove('zoom');
+    img.width = sh.w; img.height = sh.h;
+    img.src = sh.src;
+    img.alt = sh.cap;
+    $('.atl-cap', v).textContent = sh.cap;
+    $$('[data-pg]', v).forEach((b, n) => b.setAttribute('aria-selected', String(n === k)));
+  };
+  const close = () => {
+    document.removeEventListener('keydown', onKey, true);
+    document.body.classList.remove('atl-lock');
+    v.classList.add('out');
+    setTimeout(() => v.remove(), 160);
+    opener?.focus();
+  };
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    else if (e.key === 'ArrowRight' && i < sheets.length - 1) show(i + 1);
+    else if (e.key === 'ArrowLeft' && i > 0) show(i - 1);
+  };
+  img.onclick = (e) => {
+    const zoomed = v.classList.toggle('zoom');
+    if (zoomed) {
+      // Увеличиваем к точке нажатия.
+      const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      requestAnimationFrame(() => box.scrollTo(fx * img.offsetWidth - box.clientWidth / 2, fy * img.offsetHeight - box.clientHeight / 2));
+    }
+  };
+  $$('[data-pg]', v).forEach((b) => (b.onclick = () => show(Number(b.dataset.pg))));
+  $('[data-x]', v).onclick = close;
+  document.addEventListener('keydown', onKey, true);
+  document.body.classList.add('atl-lock');
+  document.body.appendChild(v);
+  show(0);
+  $('[data-x]', v).focus();
+}
+
 /* ================================================================ страницы атласа */
 export async function renderAtlas(app, key, head, blocks) {
   const D = await loadMaps();
@@ -510,12 +567,19 @@ export async function renderAtlasMap(app, key, head, id) {
     <div data-mapslot></div>
     <div class="egm-tip" data-tip hidden aria-live="polite"></div>
     <div class="egm-tools"><label class="cz-switch"><input type="checkbox" data-hide><span></span>Скрыть подписи и проверить себя</label>
-      <a class="cz-btn small" href="#/ege/${key}/train/map-${m.id}">${ic('dumbbell')} Тренировать эту карту</a></div>
+      <span class="egm-tools-b"><button class="cz-btn small ghost" data-atlas hidden>${ic('map')} Показать атлас</button>
+      <a class="cz-btn small" href="#/ege/${key}/train/map-${m.id}">${ic('dumbbell')} Тренировать эту карту</a></span></div>
     <p class="egm-lead">${esc(m.lead)}</p>
     <h2 class="egm-sub">Легенда</h2>${legend(m)}${m.src ? `<p class="egm-src">По карте: ${esc(m.src.atlas)}, с. ${esc(m.src.pages)}</p>` : ''}
     <h2 class="egm-sub">Объекты на схеме</h2>
     <div class="egm-places">${m.places.map((p) => `<button class="egm-pl ${p.kind}" data-pl="${esc(p.n)}"><b>${esc(p.n)}</b>${p.note ? `<small>${esc(p.note)}</small>` : ''}</button>`).join('')}</div>`;
   draw();
+  loadAtlasPhotos().then((P) => {
+    const sheets = P[m.id], b = $('[data-atlas]', app);
+    if (!sheets?.length || !b) return;
+    b.hidden = false;
+    b.onclick = () => openAtlas(sheets, m.title, b);
+  });
   $('[data-hide]', app).onchange = (ev) => { hideLabels = ev.target.checked; $('[data-tip]', app).hidden = true; draw(); };
   $$('[data-pl]', app).forEach((b) => (b.onclick = () => {
     const g = $$('.egm-place', app).find((x) => x.dataset.place === b.dataset.pl);
