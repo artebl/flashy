@@ -187,6 +187,14 @@ CREATE TABLE IF NOT EXISTS ai_usage (
   PRIMARY KEY (user_id, day)
 );
 
+-- Счётчики попыток (вход, регистрация, смена пароля) для ограничения частоты.
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT NOT NULL,
+  win INTEGER NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (key, win)
+);
+
 -- Готовые наборы из каталога (public/library): какой набор в базе соответствует набору каталога.
 CREATE TABLE IF NOT EXISTS library_sets (
   slug TEXT PRIMARY KEY,

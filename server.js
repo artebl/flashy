@@ -27,12 +27,22 @@ const bad = (msg) => new HttpError(400, msg);
 const notFound = (msg = 'Не найдено') => new HttpError(404, msg);
 const forbidden = (msg = 'Нет доступа') => new HttpError(403, msg);
 
+/** Общие защитные заголовки: запрет встраивания в чужие страницы, аккуратный Referer, HTTPS на проде. */
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), geolocation=(), payment=(), microphone=(self)',
+  ...(process.env.VERCEL ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } : {}),
+};
+
 function send(res, status, body, headers = {}) {
   const isBuf = Buffer.isBuffer(body);
   const data = isBuf || typeof body === 'string' ? body : JSON.stringify(body);
   res.writeHead(status, {
     'Content-Type': isBuf || typeof body === 'string' ? headers['Content-Type'] || 'text/plain; charset=utf-8' : 'application/json; charset=utf-8',
-    'X-Content-Type-Options': 'nosniff',
+    ...SECURITY_HEADERS,
     ...headers,
   });
   res.end(data);
@@ -315,10 +325,26 @@ const route = (method, pattern, handler) => {
 };
 
 /* ---- auth */
+/** IP клиента: на Vercel заголовок ставит их прокси, локально берём адрес сокета. */
+function clientIp(req) {
+  if (process.env.VERCEL) return String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+  return req.socket?.remoteAddress || 'local';
+}
+/** Не больше max попыток с ключом за окно (секунды); счётчик в базе, чтобы работал на всех инстансах. */
+async function rateLimit(key, max, windowSec) {
+  const t = Math.floor(Date.now() / 1000);
+  const win = t - (t % windowSec); // начало окна в секундах
+  const row = await db.prepare('SELECT n FROM rate_limits WHERE key = ? AND win = ?').get(key, win);
+  if (row && row.n >= max) throw new HttpError(429, 'Слишком много попыток. Подождите несколько минут и попробуйте снова.');
+  await db.prepare('INSERT INTO rate_limits (key, win, n) VALUES (?,?,1) ON CONFLICT(key, win) DO UPDATE SET n = rate_limits.n + 1').run(key, win);
+  if (!row) await db.prepare('DELETE FROM rate_limits WHERE win < ?').run(t - 86400); // старые окна больше не нужны
+}
+const sameHash = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
 route('POST', '/api/auth/register', async (ctx) => {
   const b = await readJson(ctx.req);
-  const username = str(b.username, 40).trim();
+  const username = str(b.username, 40).normalize('NFKC').trim();
   const password = str(b.password, 200);
+  await rateLimit(`reg:${clientIp(ctx.req)}`, 10, 3600);
   const email = str(b.email, 200).trim() || null;
   if (!/^[\p{L}\p{N}_.-]{3,40}$/u.test(username)) throw bad('Имя пользователя: 3–40 символов (буквы, цифры, _ . -)');
   if (password.length < 6) throw bad('Пароль должен быть не короче 6 символов');
@@ -335,11 +361,13 @@ route('POST', '/api/auth/register', async (ctx) => {
 
 route('POST', '/api/auth/login', async (ctx) => {
   const b = await readJson(ctx.req);
-  const login = str(b.username, 200).trim();
+  const login = str(b.username, 200).normalize('NFKC').trim();
+  await rateLimit(`login-ip:${clientIp(ctx.req)}`, 30, 900);
+  await rateLimit(`login:${login.toLowerCase()}`, 10, 900);
   const u = (await db.prepare('SELECT * FROM users WHERE username = ? OR email = ?').get(login, login));
   if (!u) throw bad('Неверное имя пользователя или пароль');
   const h = hashPassword(str(b.password, 200), u.salt);
-  if (!crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(u.pass_hash, 'hex'))) throw bad('Неверное имя пользователя или пароль');
+  if (!sameHash(h, u.pass_hash)) throw bad('Неверное имя пользователя или пароль');
   await createSession(ctx.res, u.id);
   return { id: u.id, username: u.username };
 });
@@ -357,11 +385,34 @@ route('GET', '/api/auth/me', async (ctx) => ({ user: ctx.user }));
 route('POST', '/api/auth/password', async (ctx) => {
   const user = requireUser(ctx);
   const b = await readJson(ctx.req);
+  await rateLimit(`pass:${user.id}`, 10, 900);
   const u = (await db.prepare('SELECT * FROM users WHERE id = ?').get(user.id));
-  if (hashPassword(str(b.oldPassword, 200), u.salt) !== u.pass_hash) throw bad('Старый пароль неверен');
+  if (!sameHash(hashPassword(str(b.oldPassword, 200), u.salt), u.pass_hash)) throw bad('Старый пароль неверен');
   if (str(b.newPassword).length < 6) throw bad('Новый пароль должен быть не короче 6 символов');
   const salt = crypto.randomBytes(16).toString('hex');
   (await db.prepare('UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?').run(hashPassword(str(b.newPassword, 200), salt), salt, user.id));
+  // После смены пароля выходим на остальных устройствах.
+  const sid = parseCookies(ctx.req).sid;
+  await db.prepare('DELETE FROM sessions WHERE user_id = ? AND token != ?').run(user.id, sid || '');
+  return { ok: true };
+});
+
+/** Удаление аккаунта со всеми данными: нужен текущий пароль. Каскад делаем явно, триггеры чистят карточки и связи. */
+route('POST', '/api/auth/delete', async (ctx) => {
+  const user = requireUser(ctx);
+  const b = await readJson(ctx.req);
+  await rateLimit(`pass:${user.id}`, 10, 900);
+  const u = (await db.prepare('SELECT * FROM users WHERE id = ?').get(user.id));
+  if (!sameHash(hashPassword(str(b.password, 200), u.salt), u.pass_hash)) throw bad('Неверный пароль');
+  await db.prepare('DELETE FROM sets WHERE user_id = ?').run(user.id);
+  await db.prepare('DELETE FROM folders WHERE user_id = ?').run(user.id);
+  await db.prepare('DELETE FROM classes WHERE owner_id = ?').run(user.id);
+  for (const t of ['stars', 'progress', 'set_views', 'match_scores', 'class_members', 'course_progress', 'league', 'srs', 'activity', 'ai_usage', 'sessions']) {
+    await db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).run(user.id);
+  }
+  await db.prepare('DELETE FROM users WHERE id = ?').run(user.id);
+  const secure = process.env.VERCEL || process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  ctx.res.setHeader('Set-Cookie', `sid=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${secure}`);
   return { ok: true };
 });
 
@@ -1390,7 +1441,7 @@ function serveStatic(req, res, pathname) {
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Cache-Control': ext === '.html' || pathname === '/sw.js' ? 'no-cache' : 'public, max-age=300',
-      'X-Content-Type-Options': 'nosniff',
+      ...SECURITY_HEADERS,
     });
     fs.createReadStream(file).pipe(res);
   });
