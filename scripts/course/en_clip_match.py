@@ -12,7 +12,7 @@ import json, os, re, sys, glob, hashlib, subprocess, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PUB = os.path.join(HERE, '../../public/course')
-ASR, SRC = sys.argv[1], sys.argv[2]
+ASR, SRC = (sys.argv + ['', ''])[1:3]
 OUT = os.path.join(PUB, 'en-audio')
 
 norm = lambda w: re.sub(r"[^a-z0-9']", '', w.lower().replace('’', "'"))
@@ -97,7 +97,8 @@ def main():
     print(len(tracks), 'записей,', len(words), 'слов,', len(sents), 'фраз')
     audio_path = os.path.join(PUB, 'en-audio.json')
     audio = json.load(open(audio_path))
-    audio = {k: v for k, v in audio.items() if not v.startswith('w-')}  # пересобираем только свои отрезки
+    # пересобираем свои отрезки; синтез (t-, en_tts_inworld.py) уступает записи из учебника и добавляется после
+    audio = {k: v for k, v in audio.items() if not v.startswith(('w-', 't-'))}
     origin = {}
     hit = collections.Counter()
     for kind, items in (('word', words), ('sent', sents)):
