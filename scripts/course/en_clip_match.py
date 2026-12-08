@@ -98,7 +98,7 @@ def main():
     audio_path = os.path.join(PUB, 'en-audio.json')
     audio = json.load(open(audio_path))
     # пересобираем свои отрезки; синтез (t-, en_tts_inworld.py) уступает записи из учебника и добавляется после
-    audio = {k: v for k, v in audio.items() if not v.startswith(('w-', 't-'))}
+    audio = {k: v for k, v in audio.items() if not v.startswith(('w-', 't-', 'k-'))}
     origin = {}
     hit = collections.Counter()
     for kind, items in (('word', words), ('sent', sents)):
