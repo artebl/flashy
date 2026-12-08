@@ -5,9 +5,10 @@
 import { esc, $, $$, go, shuffle } from './core.js';
 import { ic, mascot, confetti } from './bao.js';
 import { sfx, haptic } from './fx.js';
-import { flag } from './topbar.js';
+import { flag, addCourse } from './topbar.js';
 import { placeAt as placeEn } from './en.js';
 import { placeAt as placeHsk } from './course.js';
+import { placeAt as placeEge } from './ege.js';
 
 const LEVELS = {
   en: {
@@ -33,7 +34,29 @@ const LEVELS = {
       ['hsk4', 'HSK 4', 'Знаю HSK 3', 'Начнём курс HSK 4: тексты о жизни, учёбе и работе'],
     ],
   },
+  hist: {
+    who: 'mao', flag: 'hist', title: 'Как хорошо вы знаете историю?', place: (k) => placeEge('hist', k),
+    items: [
+      ['zero', '', 'Начинаю с нуля', 'Начнём с того, как устроен экзамен, и пойдём по эпохам'],
+      ['school', '', 'Помню школьный курс', 'Даты и князей знаю, нужно систематизировать и тренировать задания'],
+      ['ready', '', 'Готовлюсь давно', 'Весь курс открыт сразу: можно идти в любой блок и решать пробники'],
+    ],
+  },
+  soc: {
+    who: 'lun', flag: 'soc', title: 'Как хорошо вы знаете обществознание?', place: (k) => placeEge('soc', k),
+    items: [
+      ['zero', '', 'Начинаю с нуля', 'Начнём с того, как устроен экзамен, и пойдём по разделам'],
+      ['school', '', 'Помню школьный курс', 'Понятия знаю, нужно разобрать суждения и вторую часть'],
+      ['ready', '', 'Готовлюсь давно', 'Весь курс открыт сразу: можно идти в любой раздел и решать пробники'],
+    ],
+  },
 };
+
+/** Значок уровня: столбики сигнала, закрашено по порядку строки (как привычные «полоски» уровня). */
+function bars(i, n) {
+  const k = Math.max(1, Math.round(((i + 1) / n) * 4));
+  return `<svg class="pl-bars" viewBox="0 0 26 22" aria-hidden="true">${[0, 1, 2, 3].map((j) => `<rect x="${j * 7}" y="${16 - j * 5}" width="5" height="${6 + j * 5}" rx="1.5" class="${j < k ? 'on' : ''}"/>`).join('')}</svg>`;
+}
 
 /* Мини-тест: по три вопроса на ступень, от простого к сложному. Ступень сдана, если верно два из трёх. */
 const TEST = {
@@ -79,6 +102,7 @@ const RESULT = {
 };
 
 async function start(id, key) {
+  addCourse(id);
   const href = await LEVELS[id].place(key);
   go(href);
 }
@@ -91,10 +115,10 @@ export function renderLevel(app, route, id) {
   app.innerHTML = `<div class="cz-page pl-page">
     <div class="pl-head">${mascot(L.who, 'happy', 'md')}<p class="cz-bubble-say">${esc(rec ? 'Готово! Я отметил уровень по тесту. Можно выбрать и другой.' : L.title)}</p></div>
     <div class="pl-list" role="radiogroup" aria-label="${esc(L.title)}">
-      ${L.items.map(([k, code, t, sub]) => `<button type="button" class="pl-opt${k === chosen ? ' on' : ''}" role="radio" aria-checked="${k === chosen}" data-k="${k}">
-        <span class="pl-code">${esc(code)}</span><span class="pl-t"><b>${esc(t)}</b><small>${esc(sub)}</small></span>${k === rec ? '<span class="pl-rec">по тесту</span>' : ''}</button>`).join('')}
+      ${L.items.map(([k, code, t, sub], i) => `<button type="button" class="pl-opt${k === chosen ? ' on' : ''}" role="radio" aria-checked="${k === chosen}" data-k="${k}" style="--i:${i}">
+        ${bars(i, L.items.length)}<span class="pl-t"><b>${esc(t)}${code ? ` <span class="pl-code">${esc(code)}</span>` : ''}</b><small>${esc(sub)}</small></span>${k === rec ? '<span class="pl-rec">по тесту</span>' : ''}</button>`).join('')}
     </div>
-    <a class="pl-test" href="#/level/${id}/test">${ic('target')}<span><b>Не знаю свой уровень</b><small>Мини-тест: ${TEST[id].length} вопросов, пара минут</small></span>${ic('next')}</a>
+    ${TEST[id] ? `<a class="pl-test" href="#/level/${id}/test">${ic('target')}<span><b>Не знаю свой уровень</b><small>Мини-тест: ${TEST[id].length} вопросов, пара минут</small></span>${ic('next')}</a>` : ''}
     <div class="pl-foot"><button class="cz-btn" data-go ${chosen ? '' : 'disabled'}>Продолжить</button></div></div>`;
   const goBtn = $('[data-go]', app);
   $$('.pl-opt', app).forEach((b) => (b.onclick = () => {

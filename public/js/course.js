@@ -13,7 +13,7 @@ import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural
 import { loadHanziWriter, HZ_GRID } from './study.js';
 import { bao, ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
-import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, loadSfx, glideTo, landBounce } from './fx.js';
+import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, loadSfx, glideTo, landBounce, wireBank, fillBar } from './fx.js';
 
 /* Уровни HSK: у каждого свой файл курса (/course/hskN.json), своя озвучка и свой прогресс. */
 export const HSK_LEVELS = [1, 2, 3, 4];
@@ -1133,22 +1133,12 @@ function choice(host, ctx, e, label, prompt, optHtml, isRight, rightHtml, sayFn,
 function tiles(host, ctx, e, label, prompt, zh, sayFn) {
   host.innerHTML = `<p class="cz-label">${label}</p>${prompt}
     <div class="cz-answer" data-answer></div><div class="cz-bank" data-bank>${e.bank.map((t) => `<button class="cz-tile" data-k="${t.k}">${zh && pyOn() && t.py ? `<ruby>${esc(t.t)}<rt>${esc(t.py)}</rt></ruby>` : esc(t.t)}</button>`).join('')}</div>`;
-  const answer = $('[data-answer]', host);
-  const chosen = [];
-  const redraw = () => {
-    answer.innerHTML = chosen.map((t) => `<button class="cz-tile" data-a="${t.k}">${$(`[data-k="${t.k}"]`, host).innerHTML}</button>`).join('');
-    $$('[data-k]', host).forEach((b) => b.classList.toggle('used', chosen.some((t) => String(t.k) === b.dataset.k)));
-    $$('[data-a]', answer).forEach((b) => (b.onclick = () => { const i = chosen.findIndex((t) => String(t.k) === b.dataset.a); chosen.splice(i, 1); redraw(); }));
-    ctx.ready(chosen.length > 0);
-  };
-  $$('[data-k]', host).forEach((b) => (b.onclick = () => {
-    if (b.classList.contains('used')) return;
-    haptic('tap');
-    const t = e.bank.find((x) => String(x.k) === b.dataset.k);
-    chosen.push(t);
-    if (zh) say(t.t);
-    redraw();
-  }));
+  let chosen = [];
+  const byKey = (k) => e.bank.find((x) => String(x.k) === k);
+  wireBank(host, {
+    onPick: (k) => { if (zh) say(byKey(k).t); },
+    onChange: (keys) => { chosen = keys.map(byKey); ctx.ready(chosen.length > 0); },
+  });
   if (sayFn) {
     sayFn();
     $$('[data-say]', host).forEach((b) => (b.onclick = () => say(e.ln.zh, false, e.ln.who, null, b)));
@@ -1450,7 +1440,7 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
   };
 
   function bar() {
-    $('.cz-bar span', app).style.width = `${Math.max(3, Math.min(100, (doneCount / total) * 100))}%`;
+    fillBar($('.cz-bar', app), (doneCount / total) * 100, combo);
     const cb = $('[data-combo]', app);
     const html = combo >= 2 ? `${ic('flame')}<b>${combo}</b>` : '';
     if (cb.innerHTML !== html) { cb.innerHTML = html; cb.classList.remove('pop'); void cb.offsetWidth; if (html) cb.classList.add('pop'); }

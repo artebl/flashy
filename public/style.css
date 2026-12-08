@@ -675,8 +675,8 @@ body.cz-playing .nav { display: none; }
 .cz-section-title { text-align: center; font-size: .95rem; font-weight: 700; color: var(--z-ink-2); margin: 36px 0 12px; display: flex; align-items: center; gap: 12px; }
 .cz-section-title::before, .cz-section-title::after { content: ''; flex: 1; border-top: 2px solid var(--z-line-2); }
 .cz-unit-block { margin-bottom: 18px; }
-.cz-unit { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--c); color: #fff; border-radius: var(--z-r-l); padding: 14px 14px 14px 18px;
-  box-shadow: 0 5px 0 var(--cd); margin-bottom: 8px; }
+.cz-unit { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--c); color: #fff; border-radius: var(--z-r-m); padding: 10px 8px 10px 16px;
+  min-height: 64px; box-shadow: 0 4px 0 var(--cd); margin-bottom: 8px; }
 .cz-unit.c0, .cz-node.c0, .cz-pop-node.c0 { --c: var(--z-jade); --cd: var(--z-jade-d); }
 .cz-unit.c1, .cz-node.c1, .cz-pop-node.c1 { --c: var(--z-sky); --cd: var(--z-sky-d); }
 .cz-unit.c2, .cz-node.c2, .cz-pop-node.c2 { --c: var(--z-plum); --cd: var(--z-plum-d); }
@@ -684,11 +684,15 @@ body.cz-playing .nav { display: none; }
 .cz-unit.c4, .cz-node.c4, .cz-pop-node.c4 { --c: var(--z-rose); --cd: var(--z-rose-d); }
 .cz-unit.c5, .cz-node.c5, .cz-pop-node.c5 { --c: #C26A00; --cd: #8F4E00; }
 .cz-unit-txt { min-width: 0; }
-.cz-unit-k { font-weight: 600; opacity: .9; font-size: .8rem; }
-.cz-unit-t { font-weight: 800; font-size: 1.2rem; line-height: 1.25; text-wrap: balance; }
+.cz-unit-k { font-weight: 700; opacity: .85; font-size: .74rem; letter-spacing: .5px; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.cz-unit-t { font-weight: 800; font-size: 1.06rem; line-height: 1.25; text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .cz-unit-zh { opacity: .92; font-size: 1rem; font-family: "PingFang SC", "Noto Sans SC", "Rubik", sans-serif; }
-.cz-guide { flex: none; display: grid; place-items: center; width: 48px; height: 48px; color: #fff; border-radius: var(--z-r-s); background: rgba(255,255,255,.18); font-size: 1.3rem; }
-.cz-guide:hover { background: rgba(255,255,255,.3); text-decoration: none; }
+.cz-guide { position: relative; flex: none; display: grid; place-items: center; width: 52px; height: 48px; margin-left: 6px; color: #fff; border-radius: var(--z-r-s); font-size: 1.35rem;
+  transition: background-color .15s, transform .12s var(--z-out); }
+.cz-guide::before { content: ""; position: absolute; left: -8px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--cd); opacity: .55; }
+.cz-guide:hover { background: rgba(255,255,255,.16); text-decoration: none; }
+.cz-guide:active { transform: scale(.92); }
+.cz-guide:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 .cz-path { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 26px 0 10px; }
 .cz-node-wrap { position: relative; display: flex; flex-direction: column; align-items: center; transform: translateX(var(--off, 0)); }
 .cz-node { width: 74px; height: 68px; border-radius: 50%; border: 0; cursor: pointer; font-size: 1.85rem; color: #fff; background: var(--c);
@@ -2263,7 +2267,10 @@ html.dark .ex-crit summary { color: #D9C2FF; }
 .en-level { display: flex; align-items: center; gap: 10px; }
 .en-lv { display: inline-grid; place-items: center; min-width: 46px; height: 32px; padding: 0 8px; border-radius: 10px; color: #fff; font-weight: 700; font-size: .95rem; background: var(--c, var(--z-hurma)); }
 .en-lv.c0 { --c: var(--z-jade-d); } .en-lv.c1 { --c: var(--z-sky-d); } .en-lv.c3 { --c: var(--z-hurma-d); }
-.en-unit-can { font-size: .85rem; opacity: .9; margin-top: 2px; }
+.en-guide-can { margin: 14px 0 0; line-height: 1.5; }
+.en-guide .cz-tip p { margin: 4px 0 8px; }
+.en-guide .cz-tip .cz-gline:last-child { border-bottom: 0; }
+.en-guide .cz-gline .cz-say { flex: none; }
 .en-lv-n { font-size: .8rem; }
 .en-words-sum { margin: 4px 0 12px; color: var(--z-ink-2); }
 .en-words-sum b { color: var(--z-ink); font-size: 1.2rem; }
@@ -2352,6 +2359,8 @@ html.dark .tb-stat.league { color: var(--z-gold); }
 .tb-tile.add .tb-tile-f { border: 2.5px solid var(--z-line-2); border-radius: 12px; color: var(--z-ink-2); }
 .tb-tile.add .tb-tile-f .ic { width: 28px; height: 28px; }
 .tb-tile.add b { color: var(--z-ink-2); }
+button.tb-tile { font: inherit; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
+button.tb-tile:hover { background: var(--z-line); }
 .tb-tile-ic { border-radius: 12px; color: #fff; }
 .tb-tile-ic .ic { width: 28px; height: 28px; }
 .tb-tile-ic.c-jade { background: var(--z-jade); }
@@ -2745,3 +2754,89 @@ body.atl-lock { overflow: hidden; }
 @media (max-width: 560px) { .egm-tools { margin-bottom: 14px; } .egm-tools-b { width: 100%; } .egm-tools-b > * { flex: 1 1 100%; justify-content: center; } }
 /* английский: строки без записи из учебника не выглядят как кнопка «послушать» */
 .cz-ex-line.mute, .en-intro-ex.mute { cursor: default; }
+
+/* =====================================================================
+ * Выбор нового курса: полноэкранный список, «Продолжить» снизу.
+ * ===================================================================== */
+.tb-pick { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--z-paper); color: var(--z-ink);
+  font-family: "Rubik", system-ui, sans-serif; animation: tb-pick-in .22s var(--z-out) both; }
+.tb-pick.out { animation: tb-pick-out .18s ease-in both; pointer-events: none; }
+.tb-pick-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+  border-bottom: 2px solid var(--z-line); }
+.tb-pick-top h2 { margin: 0; text-align: center; font-size: 1.15rem; font-weight: 800; }
+.tb-pick-x { width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; color: var(--z-ink-2); border-radius: var(--z-r-s); cursor: pointer; font-size: 1.3rem; }
+.tb-pick-x:hover { background: var(--z-line); color: var(--z-ink); }
+.tb-pick-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; width: 100%; max-width: 560px; margin: 0 auto; padding: 8px 16px 24px; }
+.tb-pick-list h3 { margin: 18px 0 8px; font-size: .8rem; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--z-ink-2); }
+.tb-pick-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; margin-bottom: 10px; padding: 10px 14px; text-align: left; font: inherit; color: inherit;
+  background: var(--z-card); border: 2px solid var(--z-line-2); border-radius: var(--z-r-m); box-shadow: 0 4px 0 var(--z-line-2); cursor: pointer;
+  transition: transform .1s var(--z-out), box-shadow .1s var(--z-out), border-color .15s, background-color .15s;
+  animation: tb-row-in .26s var(--z-out) both; animation-delay: calc(var(--i, 0) * 40ms + 60ms); }
+.tb-pick-row:hover { background: color-mix(in srgb, var(--z-line) 45%, var(--z-card)); }
+.tb-pick-row:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--z-line-2); }
+.tb-pick-row.on { border-color: var(--z-sky); background: color-mix(in srgb, var(--z-sky) 9%, var(--z-card)); box-shadow: 0 4px 0 var(--z-sky); }
+.tb-pick-row.on:active { box-shadow: 0 1px 0 var(--z-sky); }
+.tb-pick-row:focus-visible { outline: 3px solid var(--z-sky); outline-offset: 3px; }
+.tb-pick-row .flag { width: 46px; height: 34px; flex: none; }
+.tb-pick-row > span { flex: 1; display: grid; gap: 1px; min-width: 0; }
+.tb-pick-row b { font-weight: 800; font-size: 1.05rem; }
+.tb-pick-row small { color: var(--z-ink-2); font-size: .86rem; }
+.tb-pick-row em { flex: none; font-style: normal; font-size: .75rem; font-weight: 800; color: var(--z-jade-t); background: var(--z-jade-s); padding: 4px 9px; border-radius: 99px; }
+.tb-pick-foot { padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 2px solid var(--z-line); display: grid; justify-items: center; }
+.tb-pick-foot .cz-btn { max-width: 528px; }
+.tb-pick-foot .cz-btn:disabled { background: var(--z-line); color: var(--z-ink-2); box-shadow: none; cursor: default; }
+@keyframes tb-pick-in { from { opacity: 0; transform: translateY(24px); } }
+@keyframes tb-pick-out { to { opacity: 0; transform: translateY(16px); } }
+@keyframes tb-row-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+
+/* Уровень знаний: столбики сигнала вместо кода уровня. */
+.pl-bars { width: 34px; height: 30px; flex: none; }
+.pl-bars rect { fill: var(--z-line-2); transition: fill .15s; }
+.pl-bars rect.on { fill: var(--z-sky); }
+.pl-opt.on .pl-bars rect.on { fill: var(--z-sky-d); }
+.pl-t b .pl-code { display: inline-block; width: auto; height: auto; padding: 1px 7px; margin-left: 4px; border-radius: 99px; font-size: .74rem; vertical-align: 2px; }
+.pl-opt { animation: tb-row-in .26s var(--z-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-pick, .tb-pick.out, .tb-pick-row, .pl-opt { animation: none; }
+}
+
+/* =====================================================================
+ * Анимации урока: полёт плиток, полоса прогресса, говорящий персонаж, плашка ответа.
+ * ===================================================================== */
+.cz-tile.fx-tile-fly { position: fixed; z-index: 80; pointer-events: none; will-change: transform; animation: none; transition: none; display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; box-shadow: 0 6px 0 var(--z-line-2), 0 12px 20px rgba(43, 33, 26, .18); }
+.cz-tile.used { transition: background-color .15s, border-color .15s; }
+
+.cz-bar span { position: relative; overflow: hidden; transition: width .42s cubic-bezier(.3, 1.25, .5, 1), background-color .25s; }
+.cz-bar span::after { content: ""; position: absolute; top: 3px; left: 8px; right: 8px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.35); }
+.cz-bar.grow span { animation: cz-bar-pump .28s var(--z-out); }
+.cz-bar.grow span::before { content: ""; position: absolute; inset: 0; width: 40%; background: rgba(255,255,255,.45); transform: skewX(-20deg) translateX(-120%);
+  animation: cz-bar-shine .3s ease-out .12s both; }
+.cz-bar.streak span { background: var(--z-hurma); }
+@keyframes cz-bar-pump { 50% { transform: scaleY(1.18); } }
+@keyframes cz-bar-shine { to { transform: skewX(-20deg) translateX(320%); } }
+
+/* Пока звучит реплика, персонаж «говорит»: подпрыгивает в ритм и чуть сжимается. */
+.cz-char:has(.cz-say.on) .cz-char-m .b-body { animation: cz-talk .22s ease-in-out infinite alternate; }
+@keyframes cz-talk { from { transform: translateY(0) scale(1, 1); } to { transform: translateY(-3px) scale(.98, 1.04); } }
+/* Волна звука в динамике: дуги загораются по очереди. */
+.cz-say.on .ic { animation: none; }
+.cz-say.on .ic path:nth-child(2) { animation: cz-wave .45s ease-in-out infinite alternate; }
+.cz-say.on .ic path:nth-child(3) { animation: cz-wave .45s ease-in-out .15s infinite alternate; }
+@keyframes cz-wave { from { opacity: .25; } to { opacity: 1; } }
+.cz-say.on { transform: translateY(1px); }
+
+/* Плашка ответа выезжает снизу, значок и заголовок подпрыгивают. */
+.cz-foot.show { animation: cz-foot-up .26s cubic-bezier(.2, 1.1, .4, 1); }
+@keyframes cz-foot-up { from { transform: translateY(100%); } }
+.cz-foot.show .cz-fb > :first-child { animation: cz-fb-pop .3s cubic-bezier(.3, 1.6, .5, 1) .08s both; }
+.cz-foot.show .cz-fb-title { animation: cz-fb-rise .24s var(--z-out) .06s both; }
+@keyframes cz-fb-pop { from { transform: scale(.3) rotate(-14deg); opacity: 0; } }
+@keyframes cz-fb-rise { from { transform: translateY(8px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cz-bar.grow span, .cz-bar.grow span::before, .cz-char:has(.cz-say.on) .cz-char-m .b-body, .cz-say.on .ic path,
+  .cz-foot.show, .cz-foot.show .cz-fb > :first-child, .cz-foot.show .cz-fb-title { animation: none; }
+  .cz-bar span { transition: none; }
+}

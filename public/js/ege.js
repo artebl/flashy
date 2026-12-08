@@ -19,7 +19,7 @@ import { enSummary } from './en.js';
 import { wikiImage, cachedImage, figure, hasPicture, withPictures } from './ege-media.js';
 import { renderExamHub, renderVariant, renderP2, renderBuilder } from './ege-exam.js';
 import { loadMaps, mapsOfBlock, mapExercises, mapQuiz, mapRenderers, renderAtlas, renderAtlasMap } from './ege-map.js';
-import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce } from './fx.js';
+import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, fillBar } from './fx.js';
 
 export const EGE = {
   hist: { id: 'ege-hist', file: '/course/ege-history.json', title: 'ЕГЭ по истории', short: 'История', who: 'mao', color: 'c3' },
@@ -176,8 +176,16 @@ function push(key, p, answers = 0) {
   if (!state.user) return;
   api(`/api/course/${EGE[key].id}`, { method: 'PUT', body: { data: p, answers } }).catch(() => {});
 }
+/** С какого шага начинается путь: уровень, выбранный при добавлении курса (см. placeAt). */
+function startIdx(C, p) {
+  if (p.from !== 'school' && p.from !== 'ready') return 0;
+  const i = C.nodes.findIndex((n) => n.kind !== 'intro');
+  return i < 0 ? 0 : i;
+}
+/** Докуда путь открыт без прохождения: «готовлюсь давно» открывает весь курс. */
+const openIdx = (C, p) => (p.from === 'ready' ? C.nodes.length : startIdx(C, p) - 1);
 function nextNode(C, p) {
-  let last = -1;
+  let last = startIdx(C, p) - 1;
   C.nodes.forEach((n, i) => { if (p.done[n.id]) last = i; });
   return C.nodes.slice(last + 1).find((n) => !p.done[n.id]) || C.nodes.find((n) => !p.done[n.id]) || null;
 }
@@ -601,7 +609,7 @@ function playSession(app, K, C, { node, exercises, practice, title }) {
     go(practice ? `${home}/ref` : `${home}?at=${node.id}`);
   };
   const bar = () => {
-    $('.cz-bar span', app).style.width = `${Math.max(3, Math.min(100, (doneCount / total) * 100))}%`;
+    fillBar($('.cz-bar', app), (doneCount / total) * 100, combo);
     const cb = $('[data-combo]', app);
     const html = combo >= 2 ? `${ic('flame')}<b>${combo}</b>` : '';
     if (cb.innerHTML !== html) { cb.innerHTML = html; cb.classList.remove('pop'); void cb.offsetWidth; if (html) cb.classList.add('pop'); }
@@ -856,7 +864,7 @@ export async function renderPath(app, route, key) {
   let p = load(key);
   const draw = () => {
     const current = nextNode(C, p);
-    const lastIdx = Math.max(-1, ...C.nodes.filter((n) => p.done[n.id]).map((n) => n.index));
+    const lastIdx = Math.max(-1, openIdx(C, p), ...C.nodes.filter((n) => p.done[n.id]).map((n) => n.index));
     const due = srsDue(C, p).length;
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
@@ -1137,6 +1145,15 @@ export async function egeSummary(key) {
 }
 
 /** Каталог курсов: «Языки» и «ЕГЭ», внутри предметы. Сверху «Продолжить» последний курс. */
+/** Старт курса ЕГЭ с выбранного уровня: zero — с вводной части, school — сразу с тем, ready — весь курс открыт. */
+export async function placeAt(key, level) {
+  const C = await loadCourse(key);
+  const p = load(key);
+  p.from = ['zero', 'school', 'ready'].includes(level) ? level : 'zero';
+  save(key, p); push(key, p);
+  return `#/ege/${key}`;
+}
+
 export async function renderCourses(app) {
   app.innerHTML = skeleton();
   const [hsk, en, ...sums] = await Promise.all([courseSummary(false).catch(() => null), enSummary().catch(() => null), ...Object.keys(EGE).map((k) => egeSummary(k).catch(() => null))]);

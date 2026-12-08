@@ -430,3 +430,92 @@ export function landBounce(el) {
     { transform: 'scale(1)' }, { transform: 'scale(1.12, .9)', offset: 0.3 }, { transform: 'scale(.95, 1.06)', offset: 0.6 }, { transform: 'scale(1)' },
   ], { duration: 460, easing: 'cubic-bezier(.3,.7,.4,1)' });
 }
+
+/* ================================================================ банк слов и полоса прогресса */
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/**
+ * Плитка перелетает из from (элемент или прямоугольник) в to по дуге: по горизонтали плавно, по вертикали с рывком
+ * в начале, так путь выгибается. Пока копия летит, to невидим; на месте лёгкое сжатие.
+ */
+export function flyTile(from, to, look, done, { hide = true } = {}) {
+  const finish = () => { to.style.visibility = ''; if (done) done(); };
+  if (!to.animate || still()) { finish(); return; }
+  const a = from.getBoundingClientRect ? from.getBoundingClientRect() : from, b = to.getBoundingClientRect();
+  const dx = a.left - b.left, dy = a.top - b.top;
+  if (Math.abs(dx) + Math.abs(dy) < 2) { finish(); return; }
+  const ghost = look.cloneNode(true);
+  ghost.removeAttribute('data-k'); ghost.removeAttribute('data-a'); ghost.classList.remove('used'); ghost.disabled = false;
+  ghost.classList.add('fx-tile-fly');
+  Object.assign(ghost.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${a.width}px`, height: `${a.height}px`, margin: '0', visibility: 'visible', transform: `translate(${dx}px, ${dy}px)` });
+  document.body.append(ghost);
+  if (hide) to.style.visibility = 'hidden';
+  // Путь: квадратичная кривая Безье, вершина выше обеих точек, так плитка летит дугой.
+  const dist = Math.hypot(dx, dy), dur = Math.round(Math.min(300, 200 + dist * 0.15)), lift = Math.min(56, 18 + dist * 0.1);
+  const cx = dx / 2, cy = Math.min(dy, 0) - lift, frames = [];
+  for (let i = 0; i <= 12; i++) {
+    const t = i / 12, u = 1 - t;
+    const x = u * u * dx + 2 * u * t * cx, y = u * u * dy + 2 * u * t * cy, k = Math.sin(Math.PI * t);
+    frames.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(1 + 0.08 * k).toFixed(3)}) rotate(${(Math.sign(-dx) * 4 * k).toFixed(2)}deg)` });
+  }
+  const fly = ghost.animate(frames, { duration: dur, easing: 'cubic-bezier(.35,.1,.3,1)', fill: 'forwards' });
+  const outer = ghost;
+  let landed = false;
+  const end = () => {
+    if (landed) return;
+    landed = true;
+    outer.parentNode && outer.parentNode.removeChild(outer);
+    finish();
+    if (to.isConnected) to.animate([{ transform: 'scale(1.06, .9)' }, { transform: 'scale(.98, 1.03)', offset: 0.55 }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
+  };
+  fly.onfinish = end; fly.oncancel = end;
+}
+/**
+ * Банк слов: нажатие отправляет плитку в строку ответа, в банке остаётся пустое место нужного размера;
+ * нажатие в ответе возвращает её, а соседние плитки плавно сдвигаются (FLIP). onChange получает ключи по порядку.
+ */
+export function wireBank(host, { onPick, onChange }) {
+  const answer = host.querySelector('[data-answer]');
+  const keys = [];
+  const shiftOthers = (change) => {
+    const before = new Map([...answer.children].map((t) => [t, t.getBoundingClientRect()]));
+    change();
+    if (still()) return;
+    for (const t of answer.children) {
+      const f = before.get(t); if (!f) continue;
+      const l = t.getBoundingClientRect(), x = f.left - l.left, y = f.top - l.top;
+      if (Math.abs(x) + Math.abs(y) > 1) t.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    }
+  };
+  host.querySelectorAll('[data-bank] [data-k]').forEach((b) => (b.onclick = () => {
+    if (b.classList.contains('used') || b.disabled) return;
+    haptic('tap');
+    const t = document.createElement('button');
+    t.type = 'button'; t.className = 'cz-tile'; t.dataset.a = b.dataset.k; t.innerHTML = b.innerHTML;
+    answer.append(t);
+    flyTile(b, t, b);
+    b.classList.add('used');
+    keys.push(b.dataset.k);
+    t.onclick = () => {
+      if (t.disabled) return;
+      haptic('tap');
+      keys.splice(keys.indexOf(t.dataset.a), 1);
+      const r = t.getBoundingClientRect(), look = t.cloneNode(true);
+      shiftOthers(() => answer.removeChild(t));
+      // Серое место в банке остаётся, пока плитка не долетит.
+      flyTile(r, b, look, () => b.classList.remove('used'), { hide: false });
+      onChange(keys.slice());
+    };
+    if (onPick) onPick(b.dataset.k);
+    onChange(keys.slice());
+  }));
+}
+/** Полоса прогресса: заполняется плавно, при росте по ней пробегает блик; серия от 3 верных красит её в хурму. */
+export function fillBar(bar, pct, combo = 0) {
+  const span = bar && bar.querySelector('span');
+  if (!span) return;
+  const w = Math.max(3, Math.min(100, pct));
+  const prev = parseFloat(span.style.width) || 0;
+  span.style.width = `${w}%`;
+  bar.classList.toggle('streak', combo >= 3);
+  if (w > prev + 0.5 && prev > 0 && !still()) { bar.classList.remove('grow'); void bar.offsetWidth; bar.classList.add('grow'); }
+}

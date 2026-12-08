@@ -58,6 +58,24 @@ export function currentCourse() {
 }
 const labelOf = (id) => courseInfo(id).label || (byId(id).tag || '');
 
+/* ---------------------------------------------------------------- мои курсы */
+/** Курсы, которые человек добавил: остаются в переключателе, даже если прогресса ещё нет. */
+export function myCourses() {
+  let ids = readJson('flashy-my-courses');
+  if (!Array.isArray(ids)) {
+    // Первый запуск после обновления: берём текущий и начатые курсы.
+    const cur = currentCourse();
+    ids = COURSES.filter((c) => c.id === cur || courseStats(c.id).started).map((c) => c.id);
+    writeJson('flashy-my-courses', ids);
+  }
+  return ids.filter(byId);
+}
+export function addCourse(id) {
+  if (!byId(id)) return;
+  const ids = myCourses();
+  if (!ids.includes(id)) writeJson('flashy-my-courses', [...ids, id]);
+}
+
 /* ---------------------------------------------------------------- состояние */
 let handlers = {};   // { onSettings, onFreeze } открытого курса
 let mode = '';       // course | cards | ''
@@ -116,7 +134,7 @@ const onKey = (e) => { if (e.key === 'Escape') closeMenu(); };
 
 function openMenu() {
   const cur = currentCourse();
-  const mine = COURSES.filter((c) => c.id === cur || courseStats(c.id).started);
+  const mine = myCourses().map(byId);
   const tile = (c) => `<a class="tb-tile${c.id === cur && mode !== 'cards' ? ' on' : ''}" href="${c.href}" data-close>
       <span class="tb-tile-f">${flag(c.flag)}</span><b>${esc(c.name)}</b><small>${esc(labelOf(c.id) || 'с нуля')}</small></a>`;
   const info = cur ? courseInfo(cur) : {};
@@ -131,7 +149,7 @@ function openMenu() {
   w.innerHTML = `<div class="tb-menu" role="dialog" aria-label="Курсы и карточки">
       <div class="tb-menu-in">
         <div class="tb-tiles">${mine.map(tile).join('')}
-          <a class="tb-tile add" href="#/courses" data-close><span class="tb-tile-f">${ic('plus')}</span><b>Курс</b><small>все курсы</small></a></div>
+          <button type="button" class="tb-tile add" data-add><span class="tb-tile-f">${ic('plus')}</span><b>Курс</b><small>добавить</small></button></div>
         ${levelBox}
         <h3 class="tb-h">Карточки</h3>
         <div class="tb-tiles cards">
@@ -145,7 +163,48 @@ function openMenu() {
   $('[data-tb-menu]').setAttribute('aria-expanded', 'true');
   $('[data-dim]', w).onclick = closeMenu;
   $$('[data-close]', w).forEach((a) => a.addEventListener('click', () => setTimeout(closeMenu, 0)));
+  $('[data-add]', w).onclick = () => { closeMenu(); openPicker(); };
   document.addEventListener('keydown', onKey);
+}
+
+/* ---------------------------------------------------------------- выбор нового курса */
+const GROUPS = [['Языки', ['en', 'hsk']], ['ЕГЭ', ['hist', 'soc']]];
+const FULL = { en: 'Английский', hsk: 'Китайский', hist: 'История', soc: 'Обществознание' };
+const SUB = { en: 'С нуля до C1', hsk: 'HSK 1–4', hist: 'ЕГЭ', soc: 'ЕГЭ' };
+/** Полноэкранный список курсов: выбрали, «Продолжить», и для нового курса вопрос об уровне. */
+export function openPicker() {
+  const mine = myCourses();
+  let chosen = '';
+  const v = document.createElement('div');
+  v.className = 'tb-pick';
+  v.setAttribute('role', 'dialog');
+  v.setAttribute('aria-modal', 'true');
+  v.setAttribute('aria-label', 'Курсы');
+  v.innerHTML = `<div class="tb-pick-top"><button type="button" class="tb-pick-x" data-x aria-label="Закрыть">${ic('close')}</button><h2>Курсы</h2></div>
+    <div class="tb-pick-list" role="radiogroup" aria-label="Курсы">${GROUPS.map(([h, ids], gi) => `<h3>${esc(h)}</h3>${ids.map((id, i) => `<button type="button" class="tb-pick-row" data-id="${id}" role="radio" aria-checked="false" style="--i:${gi * 2 + i}">
+      ${flag(byId(id).flag)}<span><b>${esc(FULL[id])}</b><small>${esc(SUB[id])}</small></span>${mine.includes(id) ? '<em>ваш курс</em>' : ''}</button>`).join('')}`).join('')}</div>
+    <div class="tb-pick-foot"><button type="button" class="cz-btn" data-go disabled>Продолжить</button></div>`;
+  const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const close = () => {
+    document.removeEventListener('keydown', key, true);
+    v.classList.add('out');
+    setTimeout(() => v.parentNode && v.parentNode.removeChild(v), 200);
+  };
+  $$('.tb-pick-row', v).forEach((b) => (b.onclick = () => {
+    chosen = b.dataset.id;
+    $$('.tb-pick-row', v).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+    $('[data-go]', v).disabled = false;
+  }));
+  $('[data-go]', v).onclick = () => {
+    if (!chosen) return;
+    close();
+    // Уже добавленный курс просто открываем; новый сначала спрашивает уровень.
+    go(mine.includes(chosen) ? byId(chosen).href : `#/level/${chosen}`);
+  };
+  $('[data-x]', v).onclick = close;
+  document.addEventListener('keydown', key, true);
+  document.body.append(v);
+  $('[data-x]', v).focus();
 }
 
 /* ---------------------------------------------------------------- настройки */
