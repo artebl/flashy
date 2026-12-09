@@ -6,9 +6,9 @@ import { esc, $, $$, go, shuffle } from './core.js';
 import { ic, mascot, confetti } from './bao.js';
 import { sfx, haptic } from './fx.js';
 import { flag, addCourse } from './topbar.js';
-import { placeAt as placeEn } from './en.js';
-import { placeAt as placeHsk } from './course.js';
-import { placeAt as placeEge } from './ege.js';
+const placeEn = (k) => import('./en.js').then((m) => m.placeAt(k));
+const placeHsk = (k) => import('./course.js').then((m) => m.placeAt(k));
+const placeEge = (course, k) => import('./ege.js').then((m) => m.placeAt(course, k));
 
 const LEVELS = {
   en: {

@@ -7,13 +7,27 @@
  */
 import { esc, $$, plural, local, currentRoute } from './core.js';
 import { ic, dragon } from './bao.js';
-import { flag, myCourses, currentCourse, COURSES } from './topbar.js';
+import { flag, myCourses, currentCourse, courseStats, COURSES } from './topbar.js';
 import { deckModes, deckRow } from './cards.js';
-import * as HSK from './course.js';
-import * as EN from './en.js';
-import * as EGE from './ege.js';
 
-const SRC = { hsk: HSK.deckSource, en: EN.deckSource, hist: EGE.deckSource('hist'), soc: EGE.deckSource('soc') };
+/* Код курса грузится, только когда из него правда нужен набор. */
+const SRC = {};
+const SRC_LOAD = {
+  hsk: () => import('./course.js').then((m) => m.deckSource),
+  en: () => import('./en.js').then((m) => m.deckSource),
+  hist: () => import('./ege.js').then((m) => m.deckSource('hist')),
+  soc: () => import('./ege.js').then((m) => m.deckSource('soc')),
+};
+/** Как считать карточки курса: нужно и до того, как его код загрузится. */
+const WORDS = ['слово', 'слова', 'слов'], CARDS = ['карточка', 'карточки', 'карточек'];
+const NOUN = { hsk: WORDS, en: WORDS, hist: CARDS, soc: CARDS };
+const need = async (course) => (SRC[course] ||= await SRC_LOAD[course]());
+/** То же, что parse, но источник курса уже загружен. */
+const parseReady = async (id) => {
+  const at = parse(id);
+  if (at) at.src = await need(at.course);
+  return at;
+};
 const parse = (id) => {
   const m = String(id || '').match(/^c-(hsk|en|hist|soc)-([a-z0-9-]+)$/);
   return m ? { course: m[1], src: SRC[m[1]], scope: m[2] } : null;
@@ -31,7 +45,7 @@ function cardId(course, key) {
 }
 
 async function studySet(id) {
-  const at = parse(id);
+  const at = await parseReady(id);
   const d = at && await at.src.deck(at.scope);
   if (!d) throw new Error('Набор не найден');
   const progress = {};
@@ -58,27 +72,27 @@ local.api = (path, opts) => {
     return Promise.resolve({ personalBest: pb, previousBest: prev });
   }
   if (what === 'match') return Promise.resolve({ top: [], best: best[id] || null });
-  if (what === 'progress') return at.src.deck(at.scope).then((d) => at.src.reset(d.words.map((w) => w.key)));
+  if (what === 'progress') return parseReady(id).then((x) => x.src.deck(x.scope)).then((d) => SRC[at.course].reset(d.words.map((w) => w.key)));
   return Promise.reject(new Error('Для слов курса это недоступно'));
 };
 local.active = () => !!opened();
 local.progress = (items) => {
   const at = opened();
   // «Знаю» ставим за уверенный ответ: верный ответ на первой ступени заучивания слово ещё не выучил.
-  if (at) at.src.mark(items.map((x) => ({ key: keys[-x.cardId - 1], ok: x.correct, sure: x.correct && (x.level === undefined || x.level >= 2) })).filter((x) => x.key));
+  if (at && at.src) at.src.mark(items.map((x) => ({ key: keys[-x.cardId - 1], ok: x.correct, sure: x.correct && (x.level === undefined || x.level >= 2) })).filter((x) => x.key));
 };
 local.say = (text, slow) => { if (local.can(text)) opened().src.say(text, slow); };
-local.can = (text) => { const at = opened(); return !!(at && at.src.say && at.src.can(text)); };
+local.can = (text) => { const at = opened(); return !!(at && at.src && at.src.say && at.src.can(text)); };
 
 /** Карточки «знаю / ещё учу» у каждого курса свои. */
 export async function openCards(id) {
-  const at = parse(id), d = at && await at.src.deck(at.scope);
+  const at = await parseReady(id), d = at && await at.src.deck(at.scope);
   location.replace(d && d.words.length ? d.cards : '#/cards');
 }
 
 /** Страница раздела слов: все режимы сразу, ниже список слов. */
 export async function renderDeck(app, route, id) {
-  const at = parse(id), d = at && await at.src.deck(at.scope);
+  const at = await parseReady(id), d = at && await at.src.deck(at.scope);
   if (!d) throw new Error('Набор не найден');
   const src = at.src, n = d.words.length;
   const known = d.words.filter((w) => w.mark > 0).length, learning = d.words.filter((w) => w.mark < 0).length;
@@ -101,19 +115,35 @@ export async function renderDeck(app, route, id) {
   return () => src.hush && src.hush();
 }
 
-/** Наборы для страницы «Карточки»: сначала открытый курс, потом остальные, где уже что-то выучено. */
-export async function hubDecks() {
+const HUB = 'flashy-hub-rows';
+/**
+ * Наборы для страницы «Карточки»: сначала открытый курс, потом остальные, где уже что-то выучено.
+ * Остальные курсы тяжёлые, страница их не ждёт: сразу показывает числа с прошлого раза, а свежие
+ * приходят через late(html).
+ */
+export async function hubDecks(late) {
   const cur = currentCourse();
-  const others = myCourses().filter((id) => id !== cur && SRC[id]);
-  const [first, ...rest] = await Promise.all([
-    SRC[cur] ? SRC[cur].rows().catch(() => null) : null,
-    ...others.map(async (id) => {
-      const d = await SRC[id].deck('all').catch(() => null);
-      const c = COURSES.find((x) => x.id === id);
-      return d && d.words.length ? { href: `#/sets/c-${id}-all`, badge: flag(c.flag), color: 'flagged', title: c.name || c.title, sub: plural(d.words.length, ...SRC[id].noun), done: d.words.filter((w) => w.mark > 0).length, total: d.words.length } : null;
-    }),
-  ]);
-  const more = rest.filter(Boolean);
-  return `${first ? `<h2 class="fc-h">${esc(first.title)}<a href="${first.all}">${first.allName}</a></h2><div class="fc-decks">${first.rows.map(deckRow).join('')}</div>` : ''}
-    ${more.length ? `<h2 class="fc-h">Из других курсов</h2><div class="fc-decks">${more.map(deckRow).join('')}</div>` : ''}`;
+  const others = myCourses().filter((id) => id !== cur && SRC_LOAD[id]);
+  let seen = {};
+  try { seen = JSON.parse(localStorage.getItem(HUB)) || {}; } catch { /* приватный режим */ }
+  const row = (id, r) => {
+    if (r === undefined) return courseStats(id).started ? '<div class="cz-skel fc-deck-skel" aria-hidden="true"></div>' : '';
+    if (!r || !(r.n > 0)) return '';
+    const c = COURSES.find((x) => x.id === id);
+    return deckRow({ href: `#/sets/c-${id}-all`, badge: flag(c.flag), color: 'flagged', title: c.name || c.title, sub: plural(+r.n, ...NOUN[id]), done: +r.done || 0, total: +r.n });
+  };
+  const view = (data) => { const h = others.map((id) => row(id, data[id])).join(''); return h ? `<h2 class="fc-h">Из других курсов</h2><div class="fc-decks">${h}</div>` : ''; };
+  const before = view(seen);
+  const fresh = () => Promise.all(others.map(async (id) => {
+    const d = await need(id).then((src) => src.deck('all')).catch(() => null);
+    return [id, d && d.words.length ? { n: d.words.length, done: d.words.filter((w) => w.mark > 0).length } : null];
+  })).then((got) => {
+    const now = Object.fromEntries(got), after = view(now);
+    try { localStorage.setItem(HUB, JSON.stringify({ ...seen, ...now })); } catch { /* память переполнена */ }
+    if (after !== before) late(after);
+  });
+  const first = SRC_LOAD[cur] ? await need(cur).then((src) => src.rows()).catch(() => null) : null;
+  // Сначала страница покажется, потом, не мешая ей, подтянутся остальные курсы.
+  setTimeout(fresh, 0);
+  return `${first ? `<h2 class="fc-h">${esc(first.title)}<a href="${first.all}">${first.allName}</a></h2><div class="fc-decks">${first.rows.map(deckRow).join('')}</div>` : ''}<div data-other-decks>${before}</div>`;
 }

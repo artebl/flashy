@@ -127,19 +127,27 @@ export function draw() {
 }
 
 /* ---------------------------------------------------------------- меню курсов */
-const menuOpen = () => !!document.querySelector('.tb-menu-wrap');
+const menuOpen = () => !!document.querySelector('.tb-menu-wrap:not(.out)');
 export function closeMenu() {
-  const w = document.querySelector('.tb-menu-wrap');
+  const w = document.querySelector('.tb-menu-wrap:not(.out)');
   if (!w) return;
   w.classList.add('out');
   const b = $('[data-tb-menu]');
   if (b) b.setAttribute('aria-expanded', 'false');
-  setTimeout(() => w.remove(), 160);
+  w.closing = setTimeout(() => w.remove(), 200);
   document.removeEventListener('keydown', onKey);
 }
 const onKey = (e) => { if (e.key === 'Escape') closeMenu(); };
 
 function openMenu() {
+  const leaving = document.querySelector('.tb-menu-wrap.out');
+  if (leaving) {
+    clearTimeout(leaving.closing);
+    leaving.classList.remove('out');
+    $('[data-tb-menu]').setAttribute('aria-expanded', 'true');
+    document.addEventListener('keydown', onKey);
+    return;
+  }
   const cur = currentCourse();
   const mine = myCourses().map(byId);
   const tile = (c) => `<a class="tb-tile${c.id === cur && mode !== 'cards' ? ' on' : ''}" href="${c.href}" data-close>

@@ -17,10 +17,8 @@ import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { unitBtn, openLevels, scrollToLevel, pathView, nextLevelBtn } from './nav.js';
 import { nyCount } from './newyear.js';
 import { playDeck, deckModes } from './cards.js';
-import { courseSummary } from './course.js';
-import { enSummary } from './en.js';
+import { dragSheet } from './swipe.js';
 import { wikiImage, cachedImage, figure, hasPicture, withPictures } from './ege-media.js';
-import { renderExamHub, renderVariant, renderP2, renderBuilder } from './ege-exam.js';
 import { loadMaps, mapsOfBlock, mapExercises, mapQuiz, mapRenderers, renderAtlas, renderAtlasMap } from './ege-map.js';
 import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, fillBar } from './fx.js';
 
@@ -623,14 +621,6 @@ function playSession(app, K, C, { node, exercises, practice, title }) {
 
   function next() {
     if (!queue.length) return finish();
-    if (exHost.childElementCount && exHost.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      phase = 'leaving';
-      btn.disabled = true;
-      foot.className = 'cz-foot';
-      exHost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-28px)' }], { duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })
-        .finished.then(() => { exHost.getAnimations().forEach((x) => x.cancel()); exHost.innerHTML = ''; showNext(); }, () => showNext());
-      return;
-    }
     showNext();
   }
   function showNext() {
@@ -1165,12 +1155,15 @@ export function openFact(C, key, it, p) {
     }
     bg.dataset.cur = it.id;
   };
-  const close = () => { bg.classList.add('out'); setTimeout(() => bg.remove(), 180); document.removeEventListener('keydown', onKey); };
+  const close = () => { if (bg.classList.contains('out')) return; bg.classList.add('out'); setTimeout(() => bg.remove(), 180); document.removeEventListener('keydown', onKey); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
   bg.addEventListener('click', (e) => { if (e.target === bg) close(); });
   draw(it);
+  dragSheet(bg, '.eg-sheet', close);
   document.body.append(bg);
+  // Дальше содержимое меняется на месте, второй раз шторка не выезжает.
+  setTimeout(() => bg.classList.add('ready'), 320);
   requestAnimationFrame(() => { const x = $('[data-close]', bg); if (x) x.focus({ preventScroll: true }); });
 }
 
@@ -1257,6 +1250,7 @@ export async function renderExamPage(app, route, key, sub, id) {
   const p = load(key);
   const head = `<div class="cz-page eg-page ex-page">`;
   const ctx = { load: () => load(key), finish: (q, xp) => { award(q, xp); save(key, q); push(key, q); } };
+  const { renderExamHub, renderVariant, renderP2, renderBuilder } = await import('./ege-exam.js');
   if (sub === 'p2') await renderP2(app, key, head, id, ctx);
   else if (sub === 'build') await renderBuilder(app, key, head);
   else if (sub) await renderVariant(app, key, head, sub, ctx);
@@ -1284,7 +1278,7 @@ export async function placeAt(key, level) {
 
 export async function renderCourses(app) {
   app.innerHTML = skeleton();
-  const [hsk, en, ...sums] = await Promise.all([courseSummary(false).catch(() => null), enSummary().catch(() => null), ...Object.keys(EGE).map((k) => egeSummary(k).catch(() => null))]);
+  const [hsk, en, ...sums] = await Promise.all([import('./course.js').then((m) => m.courseSummary(false)).catch(() => null), import('./en.js').then((m) => m.enSummary()).catch(() => null), ...Object.keys(EGE).map((k) => egeSummary(k).catch(() => null))]);
   const desc = {
     hist: 'История России от Древней Руси до наших дней: даты, личности, культура с иллюстрациями, атлас, вторая часть и пробники.',
     soc: 'Человек и общество, экономика, социальные отношения, политика, право. Понятия, суждения, задания второй части и пробники.',

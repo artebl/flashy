@@ -10,11 +10,12 @@
  * в localStorage и синхронизируются с сервером, если пользователь вошёл.
  */
 import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural } from './core.js';
-import { loadHanziWriter, HZ_GRID } from './study.js';
+import { loadHanziWriter, HZ_GRID } from './hanzi.js';
 import { ic, confetti, mascot, dragon } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { unitBtn, openLevels, scrollToLevel, nextLevelBtn } from './nav.js';
 import { playDeck, deckModes } from './cards.js';
+import { dragSheet } from './swipe.js';
 import { nyCount } from './newyear.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, loadSfx, glideTo, landBounce, wireBank, fillBar } from './fx.js';
 
@@ -1085,6 +1086,7 @@ function openWhy(html, onClose) {
   const bg = document.createElement('div');
   bg.className = 'cz-why-bg';
   bg.innerHTML = `<div class="cz-why" role="dialog" aria-modal="true" aria-label="Разбор ответа">
+    <div class="eg-sheet-grab" aria-hidden="true"></div>
     <div class="cz-why-head">${mascot('panda', 'think', 'sm')}<h2>Разбор ответа</h2></div>
     <div class="cz-why-body">${html}</div>
     <button class="cz-btn" data-why-ok>Понятно</button></div>`;
@@ -1100,6 +1102,7 @@ function openWhy(html, onClose) {
   document.addEventListener('keydown', onKey, true);
   bg.addEventListener('click', (ev) => { if (ev.target === bg) close(); });
   $('[data-why-ok]', bg).onclick = close;
+  dragSheet(bg, '.cz-why', close);
   $$('[data-exi]', bg).forEach((b) => (b.onclick = () => say($('.cz-hz', b).textContent, false, null, null, b)));
   $$('.cz-why-big .cz-hz, .cz-why-tok b, .cz-why-ch b', bg).forEach((b) => { b.setAttribute('role', 'button'); b.tabIndex = 0; b.onclick = () => say(b.textContent, false, null, null); });
   $('[data-why-ok]', bg).focus({ preventScroll: true });
@@ -1456,15 +1459,6 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     if (ctx && ctx.cleanup) ctx.cleanup();
     stopSay();
     if (!queue.length) return finish();
-    // старое задание уезжает влево и гаснет, потом въезжает новое
-    if (exHost.childElementCount && exHost.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      phase = 'leaving';
-      btn.disabled = true;
-      foot.className = 'cz-foot';
-      exHost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-28px)' }], { duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })
-        .finished.then((a) => { exHost.getAnimations().forEach((x) => x.cancel()); exHost.innerHTML = ''; showNext(); }, () => showNext());
-      return;
-    }
     showNext();
   }
   function showNext() {

@@ -72,7 +72,9 @@ function setRow(s) {
 
 /** Карточки: создать набор нужного типа, свои наборы, повторение. Ничего лишнего. */
 export async function renderCardsHub(app) {
-  const [home, lib] = state.user ? await Promise.all([api('/api/home').catch(() => null), api('/api/library').catch(() => null)]) : [null, null];
+  // Слова и термины курсов попадают сюда сами: учить их можно сразу, без создания набора.
+  const own = hubDecks((html) => { const box = $('[data-other-decks]', app); if (box) box.innerHTML = html; }).catch(() => '');
+  const [home, lib, decks] = await Promise.all([state.user && api('/api/home').catch(() => null), state.user && api('/api/library').catch(() => null), own]);
   const due = home && home.review ? home.review.due : 0;
   const sets = lib ? lib.sets : [];
   const kinds = KIND_ORDER.map((k) => (k === 'ege'
@@ -80,8 +82,6 @@ export async function renderCardsHub(app) {
       <span class="fc-kind-f">${flag('hist')}</span><span class="fc-kind-t"><b>Вариант ЕГЭ</b><small>Задания ФИПИ по номерам</small></span></a>`
     : `<a class="fc-kind" href="${state.user ? `#/create?kind=${k || 'own'}` : `#/login?next=${encodeURIComponent(`#/create?kind=${k || 'own'}`)}`}">
       <span class="fc-kind-f">${flag(KINDS[k].flag)}</span><span class="fc-kind-t"><b>${KINDS[k].name}</b><small>${KINDS[k].hint}</small></span></a>`)).join('');
-  // Слова и термины курсов попадают сюда сами: учить их можно сразу, без создания набора.
-  const decks = await hubDecks().catch(() => '');
   app.innerHTML = `<div class="fc-page">
     <h1 class="fc-title">Карточки</h1>
     ${decks}
@@ -279,9 +279,9 @@ export async function renderSet(app, route, id) {
         ${set.isOwner ? `<a class="fc-ic big" href="#/sets/${set.id}/edit" title="Изменить" aria-label="Изменить набор">${ic('pencil')}</a>` : ''}
         <button class="fc-ic big" data-act="share" title="Поделиться" aria-label="Поделиться">${ic('link')}</button>
         <button class="fc-ic big" data-act="more" title="Ещё" aria-label="Ещё действия">${ic('dots')}</button></div>
-      <div class="fc-set-head"><span class="fc-set-f">${kindFlag(set)}</span><div><h1>${esc(set.title)}</h1>
+      <div class="fc-set-head"><span class="fc-set-f">${kindFlag(set)}</span><div><h1${set.title.length > 48 ? ' class="long"' : ''}>${esc(set.title)}</h1>
         <p>${termsWord(set.termCount)}${set.isOwner ? '' : ` · <a href="#/users/${encodeURIComponent(set.author)}">${esc(set.author)}</a>`}${set.sourceUrl ? ` · <a href="${esc(set.sourceUrl)}" target="_blank" rel="noopener noreferrer">источник</a>` : ''}</p></div></div>
-      ${set.description ? `<p class="fc-desc">${rich(set.description)}</p>` : ''}
+      ${set.description ? `<p class="fc-desc">${rich(set.description)}</p>${set.description.length > 160 ? '<button class="fc-link" data-act="desc">Показать целиком</button>' : ''}` : ''}
       <a class="cz-btn fc-learn" href="#/sets/${set.id}/learn${q}">${ic('brain')} Учить</a>
       <div class="fc-modes">${modes.map(([k, icon, l]) => `<a class="fc-mode" href="#/sets/${set.id}/${k}${k === 'review' || k === 'tutor' ? '' : q}">${icon}<span>${l}</span>${k === 'review' && set.dueCount ? `<b class="fc-dot">${set.dueCount}</b>` : ''}</a>`).join('')}</div>
       ${state.user && anyProgress ? `<div class="fc-prog"><div class="progress-bar">
@@ -344,6 +344,7 @@ export async function renderSet(app, route, id) {
   }
 
   const actions = {
+    desc() { $('.fc-desc', app).classList.add('all'); $('[data-act="desc"]', app).remove(); },
     more() {
       const items = [
         state.user && ['copy', 'file', 'Копировать к себе'],
@@ -541,7 +542,7 @@ export async function renderEditor(app, route, id) {
           <button class="btn" type="button" data-swap>${ic('shuffle')} Поменять стороны</button>
           <button class="btn" type="button" data-diagram>${ic('map')} ${data.diagram ? 'Заменить диаграмму' : 'Диаграмма'}</button>
         </div>
-        <p class="fc-note">Выделите текст в поле и нажмите Ctrl+B (жирный), Ctrl+I (курсив), Ctrl+U (подчёркнутый), Ctrl+Shift+H (выделение).</p>
+        <p class="fc-note kbd-hint">Выделите текст в поле и нажмите Ctrl+B (жирный), Ctrl+I (курсив), Ctrl+U (подчёркнутый), Ctrl+Shift+H (выделение).</p>
       </div></details>
     <div class="fc-save-bar"><button class="cz-btn" data-save>${id ? 'Сохранить' : 'Создать набор'}</button></div></div>`;
 
@@ -1399,9 +1400,9 @@ export async function renderStats(app) {
       <div class="stat"><b>${d.learning}</b><span>ещё учу</span></div>
       <div class="stat"><b>${total ? acc + '%' : '—'}</b><span>верных ответов</span></div>
     </div>
-    ${d.activeToday ? '<p class="k-text">✓ Сегодня вы уже занимались.</p>' : d.streak ? '<p class="l-text">Позанимайтесь сегодня, чтобы не прервать серию.</p>' : ''}
+    ${d.activeToday ? `<p class="k-text">${ic('check')} Сегодня вы уже занимались.</p>` : d.streak ? '<p class="l-text">Позанимайтесь сегодня, чтобы не прервать серию.</p>' : ''}
     <h2>Активность</h2>
-    <div class="card-box">${heatmap(d.days, d.today)}</div>
+    <div class="card-box heat-box">${heatmap(d.days, d.today)}</div>
     <h2>Трудные термины</h2>
     ${d.hardest.length ? `<div class="term-list">${d.hardest.map((c) => `<div class="term-row">
         <div class="t-term">${rich(c.term)}</div>

@@ -106,7 +106,7 @@ function down(e) {
   if (e.pointerType === 'mouse') return;
   if (!e.isPrimary) { cancel(); return; }
   if (g || e.clientX < EDGE || e.clientX > innerWidth - EDGE) return;
-  if (document.querySelector('.modal-backdrop, .tb-pick, .tb-menu-wrap')) return;
+  if (document.querySelector('.modal-backdrop, .tb-pick:not(.out), .tb-menu-wrap:not(.out)')) return;
   const nb = neighbours();
   if (!nb || !nb.page.contains(e.target) || taken(e.target)) return;
   g = { ...nb, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, lock: false, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
@@ -152,9 +152,11 @@ function up(e) {
   haptic('tap');
   const leave = () => { slide = dir; location.hash = `#${link}`; };
   if (still()) { leave(); return; }
-  s.page.style.transition = 'transform .14s ease-in';
+  // Быстро махнули: страница уходит с той же скоростью.
+  const ms = Math.round(Math.max(90, Math.min(160, (innerWidth - Math.abs(s.dx)) / Math.max(2, Math.abs(s.v)))));
+  s.page.style.transition = `transform ${ms}ms cubic-bezier(.3, .5, .6, 1)`;
   s.page.style.transform = `translateX(${dir === 'next' ? '-100vw' : '100vw'})`;
-  setTimeout(leave, 130);
+  setTimeout(leave, ms - 10);
 }
 export function initSwipe() {
   const root = app();
@@ -175,7 +177,7 @@ export const unitBtn = (what, inner) => `<button type="button" class="cz-unit-tx
  * items: { key, badge, color, title, sub, done, total, note, cur }. onPick(key) после выбора.
  */
 export function openLevels({ title, items, onPick }) {
-  if (document.querySelector('.lv-pick')) return;
+  if (document.querySelector('.lv-pick:not(.out)')) return;
   const from = document.activeElement;
   const v = document.createElement('div');
   v.className = 'tb-pick lv-pick';

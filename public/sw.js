@@ -1,18 +1,19 @@
 /*
- * Сервис-воркер Flashy: офлайн-режим.
- * Всё берётся из сети, а при её отсутствии — из кэша. Поэтому онлайн приложение всегда свежее,
- * а без сети открываются уже посещённые страницы и наборы.
- * Файлы оболочки (HTML, JS, CSS) запрашиваются с проверкой свежести (cache: 'no-cache'),
- * чтобы после деплоя не смешивались новая страница и старые скрипты из HTTP-кэша браузера.
+ * Сервис-воркер Flashy: мгновенный запуск и офлайн-режим.
+ * Оболочка (HTML, JS, CSS, данные курсов) открывается из кэша, не дожидаясь сети. Новую версию браузер замечает сам:
+ * номер в SHELL другой, значит, скачать все файлы заново и показать их (перезагрузку делает main.js).
+ * Поэтому после любой правки в public/ номер и сумму ниже обновляет `node scripts/shell.js`, за этим следит тест.
+ * Данные (/api/) берутся из сети, а без неё из кэша.
  */
-const SHELL = 'flashy-shell-v51';
+const SHELL = 'flashy-shell-v52'; // сумма файлов: 3bd2677ea78e
 const HANZI = 'flashy-hanzi'; // порядок черт иероглифов (hanzi-writer-data с jsDelivr) не меняется — кэшируем навсегда
 const API = 'flashy-api';
 const AUDIO_CACHE = 'flashy-course-audio'; // клипы озвучки курса: имя файла — хэш текста, содержимое не меняется
-const SHELL_FILES = ['/', '/style.css', '/js/main.js', '/js/core.js', '/js/pages.js', '/js/study.js', '/js/course.js', '/js/bao.js', '/js/mascots.js', '/js/fx.js', '/js/ege.js', '/js/ege-media.js', '/js/ege-map.js', '/js/ege-exam.js', '/js/en.js', '/js/topbar.js', '/js/nav.js', '/js/cards.js', '/js/decks.js', '/js/newyear.js', '/js/placement.js', '/course/en.json', '/course/ege-history.json', '/course/ege-social.json', '/course/sfx/ok.mp3', '/course/sfx/bad.mp3', '/course/sfx/combo.mp3', '/course/sfx/celebrate.mp3', '/course/sfx/win.mp3', '/course/sfx/streak.mp3', '/course/sfx/tap.mp3', '/course/sfx/thunder.mp3', '/course/sfx/impact.mp3', '/course/hsk1.json', '/course/audio.json', '/course/theory.json', '/course/workbook.json', '/fonts/rubik-cyrillic-wght-normal.woff2', '/fonts/rubik-latin-wght-normal.woff2', '/fonts/rubik-latin-ext-wght-normal.woff2', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png', '/icon-192.png'];
+const SHELL_FILES = ['/', '/style.css', '/js/main.js', '/js/core.js', '/js/pages.js', '/js/study.js', '/js/hanzi.js', '/js/course.js', '/js/bao.js', '/js/mascots.js', '/js/fx.js', '/js/ege.js', '/js/ege-media.js', '/js/ege-map.js', '/js/ege-exam.js', '/js/en.js', '/js/topbar.js', '/js/nav.js', '/js/cards.js', '/js/swipe.js', '/js/decks.js', '/js/newyear.js', '/js/placement.js', '/course/en.json', '/course/ege-history.json', '/course/ege-social.json', '/course/sfx/ok.mp3', '/course/sfx/bad.mp3', '/course/sfx/combo.mp3', '/course/sfx/celebrate.mp3', '/course/sfx/win.mp3', '/course/sfx/streak.mp3', '/course/sfx/tap.mp3', '/course/sfx/thunder.mp3', '/course/sfx/impact.mp3', '/course/hsk1.json', '/course/audio.json', '/course/theory.json', '/course/workbook.json', '/fonts/rubik-cyrillic-wght-normal.woff2', '/fonts/rubik-latin-wght-normal.woff2', '/fonts/rubik-latin-ext-wght-normal.woff2', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' — мимо HTTP-кэша браузера, иначе в новую версию попали бы старые файлы.
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -30,6 +31,14 @@ async function cacheFirst(req, cacheName) {
   const res = await fetch(req);
   if (res.ok) cache.put(req, res.clone());
   return res;
+}
+
+/** На своём компьютере файлы меняются на ходу: там оболочка всегда из сети. */
+const DEV = self.location.hostname === 'localhost';
+/** Оболочка: сразу из кэша этой версии, чего в нём нет, из сети. */
+async function shellFirst(req, key) {
+  const hit = !DEV && await (await caches.open(SHELL)).match(key || req, { ignoreVary: true });
+  return hit || networkFirst(req, SHELL, key, true);
 }
 
 async function networkFirst(req, cacheName, fallbackUrl, revalidate) {
@@ -76,13 +85,14 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (req.mode === 'navigate') {
-    e.respondWith(networkFirst(req, SHELL, '/', true));
+    e.respondWith(shellFirst(req, '/'));
     return;
   }
   if (url.pathname.startsWith('/uploads/')) {
     e.respondWith(networkFirst(req, API));
     return;
   }
-  const shellFile = /\.(js|css|html|webmanifest|json)$/.test(url.pathname) && !url.pathname.startsWith('/library/');
-  e.respondWith(networkFirst(req, SHELL, undefined, shellFile));
+  if (req.headers.get('range')) return; // звук кусками: пусть идёт в сеть напрямую
+  if (url.pathname.startsWith('/library/')) { e.respondWith(networkFirst(req, SHELL)); return; }
+  e.respondWith(shellFirst(req));
 });
