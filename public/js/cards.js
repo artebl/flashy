@@ -15,12 +15,14 @@ import { haptic, fillBar } from './fx.js';
  * o.known(w)     слово уже в стопке «Знаю»
  * o.mark(w, ok)  запомнить ответ, o.sync(n) отправить n ответов на сервер
  * o.finish()     всё выучено: начислить опыт и вернуть экраны серии и цели (функции с разметкой)
+ * o.modes(done)  разметка плиток с другими режимами (deckModes), o.noun — формы слова «слово»
  * o.home, o.again   куда выйти и как пройти ещё раз, o.beep(kind) звуки
  */
 export function playDeck(app, o) {
   const words = o.words, total = words.length;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let deck = [], learning = [], size = 0, known = 0, flipped = false, busy = false, cur = null, unsent = 0, dragged = 0;
+  let deck = [], learning = [], size = 0, known = 0, flipped = false, card = null, next = null, unsent = 0;
+  const noun = o.noun || ['слово', 'слова', 'слов'];
   const sync = () => { if (unsent) { o.sync(unsent); unsent = 0; } };
 
   /** Новый проход по списку слов. */
@@ -33,13 +35,18 @@ export function playDeck(app, o) {
     app.innerHTML = `<div class="cz-play cards">
       <div class="cz-top"><button class="cz-x" data-quit title="Выйти" aria-label="Выйти">${ic('close')}</button>
         <div class="cz-bar"><span></span></div><span class="cz-count" data-count></span></div>
-      <p class="cz-label center-text">${esc(o.title)}</p>
+      <div class="cz-fc-head"><p class="cz-label">${esc(o.title)}</p>${o.modes ? `<a class="cz-fc-modes" href="${o.home}">${ic('layers')} Режимы</a>` : ''}</div>
       <div class="cz-piles"><span class="cz-pile again" data-pile="again">${ic('replay')} Ещё учу <b>0</b></span><span class="cz-pile know" data-pile="know">Знаю <b>0</b> ${ic('check')}</span></div>
-      <div class="cz-fc-wrap" data-wrap></div>
+      <div class="cz-stage" data-stage data-noswipe></div>
+      <div class="cz-fc-say"><button class="cz-say big" data-say aria-label="Послушать">${ic('speaker')}</button></div>
       <div class="cz-fc-btns"><button class="cz-btn bad" data-again>${ic('replay')} Ещё учу</button><button class="cz-btn ok" data-know>${ic('check')} Знаю</button></div></div>`;
     $('[data-quit]', app).onclick = () => go(o.home);
     $('[data-again]', app).onclick = () => answer(false);
     $('[data-know]', app).onclick = () => answer(true);
+    $('[data-say]', app).onclick = (ev) => { if (deck.length) o.say(deck[0], ev.currentTarget); };
+    bindSwipe($('[data-stage]', app), $('.cz-play', app));
+    card = null;
+    next = null;
     show();
   }
   function counters() {
@@ -49,106 +56,138 @@ export function playDeck(app, o) {
     $('[data-pile="again"] b', app).textContent = learning.length;
     $('[data-pile="know"] b', app).textContent = known;
   }
+  function make(w) {
+    const el = document.createElement('div');
+    el.className = 'cz-fc';
+    el.innerHTML = `<span class="cz-fc-in">
+      <span class="cz-fc-face front">${o.front(w)}<span class="cz-fc-hint">Нажмите, чтобы перевернуть, или смахните</span></span>
+      <span class="cz-fc-face back">${o.back(w)}</span></span>
+      <span class="cz-fc-stamp know" aria-hidden="true">${ic('check')} Знаю</span><span class="cz-fc-stamp again" aria-hidden="true">${ic('replay')} Ещё учу</span>`;
+    return el;
+  }
+  /** Сверху текущая карточка, под ней уже лежит следующая: смахнули одну, и вторая сразу готова. */
   function show() {
     counters();
-    if (!deck.length) return learning.length ? between() : end();
-    const wrap = $('[data-wrap]', app);
-    cur = deck[0];
+    const stage = $('[data-stage]', app), w = deck[0];
+    card = next || make(w);
+    card.className = 'cz-fc';
+    card.style.transform = '';
+    card.removeAttribute('aria-hidden');
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', 'Перевернуть карточку');
+    if (!card.isConnected) stage.append(card);
     flipped = false;
-    const w = cur, voice = !o.hasVoice || o.hasVoice(w);
-    wrap.innerHTML = `<button class="cz-fc" data-card aria-label="Перевернуть карточку"><span class="cz-fc-in">
-      <span class="cz-fc-face front">${o.front(w)}<span class="cz-fc-hint">Нажмите, чтобы перевернуть, или смахните</span></span>
-      <span class="cz-fc-face back">${o.back(w)}</span></span></button>
-      ${voice ? `<button class="cz-say big" data-say aria-label="Послушать">${ic('speaker')}</button>` : ''}`;
-    const card = $('[data-card]', wrap);
-    card.onclick = () => { if (performance.now() > dragged) flip(); };
-    bindDrag(card);
-    if (card.animate && !reduce && deck.length < size) card.animate([{ opacity: 0, transform: 'translateY(10px) scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 170, easing: 'cubic-bezier(.16,1,.3,1)' });
-    if (voice) { $('[data-say]', wrap).onclick = (ev) => o.say(w, ev.currentTarget); o.say(w, null); }
+    next = deck[1] ? make(deck[1]) : null;
+    if (next) { next.classList.add('under'); next.setAttribute('aria-hidden', 'true'); stage.prepend(next); }
+    const voice = !o.hasVoice || o.hasVoice(w);
+    $('[data-say]', app).hidden = !voice;
+    if (voice) o.say(w, null); else o.hush();
   }
   function flip() {
-    if (busy) return;
+    if (!card) return;
     flipped = !flipped;
-    $('[data-card]', app).classList.toggle('flipped', flipped);
+    card.classList.toggle('flipped', flipped);
   }
-  /** Карточка идёт за пальцем или мышью. Отпустили далеко или быстро: уходит в стопку с этой стороны. */
-  function bindDrag(card) {
-    let id = null, x0 = 0, y0 = 0, dx = 0, lock = false, lastX = 0, lastT = 0, v = 0;
-    const far = () => Math.min(110, card.offsetWidth * 0.26);
-    const side = (d) => { for (const k of ['again', 'know']) $(`[data-pile="${k}"]`, app).classList.toggle('hot', d === (k === 'know' ? 1 : -1)); };
-    const reset = () => {
-      id = null; lock = false; side(0);
-      card.style.transition = reduce ? 'none' : 'transform .24s cubic-bezier(.2, 1.4, .4, 1)';
-      card.style.transform = '';
-    };
-    card.addEventListener('pointerdown', (e) => {
-      if (busy || id !== null || !e.isPrimary || e.button > 0) return;
-      id = e.pointerId; x0 = lastX = e.clientX; y0 = e.clientY; lastT = e.timeStamp; dx = 0; v = 0; lock = false;
+  /** Насколько далеко увели карточку: подпись на ней, стопка и следующая карточка отвечают сразу. */
+  function tint(dx) {
+    const k = Math.min(1, Math.abs(dx) / far()), on = k >= 1;
+    if (card) {
+      $('.cz-fc-stamp.know', card).style.opacity = dx > 0 ? k : 0;
+      $('.cz-fc-stamp.again', card).style.opacity = dx < 0 ? k : 0;
+    }
+    for (const p of ['again', 'know']) $(`[data-pile="${p}"]`, app).classList.toggle('hot', on && (p === 'know') === dx > 0);
+    if (next) next.style.transform = `translateY(${14 - 14 * k}px) scale(${0.95 + 0.05 * k})`;
+  }
+  const far = () => Math.min(96, (card ? card.offsetWidth : 320) * 0.24);
+  const slant = (dx) => Math.max(-14, Math.min(14, dx / 18));
+  /**
+   * Карточка идёт за пальцем в любую сторону, страница под ней не едет: начать можно в любом месте поля.
+   * Увели вбок дальше порога или резко махнули: улетает туда, куда вели. Иначе пружинит назад.
+   */
+  function bindSwipe(stage, play) {
+    let id = null, x0 = 0, y0 = 0, dx = 0, dy = 0, moved = false, track = [];
+    // Safari иначе тянет страницу, обновляет её или листает историю посреди смахивания.
+    play.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    stage.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (e.cancelable && (t.clientX < 30 || t.clientX > innerWidth - 30)) e.preventDefault(); }, { passive: false });
+    stage.addEventListener('pointerdown', (e) => {
+      if (id !== null || !e.isPrimary || e.button > 0 || !card || !deck.length) return;
+      id = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; moved = false;
+      track = [[e.timeStamp, x0]];
+      try { stage.setPointerCapture(id); } catch { /* палец уже поднят */ }
     });
-    card.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== id || busy) return;
-      const mx = e.clientX - x0, my = e.clientY - y0;
-      if (!lock) {
-        if (Math.abs(my) > 14 && Math.abs(my) > Math.abs(mx) * 1.3) { id = null; return; }
-        if (Math.abs(mx) < 9) return;
-        lock = true;
-        x0 = e.clientX;
-        try { card.setPointerCapture(id); } catch { /* палец уже поднят */ }
+    stage.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id || !card) return;
+      dx = e.clientX - x0; dy = e.clientY - y0;
+      if (!moved) {
+        if (Math.hypot(dx, dy) < 7) return;
+        moved = true;
         card.style.transition = 'none';
+        card.classList.add('drag');
+        if (next) next.style.transition = 'none';
       }
-      const dt = e.timeStamp - lastT;
-      if (dt > 0) { v = 0.6 * ((e.clientX - lastX) / dt) + 0.4 * v; lastX = e.clientX; lastT = e.timeStamp; }
-      dx = e.clientX - x0;
-      card.style.transform = `translate(${dx}px, ${Math.abs(dx) * 0.06}px) rotate(${Math.max(-13, Math.min(13, dx / 15))}deg)`;
-      side(Math.abs(dx) > far() ? Math.sign(dx) : 0);
+      track.push([e.timeStamp, e.clientX]);
+      while (track.length > 2 && e.timeStamp - track[0][0] > 90) track.shift();
+      card.style.transform = `translate3d(${dx}px, ${dy * 0.6}px, 0) rotate(${slant(dx)}deg)`;
+      tint(dx);
     });
-    card.addEventListener('pointerup', (e) => {
+    const end = (e) => {
       if (e.pointerId !== id) return;
-      if (!lock) { id = null; return; }
-      dragged = performance.now() + 350; // этот палец уже не переворачивает карточку
-      const flick = Math.abs(v) > 0.45 && Math.sign(v) === Math.sign(dx) && Math.abs(dx) > 28 && e.timeStamp - lastT < 80;
-      if (busy || !(flick || Math.abs(dx) > far())) { reset(); return; }
       id = null;
-      side(0);
-      answer(dx > 0);
-    });
-    card.addEventListener('pointercancel', (e) => { if (e.pointerId === id) reset(); });
+      if (!moved) { if (e.type === 'pointerup') flip(); return; }
+      const [t0, xs] = track[0], [t1, xe] = track[track.length - 1];
+      const v = e.type === 'pointerup' && t1 > t0 && e.timeStamp - t1 < 100 ? (xe - xs) / (t1 - t0) : 0;
+      const dir = Math.sign(dx);
+      const flick = Math.abs(v) > 0.35 && Math.sign(v) === dir && Math.abs(dx) > 18;
+      const back = Math.sign(v) === -dir && Math.abs(v) > 0.4;
+      if (deck.length && (flick || (Math.abs(dx) >= far() && !back))) { answer(dir > 0, { dx, dy, v }); return; }
+      tint(0);
+      card.classList.remove('drag');
+      card.style.transition = reduce ? 'none' : 'transform .26s cubic-bezier(.2, 1.35, .4, 1)';
+      card.style.transform = '';
+      if (next) { next.style.transition = ''; next.style.transform = ''; }
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+    stage.addEventListener('lostpointercapture', (e) => { if (e.pointerId === id) end(e); });
   }
-  function answer(ok) {
-    if (busy || !deck.length) return;
-    const w = deck.shift();
+  /** Ответ: карточка улетает вбок, следующая сразу на её месте и готова к ответу. */
+  function answer(ok, from) {
+    if (!deck.length || !card) return;
+    const w = deck.shift(), gone = card;
+    card = null;
     o.mark(w, ok);
     unsent++;
     if (ok) { known++; o.beep(true); } else { learning.push(w); haptic('tap'); }
-    toPile(ok, show);
+    const t = flyOff(gone, ok ? 1 : -1, from);
+    const pile = $(`[data-pile="${ok ? 'know' : 'again'}"]`, app);
+    for (const k of ['again', 'know']) $(`[data-pile="${k}"]`, app).classList.remove('hot');
+    if (pile.animate && !reduce) pile.animate([{ transform: 'none' }, { transform: 'scale(1.14, .9)', offset: 0.3 }, { transform: 'scale(.97, 1.05)', offset: 0.65 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+    if (deck.length) { if (next) next.style.transition = ''; show(); return; }
+    counters();
+    next = null;
+    const here = app.firstElementChild;
+    setTimeout(() => { if (here && here.isConnected) (learning.length ? between : end)(); }, t);
   }
-  /** Карточка сжимается и по дуге улетает в свою стопку, стопка подпрыгивает. */
-  function toPile(ok, done) {
-    const card = $('[data-card]', app), pile = $(`[data-pile="${ok ? 'know' : 'again'}"]`, app);
-    if (!card.animate || reduce) { done(); return; }
-    busy = true;
-    // Смахнули: летит с того места, где отпустили. Нажали кнопку: сначала маленький замах.
-    const held = card.style.transform;
-    card.style.transition = 'none';
-    card.style.transform = '';
-    const a = card.getBoundingClientRect(), b = pile.getBoundingClientRect(), d = ok ? 1 : -1;
-    const x = b.left + b.width / 2 - (a.left + a.width / 2), y = b.top + b.height / 2 - (a.top + a.height / 2);
-    const fly = card.animate([
-      ...(held ? [{ transform: held, opacity: 1, easing: 'cubic-bezier(.4,0,.8,.6)' }] : [
-        { transform: 'none', opacity: 1, easing: 'ease-out' },
-        { transform: `translate(${-d * 8}px, 8px) scale(1.02, .96)`, opacity: 1, offset: 0.22, easing: 'cubic-bezier(.5,0,.8,.6)' }]),
-      { transform: `translate(${x * 0.75}px, ${y * 0.35}px) scale(.5) rotate(${d * 9}deg)`, opacity: 1, offset: 0.7 },
-      { transform: `translate(${x}px, ${y}px) scale(.12) rotate(${d * 14}deg)`, opacity: 0.2 },
-    ], { duration: held ? 240 : 280, fill: 'forwards' });
-    const land = () => {
-      if (!busy) return;
-      busy = false;
-      if (!card.isConnected) return;
-      done();
-      if (pile.isConnected) pile.animate([{ transform: 'none' }, { transform: 'scale(1.14, .9)', offset: 0.3 }, { transform: 'scale(.97, 1.05)', offset: 0.65 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
-    };
-    fly.onfinish = land; fly.oncancel = land;
-    setTimeout(land, 400); // вкладка в фоне может придержать анимацию
+  /** Улетает туда, куда вели, с той же скоростью; после кнопки сначала маленький замах. Возвращает длительность. */
+  function flyOff(el, d, from) {
+    el.classList.add('gone');
+    el.removeAttribute('tabindex');
+    const drop = () => { if (el.parentNode) el.parentNode.removeChild(el); };
+    if (!el.animate || reduce) { drop(); return 0; }
+    const w = innerWidth / 2 + el.offsetWidth * 0.7;
+    const x0 = from ? from.dx : 0, y0 = from ? from.dy * 0.6 : 0;
+    const ms = from ? Math.round(Math.max(150, Math.min(260, (w - Math.abs(x0)) / Math.max(0.9, Math.abs(from.v))))) : 280;
+    $(`.cz-fc-stamp.${d > 0 ? 'know' : 'again'}`, el).style.opacity = 1;
+    el.style.transition = 'none';
+    el.style.transform = `translate3d(${x0}px, ${y0}px, 0) rotate(${slant(x0)}deg)`;
+    const out = { transform: `translate3d(${d * w}px, ${from ? y0 * 1.6 : -30}px, 0) rotate(${d * 20}deg)` };
+    el.animate(from
+      ? [{ transform: el.style.transform }, out]
+      : [{ transform: 'none', easing: 'ease-out' }, { transform: `translate3d(${-d * 10}px, 4px, 0) rotate(${-d * 2}deg)`, offset: 0.25, easing: 'cubic-bezier(.5, 0, .9, .6)' }, out],
+    { duration: ms, easing: from ? 'cubic-bezier(.2, .5, .5, 1)' : 'linear', fill: 'forwards' });
+    setTimeout(drop, ms + 20);
+    return ms;
   }
   /** Проход закончен, но что-то ещё не выучено: показываем обе стопки. */
   function between() {
@@ -158,7 +197,8 @@ export function playDeck(app, o) {
     const rest = learning;
     app.innerHTML = `<div class="cz-end cards"><div class="cz-end-hero">${bao('happy', 'md')}</div><h1>${known ? 'Карточки разложены' : 'Начало положено'}</h1>
       <div class="cz-piles big"><span class="cz-pile again">${ic('replay')} Ещё учу <b>${rest.length}</b></span><span class="cz-pile know">Знаю <b>${known}</b> ${ic('check')}</span></div>
-      <div class="cz-end-btns"><button class="cz-btn" data-go>Повторить ${plural(rest.length, 'слово', 'слова', 'слов')}</button><a class="cz-btn ghost" href="${o.home}">Закончить</a></div>
+      <div class="cz-end-btns"><button class="cz-btn" data-go>Повторить ${plural(rest.length, ...noun)}</button><a class="cz-btn ghost" href="${o.home}">Закончить</a></div>
+      ${o.modes ? `<h2 class="cz-more-h">Или закрепите по-другому</h2>${o.modes(false)}` : ''}
       <p class="muted">Осталось выучить:</p>
       <div class="cz-rest">${rest.map((w, i) => `<button type="button" class="cz-voc" data-i="${i}">${o.rest(w)}</button>`).join('')}</div></div>`;
     $$('[data-i]', app).forEach((b) => (b.onclick = () => o.say(rest[b.dataset.i], null)));
@@ -182,17 +222,18 @@ export function playDeck(app, o) {
     };
     const summary = () => {
       app.innerHTML = `<div class="cz-end"><div class="cz-end-hero">${bao('cheer', 'xl')}</div><h1>Все карточки пройдены!</h1>
-        <p class="muted">${esc(o.title)}: ${plural(total, 'слово', 'слова', 'слов')} выучено, +5 XP.</p>
-        <div class="cz-end-btns"><a class="cz-btn ghost" href="${o.again}">${ic('replay')} Ещё раз</a><a class="cz-btn" href="${o.home}">Готово</a></div></div>`;
+        <p class="muted">${esc(o.title)}: ${plural(total, ...noun)}, +5 XP.</p>
+        <div class="cz-end-btns"><a class="cz-btn ghost" href="${o.again}">${ic('replay')} Ещё раз</a><a class="cz-btn" href="${o.home}">Готово</a></div>
+        ${o.modes ? `<h2 class="cz-more-h">Закрепите в другом режиме</h2>${o.modes(true)}` : ''}</div>`;
       o.beep('win');
       confetti();
     };
     step();
   }
   const onKey = (ev) => {
-    if (!$('[data-card]', app)) return;
+    if (!$('[data-stage]', app)) return;
     // Пробел и Enter на кнопке нажимают саму кнопку, в остальных случаях переворачивают карточку.
-    if (ev.key === ' ' || ev.key === 'Enter') { if (ev.target.closest('button') && !ev.target.closest('[data-card]')) return; ev.preventDefault(); flip(); }
+    if (ev.key === ' ' || ev.key === 'Enter') { if (ev.target.closest('button, a')) return; ev.preventDefault(); flip(); }
     else if (ev.key === '1') answer(false);
     else if (ev.key === '2') answer(true);
   };
@@ -201,6 +242,22 @@ export function playDeck(app, o) {
   const rest = words.filter((w) => !o.known(w));
   round(rest.length ? rest : words);
   return () => { document.removeEventListener('keydown', onKey); o.hush(); sync(); document.body.classList.remove('cz-playing'); };
+}
+
+/** Режимы набора плитками. id — набор, skip — какие не показывать, voice — есть озвучка, hanzi — есть иероглифы. */
+const MODES = [
+  ['flashcards', 'cards', 'Карточки', 'Знаю или ещё учу'],
+  ['learn', 'brain', 'Заучивание', 'Раундами, пока не запомните'],
+  ['test', 'clipboard', 'Тест', 'Проверить себя'],
+  ['write', 'pencil', 'Письмо', 'Ответ своими руками'],
+  ['match', 'puzzle', 'Подбор', 'Найти пары на время'],
+  ['spell', 'speaker', 'Диктант', 'Услышать и написать'],
+  ['gravity', 'comet', 'Гравитация', 'Игра на скорость'],
+  ['hanzi', 'brush', 'Прописи', 'Иероглифы по чертам'],
+];
+export function deckModes(id, { skip = [], voice = true, hanzi = false, n = 99 } = {}) {
+  const list = MODES.filter(([k]) => !skip.includes(k) && (k !== 'spell' || voice) && (k !== 'hanzi' || hanzi) && (n > 1 || !['learn', 'test', 'match'].includes(k)));
+  return `<div class="dk-modes">${list.map(([k, icon, name, sub]) => `<a class="dk-mode" href="#/sets/${id}/${k}"><span class="dk-mode-ic">${ic(icon)}</span><span><b>${name}</b><small>${sub}</small></span></a>`).join('')}</div>`;
 }
 
 /** Строка набора слов курса на странице «Карточки»: { href, badge, color, title, sub, done, total }. */

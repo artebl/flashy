@@ -4,6 +4,7 @@ import * as S from './study.js';
 import * as K from './course.js';
 import * as E from './ege.js';
 import * as EN from './en.js';
+import * as D from './decks.js';
 import { bao, ic } from './bao.js';
 import * as TB from './topbar.js';
 import * as PL from './placement.js';
@@ -38,17 +39,19 @@ const ROUTES = [
   [/^\/folders\/(\d+)$/, (g, r, m) => P.renderFolder(g, r, m[1])],
   [/^\/classes\/(\d+)$/, (g, r, m) => P.renderClass(g, r, m[1])],
   [/^\/join\/([A-Za-z0-9]+)$/, (g, r, m) => P.renderJoin(g, r, m[1])],
+  [/^\/sets\/(c-[a-z0-9-]+)$/, (g, r, m) => D.renderDeck(g, r, m[1])],
+  [/^\/sets\/(c-[a-z0-9-]+)\/flashcards$/, (g, r, m) => D.openCards(m[1])],
   [/^\/sets\/(\d+)$/, (g, r, m) => P.renderSet(g, r, m[1])],
   [/^\/sets\/(\d+)\/edit$/, (g, r, m) => P.renderEditor(g, r, m[1])],
   [/^\/sets\/(\d+)\/flashcards$/, (g, r, m) => S.flashcards(g, r, m[1])],
-  [/^\/sets\/(\d+)\/learn$/, (g, r, m) => S.learn(g, r, m[1])],
-  [/^\/sets\/(\d+)\/write$/, (g, r, m) => S.write(g, r, m[1])],
-  [/^\/sets\/(\d+)\/spell$/, (g, r, m) => S.spell(g, r, m[1])],
-  [/^\/sets\/(\d+)\/test$/, (g, r, m) => S.test(g, r, m[1])],
-  [/^\/sets\/(\d+)\/match$/, (g, r, m) => S.match(g, r, m[1])],
-  [/^\/sets\/(\d+)\/gravity$/, (g, r, m) => S.gravity(g, r, m[1])],
+  [/^\/sets\/(\d+|c-[a-z0-9-]+)\/learn$/, (g, r, m) => S.learn(g, r, m[1])],
+  [/^\/sets\/(\d+|c-[a-z0-9-]+)\/write$/, (g, r, m) => S.write(g, r, m[1])],
+  [/^\/sets\/(\d+|c-[a-z0-9-]+)\/spell$/, (g, r, m) => S.spell(g, r, m[1])],
+  [/^\/sets\/(\d+|c-[a-z0-9-]+)\/test$/, (g, r, m) => S.test(g, r, m[1])],
+  [/^\/sets\/(\d+|c-[a-z0-9-]+)\/match$/, (g, r, m) => S.match(g, r, m[1])],
+  [/^\/sets\/(\d+|c-[a-z0-9-]+)\/gravity$/, (g, r, m) => S.gravity(g, r, m[1])],
   [/^\/sets\/(\d+)\/review$/, (g, r, m) => S.review(g, r, m[1])],
-  [/^\/sets\/(\d+)\/hanzi$/, (g, r, m) => S.hanzi(g, r, m[1])],
+  [/^\/sets\/(\d+|c-[a-z0-9-]+)\/hanzi$/, (g, r, m) => S.hanzi(g, r, m[1])],
   [/^\/sets\/(\d+)\/diagram$/, (g, r, m) => S.diagram(g, r, m[1])],
   [/^\/sets\/(\d+)\/tutor$/, (g, r, m) => S.tutor(g, r, m[1])],
   [/^\/review$/, (g, r) => S.review(g, r, null)],
@@ -61,7 +64,7 @@ const ROUTES = [
   [/^\/course\/review$/, (g) => K.renderReview(g)],
   [/^\/course\/mock$/, (g) => K.renderMock(g)],
   [/^\/course\/league$/, (g) => K.renderLeague(g)],
-  [/^\/course\/cards\/([ls]\d+|again)$/, (g, r, m) => K.renderCards(g, r, m[1])],
+  [/^\/course\/cards\/([ls]\d+|again|all)$/, (g, r, m) => K.renderCards(g, r, m[1])],
   [/^\/en$/, (g, r) => EN.renderPath(g, r)],
   [/^\/en\/words$/, (g, r) => EN.renderWords(g, r)],
   [/^\/en\/cards\/([a-z0-9]+)$/, (g, r, m) => EN.renderCards(g, r, m[1])],
@@ -78,6 +81,7 @@ const ROUTES = [
   [/^\/ege\/(hist|soc)\/exam\/(v\d+|custom|build)$/, (g, r, m) => E.renderExamPage(g, r, m[1], m[2])],
   [/^\/ege\/(hist|soc)\/atlas$/, (g, r, m) => E.renderAtlasPage(g, r, m[1])],
   [/^\/ege\/(hist|soc)\/atlas\/([a-z0-9-]+)$/, (g, r, m) => E.renderAtlasPage(g, r, m[1], m[2])],
+  [/^\/ege\/(hist|soc)\/cards\/([a-z0-9-]+)$/, (g, r, m) => E.renderCards(g, r, m[1], m[2])],
   [/^\/ege\/(hist|soc)\/play\/([a-z0-9-]+)$/, (g, r, m) => E.renderPlay(g, r, m[1], m[2])],
   [/^\/ege\/(hist|soc)\/train\/([a-z0-9-]+)$/, (g, r, m) => E.renderTrain(g, r, m[1], m[2])],
 ];
@@ -117,7 +121,7 @@ async function router() {
   const found = ROUTES.find(([re]) => re.test(r.path));
   TB.onRoute(modeOf(r.path));
   drawBar(r.path);
-  document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor|hanzi)$/.test(r.path) || r.path === '/review');
+  document.body.classList.toggle('study-mode', /^\/sets\/(?:\d+|c-[a-z0-9-]+)\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor|hanzi)$/.test(r.path) || r.path === '/review');
   // «Загрузка…» только если страница правда грузится, иначе старая сразу сменяется новой с мягким появлением
   app.classList.remove('page-in', 'page-in-up', 'page-in-next', 'page-in-prev');
   const slide = takeSlide();
@@ -127,7 +131,7 @@ async function router() {
   const g = guardedApp();
   try {
     if (!found) { g.innerHTML = '<div class="center-box"><h2>Страница не найдена</h2><a class="btn" href="#/">На главную</a></div>'; return; }
-    const lesson = /^\/course\/(play|review|cards|tones|practice)/.test(r.path) || /^\/ege\/\w+\/(play|train)\//.test(r.path) || /^\/en\/(play|train|cards)\//.test(r.path);
+    const lesson = /^\/course\/(play|review|cards|tones|practice)/.test(r.path) || /^\/ege\/\w+\/(play|train|cards)\//.test(r.path) || /^\/en\/(play|train|cards)\//.test(r.path);
     app.classList.add(lesson ? 'page-in-up' : slide ? `page-in-${slide}` : 'page-in');
     setTimeout(() => { if (gen === renderGen) app.classList.remove('page-in', 'page-in-up', 'page-in-next', 'page-in-prev'); }, 700);
     cleanup = await found[1](g, r, r.path.match(found[0]));
