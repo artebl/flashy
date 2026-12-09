@@ -915,14 +915,6 @@ function playSession(app, C, { node, exercises, practice, title }) {
     if (ctx && ctx.cleanup) try { ctx.cleanup(); } catch { /* ignore */ }
     stopSay();
     if (!queue.length) return finish();
-    if (exHost.childElementCount && exHost.animate && !reduceMotion()) {
-      phase = 'leaving';
-      btn.disabled = true;
-      foot.className = 'cz-foot';
-      exHost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-28px)' }], { duration: 150, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })
-        .finished.then(() => { exHost.getAnimations().forEach((x) => x.cancel()); exHost.innerHTML = ''; showNext(); }, () => showNext());
-      return;
-    }
     showNext();
   }
   function showNext() {

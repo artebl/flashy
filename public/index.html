@@ -2,10 +2,19 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Flashy: учебные карточки</title>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
+  <link rel="preload" href="/fonts/rubik-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="/js/core.js">
+  <link rel="modulepreload" href="/js/bao.js">
+  <link rel="modulepreload" href="/js/mascots.js">
+  <link rel="modulepreload" href="/js/fx.js">
+  <link rel="modulepreload" href="/js/topbar.js">
+  <link rel="modulepreload" href="/js/newyear.js">
+  <link rel="modulepreload" href="/js/nav.js">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <!-- Тема: светлая, тёмная или как в системе. Ставится до отрисовки, чтобы не мигало. -->
@@ -26,6 +35,30 @@
       if (mq && mq.addEventListener) mq.addEventListener('change', apply);
     })();
   </script>
+  <!-- Пока грузится главный скрипт, заранее просим то, что нужно первой странице: кто вошёл, её код и данные курса. -->
+  <script>
+    (function () {
+      window.__me = fetch('/api/auth/me', { credentials: 'same-origin', headers: { 'X-Requested-With': 'flashy' } }).catch(function () { return null; });
+      var ls = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+      // Праздничное оформление сдвигает страницу вниз, поэтому включаем его до отрисовки.
+      if (ls('flashy-ny') !== 'off') document.documentElement.classList.add('ny');
+      var path = location.hash.slice(1).split('?')[0] || '/';
+      var course = /^\/course/.test(path) ? 'hsk' : /^\/en/.test(path) ? 'en' : (path.match(/^\/ege\/(hist|soc)/) || [])[1] || (path === '/' ? ls('flashy-last-course') : '');
+      var lv = ls('flashy-hsk-level');
+      var need = { hsk: ['course', 'hanzi', 'cards', 'course/hsk' + (lv || '1')], en: ['en', 'cards', 'course/en', 'course/en-audio'],
+        hist: ['ege', 'ege-map', 'ege-media', 'cards', 'course/ege-history'], soc: ['ege', 'ege-map', 'ege-media', 'cards', 'course/ege-social'] }[course] || ['pages', 'decks', 'cards'];
+      need.forEach(function (n) {
+        var l = document.createElement('link'), json = n.indexOf('course/') === 0;
+        l.rel = json ? 'preload' : 'modulepreload';
+        if (json) { l.as = 'fetch'; l.crossOrigin = 'anonymous'; }
+        l.href = json ? '/' + n + '.json' : '/js/' + n + '.js';
+        document.head.appendChild(l);
+      });
+      // Урок и карточки идут во весь экран: шапку прячем сразу, чтобы она не мелькала.
+      if (/^\/(course\/(play|cards|practice|tones|review|mock)|en\/(play|cards|train)|ege\/\w+\/(play|cards|train))\b/.test(path)) document.documentElement.classList.add('boot-full');
+      else if (course) document.documentElement.classList.add('boot-path');
+    })();
+  </script>
   <!-- iPhone: «Поделиться → На экран „Домой“» открывает Flashy во весь экран, без панелей Safari -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -43,7 +76,19 @@
     <span>Установите Flashy на iPhone: нажмите <b>Поделиться</b> <svg class="ih-share" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11M6 6l4-4 4 4M4 9v8h12V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>, затем <b>На экран «Домой»</b>.</span>
     <button type="button" id="install-hint-close" aria-label="Скрыть">✕</button>
   </div>
-  <main id="app"></main>
+  <!-- Подсказка стоит на месте с первого кадра: если показать её позже, она сдвинет страницу под пальцем. -->
+  <script>
+    (function () {
+      var ua = navigator.userAgent, hidden = false;
+      var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/.test(ua);
+      // FlashyApp: приложение для iPhone из папки ios-app (Capacitor), оно уже установлено.
+      var app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || /FlashyApp/.test(ua);
+      try { hidden = localStorage.getItem('flashy:installHintHidden') === 'true'; } catch (e) {}
+      if (ios && safari && !app && !hidden) document.getElementById('install-hint').hidden = false;
+    })();
+  </script>
+  <main id="app"><div class="cz-page" aria-busy="true" data-boot><div class="cz-skel bar"></div><div class="cz-skel hello"></div><div class="cz-skel unit"></div><div class="cz-skel node"></div><div class="cz-skel node"></div><div class="cz-skel node"></div></div></main>
   <div id="toasts"></div>
   <script type="module" src="/js/main.js"></script>
 </body>

@@ -4,7 +4,9 @@ import {
   hanChars, hanziSide, hanziSize, canSpeak, local,
 } from './core.js';
 import { deckModes } from './cards.js';
+import { swipeable, toss, slant, still } from './swipe.js';
 import { ic } from './bao.js';
+import { loadHanziWriter, HZ_GRID } from './hanzi.js';
 
 /** Пример употребления на обороте карточки (в проверке ответов не участвует). */
 const exampleHtml = (c) => (c.example ? `<div class="fc-example">${rich(c.example)}</div>` : '');
@@ -13,8 +15,8 @@ const exampleHtml = (c) => (c.example ? `<div class="fc-example">${rich(c.exampl
 
 function header(set, title, { starredOnly, right = '' } = {}) {
   return `<div class="study-head">
-    <a class="btn ghost" href="#/sets/${set.id}">← ${esc(set.title)}</a>
-    <div class="study-title">${title}${starredOnly ? ' <span class="pill">★ избранные</span>' : ''}</div>
+    <a class="btn ghost sh-back" href="#/sets/${set.id}">${ic('back')}<span>${esc(set.title)}</span></a>
+    <div class="study-title">${title}${starredOnly ? ' <span class="pill">избранные</span>' : ''}</div>
     <div class="row">${right}</div></div>`;
 }
 
@@ -43,7 +45,7 @@ const ANSWER_WITH = [['definition', 'Определением'], ['term', 'Те�
 
 function notEnough(app, set, n, need) {
   app.innerHTML = `${header(set, '')}<div class="center-box"><p>Для этого режима нужно минимум ${termsWord(need)} (сейчас ${n}).</p>
-    <a class="btn primary" href="#/sets/${set.id}">Назад к набору</a></div>`;
+    <div class="row center wrap">${set.isOwner ? `<a class="btn primary" href="#/sets/${set.id}/edit">Добавить карточки</a>` : ''}<a class="btn${set.isOwner ? ' ghost' : ' primary'}" href="#/sets/${set.id}">Назад к набору</a></div></div>`;
 }
 
 /** Поле ввода ответа с кнопками-спецсимволами для языков с диакритикой. */
@@ -72,7 +74,7 @@ export async function flashcards(app, route, id) {
   if (!cards.length) return notEnough(app, set, 0, 1);
   const starred = new Set(set.starred);
   const opt = { front: 'term', shuffle: false, track: true, ...prefs('fc', {}) };
-  let deck, idx, flipped, known, learning, autoTimer = null, history, entering = false, swiped = false, busy = false;
+  let deck, idx, flipped, known, learning, autoTimer = null, history, entering = false, hand = null;
 
   function reset(list = cards) {
     deck = opt.shuffle ? shuffle(list) : [...list];
@@ -98,25 +100,25 @@ export async function flashcards(app, route, id) {
     app.innerHTML = `${header(set, 'Карточки', { starredOnly, right: '<button class="btn ghost" data-opt aria-label="Параметры">' + ic('gear') + ' Параметры</button>' })}
       ${opt.track ? `<div class="fc-counters"><span class="cnt k" title="Знаю">${known.length}</span><span class="muted">знаю · учить ещё</span><span class="cnt l" title="Учить ещё">${learning.length}</span></div>` : ''}
       <div class="fc-wrap"><div class="fc-swipe ${entering ? 'fc-enter' : ''}">
-        ${opt.track ? '<div class="fc-stamp know" aria-hidden="true">✓ Знаю</div><div class="fc-stamp learn" aria-hidden="true">Учить ещё ↻</div>' : ''}
+        ${opt.track ? '<div class="fc-stamp know" aria-hidden="true">Знаю</div><div class="fc-stamp learn" aria-hidden="true">Учить ещё</div>' : ''}
         <div class="flashcard ${flipped ? 'flipped' : ''}" tabindex="0">
         <div class="fc-face fc-front">${face(c, front)}</div>
-        <div class="fc-face fc-back">${face(c, back)}</div>
-        <div class="fc-tools">
+        <div class="fc-face fc-rear">${face(c, back)}</div>
+        <div class="fcard-tools">
           <button class="icon" data-say title="Озвучить">${ic('speaker')}</button>
-          ${state.user ? `<button class="icon star ${starred.has(c.id) ? 'on' : ''}" data-star title="Избранное">${starred.has(c.id) ? '★' : '☆'}</button>` : ''}
+          ${state.user ? `<button class="icon star ${starred.has(c.id) ? 'on' : ''}" data-star title="Избранное">${ic('star')}</button>` : ''}
         </div></div></div></div>
       <div class="fc-controls">
         ${opt.track
-          ? '<div class="fc-btn"><button class="btn round k" data-yes title="Знаю (←)" aria-label="Знаю">✓</button><span>Знаю</span></div>'
-          : '<button class="btn round" data-prev title="Назад (←)">←</button>'}
+          ? '<div class="fc-btn"><button class="btn round k" data-yes title="Знаю (←)" aria-label="Знаю">' + ic('check') + '</button><span>Знаю</span></div>'
+          : '<button class="btn round" data-prev title="Назад (←)" aria-label="Назад">' + ic('back') + '</button>'}
         <span class="fc-pos">${idx + 1} / ${deck.length}</span>
         ${opt.track
-          ? '<div class="fc-btn"><button class="btn round l" data-no title="Учить ещё (→)" aria-label="Учить ещё">↻</button><span>Учить ещё</span></div>'
-          : '<button class="btn round" data-next title="Вперёд (→)">→</button>'}
+          ? '<div class="fc-btn"><button class="btn round l" data-no title="Учить ещё (→)" aria-label="Учить ещё">' + ic('replay') + '</button><span>Учить ещё</span></div>'
+          : '<button class="btn round" data-next title="Вперёд (→)" aria-label="Вперёд">' + ic('next') + '</button>'}
       </div>
       <div class="row center wrap">
-        ${opt.track && history.length ? '<button class="btn small ghost" data-undo>↶ Отменить</button>' : ''}
+        ${opt.track && history.length ? '<button class="btn small ghost" data-undo>' + ic('replay') + ' Отменить</button>' : ''}
         <button class="btn small ${opt.shuffle ? 'on' : 'ghost'}" data-shuffle>${ic('shuffle')} Перемешать</button>
         <button class="btn small ${autoTimer ? 'on' : 'ghost'}" data-auto>${ic('play')} Автовоспроизведение</button>
         <button class="btn small ghost" data-restart>${ic('replay')} Сначала</button>
@@ -124,8 +126,6 @@ export async function flashcards(app, route, id) {
       <p class="hint">${opt.track ? 'Смахните карточку: влево «знаю», вправо «учить ещё». Нажмите, чтобы перевернуть.' : 'Смахните карточку, чтобы листать. Нажмите, чтобы перевернуть.'}</p>
       <p class="hint kbd-hint">Пробел: перевернуть · ← →: ${opt.track ? 'знаю / учить ещё' : 'листать'} · S — избранное</p>`;
     entering = false;
-    const card = $('.flashcard', app);
-    card.onclick = (e) => { if (!e.target.closest('.fc-tools') && !swiped) flip(); };
     bindSwipe($('.fc-swipe', app));
     const on = (sel, fn) => { const el = $(sel, app); if (el) el.onclick = fn; };
     on('[data-say]', (e) => { e.stopPropagation(); const side = flipped ? back : front; side === 'term' ? sayTerm(c, set.termLang) : speak(c.definition, set.defLang); });
@@ -169,8 +169,6 @@ export async function flashcards(app, route, id) {
   }
 
   /* ---- свайпы: карточка идёт за пальцем; влево — «Знаю», вправо — «Учить ещё» */
-  const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   /** Действие для направления: -1 — влево, 1 — вправо. */
   function act(dir) {
     if (opt.track) mark(dir < 0);
@@ -178,24 +176,24 @@ export async function flashcards(app, route, id) {
     else prev();
   }
 
-  /** Улетает карточка (кнопкой, клавишей или после свайпа), затем выполняется действие. */
-  function fling(dir, fromX = 0, fromRot = 0) {
-    if (busy || idx >= deck.length) return;
+  /** Карточка улетает (кнопкой, клавишей или после свайпа), а под ней сразу готова следующая: ждать не нужно. */
+  function fling(dir, from) {
+    if (idx >= deck.length) return;
     if (!opt.track && dir > 0 && idx === 0) return;
     const el = $('.fc-swipe', app);
-    if (!el || reduceMotion()) { entering = true; act(dir); return; }
-    busy = true;
-    setStamps(el, dir);
-    el.style.transition = 'none';
-    el.style.transform = `translateX(${fromX}px) rotate(${fromRot}deg)`;
-    void el.offsetWidth;
-    el.style.transition = 'transform .2s cubic-bezier(.3,.6,.4,1), opacity .2s ease-out';
-    el.style.transform = `translateX(${dir * Math.max(innerWidth, el.offsetWidth) * 1.1}px) rotate(${dir * 18}deg)`;
-    el.style.opacity = '0';
-    let done = false;
-    const finish = () => { if (done) return; done = true; busy = false; entering = true; act(dir); };
-    el.addEventListener('transitionend', finish, { once: true });
-    setTimeout(finish, 230);
+    const at = hand && hand.drop();
+    if (el && !still()) {
+      const r = el.parentNode.getBoundingClientRect(), gone = el.cloneNode(true);
+      gone.setAttribute('aria-hidden', 'true');
+      gone.classList.remove('fc-enter');
+      gone.classList.add('fc-gone');
+      Object.assign(gone.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` });
+      setStamps(gone, dir);
+      document.body.append(gone);
+      toss(gone, dir, from || at);
+    }
+    entering = true;
+    act(dir);
   }
 
   function setStamps(el, p) {
@@ -206,67 +204,19 @@ export async function flashcards(app, route, id) {
 
   function bindSwipe(el) {
     if (!el) return;
-    let id = null, x0 = 0, y0 = 0, dx = 0, mode = null, lastX = 0, lastY = 0, lastT = 0, vx = 0, face = null;
-    const threshold = () => Math.min(96, Math.max(64, el.offsetWidth * 0.24));
-    // Прокрутку над карточкой ведём сами: иначе Safari забирает палец себе посреди смахивания.
-    el.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-    const rot = (x) => (reduceMotion() ? 0 : Math.max(-14, Math.min(14, x / 14)));
-    el.addEventListener('pointerdown', (e) => {
-      if (busy || id !== null || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('.fc-tools')) return;
-      id = e.pointerId; x0 = lastX = e.clientX; y0 = lastY = e.clientY; lastT = e.timeStamp; dx = 0; vx = 0; mode = null;
-      face = e.target.closest('.fc-face');
-      swiped = false;
+    let face = null, far = 96;
+    hand = swipeable(el, {
+      ready: (e) => { face = e.target.closest('.fc-face'); return !e.target.closest('.fcard-tools'); },
+      far: () => (far = Math.min(96, Math.max(64, el.offsetWidth * 0.24))),
+      start() { el.classList.add('dragging'); stopAuto(); },
+      paint(x) { el.style.transform = x ? `translate3d(${x}px, 0, 0) rotate(${slant(x)}deg)` : ''; setStamps(el, opt.track ? x / far : 0); },
+      rest() { el.classList.remove('dragging'); },
+      can: (dir) => opt.track || !(dir > 0 && idx === 0),
+      swipe: fling,
+      tap: flip,
+      // Прокрутку над карточкой ведём сами: иначе Safari забирает палец себе посреди смахивания.
+      scroll(dy) { if (face && face.scrollHeight > face.clientHeight + 1) face.scrollTop += dy; else window.scrollBy(0, dy); },
     });
-    el.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== id) return;
-      const mx = e.clientX - x0, my = e.clientY - y0;
-      if (!mode) {
-        if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
-        mode = e.pointerType === 'mouse' || Math.abs(mx) > Math.abs(my) * 0.6 ? 'x' : 'y';
-        if (mode === 'y') { try { el.setPointerCapture(id); } catch { /* ignore */ } }
-      }
-      if (mode === 'y') {
-        const by = lastY - e.clientY;
-        lastY = e.clientY;
-        if (face && face.scrollHeight > face.clientHeight + 1) face.scrollTop += by; else window.scrollBy(0, by);
-        return;
-      }
-      if (!el.classList.contains('dragging')) {
-        try { el.setPointerCapture(id); } catch { /* ignore */ }
-        el.style.transition = 'none';
-        el.classList.add('dragging');
-        stopAuto();
-      }
-      e.preventDefault();
-      dx = mx;
-      const dt = e.timeStamp - lastT;
-      if (dt > 0) vx = 0.8 * ((e.clientX - lastX) / dt) + 0.2 * vx;
-      lastX = e.clientX; lastT = e.timeStamp;
-      el.style.transform = `translateX(${dx}px) rotate(${rot(dx)}deg)`;
-      setStamps(el, opt.track ? dx / threshold() : 0);
-    });
-    const end = (e) => {
-      if (e.pointerId !== id) return;
-      id = null;
-      if (mode === 'y') { swiped = true; setTimeout(() => { swiped = false; }, 0); }
-      if (mode !== 'x') return;
-      mode = null;
-      swiped = true; // клик после перетаскивания не должен переворачивать карточку
-      setTimeout(() => { swiped = false; }, 0);
-      el.classList.remove('dragging');
-      const fast = Math.abs(vx) > 0.35 && Math.abs(dx) > 18 && Math.sign(vx) === Math.sign(dx);
-      const dir = Math.sign(dx);
-      const allowed = opt.track || !(dir > 0 && idx === 0);
-      if (e.type === 'pointerup' && allowed && (Math.abs(dx) > threshold() || fast)) {
-        fling(dir, dx, rot(dx));
-        return;
-      }
-      el.style.transition = reduceMotion() ? 'none' : 'transform .35s cubic-bezier(.2,1.2,.4,1)';
-      el.style.transform = '';
-      setStamps(el, 0);
-    };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
   }
 
   function flip() { flipped = !flipped; $('.flashcard', app)?.classList.toggle('flipped', flipped); }
@@ -936,7 +886,7 @@ export async function gravity(app, route, id) {
     let score = 0, level = 1, lives = 3, streak = 0, pool = [], current = null, fallStart = 0, paused = false, retry = [];
     app.innerHTML = `${header(set, 'Гравитация', { starredOnly, right: '<span class="g-hud"></span>' })}
       <div class="gravity"><div class="g-sky"><div class="asteroid"><div class="a-text"></div></div><div class="g-overlay" hidden></div></div><div class="g-ground"></div></div>
-      <form class="write-form g-form"><input class="answer-input" autocomplete="off" spellcheck="false" placeholder="Введите ответ и нажмите Enter"><button class="btn primary">→</button></form>`;
+      <form class="write-form g-form"><input class="answer-input" autocomplete="off" spellcheck="false" placeholder="Введите ответ"><button class="btn primary">Ответить</button></form>`;
     const sky = $('.g-sky', app), ast = $('.asteroid', app), input = $('.answer-input', app), hud = $('.g-hud', app), overlay = $('.g-overlay', app);
     const drawHud = () => (hud.innerHTML = `Счёт <b>${score}</b> · Ур. <b>${level}</b> · ${ic('heart', 'on').repeat(lives)}${ic('heart', 'off').repeat(3 - lives)}`);
     drawHud();
@@ -1063,7 +1013,7 @@ export async function review(app, route, id) {
 
   const back = id ? `#/sets/${id}` : '#/';
   const head = (title) => `<div class="study-head">
-    <a class="btn ghost" href="${back}">← ${data.set ? esc(data.set.title) : 'На главную'}</a>
+    <a class="btn ghost sh-back" href="${back}">${ic('back')}<span>${data.set ? esc(data.set.title) : 'На главную'}</span></a>
     <div class="study-title">${title}</div>
     <div class="row">${id ? '<button class="btn ghost" data-opt aria-label="Параметры">' + ic('gear') + ' Параметры</button>' : ''}</div></div>`;
 
@@ -1101,15 +1051,15 @@ export async function review(app, route, id) {
       <div class="fc-counters"><span class="muted">Осталось: <b>${left}</b>${c.isNew ? ' · <span class="pill">новая</span>' : ''}${!id ? ` · ${esc(c.setTitle)}` : ''}</span></div>
       <div class="fc-wrap"><div class="flashcard ${flipped ? 'flipped' : ''}" tabindex="0">
         <div class="fc-face fc-front">${face(c, front)}</div>
-        <div class="fc-face fc-back">${face(c, backSide)}</div>
-        <div class="fc-tools"><button class="icon" data-say title="Озвучить">${ic('speaker')}</button></div>
+        <div class="fc-face fc-rear">${face(c, backSide)}</div>
+        <div class="fcard-tools"><button class="icon" data-say title="Озвучить">${ic('speaker')}</button></div>
       </div></div>
       ${flipped
         ? `<div class="grades">${GRADES.map(([g, label, cls]) => `<button class="btn grade ${cls}" data-grade="${g}">
             <b>${label}</b><span>${fmtInterval(c.preview[g - 1])}</span></button>`).join('')}</div>`
         : '<div class="row center"><button class="btn primary big" data-show>Показать ответ</button></div>'}
-      <p class="hint">Пробел: перевернуть · 1–4: оценка снова, трудно, хорошо, легко</p>`;
-    $('.flashcard', app).onclick = (e) => { if (!e.target.closest('.fc-tools')) flip(); };
+      <p class="hint kbd-hint">Пробел: перевернуть · 1–4: оценка снова, трудно, хорошо, легко</p>`;
+    $('.flashcard', app).onclick = (e) => { if (!e.target.closest('.fcard-tools')) flip(); };
     $('[data-say]', app).onclick = (e) => {
       e.stopPropagation();
       const side = flipped ? backSide : front;
@@ -1126,25 +1076,29 @@ export async function review(app, route, id) {
     draw();
   }
 
-  let busy = false;
-  async function grade(g) {
-    if (busy || !flipped || idx >= queue.length) return;
-    busy = true;
+  /** Ответ засчитан сразу, на сервер уходит следом и по порядку. Не дошёл: термин вернётся в конце. */
+  let sending = Promise.resolve();
+  function grade(g) {
+    if (!flipped || idx >= queue.length) return;
     const c = queue[idx];
-    try {
-      const r = await api('/api/review', { method: 'POST', body: { cardId: c.id, grade: g } });
-      stats[g]++;
-      done++;
-      // «Снова» — карточка вернётся в конце этой же сессии.
-      if (g === 1) queue.push({ ...c, isNew: false, preview: r.preview });
-      idx++;
-      flipped = false;
-      draw();
-    } catch (e) {
+    stats[g]++;
+    done++;
+    // «Снова» — карточка вернётся в конце этой же сессии.
+    const again = g === 1 ? { ...c, isNew: false } : null;
+    if (again) queue.push(again);
+    sending = sending.then(() => api('/api/review', { method: 'POST', body: { cardId: c.id, grade: g } })).then((r) => {
+      if (again) again.preview = r.preview;
+    }, (e) => {
       toast(e.message, 'err');
-    } finally {
-      busy = false;
-    }
+      stats[g]--;
+      done--;
+      const over = idx >= queue.length;
+      if (!again) queue.push(c);
+      if (over && app.isConnected) draw();
+    });
+    idx++;
+    flipped = false;
+    draw();
   }
 
   async function drawEnd() {
@@ -1159,6 +1113,8 @@ export async function review(app, route, id) {
       bindOpt();
       return;
     }
+    await sending;
+    if (idx < queue.length) return; // ответ не дошёл, термин вернулся
     const fresh = await load().catch(() => null);
     const next = fresh ? fresh.dueNext24h : 0;
     app.innerHTML = `${head('Повторение')}<div class="center-box">
@@ -1377,26 +1333,8 @@ export async function tutor(app, route, id) {
 
 /* ============================================================ Прописи */
 
-/** Библиотека hanzi-writer (public/vendor) грузится только в этом режиме. */
-let hwPromise = null;
-export function loadHanziWriter() {
-  if (window.HanziWriter) return Promise.resolve(window.HanziWriter);
-  hwPromise ||= new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = '/vendor/hanzi-writer.min.js';
-    s.onload = () => resolve(window.HanziWriter);
-    s.onerror = () => { hwPromise = null; s.remove(); reject(new Error('Не удалось загрузить прописи. Проверьте подключение к интернету.')); };
-    document.head.append(s);
-  });
-  return hwPromise;
-}
-
 const HZ_STAGES = { all: ['watch', 'trace', 'free'], practice: ['trace', 'free'], free: ['free'] };
 const HZ_LABEL = { watch: 'Смотрим', trace: 'Трафарет', free: 'Сами' };
-export const HZ_GRID = `<svg class="hz-grid" viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none">
-  <line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/>
-  <line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="50" x2="100" y2="50"/></svg>`;
-
 /**
  * Прописи: как писать иероглиф. Для каждого иероглифа термина три этапа:
  * анимация порядка черт → обводка по трафарету → письмо по памяти с проверкой черт.
@@ -1485,7 +1423,7 @@ export async function hanzi(app, route, id) {
     const size = Math.max(220, Math.min(400, window.innerWidth - 64, window.innerHeight - 430));
     const ctrl = {
       watch: `<button class="btn" data-replay title="Сначала">${ic('replay')} Заново</button><button class="btn" data-pause>${ic('pause')} Пауза</button>
-        <button class="btn" data-step>По черте ${ic('next')}</button><button class="btn primary" data-next>Дальше →</button>`,
+        <button class="btn" data-step>По черте ${ic('next')}</button><button class="btn primary" data-next>Дальше</button>`,
       trace: '<button class="btn" data-hint>' + ic('bulb') + ' Подсказка</button><button class="btn" data-restart>' + ic('replay') + ' Заново</button><button class="btn ghost" data-watch>' + ic('play') + ' Показать</button>',
       free: '<button class="btn" data-hint>' + ic('bulb') + ' Подсказка</button><button class="btn" data-giveup>' + ic('shrug') + ' Не помню</button>',
     }[stage];
@@ -1523,7 +1461,7 @@ export async function hanzi(app, route, id) {
         if (writer !== w) return;
         info('');
         fb.innerHTML = `<div class="fb bad">Для «${esc(ch)}» не удалось загрузить порядок черт (нет данных или нет сети).</div>
-          <div class="row center"><button class="btn primary" data-skip>Пропустить →</button></div>`;
+          <div class="row center"><button class="btn primary" data-skip>Пропустить</button></div>`;
         $('[data-skip]', fb).onclick = () => { it.si = it.stages.length - 1; advance(); };
       },
     });
@@ -1595,7 +1533,7 @@ export async function hanzi(app, route, id) {
 
     function result(ok, text) {
       fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">${text}</div>
-        <div class="row center">${ok ? '' : '<button class="btn" data-again>' + ic('play') + ' Посмотреть ещё раз</button>'}<button class="btn primary" data-go>Дальше →</button></div>`;
+        <div class="row center">${ok ? '' : '<button class="btn" data-again>' + ic('play') + ' Посмотреть ещё раз</button>'}<button class="btn primary" data-go>Дальше</button></div>`;
       const again = $('[data-again]', fb);
       if (again) again.onclick = () => w.animateCharacter();
       $('[data-go]', fb).onclick = advance;

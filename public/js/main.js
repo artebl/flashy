@@ -1,15 +1,18 @@
-import { api, state, esc, $, currentRoute, go, toast, editState, setOffline, flushOutbox, prefs, setPrefs } from './core.js';
-import * as P from './pages.js';
-import * as S from './study.js';
-import * as K from './course.js';
-import * as E from './ege.js';
-import * as EN from './en.js';
-import * as D from './decks.js';
+import { api, state, esc, $, currentRoute, go, toast, editState, setOffline, flushOutbox, setPrefs } from './core.js';
 import { ic } from './bao.js';
 import * as TB from './topbar.js';
-import * as PL from './placement.js';
 import { initNewYear } from './newyear.js';
 import { initSwipe, takeSlide, drawBar } from './nav.js';
+
+/* Страницы грузятся по требованию: китайскому уроку не нужен код ЕГЭ, а списку карточек код урока. */
+const lazy = (load) => new Proxy({}, { get: (_, name) => async (...args) => (await load())[name](...args) });
+const P = lazy(() => import('./pages.js'));
+const S = lazy(() => import('./study.js'));
+const K = lazy(() => import('./course.js'));
+const E = lazy(() => import('./ege.js'));
+const EN = lazy(() => import('./en.js'));
+const D = lazy(() => import('./decks.js'));
+const PL = lazy(() => import('./placement.js'));
 
 const app = $('#app');
 const logoMark = $('.logo-mark');
@@ -92,6 +95,7 @@ const ROUTES = [
  * свой номер; запись innerHTML в устаревшую обёртку прерывает рендер исключением.
  */
 let renderGen = 0;
+let updateReady = false;
 function guardedApp() {
   const gen = renderGen;
   return new Proxy(app, {
@@ -108,6 +112,8 @@ function guardedApp() {
 }
 
 async function router() {
+  // Вышла новая версия: между страницами её можно взять, ничего не потеряв.
+  if (updateReady && !editState.dirty) { location.reload(); return; }
   const gen = ++renderGen;
   if (typeof cleanup === 'function') {
     try { cleanup(); } catch { /* ignore */ }
@@ -123,16 +129,21 @@ async function router() {
   drawBar(r.path);
   document.body.classList.toggle('study-mode', /^\/sets\/(?:\d+|c-[a-z0-9-]+)\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor|hanzi)$/.test(r.path) || r.path === '/review');
   // «Загрузка…» только если страница правда грузится, иначе старая сразу сменяется новой с мягким появлением
+  // Первая страница: заготовка из index.html стоит до готовности, без пустого экрана и без въезда.
+  const boot = !!$('[data-boot]', app);
   app.classList.remove('page-in', 'page-in-up', 'page-in-next', 'page-in-prev');
   const slide = takeSlide();
   const slow = setTimeout(() => { if (gen === renderGen && !app.firstElementChild?.matches('.cz-page, .cz-play, .cz-skel')) app.innerHTML = '<div class="loading">Загрузка…</div>'; }, 180);
-  app.innerHTML = '';
+  if (!boot) app.innerHTML = '';
   window.scrollTo(0, 0);
   const g = guardedApp();
   try {
     if (!found) { g.innerHTML = '<div class="center-box"><h2>Страница не найдена</h2><a class="btn" href="#/">На главную</a></div>'; return; }
+    if (/^\/(create|sets\/\d+\/edit)/.test(r.path)) await aiReady;
+    if (/^\/sets\/c-/.test(r.path)) await import('./decks.js'); // слова курсов отвечают вместо сервера
     const lesson = /^\/course\/(play|review|cards|tones|practice)/.test(r.path) || /^\/ege\/\w+\/(play|train|cards)\//.test(r.path) || /^\/en\/(play|train|cards)\//.test(r.path);
-    app.classList.add(lesson ? 'page-in-up' : slide ? `page-in-${slide}` : 'page-in');
+    document.body.classList.toggle('cz-opening', lesson);
+    if (!boot) app.classList.add(lesson ? 'page-in-up' : slide ? `page-in-${slide}` : 'page-in');
     setTimeout(() => { if (gen === renderGen) app.classList.remove('page-in', 'page-in-up', 'page-in-next', 'page-in-prev'); }, 700);
     cleanup = await found[1](g, r, r.path.match(found[0]));
     if (typeof cleanup !== 'function') cleanup = null;
@@ -140,7 +151,10 @@ async function router() {
     if (e && (e.message === 'stale-render' || gen !== renderGen)) return; // страница уже сменилась
     if (e.status === 401) return go('#/login?next=' + encodeURIComponent(location.hash));
     app.innerHTML = `<div class="center-box"><h2>Ошибка</h2><p>${esc(e.message)}</p><a class="btn" href="#/">На главную</a></div>`;
-  } finally { clearTimeout(slow); }
+  } finally {
+    clearTimeout(slow);
+    if (gen === renderGen) { document.body.classList.remove('cz-opening'); document.documentElement.classList.remove('boot-full', 'boot-path'); }
+  }
 }
 
 /* Несохранённые изменения редактора: не даём молча потерять черновик при переходе. */
@@ -162,7 +176,7 @@ async function onHashChange() {
 
 const drawNav = () => TB.draw();
 
-document.addEventListener('auth-changed', drawNav);
+document.addEventListener('auth-changed', () => { remember(); drawNav(); });
 // Высота шапки меняется на телефоне (две строки): липкие заголовки страниц встают сразу под ней.
 const navEl = $('.nav');
 const syncNavH = () => document.documentElement.style.setProperty('--nav-h', navEl.offsetHeight + 'px');
@@ -178,9 +192,24 @@ window.addEventListener('offline', () => setOffline(true));
 
 // Офлайн-режим и установка как приложения.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  const updating = !!navigator.serviceWorker.controller;
+  let reg = null, checked = Date.now();
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').then((r) => { reg = r; }).catch(() => {}));
+  // Приложение с экрана «Домой» живёт в памяти днями: вернулись к нему, проверяем, не вышла ли новая версия.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !reg || Date.now() - checked < 20 * 60e3) return;
+    checked = Date.now();
+    reg.update().catch(() => {});
+  });
   // При первой установке воркера сохраняем вход и текущую страницу, чтобы они открывались без сети.
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (updating) {
+      updateReady = true;
+      // Только что открыли: сразу показываем новую версию. Уже занимаются: обновится при переходе на другую страницу.
+      const calm = !document.body.matches('.cz-playing, .study-mode') && !document.querySelector('.modal-backdrop, .tb-pick') && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName);
+      if (performance.now() < 10000 && calm && !editState.dirty) location.reload();
+      return;
+    }
     fetch('/api/auth/me', { credentials: 'same-origin' }).catch(() => {});
     const m = location.hash.match(/^#\/sets\/(\d+)/);
     if (m) fetch(`/api/sets/${m[1]}`, { credentials: 'same-origin' }).catch(() => {});
@@ -189,25 +218,46 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 // Подсказка «На экран „Домой“» для iPhone/iPad в Safari: там нет кнопки установки, только меню «Поделиться».
 {
-  const ua = navigator.userAgent;
-  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/.test(ua);
-  // FlashyApp — приложение для iPhone из папки ios-app (Capacitor): оно уже установлено.
-  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || /FlashyApp/.test(ua);
+  // Показывает её скрипт в index.html, ещё до первой отрисовки.
   const hint = document.getElementById('install-hint');
-  if (hint && isIOS && isSafari && !installed && !prefs('installHintHidden', false)) {
-    hint.hidden = false;
-    document.getElementById('install-hint-close').addEventListener('click', () => {
-      hint.hidden = true;
-      setPrefs('installHintHidden', true);
-    });
-  }
+  const x = document.getElementById('install-hint-close');
+  if (x) x.addEventListener('click', () => { hint.hidden = true; setPrefs('installHintHidden', true); });
 }
 
+/*
+ * Кто вошёл. Сервер после перерыва просыпается несколько секунд, поэтому открываемся с последним известным ответом,
+ * а сервер уточняет его следом. Здесь только имя для шапки: доступ к данным каждый раз проверяет сервер.
+ */
+const ME = 'flashy-me';
+function remember() { try { localStorage.setItem(ME, JSON.stringify({ u: state.user ? { id: state.user.id, username: state.user.username } : null })); } catch { /* приватный режим */ } }
+function remembered() { try { return JSON.parse(localStorage.getItem(ME)); } catch { return null; } }
+/** Ответ сервера: пользователь, null (гость) или undefined (узнать не вышло). */
+async function whoami() {
+  const res = await (window.__me || fetch('/api/auth/me', { credentials: 'same-origin' }).catch(() => null));
+  if (!res) { setOffline(true); return undefined; }
+  setOffline(res.headers.get('X-Flashy-Offline') === '1');
+  if (!res.ok) return undefined;
+  return (await res.json().catch(() => ({}))).user;
+}
+const aiReady = api('/api/ai/status').then((r) => { state.ai = r.enabled; }, () => {});
 (async () => {
-  try { state.user = (await api('/api/auth/me')).user; } catch { state.user = null; }
-  try { state.ai = (await api('/api/ai/status')).enabled; } catch { state.ai = false; }
+  const known = remembered(), answer = whoami();
+  if (known) state.user = known.u;
   drawNav();
+  if (!known) {
+    state.user = (await answer) || null;
+    remember();
+    drawNav();
+  }
   router();
   flushOutbox();
+  if (!known) return;
+  const user = await answer;
+  if (user === undefined) return;
+  const same = (user && user.id) === (known.u && known.u.id);
+  state.user = user;
+  remember();
+  drawNav();
+  // Вошли или вышли в другом окне: страницу перерисуем, но идущий урок не тронем.
+  if (!same && !document.body.matches('.cz-playing, .study-mode')) router();
 })();

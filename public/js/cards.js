@@ -7,6 +7,7 @@
 import { esc, $, $$, shuffle, plural, go } from './core.js';
 import { ic, dragon, confetti } from './bao.js';
 import { haptic, fillBar } from './fx.js';
+import { swipeable, toss, slant, still } from './swipe.js';
 
 /**
  * o.words        слова набора, у каждого поле key
@@ -20,8 +21,7 @@ import { haptic, fillBar } from './fx.js';
  */
 export function playDeck(app, o) {
   const words = o.words, total = words.length;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let deck = [], learning = [], size = 0, known = 0, flipped = false, card = null, next = null, unsent = 0;
+  let deck = [], learning = [], size = 0, known = 0, flipped = false, card = null, next = null, unsent = 0, hand = null;
   const noun = o.noun || ['слово', 'слова', 'слов'];
   const sync = () => { if (unsent) { o.sync(unsent); unsent = 0; } };
 
@@ -44,6 +44,7 @@ export function playDeck(app, o) {
     $('[data-again]', app).onclick = () => answer(false);
     $('[data-know]', app).onclick = () => answer(true);
     $('[data-say]', app).onclick = (ev) => { if (deck.length) o.say(deck[0], ev.currentTarget); };
+    piles = { again: $('[data-pile="again"]', app), know: $('[data-pile="know"]', app) };
     bindSwipe($('[data-stage]', app), $('.cz-play', app));
     card = null;
     next = null;
@@ -90,104 +91,53 @@ export function playDeck(app, o) {
     card.classList.toggle('flipped', flipped);
   }
   /** Насколько далеко увели карточку: подпись на ней, стопка и следующая карточка отвечают сразу. */
+  let piles = null, reach = 96;
   function tint(dx) {
-    const k = Math.min(1, Math.abs(dx) / far()), on = k >= 1;
+    const k = Math.min(1, Math.abs(dx) / reach), on = k >= 1;
     if (card) {
-      $('.cz-fc-stamp.know', card).style.opacity = dx > 0 ? k : 0;
-      $('.cz-fc-stamp.again', card).style.opacity = dx < 0 ? k : 0;
+      card.stamps ||= { know: $('.cz-fc-stamp.know', card), again: $('.cz-fc-stamp.again', card) };
+      card.stamps.know.style.opacity = dx > 0 ? k : 0;
+      card.stamps.again.style.opacity = dx < 0 ? k : 0;
     }
-    for (const p of ['again', 'know']) $(`[data-pile="${p}"]`, app).classList.toggle('hot', on && (p === 'know') === dx > 0);
+    piles.know.classList.toggle('hot', on && dx > 0);
+    piles.again.classList.toggle('hot', on && dx < 0);
     if (next) next.style.transform = `translateY(${14 - 14 * k}px) scale(${0.95 + 0.05 * k})`;
   }
-  const far = () => Math.min(96, (card ? card.offsetWidth : 320) * 0.24);
-  const slant = (dx) => Math.max(-14, Math.min(14, dx / 18));
-  /**
-   * Карточка идёт за пальцем в любую сторону, страница под ней не едет: начать можно в любом месте поля.
-   * Увели вбок дальше порога или резко махнули: улетает туда, куда вели. Иначе пружинит назад.
-   */
+  /** Карточка идёт за пальцем в любую сторону, страница под ней не едет: начать можно в любом месте поля. */
   function bindSwipe(stage, play) {
-    let id = null, x0 = 0, y0 = 0, dx = 0, dy = 0, moved = false, track = [];
-    // Safari иначе тянет страницу, обновляет её или листает историю посреди смахивания.
     play.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-    stage.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (e.cancelable && (t.clientX < 30 || t.clientX > innerWidth - 30)) e.preventDefault(); }, { passive: false });
-    stage.addEventListener('pointerdown', (e) => {
-      if (id !== null || !e.isPrimary || e.button > 0 || !card || !deck.length) return;
-      id = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; moved = false;
-      track = [[e.timeStamp, x0]];
-      try { stage.setPointerCapture(id); } catch { /* палец уже поднят */ }
+    hand = swipeable(stage, {
+      ready: () => !!card && deck.length > 0,
+      far: () => (reach = Math.min(96, card.offsetWidth * 0.24)),
+      start() { card.style.transition = 'none'; if (next) next.style.transition = 'none'; },
+      paint(x, y) { if (!card) return; card.style.transform = x || y ? `translate3d(${x}px, ${y}px, 0) rotate(${slant(x)}deg)` : ''; tint(x); },
+      rest() { if (card) card.style.transition = ''; if (next) { next.style.transition = ''; next.style.transform = ''; } },
+      swipe: (dir, from) => answer(dir > 0, from),
+      tap: flip,
     });
-    stage.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== id || !card) return;
-      dx = e.clientX - x0; dy = e.clientY - y0;
-      if (!moved) {
-        if (Math.hypot(dx, dy) < 7) return;
-        moved = true;
-        card.style.transition = 'none';
-        card.classList.add('drag');
-        if (next) next.style.transition = 'none';
-      }
-      track.push([e.timeStamp, e.clientX]);
-      while (track.length > 2 && e.timeStamp - track[0][0] > 90) track.shift();
-      card.style.transform = `translate3d(${dx}px, ${dy * 0.6}px, 0) rotate(${slant(dx)}deg)`;
-      tint(dx);
-    });
-    const end = (e) => {
-      if (e.pointerId !== id) return;
-      id = null;
-      if (!moved) { if (e.type === 'pointerup') flip(); return; }
-      const [t0, xs] = track[0], [t1, xe] = track[track.length - 1];
-      const v = e.type === 'pointerup' && t1 > t0 && e.timeStamp - t1 < 100 ? (xe - xs) / (t1 - t0) : 0;
-      const dir = Math.sign(dx);
-      const flick = Math.abs(v) > 0.35 && Math.sign(v) === dir && Math.abs(dx) > 18;
-      const back = Math.sign(v) === -dir && Math.abs(v) > 0.4;
-      if (deck.length && (flick || (Math.abs(dx) >= far() && !back))) { answer(dir > 0, { dx, dy, v }); return; }
-      tint(0);
-      card.classList.remove('drag');
-      card.style.transition = reduce ? 'none' : 'transform .26s cubic-bezier(.2, 1.35, .4, 1)';
-      card.style.transform = '';
-      if (next) { next.style.transition = ''; next.style.transform = ''; }
-    };
-    stage.addEventListener('pointerup', end);
-    stage.addEventListener('pointercancel', end);
-    stage.addEventListener('lostpointercapture', (e) => { if (e.pointerId === id) end(e); });
   }
   /** Ответ: карточка улетает вбок, следующая сразу на её месте и готова к ответу. */
   function answer(ok, from) {
     if (!deck.length || !card) return;
     const w = deck.shift(), gone = card;
+    const at = hand.drop();
     card = null;
     o.mark(w, ok);
     unsent++;
     if (ok) { known++; o.beep(true); } else { learning.push(w); haptic('tap'); }
-    const t = flyOff(gone, ok ? 1 : -1, from);
-    const pile = $(`[data-pile="${ok ? 'know' : 'again'}"]`, app);
-    for (const k of ['again', 'know']) $(`[data-pile="${k}"]`, app).classList.remove('hot');
-    if (pile.animate && !reduce) pile.animate([{ transform: 'none' }, { transform: 'scale(1.14, .9)', offset: 0.3 }, { transform: 'scale(.97, 1.05)', offset: 0.65 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+    gone.classList.add('gone');
+    gone.removeAttribute('tabindex');
+    $(`.cz-fc-stamp.${ok ? 'know' : 'again'}`, gone).style.opacity = 1;
+    $(`.cz-fc-stamp.${ok ? 'again' : 'know'}`, gone).style.opacity = 0;
+    const t = toss(gone, ok ? 1 : -1, from || at);
+    const pile = piles[ok ? 'know' : 'again'];
+    for (const k of ['again', 'know']) piles[k].classList.remove('hot');
+    if (pile.animate && !still()) pile.animate([{ transform: 'none' }, { transform: 'scale(1.14, .9)', offset: 0.3 }, { transform: 'scale(.97, 1.05)', offset: 0.65 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
     if (deck.length) { if (next) next.style.transition = ''; show(); return; }
     counters();
     next = null;
     const here = app.firstElementChild;
     setTimeout(() => { if (here && here.isConnected) (learning.length ? between : end)(); }, t);
-  }
-  /** Улетает туда, куда вели, с той же скоростью; после кнопки сначала маленький замах. Возвращает длительность. */
-  function flyOff(el, d, from) {
-    el.classList.add('gone');
-    el.removeAttribute('tabindex');
-    const drop = () => { if (el.parentNode) el.parentNode.removeChild(el); };
-    if (!el.animate || reduce) { drop(); return 0; }
-    const w = innerWidth / 2 + el.offsetWidth * 0.7;
-    const x0 = from ? from.dx : 0, y0 = from ? from.dy * 0.6 : 0;
-    const ms = from ? Math.round(Math.max(150, Math.min(260, (w - Math.abs(x0)) / Math.max(0.9, Math.abs(from.v))))) : 280;
-    $(`.cz-fc-stamp.${d > 0 ? 'know' : 'again'}`, el).style.opacity = 1;
-    el.style.transition = 'none';
-    el.style.transform = `translate3d(${x0}px, ${y0}px, 0) rotate(${slant(x0)}deg)`;
-    const out = { transform: `translate3d(${d * w}px, ${from ? y0 * 1.6 : -30}px, 0) rotate(${d * 20}deg)` };
-    el.animate(from
-      ? [{ transform: el.style.transform }, out]
-      : [{ transform: 'none', easing: 'ease-out' }, { transform: `translate3d(${-d * 10}px, 4px, 0) rotate(${-d * 2}deg)`, offset: 0.25, easing: 'cubic-bezier(.5, 0, .9, .6)' }, out],
-    { duration: ms, easing: from ? 'cubic-bezier(.2, .5, .5, 1)' : 'linear', fill: 'forwards' });
-    setTimeout(drop, ms + 20);
-    return ms;
   }
   /** Проход закончен, но что-то ещё не выучено: показываем обе стопки. */
   function between() {
