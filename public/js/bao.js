@@ -1,72 +1,8 @@
 /*
- * Айдентика: шесть маскотов (рисунки в /mascots/*.webp) и набор своих SVG-иконок.
- * Иконки нарисованы в одной сетке 24×24, линия 2.25, скруглённые концы. Цвет — currentColor.
- *
- * Дракон (dragon) главный: логотип, карточки, цели, серия. Панда (panda) ведёт китайский,
- * птица (bird) и бобёр (beaver) английский, енот (raccoon) и черепаха (turtle) ЕГЭ.
+ * Набор своих SVG-иконок в одной сетке 24×24: линия 2.25, скруглённые концы, цвет currentColor.
+ * Маскоты лежат рядом, в mascots.js.
  */
-
-/** Размеры рисунков: по ним фигура ставится на пол и надевается колпак. */
-const SIZE = { 'beaver-big': [428, 493], 'beaver-cheer': [344, 326], 'beaver-happy': [330, 300], 'beaver-idle': [326, 304], 'beaver-sad': [286, 310], 'beaver-star': [318, 332], 'beaver-think': [292, 290], 'bird-big': [452, 438], 'bird-happy': [336, 344], 'bird-idle': [400, 326], 'bird-sad': [286, 356], 'bird-star': [354, 342], 'bird-think': [284, 354], 'dragon-big': [460, 465], 'dragon-cheer': [343, 400], 'dragon-happy': [400, 365], 'dragon-idle': [400, 385], 'dragon-sad': [347, 400], 'dragon-star': [386, 400], 'dragon-think': [345, 400], 'panda-big': [397, 475], 'panda-cheer': [368, 400], 'panda-happy': [400, 387], 'panda-idle': [360, 400], 'panda-sad': [351, 400], 'panda-star': [398, 400], 'panda-think': [323, 400], 'raccoon-big': [446, 513], 'turtle-big': [328, 495], 'turtle-cheer': [314, 352], 'turtle-happy': [360, 352], 'turtle-idle': [332, 378], 'turtle-sad': [290, 358], 'turtle-star': [288, 362], 'turtle-think': [300, 366] };
-const POSES = ['idle', 'happy', 'think', 'cheer', 'star', 'sad'];
-const PAIR = { bird: ['bird', 'beaver'], beaver: ['bird', 'beaver'], raccoon: ['raccoon', 'turtle'], turtle: ['raccoon', 'turtle'] };
-
-/** Новогодний колпак (виден, когда на html класс ny): [x, y, ширина] в долях рисунка и наклон в градусах. Нет записи — нет колпака. */
-const HATS = {
-  'dragon-idle': [.44, .12, .3, -8], 'dragon-happy': [.45, .12, .3, -4], 'dragon-think': [.4, .12, .34, -8], 'dragon-cheer': [.42, .12, .34, -6], 'dragon-big': [.36, .16, .36, -14],
-  'panda-idle': [.66, .07, .32, 10], 'panda-happy': [.64, .12, .32, -10], 'panda-think': [.62, .08, .36, 10], 'panda-cheer': [.62, .1, .34, -6], 'panda-star': [.48, .09, .32, -6], 'panda-sad': [.46, .06, .32, 0], 'panda-big': [.48, .1, .34, 10],
-  'bird-idle': [.5, .2, .28, 4], 'bird-happy': [.42, .15, .42, 0], 'bird-think': [.4, .14, .42, 4], 'bird-big': [.56, .16, .3, 10],
-  'beaver-idle': [.42, .07, .34, 0], 'beaver-happy': [.52, .07, .34, 4], 'beaver-think': [.44, .09, .36, -4], 'beaver-cheer': [.5, .06, .34, 4], 'beaver-big': [.36, .07, .32, -4],
-  'turtle-idle': [.4, .08, .4, -6], 'turtle-happy': [.52, .07, .38, -4], 'turtle-think': [.42, .08, .42, -6], 'turtle-cheer': [.64, .07, .4, 8], 'turtle-star': [.38, .07, .44, -6], 'turtle-big': [.4, .06, .4, 4],
-  'raccoon-big': [.5, .12, .26, 14],
-};
-function hat(art, x, y, w, h) {
-  const t = HATS[art];
-  if (!t) return '';
-  return `<g class="ny-hat" transform="translate(${(x + t[0] * w).toFixed(1)} ${(y + t[1] * h).toFixed(1)}) rotate(${t[3]}) scale(${((t[2] * w) / 100).toFixed(3)})">
-    <path d="M-43 -4 C-42 -44 -18 -76 16 -78 C46 -79 64 -58 67 -30 C58 -42 48 -45 38 -42 C42 -28 43 -16 43 -4 Z" fill="#C8281C"/>
-    <path d="M38 -42 C48 -45 58 -42 67 -30 C64 -58 46 -79 16 -78 C34 -70 42 -58 38 -42 Z" fill="#8F0500"/>
-    <path d="M-30 -20 C-27 -42 -13 -58 6 -64" fill="none" stroke="#E4584A" stroke-width="7" stroke-linecap="round"/>
-    <path d="M-40 -14 C-20 -24 20 -24 40 -14 C54 -10 54 12 40 13 C20 4 -20 4 -40 13 C-54 12 -54 -10 -40 -14 Z" fill="#FFFBE9"/>
-    <path d="M-44 8 C-22 -2 22 -2 44 8 C43 11 42 13 40 13 C20 4 -20 4 -40 13 C-42 13 -43 11 -44 8 Z" fill="#E9DCC0"/>
-    <circle cx="67" cy="-26" r="14" fill="#FFFBE9"/><path d="M55 -19 A14 14 0 0 0 80 -22 A16 16 0 0 1 55 -19 Z" fill="#E9DCC0"/></g>`;
-}
-
-/** Какой рисунок показать. У енота одна поза, поэтому задумывается и огорчается за него черепаха. */
-function artOf(name, mood, big) {
-  if (mood === 'sleep') mood = 'happy';
-  if (name === 'raccoon') {
-    if (mood !== 'think' && mood !== 'sad') return 'raccoon-big';
-    name = 'turtle';
-  }
-  const joy = mood !== 'think' && mood !== 'sad';
-  if (big && SIZE[`${name}-big`] && joy === (name !== 'turtle')) return `${name}-big`;
-  return SIZE[`${name}-${mood}`] ? `${name}-${mood}` : `${name}-idle`;
-}
-
-/** Позы ведущих подгружаются заранее, чтобы реакция на ответ появлялась сразу. */
-const warmed = new Set();
-function warm(name) {
-  if (warmed.has(name)) return;
-  for (const n of PAIR[name] || [name]) {
-    warmed.add(n);
-    (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => POSES.forEach((m) => { new Image().src = `/mascots/${artOf(n, m)}.webp`; }));
-  }
-}
-
-/** Маскот. name: dragon | panda | bird | beaver | raccoon | turtle; mood: idle | happy | sad | cheer | star | think | sleep. */
-export function mascot(name = 'dragon', mood = 'idle', cls = '') {
-  warm(name);
-  const art = artOf(name, mood, cls.includes('fx-'));
-  const [iw, ih] = SIZE[art], k = Math.min(116 / iw, 104 / ih);
-  const w = iw * k, h = ih * k, x = 60 - w / 2, y = 107 - h;
-  return `<svg class="bao mascot ${name} ${mood} ${cls}" viewBox="0 0 120 112" aria-hidden="true" focusable="false">
-    <ellipse cx="60" cy="106.5" rx="${(w * 0.36).toFixed(1)}" ry="4" class="b-shadow"/>
-    <g class="b-body"><image href="/mascots/${art}.webp" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>${hat(art, x, y, w, h)}</g></svg>`;
-}
-
-/** Главный маскот. */
-export const dragon = (mood, cls) => mascot('dragon', mood, cls);
+export { mascot, dragon } from './mascots.js';
 
 const I = {
   headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/>',

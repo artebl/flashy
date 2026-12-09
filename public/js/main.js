@@ -13,7 +13,7 @@ import { initSwipe, takeSlide, drawBar } from './nav.js';
 
 const app = $('#app');
 const logoMark = $('.logo-mark');
-if (logoMark) logoMark.innerHTML = '<img src="/mascots/logo.webp" width="34" height="34" alt="">';
+if (logoMark) logoMark.innerHTML = '<img src="/icon.svg" width="34" height="34" alt="">';
 document.querySelectorAll('[data-ic]').forEach((el) => (el.innerHTML = ic(el.dataset.ic)));
 /** Режим по адресу: курс, карточки или нейтральные страницы (главная, вход, настройки). */
 const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') || path === '/en' || path.startsWith('/en/') || path.startsWith('/level') || (path === '/cards' && TB.currentCourse()) ? 'course'

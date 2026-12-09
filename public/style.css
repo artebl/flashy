@@ -613,7 +613,7 @@ body.cz-playing .nav { display: none; }
 .cz-back { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--z-ink-2); padding: 8px 0; }
 .cz-back:hover { color: var(--z-ink); text-decoration: none; }
 
-/* ---- Бао */
+/* ---- маскоты */
 .bao { display: block; overflow: visible; flex: none; }
 .bao .b-shadow { fill: #3A1800; opacity: .1; }
 .bao.sm { width: 64px; height: 60px; }
@@ -625,6 +625,27 @@ body.cz-playing .nav { display: none; }
 .bao.happy .b-body { animation: bao-hop .55s var(--z-ease) both; }
 .bao.cheer .b-body { animation: bao-jump 1.1s var(--z-out) .1s both, bao-wiggle 2.4s ease-in-out 1.3s infinite; }
 .bao.sad .b-body { animation: bao-sink .45s var(--z-out) both; }
+/* второстепенные движения: моргание, хвост, крылья, взмах рук, рот при озвучке */
+.bao .b-eyes { animation: bao-blink 4.6s infinite; }
+.bao .b-tail { transform-origin: 72px 100px; animation: bao-tail 2.6s ease-in-out infinite; }
+.bao.panda .b-tail { transform-origin: 46px 100px; }
+.bao .b-wing { transform-origin: 47px 90px; animation: bao-tail 2.2s ease-in-out infinite; }
+.bao .b-arm { transform-origin: 44px 82px; }
+.bao.bird .b-arm { transform-origin: 26px 66px; }
+.bao.cheer .b-arm, .bao.star .b-arm { animation: bao-wave .5s ease-in-out .4s 4 alternate; }
+.bao.star .b-prize { animation: bao-prize 2.4s ease-in-out infinite; }
+.bao.sad .b-tear { animation: bao-tear 1.6s ease-in .4s infinite; }
+.bao .b-z { font: 700 16px "Rubik", sans-serif; fill: var(--z-ink-2); }
+.bao .b-z.small { font-size: 12px; }
+.cz-char:has(.cz-say.on) .cz-char-m .b-mouth { animation: bao-talk .2s ease-in-out infinite alternate; }
+.cz-vig.lock .bao * { animation: none; }
+@keyframes bao-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes bao-tail { 50% { transform: rotate(5deg); } }
+@keyframes bao-wave { to { transform: rotate(9deg); } }
+@keyframes bao-prize { 50% { translate: 0 -2px; } }
+@keyframes bao-tear { 0% { translate: 0 -2px; opacity: 0; } 25% { opacity: 1; } 100% { translate: 0 10px; opacity: 0; } }
+@keyframes bao-talk { from { transform: scale(1, .7); } to { transform: scale(1.06, 1.35); } }
+@media (prefers-reduced-motion: reduce) { .bao, .bao * { animation: none !important; } }
 @keyframes bao-breathe { 50% { transform: scale(1.025, .975); } }
 /* подготовка (присел) → прыжок по дуге с растяжением → приземление со сжатием → доводка */
 @keyframes bao-hop { 0% { transform: scale(1.08, .9); } 35% { transform: translateY(-14px) scale(.94, 1.08); } 70% { transform: translateY(0) scale(1.08, .92); } 100% { transform: none; } }
