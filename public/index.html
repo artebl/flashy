@@ -9,7 +9,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <!-- Тема: светлая, тёмная или как в системе. Ставится до отрисовки, чтобы не мигало. -->
-  <meta name="theme-color" content="#FFF8EF">
+  <meta name="theme-color" content="#FFFBE9">
   <script>
     (function () {
       var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -19,7 +19,7 @@
         var dark = t === 'dark' || (t !== 'light' && !!(mq && mq.matches));
         document.documentElement.classList.toggle('dark', dark);
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', dark ? '#1A1410' : '#FFF8EF');
+        if (m) m.setAttribute('content', dark ? '#0D1B14' : '#FFFBE9');
       }
       window.__applyTheme = apply;
       apply();

@@ -14,7 +14,8 @@
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
-import { unitBtn, openLevels, scrollToLevel } from './nav.js';
+import { unitBtn, openLevels, scrollToLevel, pathView, nextLevelBtn } from './nav.js';
+import { nyCount } from './newyear.js';
 import { courseSummary } from './course.js';
 import { enSummary } from './en.js';
 import { wikiImage, cachedImage, figure, hasPicture, withPictures } from './ege-media.js';
@@ -858,13 +859,22 @@ export async function renderPath(app, route, key) {
   if (!CACHE[key]) app.innerHTML = skeleton();
   const C = await loadCourse(key);
   let p = load(key);
+  // На пути один блок. «Как готовиться» стоит в начале первого, итоговый пробник в конце последнего.
+  const lastBlock = C.blocks[C.blocks.length - 1].n, main = C.blocks.filter((b) => !b.intro);
+  const blockOf = (n) => (n.kind === 'final' ? lastBlock : Math.max(n.block, main[0].n));
+  const view = pathView(`ege-${key}`, C.nodes, blockOf);
+  if (C.byId.has(qv(route, 'at'))) view.set(blockOf(C.byId.get(qv(route, 'at'))));
   const draw = () => {
-    const current = nextNode(C, p);
+    const whole = nextNode(C, p), vk = view.now(p, whole);
+    const VB = main.find((b) => String(b.n) === vk), lvNodes = view.list(vk), nextB = main[main.indexOf(VB) + 1];
+    const current = view.next(vk, p, whole);
+    const lvDone = lvNodes.filter((n) => p.done[n.id]).length;
     const lastIdx = Math.max(-1, openIdx(C, p), ...C.nodes.filter((n) => p.done[n.id]).map((n) => n.index));
     const due = srsDue(C, p).length;
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
     const hello = !doneCount ? C.hello
+      : !current && whole ? 'Блок пройден! Можно повторить его или идти дальше.'
       : !current ? 'Курс пройден! Повторяйте факты в разделе справочника и решайте пробник ещё раз.'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title}. Поехали?`;
     let html = `<div class="cz-page eg-page">
@@ -872,10 +882,11 @@ export async function renderPath(app, route, key) {
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/ege/${key}/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
       ${due ? dueCard(key, due) : ''}
+      ${nyCount()}
       <div class="cz-goal${todayXp >= goalOf(p) ? ' met' : ''}"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, goalOf(p))} / ${goalOf(p)} XP</span></div>
         <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / goalOf(p)) * 100)}%"></span></div>
-        <div class="cz-goal-sub">${doneCount} из ${C.nodes.length} шагов курса</div></div>`;
-    for (const b of C.blocks) {
+        <div class="cz-goal-sub">${lvDone} из ${lvNodes.length} шагов блока</div></div>`;
+    for (const b of VB === main[0] ? C.blocks.filter((x) => x.intro || x === VB) : [VB]) {
       html += `<h2 class="cz-section-title">${b.intro ? '' : `Блок ${b.n}. `}${esc(b.title)}</h2>${b.sub ? `<p class="eg-block-sub">${esc(b.sub)}</p>` : ''}`;
       const groups = b.units.map((u) => ({ u, nodes: C.nodes.filter((x) => x.block === b.n && x.unit === u.n) }));
       const tail = C.nodes.filter((x) => x.block === b.n && x.unit === 0);
@@ -899,7 +910,8 @@ export async function renderPath(app, route, key) {
       }
     }
     const fin = C.byId.get('final');
-    html += `<section class="cz-unit-block"><div class="cz-unit c5">${unitBtn('Итоговый пробник. Выбрать блок курса', `<span class="cz-unit-k">Финиш${ic('down', 'cz-unit-caret')}</span><span class="cz-unit-t">Итоговый пробник по всему курсу</span>`)}</div>
+    if (nextB) html += nextLevelBtn(nextB.n, `Блок ${nextB.n}. ${nextB.title}`);
+    else html += `<section class="cz-unit-block"><div class="cz-unit c5">${unitBtn('Итоговый пробник. Выбрать блок курса', `<span class="cz-unit-k">Финиш${ic('down', 'cz-unit-caret')}</span><span class="cz-unit-t">Итоговый пробник по всему курсу</span>`)}</div>
       <div class="cz-path"><div class="cz-node-wrap" style="--off:0px">${current && current.id === 'final' ? '<div class="cz-start">Начать</div>' : ''}
       <button class="cz-node exam c5${p.done.final ? ' done' : ''}${current && current.id === 'final' ? ' cur' : ''}" data-node="final" id="n-final" aria-label="${esc(fin.title)}">${ic('trophy')}</button>
       ${p.best.final ? `<div class="eg-best">${p.best.final}%</div>` : ''}</div></div></section>`;
@@ -918,20 +930,29 @@ export async function renderPath(app, route, key) {
       new IntersectionObserver(([e]) => { jump.classList.toggle('show', !e.isIntersecting); jump.classList.toggle('up', e.boundingClientRect.top < 0); }).observe(curEl);
     }
     setCourse(key, { onSettings: () => openSettings(key, p, draw), info: { label: 'ЕГЭ', from: 'Старт', to: '100', pct: (doneCount / C.nodes.length) * 100 } });
+    const nb = $('[data-to-level]', app);
+    if (nb) nb.onclick = () => openBlock(nb.dataset.toLevel);
     const target = qv(route, 'at') || (current && current.id);
     const el = target && document.getElementById('n-' + target);
-    if (el && (qv(route, 'at') || doneCount)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+    if (el && (qv(route, 'at') || lvDone)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
   };
-  /** Нажали на плашку темы: список блоков курса, выбор прокручивает путь к блоку. */
+  /** Показать на пути другой блок. */
+  function openBlock(k) {
+    view.set(k, p);
+    if (qv(route, 'at')) { history.replaceState(null, '', `#/ege/${key}`); route = { ...route, query: new URLSearchParams() }; }
+    draw();
+    scrollToLevel(view.list(k), p, nextNode(C, p));
+  }
+  /** Нажали на плашку темы: список блоков курса. */
   function pickBlock() {
-    const cur = nextNode(C, p);
+    const vk = view.now(p, nextNode(C, p));
     openLevels({
       title: 'Блоки курса',
-      items: C.blocks.map((b) => {
-        const ns = C.nodes.filter((n) => n.block === b.n);
-        return { key: b.n, badge: b.intro ? ic('bulb') : b.n, color: b.intro ? 'c5' : colorOf(b.n), title: b.title, sub: b.sub || '', done: ns.filter((n) => p.done[n.id]).length, total: ns.length, cur: !!cur && cur.block === b.n };
+      items: main.map((b) => {
+        const ns = view.list(b.n);
+        return { key: b.n, badge: b.n, color: colorOf(b.n), title: b.title, sub: b.sub || '', done: ns.filter((n) => p.done[n.id]).length, total: ns.length, cur: String(b.n) === vk };
       }),
-      onPick: (k) => scrollToLevel(C.nodes.filter((n) => String(n.block) === String(k)), p, nextNode(C, p)),
+      onPick: openBlock,
     });
   }
   function openNode(id) {

@@ -2,7 +2,7 @@
   "appId": "com.artebl.flashy",
   "appName": "Flashy",
   "webDir": "www",
-  "backgroundColor": "#FFF8EF",
+  "backgroundColor": "#FFFBE9",
   "server": {
     "url": "https://flashy-murex.vercel.app",
     "errorPath": "offline.html"
