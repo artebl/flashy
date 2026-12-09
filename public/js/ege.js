@@ -25,8 +25,8 @@ import { loadMaps, mapsOfBlock, mapExercises, mapQuiz, mapRenderers, renderAtlas
 import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, fillBar } from './fx.js';
 
 export const EGE = {
-  hist: { id: 'ege-hist', file: '/course/ege-history.json', title: 'ЕГЭ по истории', short: 'История', who: 'mao', color: 'c3' },
-  soc: { id: 'ege-soc', file: '/course/ege-social.json', title: 'ЕГЭ по обществознанию', short: 'Обществознание', who: 'lun', color: 'c1' },
+  hist: { id: 'ege-hist', file: '/course/ege-history.json', title: 'ЕГЭ по истории', short: 'История', who: 'raccoon', color: 'c3' },
+  soc: { id: 'ege-soc', file: '/course/ege-social.json', title: 'ЕГЭ по обществознанию', short: 'Обществознание', who: 'turtle', color: 'c1' },
 };
 const GOALS = [[10, 'Лёгкая'], [20, 'Обычная'], [30, 'Серьёзная'], [50, 'Интенсив']];
 const DAILY_GOAL = 30;
@@ -758,7 +758,7 @@ function playSession(app, K, C, { node, exercises, practice, title }) {
 
   btn.onclick = () => {
     if (phase === 'answer') return check();
-    if (pendingCel) { pendingCel = 0; phase = 'cel'; return flyBy({ who: pick(['bao', 'mao', 'lun']), bonus: 2, host: exHost }).then(next); }
+    if (pendingCel) { pendingCel = 0; phase = 'cel'; return flyBy({ who: pick(['raccoon', 'turtle', 'dragon']), bonus: 2, host: exHost }).then(next); }
     if (phase === 'result') next();
   };
   const onKey = (ev) => {
@@ -804,7 +804,7 @@ function goalScreen(K, p) {
   const g = goalOf(p);
   setTimeout(() => { sfx('combo'); haptic('combo'); confetti(); }, 300);
   return `<div class="cz-end goal">
-    <div class="cz-end-hero">${mascot(K.who, 'cheer', 'xl')}</div>
+    <div class="cz-end-hero">${mascot('dragon', 'cheer', 'xl')}</div>
     <h1>Цель дня выполнена!</h1><p class="muted">${g} XP за сегодня. Завтра продолжим.</p>
     <div class="cz-end-btns"><button class="cz-btn" data-go>Продолжить</button></div></div>`;
 }
@@ -1309,13 +1309,13 @@ export async function renderCourses(app) {
     ${lastS ? `<a class="eg-cat-last" href="${lastS.href}">${ic('play')}<span><small>Продолжить</small><b>${esc(lastS.t)}</b></span>${ic('next')}</a>` : ''}
     <section class="eg-cat"><h2>${ic('chat')} Языки</h2>
       <div class="eg-hub-list"><a class="eg-hub-card c1" href="#/en">
-        <span class="eg-hub-m">${mascot('mao', en && en.done ? 'happy' : 'idle')}</span>
+        <span class="eg-hub-m">${mascot('bird', en && en.done ? 'happy' : 'idle')}</span>
         <span class="eg-hub-t"><b>Английский с нуля до C1</b><span>Звуки, слова, грамматика и живые диалоги: от «Hello!» до свободных разговоров. Переписка с героями, диктанты, блиц на неправильные глаголы.</span>
           <span class="eg-hub-meta">${en ? `${en.units} юнитов · ${en.words} слов${en.done ? ` · пройдено ${epct}%` : ''}${en.due ? ` · к повторению ${en.due}` : ''}` : '36 юнитов'}</span>
           ${en && en.done ? meter(epct) : ''}</span>${ic('next', 'home-arrow')}</a>
       <a class="eg-hub-card c0" href="#/course">
-        <span class="eg-hub-m">${mascot('bao', hsk && hsk.doneCount ? 'happy' : 'idle')}</span>
-        <span class="eg-hub-t"><b>Китайский с нуля · HSK 1–4</b><span>Тоны, иероглифы, слова и фразы по учебникам HSK с Бао, по пять минут в день. Сейчас: HSK ${hsk ? hsk.level : 1}.</span>
+        <span class="eg-hub-m">${mascot('panda', hsk && hsk.doneCount ? 'happy' : 'idle')}</span>
+        <span class="eg-hub-t"><b>Китайский с нуля · HSK 1–4</b><span>Тоны, иероглифы, слова и фразы по учебникам HSK, по пять минут в день. Сейчас: HSK ${hsk ? hsk.level : 1}.</span>
           <span class="eg-hub-meta">${hsk ? `${hsk.lessonsTotal} уроков${hsk.doneCount ? ` · пройдено ${hpct}%` : ''}${hsk.due ? ` · к повторению ${hsk.due}` : ''}` : '15 уроков'}</span>
           ${hsk && hsk.doneCount ? meter(hpct) : ''}</span>${ic('next', 'home-arrow')}</a></div></section>
     <section class="eg-cat"><h2>${ic('cap')} ЕГЭ</h2>

@@ -11,7 +11,7 @@
  */
 import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural } from './core.js';
 import { loadHanziWriter, HZ_GRID } from './study.js';
-import { bao, ic, confetti, mascot } from './bao.js';
+import { ic, confetti, mascot, dragon } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { unitBtn, openLevels, scrollToLevel, nextLevelBtn } from './nav.js';
 import { playDeck, deckModes } from './cards.js';
@@ -731,8 +731,8 @@ const exampleHtml = ([zh, py, ru], i) => `<button class="cz-ex-line" data-exi="$
  * Каждое упражнение: render(host, ctx) → { check() → { ok, right } }.
  * ctx.ready(bool) включает кнопку «Проверить», ctx.done(ok) — для упражнений без проверки.
  */
-/** Маскот-рассказчик с репликой в облачке. Мужские роли диалогов озвучивает Лун, женские Мао. */
-function whoMascot(who) { return !who ? pick(['bao', 'mao', 'lun']) : MALES.has(who) ? 'lun' : 'mao'; }
+/** Маскот-рассказчик с репликой в облачке. Мужские роли диалогов ведёт дракон, женские панда. */
+function whoMascot(who) { return !who ? pick(['panda', 'dragon']) : MALES.has(who) ? 'dragon' : 'panda'; }
 const charSay = (inner, who) => `<div class="cz-char">${mascot(whoMascot(who), 'idle', 'cz-char-m')}<div class="cz-char-bubble">${inner}</div></div>`;
 
 const RENDER = {
@@ -752,7 +752,7 @@ const RENDER = {
   learn(host, ctx, e) {
     const c = e.card;
     host.innerHTML = `<div class="cz-learn">
-      <div class="cz-learn-head">${bao(e.card.tones ? 'happy' : 'idle', 'sm')}<div class="cz-bubble-say"><p class="cz-learn-k">Теория</p><h2>${esc(c.t)}</h2></div></div>
+      <div class="cz-learn-head">${mascot('panda', e.card.tones ? 'happy' : 'idle', 'sm')}<div class="cz-bubble-say"><p class="cz-learn-k">Теория</p><h2>${esc(c.t)}</h2></div></div>
       <p class="cz-learn-text">${esc(c.text)}</p>
       ${c.tones ? `<div class="cz-tone-grid">${['妈', '麻', '马', '骂'].map((ch, i) => `<button class="cz-tone-card t${i + 1}" data-tch="${ch}">${toneSvg(i + 1)}<b>${['mā', 'má', 'mǎ', 'mà'][i]}</b><span class="cz-hz">${ch}</span><small>${['мама', 'конопля', 'лошадь', 'ругать'][i]}</small></button>`).join('')}</div>` : ''}
       ${c.ex ? `<div class="cz-ex-list">${c.ex.map(exampleHtml).join('')}</div>` : ''}</div>`;
@@ -793,7 +793,7 @@ const RENDER = {
 
   /** Рабочая тетрадь: короткое вступление. */
   bookIntro(host, ctx, e) {
-    host.innerHTML = `<div class="cz-learn"><div class="cz-learn-head">${bao('think', 'sm')}<div class="cz-bubble-say"><p class="cz-learn-k">Рабочая тетрадь · урок ${e.L.n}</p><h2>Задания как на экзамене</h2></div></div>
+    host.innerHTML = `<div class="cz-learn"><div class="cz-learn-head">${mascot('panda', 'think', 'sm')}<div class="cz-bubble-say"><p class="cz-learn-k">Рабочая тетрадь · урок ${e.L.n}</p><h2>Задания как на экзамене</h2></div></div>
       <p class="cz-learn-text">Это задания из раздела «Чтение» рабочей тетради к учебнику: подобрать ответ на вопрос, вставить пропущенное слово и понять короткий текст. Такие же будут на экзамене HSK ${LEVEL}.</p></div>`;
     ctx.ready(true, 'Начать');
     return { check: () => ({ ok: true, silent: true }) };
@@ -1085,7 +1085,7 @@ function openWhy(html, onClose) {
   const bg = document.createElement('div');
   bg.className = 'cz-why-bg';
   bg.innerHTML = `<div class="cz-why" role="dialog" aria-modal="true" aria-label="Разбор ответа">
-    <div class="cz-why-head">${bao('think', 'sm')}<h2>Разбор ответа</h2></div>
+    <div class="cz-why-head">${mascot('panda', 'think', 'sm')}<h2>Разбор ответа</h2></div>
     <div class="cz-why-body">${html}</div>
     <button class="cz-btn" data-why-ok>Понятно</button></div>`;
   document.body.append(bg);
@@ -1299,7 +1299,7 @@ const sayable = (ln) => ln.tokens.length <= 8 && !/[0-9A-Za-z]/.test(ln.zh) && h
 function speakEx(host, ctx, e) {
   const body = e.ln ? `<div class="cz-sent">${sentenceHtml(e.ln.tokens, e.ln.zh)}</div>` : `<div>${hzBlock(e.w, 'big')}</div>`;
   host.innerHTML = `<p class="cz-label">Скажите вслух</p>
-    <div class="cz-speak-card">${bao('idle', 'sm')}<div class="cz-bubble-say cz-speak-say">${body}
+    <div class="cz-speak-card">${mascot('panda', 'idle', 'sm')}<div class="cz-bubble-say cz-speak-say">${body}
       <div class="cz-speak-ru">${esc(e.ru)}</div></div>${speakerBtn()}</div>
     <div class="cz-mic-wrap"><button class="cz-mic" data-mic aria-label="Нажмите и говорите">${ic('mic')}<span class="cz-mic-ring"></span></button>
       <p class="cz-mic-hint" data-hint>${SpeechRec ? 'Нажмите и скажите фразу' : 'Нажмите, скажите фразу и нажмите ещё раз'}</p>
@@ -1547,7 +1547,7 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     bar();
     foot.className = `cz-foot show ${ok ? 'ok' : 'bad'}`;
     const praise = combo >= 5 ? `${combo} подряд!` : pick(PRAISE);
-    fb.innerHTML = `${bao(ok ? 'happy' : 'sad', 'fb')}<div class="cz-fb-body">${ok
+    fb.innerHTML = `${mascot('panda', ok ? 'happy' : 'sad', 'fb')}<div class="cz-fb-body">${ok
       ? `<div class="cz-fb-title">${praise}</div>${cur.type === 'write' || !rightHtml ? '' : `<div class="cz-fb-text">${rightHtml}</div>`}`
       : `<div class="cz-fb-title">${cur.type === 'write' || cur.type === 'match' ? 'Почти получилось' : cur.type === 'speak' ? 'Не совсем так' : 'Правильный ответ'}</div><div class="cz-fb-text">${rightHtml || ''}</div>`}</div>`;
     let whyHtml = '';
@@ -1600,7 +1600,7 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
     const cards = !practice && (node.kind === 'review' ? `l${node.lesson}` : node.kind === 'exam' ? `s${node.section}` : '');
     const showIntro = !practice || answers;
     app.innerHTML = `<div class="cz-end${showIntro ? ' intro' : ''}">
-      <div class="cz-end-hero">${bao('star', 'xl')}</div>
+      <div class="cz-end-hero">${mascot('panda', 'star', 'xl')}</div>
       <h1>${perfect ? 'Идеально!' : head}</h1>
       ${perfect ? `<p class="cz-perfect">${ic('star')} ${pick(['Ни одной ошибки. Кто разрешил так хорошо?', 'Без единой ошибки', 'Чистая победа, ни одного промаха'])}</p>` : `<p class="muted">Каждое занятие приближает к HSK ${LEVEL}.</p>`}
       <div class="cz-stats">
@@ -1612,7 +1612,7 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
       <div class="cz-end-btns">${cards ? `<a class="cz-btn ghost" href="#/sets/c-hsk-${cards}">${ic('cards')} Закрепить слова</a>` : ''}
         <button class="cz-btn" data-go>Продолжить</button></div></div>`;
     const endEl = $('.cz-end', app);
-    if (showIntro) await lessonIntro({ who: 'bao', title: perfect ? 'Идеально!' : head, perfect, target: $('.cz-end-hero .bao', app) });
+    if (showIntro) await lessonIntro({ who: 'panda', title: perfect ? 'Идеально!' : head, perfect, target: $('.cz-end-hero .bao', app) });
     if (!endEl.isConnected) return;
     endEl.classList.remove('intro');
     endEl.classList.add('reveal');
@@ -1652,7 +1652,7 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
       const n = pendingCel; pendingCel = 0;
       phase = 'cel';
       void n;
-      return flyBy({ who: pick(['bao', 'mao', 'lun']), bonus: 2, host: exHost }).then(next);
+      return flyBy({ who: pick(['panda', 'dragon']), bonus: 2, host: exHost }).then(next);
     }
     if (phase === 'result') next();
   };
@@ -1699,7 +1699,7 @@ function streakScreen(p, freezeEarned) {
     <h1>${plural(p.streak.count, 'день', 'дня', 'дней')} подряд!</h1>
     <div class="cz-week">${weekHtml(p)}</div>
     ${freezeEarned ? `<div class="cz-freeze-got">${ic('ice')}<div><b>Новая заморозка</b><span>Неделя без пропусков. Если пропустите день, серия не сгорит.</span></div></div>` : ''}
-    <div class="cz-say-row">${bao('happy', 'md')}<p class="cz-bubble-say">Заходите завтра, и огонёк станет ещё больше.</p></div>
+    <div class="cz-say-row">${dragon('happy', 'md')}<p class="cz-bubble-say">Заходите завтра, и огонёк станет ещё больше.</p></div>
     <div class="cz-end-btns"><button class="cz-btn" data-go>Продолжить</button></div></div>`;
 }
 /** Экран «цель дня выполнена». */
@@ -1717,9 +1717,9 @@ function goalScreen(p) {
 /* ---------------------------------------------------------------- напоминания */
 const REMIND_IDS = [101, 102, 103, 104, 105, 106, 107];
 const REMIND_TEXT = [
-  ['Бао скучает', 'Пять минут китайского, и огонёк серии горит дальше.'],
-  ['Мао заварил чай', 'Самое время для короткого урока.'],
-  ['Лун ждёт на дорожке', 'Один урок, и цель дня ваша.'],
+  ['Панда скучает', 'Пять минут китайского, и огонёк серии горит дальше.'],
+  ['Панда заварила чай', 'Самое время для короткого урока.'],
+  ['Дракон ждёт на дорожке', 'Один урок, и цель дня ваша.'],
   ['Не дайте серии погаснуть', 'Загляните в Flashy, урок займёт пару минут.'],
 ];
 /** Приложение для iPhone: локальные уведомления на ближайшие 7 дней (сегодня пропускаем, если цель уже есть). */
@@ -1753,7 +1753,7 @@ function openGoal(p, redraw) {
   const bg = document.createElement('div');
   bg.className = 'modal-backdrop';
   const cur = goalOf(p);
-  bg.innerHTML = `<div class="modal cz-modal cz-goal-pick"><div class="cz-say-row">${bao('happy', 'md')}<p class="cz-bubble-say">Сколько занимаемся в день?</p></div>
+  bg.innerHTML = `<div class="modal cz-modal cz-goal-pick"><div class="cz-say-row">${dragon('happy', 'md')}<p class="cz-bubble-say">Сколько занимаемся в день?</p></div>
     <div class="cz-goal-opts" role="radiogroup" aria-label="Цель дня">${GOALS.map(([xp, name, min]) => `<button role="radio" aria-checked="${xp === cur}" class="cz-goal-opt${xp === cur ? ' on' : ''}" data-g="${xp}"><b>${name}</b><span>${min} в день</span><i>${xp} XP</i></button>`).join('')}</div>
     <div class="row end"><button class="cz-btn small" data-close>Готово</button></div></div>`;
   document.body.append(bg);
@@ -1843,7 +1843,7 @@ export async function renderLeague(app) {
     </div>
     ${r.moved > 0 ? `<div class="cz-lg-moved up">${ic('trophy')}<span>Вы поднялись в ${name.toLowerCase()} лигу! Так держать.</span></div>` : r.moved < 0 ? `<div class="cz-lg-moved down">${ic('flame')}<span>На этой неделе вы в ${name.toLowerCase()} лиге. Наберите опыт, чтобы вернуться.</span></div>` : ''}
     <ol class="cz-lg-list">${rows}</ol>
-    ${n < 2 ? `<div class="cz-say-row">${bao('happy', 'md')}<p class="cz-bubble-say">Пока в группе только вы. Позовите друзей во Flashy, будет с кем соревноваться.</p></div>` : ''}
+    ${n < 2 ? `<div class="cz-say-row">${dragon('happy', 'md')}<p class="cz-bubble-say">Пока в группе только вы. Позовите друзей во Flashy, будет с кем соревноваться.</p></div>` : ''}
     <p class="cz-foot-note">Опыт недели считается с понедельника. В группе до 30 человек.</p></div>`;
   const me = $('.cz-lg-row.me', app);
   if (me) setTimeout(() => { if (me.isConnected && me.getBoundingClientRect().top > innerHeight - 80) glideTo(me); }, 500);
@@ -1909,20 +1909,9 @@ function chestSvg(open) {
     ${open ? `<g transform="translate(2 -20) rotate(-10 48 30)">${lid}</g>` : lid}
   </svg>`;
 }
-/** Иллюстрации у дорожки: маскот с предметом. */
-const VIGNETTES = [['bao', 'happy', 'book'], ['mao', 'idle', 'tea'], ['lun', 'happy', 'ball'], ['bao', 'idle', 'brush'], ['mao', 'happy', 'phone'], ['lun', 'idle', 'lantern']];
-const PROPS = {
-  book: '<g transform="translate(34 74)"><path d="M0 4 Q13 -2 26 4 L26 28 Q13 22 0 28 Z" fill="#8F0500" stroke="#3A1800" stroke-width="3" stroke-linejoin="round"/><path d="M26 4 Q39 -2 52 4 L52 28 Q39 22 26 28 Z" fill="#B5302A" stroke="#3A1800" stroke-width="3" stroke-linejoin="round"/><path d="M6 10 Q13 7 20 10 M32 10 Q39 7 46 10 M6 16 Q13 13 20 16" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>',
-  tea: '<g transform="translate(42 76)"><path d="M0 4 H30 L27 24 Q15 30 3 24 Z" fill="#fff" stroke="#3A1800" stroke-width="3" stroke-linejoin="round"/><path d="M30 9 Q40 10 36 18 Q33 21 28 20" fill="none" stroke="#3A1800" stroke-width="3"/><path d="M5 12 H25" stroke="#0B6B45" stroke-width="3"/><path d="M10 -2 Q6 -8 10 -13 M19 -2 Q15 -8 19 -13" stroke="#B5A699" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>',
-  ball: '<g transform="translate(60 92)"><circle r="15" fill="#FF6B2C" stroke="#3A1800" stroke-width="3"/><path d="M-15 0 H15 M0 -15 Q-8 0 0 15 M0 -15 Q8 0 0 15" stroke="#3A1800" stroke-width="2.4" fill="none"/></g>',
-  brush: '<g transform="translate(78 58) rotate(28)"><rect x="-3" y="0" width="6" height="34" rx="3" fill="#C26A00" stroke="#3A1800" stroke-width="2.6"/><path d="M-5 34 H5 L3 46 Q0 50 -3 46 Z" fill="#2B211A"/></g>',
-  phone: '<g transform="translate(46 70)"><rect width="28" height="40" rx="6" fill="#2B211A"/><rect x="3" y="5" width="22" height="28" rx="2" fill="#7CC3FF"/><rect x="6" y="9" width="12" height="4" rx="2" fill="#fff"/><rect x="9" y="16" width="13" height="4" rx="2" fill="#fff"/></g>',
-  lantern: '<g transform="translate(86 50)"><path d="M0 0 V8" stroke="#3A1800" stroke-width="2.4"/><rect x="-7" y="6" width="14" height="5" rx="2" fill="#FFC21A" stroke="#3A1800" stroke-width="2"/><ellipse cy="22" rx="13" ry="13" fill="#F0483E" stroke="#3A1800" stroke-width="2.6"/><rect x="-7" y="33" width="14" height="5" rx="2" fill="#FFC21A" stroke="#3A1800" stroke-width="2"/></g>',
-};
-function vignette([who, mood, prop]) {
-  const svg = mascot(who, mood, 'cz-vig-m');
-  return `<div class="cz-vig-in">${svg.replace('</svg>', `${PROPS[prop] || ''}</svg>`).replace('viewBox="0 0 120 112"', 'viewBox="0 0 120 124"')}</div>`;
-}
+/** Иллюстрации у дорожки. */
+const VIGNETTES = [['panda', 'happy'], ['dragon', 'think'], ['panda', 'star'], ['dragon', 'cheer'], ['panda', 'cheer'], ['dragon', 'star']];
+const vignette = ([who, mood]) => `<div class="cz-vig-in">${mascot(who, mood, 'cz-vig-m')}</div>`;
 
 const HSK_SUB = { 1: 'Знакомство, семья, время, покупки', 2: 'Поездки, спорт, учёба, здоровье', 3: 'Переезд, работа, погода, праздники', 4: 'Работа, климат, искусство, перемены' };
 /** Пройденные шаги другого уровня: из сохранённого прогресса, без загрузки курса. */
@@ -1948,11 +1937,11 @@ export async function renderPath(app, route) {
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
     const hello = !doneCount && p.from ? `Привет! Начинаем с урока ${p.from}. Уроки выше открыты, к ним можно вернуться.`
-      : !doneCount ? (C.nodes[0] && C.nodes[0].kind === 'theory' && !C.nodes[0].lesson ? 'Привет! Я Бао. Начнём с тонов: это пять минут.' : `Привет! Я Бао. Начнём HSK ${LEVEL} с первого урока.`)
+      : !doneCount ? (C.nodes[0] && C.nodes[0].kind === 'theory' && !C.nodes[0].lesson ? 'Привет! Начнём с тонов: это пять минут.' : `Привет! Начнём HSK ${LEVEL} с первого урока.`)
       : !current ? 'Курс пройден! Повторяйте слова в режиме «Слова».'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title.toLowerCase()}. Поехали?`;
     let html = `<div class="cz-page">${levelBar()}
-      <div class="cz-hello">${bao(todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
+      <div class="cz-hello">${mascot('panda', todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/course/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
       ${due ? dueCard(due) : ''}
@@ -2120,7 +2109,7 @@ export async function renderWords(app) {
     const inSrs = Object.keys(p.srs).length;
     const nextDay = Object.values(p.srs).map((x) => x.d).sort()[0];
     let html = `<div class="cz-page">
-      <div class="cz-words-hero">${bao('think', 'md')}<div><h1>Слова HSK ${LEVEL}</h1>
+      <div class="cz-words-hero">${mascot('panda', 'think', 'md')}<div><h1>Слова HSK ${LEVEL}</h1>
         <p class="muted">${learned(uniqBy(all, (w) => w.hz))} из ${uniqBy(all, (w) => w.hz).length} слов уже в прогрессе. Слова пройденных уроков попадают сюда сами.</p></div></div>
       ${due ? dueCard(due) : inSrs ? `<div class="cz-due calm"><span class="cz-due-ic">${ic('check')}</span><span class="cz-due-t"><b>Все слова повторены</b><small>Следующее повторение ${nextDay === addDays(today(), 1) ? 'завтра' : nextDay ? new Date(nextDay + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : 'скоро'}. В повторении ${plural(inSrs, 'слово', 'слова', 'слов')}.</small></span></div>` : ''}
       <div class="cz-quick">
@@ -2326,7 +2315,7 @@ export async function renderMock(app) {
   const p = load();
   const best = p.mock && p.mock.best;
   app.innerHTML = `<div class="cz-page"><a class="cz-back" href="#/course/words">${ic('back')} Назад</a>
-    <div class="cz-mock-hero">${mascot('lun', 'happy', 'md')}<div><p class="cz-learn-k">Пробный экзамен</p><h1>HSK ${LEVEL}, как настоящий</h1>
+    <div class="cz-mock-hero">${mascot('panda', 'happy', 'md')}<div><p class="cz-learn-k">Пробный экзамен</p><h1>HSK ${LEVEL}, как настоящий</h1>
       <p class="muted">40 заданий: аудирование и чтение, по 5 баллов. Порог сдачи — 120 из 200. Подсказок по ходу не будет, разбор ошибок в конце.</p></div></div>
     <div class="cz-mock-parts">
       <div class="cz-mock-part">${ic('speaker')}<b>Аудирование</b><span>20 заданий · слова, картинки, короткие фразы</span></div>
@@ -2395,7 +2384,7 @@ function runMock(app) {
     save(p); push(p, answers.length); scheduleReminders(p);
     const wrong = answers.filter((a) => !a.ok);
     app.innerHTML = `<div class="cz-end intro">
-      <div class="cz-end-hero">${mascot('lun', 'star', 'xl')}</div>
+      <div class="cz-end-hero">${mascot('panda', 'star', 'xl')}</div>
       <h1>${pass ? 'Экзамен сдан!' : 'Почти получилось'}</h1>
       <p class="muted">${pass ? 'С таким результатом HSK ${LEVEL} вам по силам.' : `До порога не хватило ${MOCK_PASS - total} баллов. Разбор ошибок ниже.`}</p>
       <div class="cz-mock-score ${pass ? 'pass' : ''}"><b data-count="${total}">0</b><span>из 200</span></div>
@@ -2407,7 +2396,7 @@ function runMock(app) {
       ${wrong.length ? `<div class="cz-mock-wrong"><h2>Ошибки · ${wrong.length}</h2>${wrong.map((a, k) => `<button class="cz-mock-err" data-err="${k}"><span>${a.e.part === 'listen' ? ic('speaker') : ic('book')}</span><span class="cz-mock-err-t">${a.right || ''}</span>${ic('next')}</button>`).join('')}</div>` : ''}
       <div class="cz-end-btns"><button class="cz-btn ghost" data-again>${ic('replay')} Пройти ещё раз</button><a class="cz-btn" href="#/course">К курсу</a></div></div>`;
     const endEl = $('.cz-end', app);
-    await lessonIntro({ who: 'lun', title: pass ? 'Экзамен сдан!' : `${total} из 200`, perfect: pass, target: $('.cz-end-hero .bao', app) });
+    await lessonIntro({ who: 'panda', title: pass ? 'Экзамен сдан!' : `${total} из 200`, perfect: pass, target: $('.cz-end-hero .bao', app) });
     if (!endEl.isConnected) return;
     endEl.classList.remove('intro'); endEl.classList.add('reveal');
     countUp($('.cz-mock-score', app), 100);

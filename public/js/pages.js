@@ -2,7 +2,7 @@ import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, promptDialog, go, termsWord, fmtDate, img,
   LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState, hanziSide, hanziSize,
 } from './core.js';
-import { ic, bao } from './bao.js';
+import { ic, dragon } from './bao.js';
 import { flag } from './topbar.js';
 import { hubDecks } from './decks.js';
 
@@ -91,9 +91,9 @@ export async function renderCardsHub(app) {
     <h2 class="fc-h">Новый набор</h2>
     <div class="fc-kinds">${kinds}</div>
     <h2 class="fc-h">Мои наборы${sets.length > 8 ? '<a href="#/library">Все</a>' : ''}</h2>
-    ${!state.user ? `<div class="fc-empty">${bao('idle', 'md')}<p><a href="#/login">Войдите</a>, чтобы создавать наборы и учить их на любом устройстве.</p></div>`
+    ${!state.user ? `<div class="fc-empty">${dragon('idle', 'md')}<p><a href="#/login">Войдите</a>, чтобы создавать наборы и учить их на любом устройстве.</p></div>`
       : sets.length ? `<div class="fc-list">${sets.slice(0, 8).map(setRow).join('')}</div>`
-        : `<div class="fc-empty">${bao('think', 'md')}<p>Здесь появятся ваши наборы. Выберите тип выше и добавьте первые карточки.</p></div>`}
+        : `<div class="fc-empty">${dragon('think', 'md')}<p>Здесь появятся ваши наборы. Выберите тип выше и добавьте первые карточки.</p></div>`}
     <nav class="fc-more" aria-label="Ещё">
       <a href="#/import">${ic('download')}<span>Импорт из Quizlet</span></a>
       <a href="#/search">${ic('eye')}<span>Найти набор</span></a>
