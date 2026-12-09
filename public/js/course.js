@@ -14,7 +14,7 @@ import { loadHanziWriter, HZ_GRID } from './study.js';
 import { bao, ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { unitBtn, openLevels, scrollToLevel, nextLevelBtn } from './nav.js';
-import { playDeck } from './cards.js';
+import { playDeck, deckModes } from './cards.js';
 import { nyCount } from './newyear.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, loadSfx, glideTo, landBounce, wireBank, fillBar } from './fx.js';
 
@@ -1609,7 +1609,7 @@ function playSession(app, { node, exercises, practice, title, home = '#/course/w
         <div class="cz-stat time"><b>${secs < 120 ? 'Быстро' : 'Время'}</b><span>${ic('clock')}<i>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</i></span></div>
       </div>
       ${maxCombo >= 5 ? `<p class="muted">Лучшая серия ответов: ${maxCombo} подряд</p>` : ''}
-      <div class="cz-end-btns">${cards ? `<a class="cz-btn ghost" href="#/course/cards/${cards}">${ic('cards')} Закрепить слова карточками</a>` : ''}
+      <div class="cz-end-btns">${cards ? `<a class="cz-btn ghost" href="#/sets/c-hsk-${cards}">${ic('cards')} Закрепить слова</a>` : ''}
         <button class="cz-btn" data-go>Продолжить</button></div></div>`;
     const endEl = $('.cz-end', app);
     if (showIntro) await lessonIntro({ who: 'bao', title: perfect ? 'Идеально!' : head, perfect, target: $('.cz-end-hero .bao', app) });
@@ -2005,7 +2005,7 @@ export async function renderPath(app, route) {
         });
         html += '</div></section>';
       }
-      if (sec.n) html += `<a class="cz-unit-cards" href="#/course/cards/s${sec.n}">${ic('cards')}<span>Слова раздела ${sec.n} карточками</span></a>`;
+      if (sec.n) html += `<a class="cz-unit-cards" href="#/sets/c-hsk-s${sec.n}">${ic('cards')}<span>Слова раздела ${sec.n} карточками</span></a>`;
     }
     if (LEVEL < HSK_LEVELS.length) html += nextLevelBtn(LEVEL + 1, `HSK ${LEVEL + 1}`);
     html += `<p class="cz-foot-note">Материал курса: ${esc(C.source || 'учебник «新HSK教程 1»')}. Озвучка: записи дикторов из аудио к учебнику${LEVEL === 1 ? ', остальное — нейросетевой голос (Matcha-TTS, корпус Baker)' : ', остальное — голос браузера'}.</p></div>`;
@@ -2137,7 +2137,7 @@ export async function renderWords(app) {
       for (const n of sec.lessons) {
         const L = C.lessons[n - 1];
         const lw = uniqBy(L.words.filter((w) => !w.proper), (w) => w.hz);
-        html += `<a class="cz-wrow" href="#/course/cards/l${n}"><span class="cz-wrow-n ${unitColor(n)}">${n}</span>
+        html += `<a class="cz-wrow" href="#/sets/c-hsk-l${n}"><span class="cz-wrow-n ${unitColor(n)}">${n}</span>
           <span class="cz-wrow-t"><b>${esc(L.ru)}</b><small><span class="cz-hz">${lw.slice(0, 5).map((w) => esc(w.hz)).join(' ')}</span>${lw.length > 5 ? '…' : ''}</small></span>
           ${meter(learned(lw), lw.length)}<span class="cz-wrow-go">${ic('next')}</span></a>`;
       }
@@ -2156,6 +2156,19 @@ const lessonWords = (C, n) => uniqBy(C.lessons[n - 1].words.filter((w) => !w.pro
 /** Слова, которые человек отложил в стопку «Ещё учу». */
 const againWords = (C, p) => uniqBy(C.allWords.filter((w) => !w.proper && p.cards[w.hz] < 0), (w) => w.hz);
 
+/** Слово уже встречалось: пройдено в уроке или попадалось в карточках. */
+const seen = (p, w) => !!(p.srs[w.hz] || p.cards[w.hz]);
+/** Порция из большого набора: сначала то, что ещё не знаю. */
+const portion = (list, known, n = 30) => [...shuffle(list.filter((w) => !known(w))), ...shuffle(list.filter(known))].slice(0, n);
+/** Набор слов: l3 — урок, s2 — раздел, all — всё пройденное, again — «Ещё учу». */
+function deckOf(C, p, scope) {
+  const n = Number(scope.slice(1));
+  if (scope === 'again') return { title: 'Ещё учу', words: againWords(C, p) };
+  if (scope === 'all') return { title: 'Все пройденные слова', words: uniqBy(C.allWords.filter((w) => !w.proper && seen(p, w)), (w) => w.hz) };
+  if (scope[0] === 'l' && C.lessons[n - 1]) return { title: `Урок ${n}. ${C.lessons[n - 1].ru}`, words: lessonWords(C, n) };
+  if (scope[0] === 's' && C.sections[n - 1]) return { title: `Раздел ${n}. ${C.sections[n - 1].title}`, words: uniqBy(C.sections[n - 1].lessons.flatMap((k) => lessonWords(C, k)), (w) => w.hz) };
+  return null;
+}
 /**
  * Карточки слов: scope l3 — урок 3, s2 — раздел 2, again — стопка «Ещё учу» всего курса.
  * Отметки хранятся в p.cards: время со знаком плюс — знаю, со знаком минус — ещё учу.
@@ -2163,19 +2176,18 @@ const againWords = (C, p) => uniqBy(C.allWords.filter((w) => !w.proper && p.card
 export async function renderCards(app, route, scope) {
   const C = await loadCourse();
   const p = load();
-  let words = [], title = '';
-  const n = Number(scope.slice(1));
-  if (scope === 'again') { words = againWords(C, p); title = 'Ещё учу'; }
-  else if (scope[0] === 'l' && C.lessons[n - 1]) { words = lessonWords(C, n); title = `Урок ${n}. ${C.lessons[n - 1].ru}`; }
-  else if (scope[0] === 's' && C.sections[n - 1]) { words = uniqBy(C.sections[n - 1].lessons.flatMap((k) => lessonWords(C, k)), (w) => w.hz); title = `Раздел ${n}. ${C.sections[n - 1].title}`; }
-  if (!words.length) { if (scope === 'again') return go('#/cards'); throw new Error('Набор слов не найден'); }
+  const d = deckOf(C, p, scope);
+  if (!d) throw new Error('Набор слов не найден');
+  const { title } = d;
+  const words = scope === 'all' ? portion(d.words, (w) => p.cards[w.hz] > 0) : d.words;
+  if (!words.length) return go('#/cards');
   prefetch(words.map((w) => [w.hz]));
-  const fromHub = route.query.get('from') === 'cards';
   const lineFor = (w) => C.lessons.flatMap((L) => L.texts.flatMap((t) => t.lines)).find((ln) => ln.zh.includes(w.hz) && ln.zh.length <= 16);
   return playDeck(app, {
     words, title, beep,
-    home: fromHub ? '#/cards' : '#/course/words',
-    again: scope === 'again' ? '#/cards' : `#/course/cards/${scope}?${fromHub ? 'from=cards&' : ''}r=${Date.now()}`,
+    home: `#/sets/c-hsk-${scope}`,
+    again: scope === 'again' ? '#/cards' : `#/course/cards/${scope}?r=${Date.now()}`,
+    modes: (done) => deckModes(`c-hsk-${scope === 'again' && done ? 'all' : scope}`, { skip: ['flashcards'], hanzi: true, n: words.length }),
     front: (w) => `${w.img ? `<span class="cz-emoji">${w.img}</span>` : ''}<span class="cz-hz cz-fc-hz">${esc(w.hz)}</span>${p.settings.pinyin ? `<span class="cz-fc-py">${esc(w.py)}</span>` : ''}`,
     back: (w) => { const ln = lineFor(w); return `<span class="cz-hz">${esc(w.hz)}</span><span class="cz-fc-py">${esc(w.py)}</span><span class="cz-fc-ru">${esc(w.ru)}</span>
       ${ln ? `<span class="cz-fc-line"><span class="cz-hz">${esc(ln.zh)}</span><small>${esc(ln.ru)}</small></span>` : ''}`; },
@@ -2201,17 +2213,51 @@ export async function renderCards(app, route, scope) {
   });
 }
 
-/** Наборы слов курса для страницы «Карточки»: текущий урок и стопка «Ещё учу». */
-export async function cardDecks() {
-  const C = await loadCourse();
-  const p = load();
-  const cur = nextNode(p);
-  const n = Math.max(1, (cur && cur.lesson) || 1);
-  const ws = lessonWords(C, n), again = againWords(C, p).length;
-  const out = [{ href: `#/course/cards/l${n}?from=cards`, badge: n, color: unitColor(n), title: `Урок ${n}. ${C.lessons[n - 1].ru}`, sub: plural(ws.length, 'слово', 'слова', 'слов'), done: ws.filter((w) => p.cards[w.hz] > 0).length, total: ws.length }];
-  if (again) out.push({ href: '#/course/cards/again', badge: ic('replay'), color: 'c4', title: 'Ещё учу', sub: plural(again, 'слово отложено', 'слова отложены', 'слов отложено') });
-  return { title: `Слова HSK ${LEVEL}`, all: '#/course/words', rows: out };
-}
+let deckSent = 0, deckTimer = 0;
+/** Слова курса для «Карточек» и режимов изучения (см. decks.js). */
+export const deckSource = {
+  lang: 'zh', noun: ['слово', 'слова', 'слов'], listTitle: 'Слова',
+  async deck(scope) {
+    const C = await loadCourse(), p = load();
+    srsInit(p);
+    const d = deckOf(C, p, scope);
+    return d && { title: d.title, words: d.words.map((w) => ({ key: w.hz, term: w.hz, py: w.py, definition: w.ru, mark: p.cards[w.hz] || 0 })), cards: `#/course/cards/${scope}` };
+  },
+  /** Наборы на странице «Карточки»: всё пройденное, «Ещё учу», текущий урок и пройденные до него. */
+  async rows() {
+    const C = await loadCourse(), p = load();
+    srsInit(p);
+    const cur = nextNode(p), now = Math.max(1, (cur && cur.lesson) || 1);
+    const past = C.lessons.map((L) => L.n).filter((n) => n !== now && lessonWords(C, n).some((w) => seen(p, w))).reverse().slice(0, 5);
+    const known = (ws) => ws.filter((w) => p.cards[w.hz] > 0).length;
+    const rows = [now, ...past].map((n) => { const ws = lessonWords(C, n); return { href: `#/sets/c-hsk-l${n}`, badge: n, color: unitColor(n), title: `Урок ${n}. ${C.lessons[n - 1].ru}`, sub: plural(ws.length, ...this.noun), done: known(ws), total: ws.length }; });
+    const again = againWords(C, p).length, all = deckOf(C, p, 'all').words;
+    if (again) rows.unshift({ href: '#/sets/c-hsk-again', badge: ic('replay'), color: 'c4', title: 'Ещё учу', sub: plural(again, 'слово отложено', 'слова отложены', 'слов отложено') });
+    if (all.length) rows.unshift({ href: '#/sets/c-hsk-all', badge: ic('layers'), color: 'c1', title: 'Все пройденные слова', sub: plural(all.length, ...this.noun), done: known(all), total: all.length });
+    return { title: `Слова HSK ${LEVEL}`, all: '#/course/words', allName: 'Все разделы', rows };
+  },
+  mark(items) {
+    const p = load();
+    for (const { key, ok, sure } of items) {
+      const st = p.words[key] || { ok: 0, bad: 0 };
+      st[ok ? 'ok' : 'bad']++; st.last = Date.now(); p.words[key] = st;
+      if (sure || !ok || !(p.cards[key] > 0)) p.cards[key] = sure ? Date.now() : -Date.now();
+      srsAnswer(p, key, ok);
+    }
+    p.deckN = (p.deckN || 0) + items.length;
+    const xp = Math.floor(p.deckN / 10) * 5; // за каждые десять ответов в любом режиме
+    p.deckN %= 10;
+    if (xp) { award(p, xp); toast(`+${xp} XP`); }
+    save(p);
+    deckSent += items.length;
+    clearTimeout(deckTimer);
+    deckTimer = setTimeout(() => { push(load(), deckSent); deckSent = 0; }, 1500);
+  },
+  async reset(keys) { const p = load(); for (const k of keys) if (p.cards[k] > 0) p.cards[k] = -Date.now(); save(p); },
+  say: (text, slow, btn) => say(text, slow, null, null, btn),
+  can: (text) => /[㐀-鿿]/.test(text),
+  hush: stopSay,
+};
 
 export async function renderPlay(app, route, id) {
   const C = await loadCourse();

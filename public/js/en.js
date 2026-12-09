@@ -19,7 +19,7 @@ import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from 
 import { ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { unitBtn, openLevels, scrollToLevel, pathView, nextLevelBtn } from './nav.js';
-import { playDeck } from './cards.js';
+import { playDeck, deckModes } from './cards.js';
 import { nyCount } from './newyear.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, micSession, wireBank, fillBar } from './fx.js';
 
@@ -1338,7 +1338,7 @@ export async function renderWords(app, route) {
       const lr = ws.filter((w) => p.srs[w.id]).length;
       html += `<details class="eg-acc"${q ? ' open' : ''}><summary><span class="eg-acc-n en-lv-n">${esc(L.code)}</span>
         <span class="eg-acc-t"><b>${u.n}. ${esc(u.ru)}</b><small>${plural(ws.length, 'слово', 'слова', 'слов')}${lr ? ` · в повторении ${lr}` : ''}</small></span><span class="eg-acc-ar" aria-hidden="true">${ic('next')}</span></summary>
-        ${q ? '' : `<a class="cz-btn small en-cards-go" href="#/en/cards/${u.key}">${ic('cards')} Учить карточками</a>`}<ul class="en-wlist">${ws.map((w) => { const s = p.srs[w.id]; return `<li class="${s ? (s.b >= 3 ? 'm' : 'l') : ''}"><button data-w="${w.id}"><span class="en-wl-e">${w.img || ''}</span><b>${esc(w.en)}</b><span>${esc(w.ru)}</span>${hasClip(w.en) ? ic('speaker', 'en-wl-s') : ''}</button></li>`; }).join('')}</ul></details>`;
+        ${q ? '' : `<a class="cz-btn small en-cards-go" href="#/sets/c-en-${u.key}">${ic('cards')} Карточки и тренировки</a>`}<ul class="en-wlist">${ws.map((w) => { const s = p.srs[w.id]; return `<li class="${s ? (s.b >= 3 ? 'm' : 'l') : ''}"><button data-w="${w.id}"><span class="en-wl-e">${w.img || ''}</span><b>${esc(w.en)}</b><span>${esc(w.ru)}</span>${hasClip(w.en) ? ic('speaker', 'en-wl-s') : ''}</button></li>`; }).join('')}</ul></details>`;
     }
   }
   if (!found) html += '<p class="eg-empty">Ничего не нашлось.</p>';
@@ -1353,19 +1353,25 @@ export async function renderWords(app, route) {
 
 /** Слова, которые человек отложил в стопку «Ещё учу». */
 const againWords = (C, p) => C.words.filter((w) => p.cards[w.id] < 0);
-/** Карточки слов: what — ключ юнита (a13) или again — стопка «Ещё учу» всего курса. */
+/** Слово уже встречалось: пройдено в уроке или попадалось в карточках. */
+const seen = (p, w) => !!(p.srs[w.id] || p.cards[w.id]);
+const deckWords = (C, p, what) => (what === 'again' ? againWords(C, p) : what === 'all' ? C.words.filter((w) => seen(p, w)) : (C.unitByKey.get(what) || { words: [] }).words);
+const deckTitle = (u, what) => (what === 'again' ? 'Ещё учу' : what === 'all' ? 'Все пройденные слова' : `${u.level.key === 's' ? 'Старт' : `${u.level.code} · юнит ${u.n}`}. ${u.ru}`);
+/** Порция из большого набора: сначала то, что ещё не знаю. */
+const portion = (list, known, n = 30) => [...shuffle(list.filter((w) => !known(w))), ...shuffle(list.filter(known))].slice(0, n);
+/** Карточки слов: what — ключ юнита (a13), all — всё пройденное или again — стопка «Ещё учу» всего курса. */
 export async function renderCards(app, route, what) {
   const C = await loadCourse();
   const p = load();
   const u = C.unitByKey.get(what);
-  const words = what === 'again' ? againWords(C, p) : u ? u.words : [];
+  const words = what === 'all' ? portion(C.words.filter((w) => seen(p, w)), (w) => p.cards[w.id] > 0) : deckWords(C, p, what);
   if (!words.length) return go('#/cards');
-  const fromHub = what === 'again' || qv(route, 'from') === 'cards';
   return playDeck(app, {
-    words, title: what === 'again' ? 'Ещё учу' : `${u.level.key === 's' ? 'Старт' : `${u.level.code} · юнит ${u.n}`}. ${u.ru}`,
+    words, title: deckTitle(u, what),
     beep: (k) => sfx(k === true ? 'ok' : k),
-    home: fromHub ? '#/cards' : '#/en/words',
-    again: what === 'again' ? '#/cards' : `#/en/cards/${what}?${fromHub ? 'from=cards&' : ''}r=${Date.now()}`,
+    home: `#/sets/c-en-${what}`,
+    again: what === 'again' ? '#/cards' : `#/en/cards/${what}?r=${Date.now()}`,
+    modes: (done) => deckModes(`c-en-${what === 'again' && done ? 'all' : what}`, { skip: ['flashcards'], n: words.length }),
     front: (w) => `${w.img ? `<span class="cz-emoji">${w.img}</span>` : ''}<span class="en-fc-w${w.en.length > 14 ? ' long' : ''}">${esc(w.en)}</span>`,
     back: (w) => `<span class="cz-fc-py">${esc(w.en)}</span><span class="cz-fc-ru">${esc(w.ru)}</span>${w.ex ? `<span class="cz-fc-line"><span>${esc(w.ex)}</span></span>` : ''}`,
     rest: (w) => `<b>${esc(w.en)}</b><span class="cz-vru">${esc(w.ru)}</span>`,
@@ -1385,18 +1391,53 @@ export async function renderCards(app, route, what) {
     },
   });
 }
-/** Наборы слов курса для страницы «Карточки»: текущий юнит и стопка «Ещё учу». */
-export async function cardDecks() {
-  const C = await loadCourse();
-  const p = load();
-  const cur = nextNode(C, p);
-  const units = C.levels.flatMap((L) => L.units).filter((x) => x.words.length);
-  const u = (cur && cur.u && cur.u.words.length && cur.u) || units.find((x) => cur && x.level.key === cur.level) || units[0];
-  const again = againWords(C, p).length;
-  const rows = [{ href: `#/en/cards/${u.key}?from=cards`, badge: u.level.code, color: LEVEL_COLOR[u.level.key], title: `${u.n}. ${u.ru}`, sub: plural(u.words.length, 'слово', 'слова', 'слов'), done: u.words.filter((w) => p.cards[w.id] > 0).length, total: u.words.length }];
-  if (again) rows.push({ href: '#/en/cards/again', badge: ic('replay'), color: 'c4', title: 'Ещё учу', sub: plural(again, 'слово отложено', 'слова отложены', 'слов отложено') });
-  return { title: 'Слова курса', all: '#/en/words', rows };
-}
+let deckSent = 0, deckTimer = 0;
+/** Слова курса для «Карточек» и режимов изучения (см. decks.js). */
+export const deckSource = {
+  lang: 'en', noun: ['слово', 'слова', 'слов'], listTitle: 'Слова',
+  async deck(scope) {
+    const C = await loadCourse(), p = load();
+    const u = C.unitByKey.get(scope);
+    if (!u && scope !== 'all' && scope !== 'again') return null;
+    const words = deckWords(C, p, scope).map((w) => ({ key: w.id, term: w.en, definition: w.ru, example: w.ex || '', mark: p.cards[w.id] || 0 }));
+    return { title: deckTitle(u, scope), words, cards: `#/en/cards/${scope}` };
+  },
+  /** Наборы на странице «Карточки»: всё пройденное, «Ещё учу», текущий юнит и пройденные до него. */
+  async rows() {
+    const C = await loadCourse(), p = load();
+    const cur = nextNode(C, p);
+    const units = C.levels.flatMap((L) => L.units).filter((x) => x.words.length);
+    const now = (cur && cur.u && cur.u.words.length && cur.u) || units.find((x) => cur && x.level.key === cur.level) || units[0];
+    const past = units.filter((u) => u !== now && u.words.some((w) => seen(p, w))).reverse().slice(0, 5);
+    const all = deckWords(C, p, 'all'), again = againWords(C, p).length;
+    const known = (ws) => ws.filter((w) => p.cards[w.id] > 0).length;
+    const rows = [now, ...past].map((u) => ({ href: `#/sets/c-en-${u.key}`, badge: u.level.code, color: LEVEL_COLOR[u.level.key], title: `${u.n}. ${u.ru}`, sub: plural(u.words.length, ...this.noun), done: known(u.words), total: u.words.length }));
+    if (again) rows.unshift({ href: '#/sets/c-en-again', badge: ic('replay'), color: 'c4', title: 'Ещё учу', sub: plural(again, 'слово отложено', 'слова отложены', 'слов отложено') });
+    if (all.length) rows.unshift({ href: '#/sets/c-en-all', badge: ic('layers'), color: 'c1', title: 'Все пройденные слова', sub: plural(all.length, ...this.noun), done: known(all), total: all.length });
+    return { title: 'Слова курса', all: '#/en/words', allName: 'Все разделы', rows };
+  },
+  mark(items) {
+    const p = load();
+    for (const { key, ok, sure } of items) {
+      const w = COURSE.byWord.get(key);
+      if (!w) continue;
+      if (sure || !ok || !(p.cards[key] > 0)) p.cards[key] = sure ? Date.now() : -Date.now();
+      srsAnswer(p, w, ok);
+    }
+    p.deckN = (p.deckN || 0) + items.length;
+    const xp = Math.floor(p.deckN / 10) * 5; // за каждые десять ответов в любом режиме
+    p.deckN %= 10;
+    if (xp) { award(p, xp); toast(`+${xp} XP`); }
+    save(p);
+    deckSent += items.length;
+    clearTimeout(deckTimer);
+    deckTimer = setTimeout(() => { push(load(), deckSent); deckSent = 0; }, 1500);
+  },
+  async reset(keys) { const p = load(); for (const k of keys) if (p.cards[k] > 0) p.cards[k] = -Date.now(); save(p); },
+  say: (text, slow, btn) => say(text, { slow, btn }),
+  can: (text) => hasClip(text),
+  hush: stopSay,
+};
 
 /** Тренировки: повторение, диктант, ошибки, звуки, блиц. */
 export async function renderGym(app) {

@@ -1,0 +1,119 @@
+/*
+ * Наборы из слов курсов. Слова и термины из пройденных уроков сами попадают в «Карточки», создавать набор не нужно.
+ * Адрес набора: c-<курс>-<раздел>, например c-en-a13, c-hsk-l3, c-hist-2-dates; разделы all (всё изученное) и again («Ещё учу»).
+ * Для режимов (заучивание, тест, подбор и другие из study.js) такой набор выглядит как обычный, только данные берутся
+ * из курса, а ответы пишутся в его прогресс. Каждый курс отдаёт deckSource:
+ *   deck(scope) → { title, words: [{ key, term, definition, example, py, mark }], cards, filters }, rows(), mark(), reset(), say(), can()
+ */
+import { esc, $$, plural, local, currentRoute } from './core.js';
+import { ic, bao } from './bao.js';
+import { flag, myCourses, currentCourse, COURSES } from './topbar.js';
+import { deckModes, deckRow } from './cards.js';
+import * as HSK from './course.js';
+import * as EN from './en.js';
+import * as EGE from './ege.js';
+
+const SRC = { hsk: HSK.deckSource, en: EN.deckSource, hist: EGE.deckSource('hist'), soc: EGE.deckSource('soc') };
+const parse = (id) => {
+  const m = String(id || '').match(/^c-(hsk|en|hist|soc)-([a-z0-9-]+)$/);
+  return m ? { course: m[1], src: SRC[m[1]], scope: m[2] } : null;
+};
+/** Набор, в котором сейчас идёт занятие. */
+const opened = () => parse((currentRoute().path.match(/^\/sets\/(c-[a-z0-9-]+)\/./) || [])[1]);
+
+/* Режимы различают карточки по числам: словам курса достаются отрицательные. */
+const numOf = new Map();
+const keys = [];
+function cardId(course, key) {
+  const k = `${course}:${key}`;
+  if (!numOf.has(k)) { keys.push(key); numOf.set(k, -keys.length); }
+  return numOf.get(k);
+}
+
+async function studySet(id) {
+  const at = parse(id);
+  const d = at && await at.src.deck(at.scope);
+  if (!d) throw new Error('Набор не найден');
+  const progress = {};
+  const cards = d.words.map((w) => {
+    const n = cardId(at.course, w.key);
+    // Отметка слова: плюс — знаю, минус — ещё учу, нет — новое.
+    if (w.mark) progress[n] = { level: w.mark > 0 ? 2 : 1, correct: 0, incorrect: 0 };
+    return { id: n, term: w.term, definition: w.definition, example: w.example || '', py: w.py || '', image: '' };
+  });
+  return { id, title: d.title, cards, progress, starred: [], isOwner: false, termLang: at.src.lang, defLang: 'ru', ask: at.src.ask, pk: at.src.pk || '' };
+}
+
+const BEST = 'flashy:deck-match';
+const readBest = () => { try { return JSON.parse(localStorage.getItem(BEST)) || {}; } catch { return {}; } };
+local.api = (path, opts) => {
+  const m = path.match(/^\/api\/sets\/(c-[a-z0-9-]+)(?:\/(\w+))?$/);
+  if (!m) return null;
+  const [, id, what] = m;
+  if (!what) return studySet(id);
+  const at = parse(id), best = readBest();
+  if (what === 'match' && opts.method === 'POST') {
+    const prev = best[id] || null, pb = !prev || opts.body.ms < prev;
+    if (pb) { best[id] = Math.round(opts.body.ms); try { localStorage.setItem(BEST, JSON.stringify(best)); } catch { /* память переполнена */ } }
+    return Promise.resolve({ personalBest: pb, previousBest: prev });
+  }
+  if (what === 'match') return Promise.resolve({ top: [], best: best[id] || null });
+  if (what === 'progress') return at.src.deck(at.scope).then((d) => at.src.reset(d.words.map((w) => w.key)));
+  return Promise.reject(new Error('Для слов курса это недоступно'));
+};
+local.active = () => !!opened();
+local.progress = (items) => {
+  const at = opened();
+  // «Знаю» ставим за уверенный ответ: верный ответ на первой ступени заучивания слово ещё не выучил.
+  if (at) at.src.mark(items.map((x) => ({ key: keys[-x.cardId - 1], ok: x.correct, sure: x.correct && (x.level === undefined || x.level >= 2) })).filter((x) => x.key));
+};
+local.say = (text, slow) => { if (local.can(text)) opened().src.say(text, slow); };
+local.can = (text) => { const at = opened(); return !!(at && at.src.say && at.src.can(text)); };
+
+/** Карточки «знаю / ещё учу» у каждого курса свои. */
+export async function openCards(id) {
+  const at = parse(id), d = at && await at.src.deck(at.scope);
+  location.replace(d && d.words.length ? d.cards : '#/cards');
+}
+
+/** Страница раздела слов: все режимы сразу, ниже список слов. */
+export async function renderDeck(app, route, id) {
+  const at = parse(id), d = at && await at.src.deck(at.scope);
+  if (!d) throw new Error('Набор не найден');
+  const src = at.src, n = d.words.length;
+  const known = d.words.filter((w) => w.mark > 0).length, learning = d.words.filter((w) => w.mark < 0).length;
+  const c = COURSES.find((x) => x.id === at.course);
+  const filters = d.filters ? `<div class="dk-filters">${d.filters.map(([to, name, count]) => `<a class="${to === id ? 'on' : ''}" href="#/sets/${to}"${to === id ? ' aria-current="page"' : ''}>${name} <small>${count}</small></a>`).join('')}</div>` : '';
+  const word = (w, i) => `<div class="dk-word"><i class="dk-dot${w.mark > 0 ? ' m' : w.mark < 0 ? ' l' : ''}"${w.mark ? ` title="${w.mark > 0 ? 'Знаю' : 'Ещё учу'}"` : ''}></i>
+      <div class="dk-word-t"><b${at.course === 'hsk' ? ' class="cz-hz"' : ''}>${esc(w.term)}</b>${w.py ? `<small>${esc(w.py)}</small>` : ''}<span>${esc(w.definition)}</span></div>
+      ${src.say && src.can(w.term) ? `<button class="fc-ic" data-i="${i}" aria-label="Послушать: ${esc(w.term)}">${ic('speaker')}</button>` : ''}</div>`;
+  const body = n ? `<a class="cz-btn fc-learn" href="${d.cards}">${ic('cards')} Карточки</a>
+    ${deckModes(id, { skip: ['flashcards'], voice: !!src.say, hanzi: at.course === 'hsk', n })}
+    ${known + learning ? `<div class="fc-prog"><div class="progress-bar"><span class="pb-m" style="flex:${known}"></span><span class="pb-l" style="flex:${learning}"></span><span class="pb-n" style="flex:${n - known - learning}"></span></div>
+      <div class="fc-prog-k"><span><i class="dot m"></i>Знаю ${known}</span><span><i class="dot l"></i>Ещё учу ${learning}</span><span><i class="dot n"></i>Новые ${n - known - learning}</span></div></div>` : ''}
+    <h2 class="fc-h">${src.listTitle}</h2><div class="dk-list">${d.words.map(word).join('')}</div>`
+    : `<div class="fc-empty">${bao('happy', 'md')}<p>${at.scope === 'again' ? 'В стопке «Ещё учу» пусто.' : 'Здесь появится всё из пройденных уроков.'}</p></div>`;
+  app.innerHTML = `<div class="fc-page fc-set">
+    <div class="fc-edit-top"><a class="fc-back" href="#/cards" aria-label="К карточкам">${ic('back')}</a></div>
+    <div class="fc-set-head"><span class="fc-set-f">${flag(c.flag)}</span><div><h1>${esc(d.title)}</h1><p>${plural(n, ...src.noun)}</p></div></div>
+    ${filters}${body}</div>`;
+  $$('[data-i]', app).forEach((b) => (b.onclick = () => src.say(d.words[b.dataset.i].term, false, b)));
+  return () => src.hush && src.hush();
+}
+
+/** Наборы для страницы «Карточки»: сначала открытый курс, потом остальные, где уже что-то выучено. */
+export async function hubDecks() {
+  const cur = currentCourse();
+  const others = myCourses().filter((id) => id !== cur && SRC[id]);
+  const [first, ...rest] = await Promise.all([
+    SRC[cur] ? SRC[cur].rows().catch(() => null) : null,
+    ...others.map(async (id) => {
+      const d = await SRC[id].deck('all').catch(() => null);
+      const c = COURSES.find((x) => x.id === id);
+      return d && d.words.length ? { href: `#/sets/c-${id}-all`, badge: flag(c.flag), color: 'flagged', title: c.name || c.title, sub: plural(d.words.length, ...SRC[id].noun), done: d.words.filter((w) => w.mark > 0).length, total: d.words.length } : null;
+    }),
+  ]);
+  const more = rest.filter(Boolean);
+  return `${first ? `<h2 class="fc-h">${esc(first.title)}<a href="${first.all}">${first.allName}</a></h2><div class="fc-decks">${first.rows.map(deckRow).join('')}</div>` : ''}
+    ${more.length ? `<h2 class="fc-h">Из других курсов</h2><div class="fc-decks">${more.map(deckRow).join('')}</div>` : ''}`;
+}

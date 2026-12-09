@@ -16,6 +16,7 @@ import { ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { unitBtn, openLevels, scrollToLevel, pathView, nextLevelBtn } from './nav.js';
 import { nyCount } from './newyear.js';
+import { playDeck, deckModes } from './cards.js';
 import { courseSummary } from './course.js';
 import { enSummary } from './en.js';
 import { wikiImage, cachedImage, figure, hasPicture, withPictures } from './ege-media.js';
@@ -108,7 +109,7 @@ const goalOf = (p) => (GOALS.some((g) => g[0] === p.settings.goal) ? p.settings.
 const storeKey = (key) => `flashy-course-${EGE[key].id}`;
 
 function blank() {
-  return { v: 1, done: {}, best: {}, xp: 0, days: {}, streak: { count: 0, last: '' }, srs: {}, freeze: { n: 1, t: 0 }, frozen: {}, settings: { sound: true, haptics: true, goal: DAILY_GOAL }, updatedAt: 0 };
+  return { v: 1, done: {}, best: {}, xp: 0, days: {}, streak: { count: 0, last: '' }, srs: {}, cards: {}, freeze: { n: 1, t: 0 }, frozen: {}, settings: { sound: true, haptics: true, goal: DAILY_GOAL }, updatedAt: 0 };
 }
 function load(key) {
   let p;
@@ -148,7 +149,9 @@ function award(p, xp) {
 }
 function merge(a, b) {
   if (!b) return a;
-  const m = { ...a, done: { ...b.done }, best: { ...(b.best || {}) }, days: { ...b.days }, srs: { ...(b.srs || {}) } };
+  const m = { ...a, done: { ...b.done }, best: { ...(b.best || {}) }, days: { ...b.days }, srs: { ...(b.srs || {}) }, cards: { ...(b.cards || {}) } };
+  // Карточки: знак числа — знаю или ещё учу, модуль — когда ответили. Побеждает поздний ответ.
+  for (const [k, v] of Object.entries(a.cards || {})) if (!m.cards[k] || Math.abs(v) > Math.abs(m.cards[k])) m.cards[k] = v;
   for (const [k, v] of Object.entries(a.done)) m.done[k] = Math.max(v, m.done[k] || 0);
   for (const [k, v] of Object.entries(a.best || {})) m.best[k] = Math.max(v, m.best[k] || 0);
   for (const [k, v] of Object.entries(a.days)) m.days[k] = Math.max(v, m.days[k] || 0);
@@ -972,6 +975,101 @@ export async function renderPath(app, route, key) {
   if (state.user) { p = await pull(key, p); draw(); }
 }
 
+/* ---------------------------------------------------------------- карточки */
+/** Слова и термины курса, которые можно учить карточками. Суждения и вопросы сюда не подходят. */
+const isCard = (it) => SRS_KINDS.has(it.kind);
+const seen = (p, it) => !!(p.srs[it.id] || p.cards[it.id]);
+const FILTERS = [['dates', 'Даты'], ['persons', 'Личности'], ['terms', 'Понятия'], ['culture', 'Культура']];
+/** Набор: 3 — весь блок, 3-dates — даты блока, all — всё пройденное, again — «Ещё учу». */
+function deckOf(C, p, scope) {
+  if (scope === 'again') return { title: 'Ещё учу', items: C.items.filter((it) => isCard(it) && p.cards[it.id] < 0) };
+  if (scope === 'all') return { title: 'Всё пройденное', items: C.items.filter((it) => isCard(it) && seen(p, it)) };
+  const m = scope.match(/^(\d+)(?:-(dates|persons|terms|culture))?$/);
+  const b = m && C.blocks.find((x) => x.n === Number(m[1]));
+  if (!b) return null;
+  const items = C.items.filter((it) => it.block === b.n && isCard(it));
+  const kinds = FILTERS.map(([k, name]) => [k, name, items.filter((it) => it.kind === KIND_OF[k]).length]).filter((x) => x[2]);
+  return { title: b.title, items: m[2] ? items.filter((it) => it.kind === KIND_OF[m[2]]) : items,
+    filters: kinds.length > 1 ? [['', 'Всё', items.length], ...kinds].map(([k, name, n]) => [`c-${C.key}-${b.n}${k ? `-${k}` : ''}`, name, n]) : null };
+}
+const cardFront = (it) => (it.kind === 'date' ? it.y : factText(it));
+/** Чем длиннее текст, тем мельче: определение целиком помещается на карточке. */
+const fit = (s) => (s.length > 150 ? ' xlong' : s.length > 60 ? ' long' : '');
+export async function renderCards(app, route, key, scope) {
+  const C = await loadCourse(key), p = load(key);
+  const d = deckOf(C, p, scope);
+  if (!d) throw new Error('Набор не найден');
+  const known = (it) => p.cards[it.id] > 0;
+  // Большой блок учим порциями: сначала то, что ещё не знаю.
+  const words = [...shuffle(d.items.filter((it) => !known(it))), ...shuffle(d.items.filter(known))].slice(0, 30);
+  if (!words.length) return go('#/cards');
+  return playDeck(app, {
+    words, title: d.title, noun: ['карточку', 'карточки', 'карточек'],
+    beep: (k) => sfx(k === true ? 'ok' : k),
+    home: `#/sets/c-${key}-${scope}`,
+    again: scope === 'again' ? '#/cards' : `#/ege/${key}/cards/${scope}?r=${Date.now()}`,
+    modes: (done) => deckModes(`c-${key}-${scope === 'again' && done ? 'all' : scope}`, { skip: ['flashcards'], voice: false, n: words.length }),
+    front: (it) => `<span class="eg-fc-k">${kindName[it.kind]}</span><span class="eg-fc-w${fit(cardFront(it))}">${esc(cardFront(it))}</span>`,
+    back: (it) => `<span class="cz-fc-py">${esc(cardFront(it))}</span><span class="cz-fc-ru${fit(factInfo(it))}">${esc(factInfo(it))}</span>`,
+    rest: (it) => `<b>${esc(cardFront(it))}</b><span class="cz-vru">${esc(factInfo(it))}</span>`,
+    hasVoice: () => false, say: () => {}, hush: () => {},
+    known,
+    mark: (it, ok) => { p.cards[it.id] = ok ? Date.now() : -Date.now(); srsAnswer(p, it, ok); save(key, p); },
+    sync: (n) => push(key, p, n),
+    finish: () => {
+      const aw = award(p, 5);
+      save(key, p);
+      const screens = [];
+      if (aw.firstToday) screens.push(() => streakScreen(EGE[key], p, aw.freezeEarned));
+      if (aw.goalHit) screens.push(() => goalScreen(EGE[key], p));
+      return screens;
+    },
+  });
+}
+const deckSent = {}, deckTimer = {};
+/** Термины курса для «Карточек» и режимов изучения (см. decks.js). Ответ пишем термином: определения слишком длинные. */
+export const deckSource = (key) => ({
+  lang: 'ru', noun: ['карточка', 'карточки', 'карточек'], listTitle: 'Что внутри', ask: { answerWith: 'term' }, pk: '-ege',
+  async deck(scope) {
+    const C = await loadCourse(key), p = load(key);
+    const d = deckOf(C, p, scope);
+    return d && { title: d.title, filters: d.filters, words: d.items.map((it) => ({ key: it.id, term: cardFront(it), definition: factInfo(it), mark: p.cards[it.id] || 0 })), cards: `#/ege/${key}/cards/${scope}` };
+  },
+  /** Наборы на странице «Карточки»: всё пройденное, «Ещё учу», текущий блок и пройденные до него. */
+  async rows() {
+    const C = await loadCourse(key), p = load(key);
+    const cards = C.items.filter(isCard), of = (b) => cards.filter((it) => it.block === b.n);
+    const blocks = C.blocks.filter((b) => of(b).length);
+    const cur = nextNode(C, p);
+    const now = blocks.find((b) => cur && b.n === cur.block) || blocks[0];
+    const past = blocks.filter((b) => b !== now && of(b).some((it) => seen(p, it))).reverse().slice(0, 5);
+    const known = (its) => its.filter((it) => p.cards[it.id] > 0).length;
+    const rows = [now, ...past].map((b) => ({ href: `#/sets/c-${key}-${b.n}`, badge: b.intro ? ic('cap') : b.n, color: colorOf(b.n), title: b.title, sub: plural(of(b).length, ...this.noun), done: known(of(b)), total: of(b).length }));
+    const again = deckOf(C, p, 'again').items.length, all = deckOf(C, p, 'all').items;
+    if (again) rows.unshift({ href: `#/sets/c-${key}-again`, badge: ic('replay'), color: 'c4', title: 'Ещё учу', sub: plural(again, 'карточка отложена', 'карточки отложены', 'карточек отложено') });
+    if (all.length) rows.unshift({ href: `#/sets/c-${key}-all`, badge: ic('layers'), color: 'c1', title: 'Всё пройденное', sub: plural(all.length, ...this.noun), done: known(all), total: all.length });
+    return { title: key === 'hist' ? 'История ЕГЭ' : 'Обществознание ЕГЭ', all: `#/ege/${key}/ref`, allName: 'Все разделы', rows };
+  },
+  mark(items) {
+    const p = load(key), C = CACHE[key];
+    for (const { key: id, ok, sure } of items) {
+      const it = C.byItem.get(id);
+      if (!it) continue;
+      if (sure || !ok || !(p.cards[id] > 0)) p.cards[id] = sure ? Date.now() : -Date.now();
+      srsAnswer(p, it, ok);
+    }
+    p.deckN = (p.deckN || 0) + items.length;
+    const xp = Math.floor(p.deckN / 10) * 5; // за каждые десять ответов в любом режиме
+    p.deckN %= 10;
+    if (xp) { award(p, xp); toast(`+${xp} XP`); }
+    save(key, p);
+    deckSent[key] = (deckSent[key] || 0) + items.length;
+    clearTimeout(deckTimer[key]);
+    deckTimer[key] = setTimeout(() => { push(key, load(key), deckSent[key]); deckSent[key] = 0; }, 1500);
+  },
+  async reset(keys) { const p = load(key); for (const k of keys) if (p.cards[k] > 0) p.cards[k] = -Date.now(); save(key, p); },
+});
+
 export async function renderPlay(app, route, key, id) {
   const C = await loadCourse(key);
   const node = C.byId.get(id);
@@ -1115,7 +1213,8 @@ export async function renderRef(app, route, key) {
       <span class="eg-acc-t"><b>${esc(b.title)}</b><small>${b.sub ? `${esc(b.sub)} · ` : ''}${plural(items.length, ...word)}${lr ? ` · отвечали ${lr}` : ''}</small></span>
       <span class="eg-acc-ar" aria-hidden="true">${ic('next')}</span></summary>
       <div class="eg-acc-body">
-      ${items.length >= 3 && !q && kind !== 'judg' ? `<a class="cz-btn ghost small eg-acc-train" href="#/ege/${key}/train/${kindQ}-${b.n}">${ic('dumbbell')} Тренировать этот период</a>` : ''}
+      ${items.length >= 3 && !q && kind !== 'judg' ? `<a class="cz-btn ghost small eg-acc-train" href="#/ege/${key}/train/${kindQ}-${b.n}">${ic('dumbbell')} Тренировать этот период</a>
+        <a class="cz-btn ghost small eg-acc-train" href="#/sets/c-${key}-${b.n}-${kindQ}">${ic('cards')} Карточки</a>` : ''}
       <ul class="eg-ref-list ${kind}">`;
     for (const it of items) {
       const st = learned(it);

@@ -4,9 +4,17 @@ export const state = { user: null, ai: false };
 /** Флаг «на странице есть несохранённые изменения» — ставит редактор набора. */
 export const editState = { dirty: false };
 
+/**
+ * Наборы из слов курсов (адрес набора начинается с «c-») живут на устройстве, а не на сервере: их даёт decks.js.
+ * api(path, opts) — ответ вместо сервера, progress(items) — ответы по словам, say(text, slow) и can(text) — озвучка курса.
+ */
+export const local = { api: null, progress: null, active: () => false, say: null, can: null };
+
 /* ----------------------------------------------------------------- API */
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
 export async function api(path, opts = {}) {
+  const own = local.api && local.api(path, opts);
+  if (own) return own;
   const init = { method: opts.method || 'GET', headers: { 'X-Requested-With': 'flashy', 'X-Tz': TZ }, credentials: 'same-origin' };
   if (opts.body !== undefined) {
     if (opts.body instanceof Blob) {
@@ -319,8 +327,11 @@ export function detectLang(text) {
 }
 
 export const ttsSupported = 'speechSynthesis' in window;
+/** Есть ли кому произнести: у слов курса только записи курса, у своих наборов голос браузера. */
+export const canSpeak = (text) => (local.active() ? local.can(plain(text)) : ttsSupported);
 export function speak(text, lang, rate = 1) {
   text = plain(text);
+  if (text && local.active()) { local.say(text, rate < 0.9); return; }
   if (!ttsSupported || !text) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -442,6 +453,7 @@ const readOutbox = () => { try { return JSON.parse(localStorage.getItem(OUTBOX))
 const writeOutbox = (items) => { try { items.length ? localStorage.setItem(OUTBOX, JSON.stringify(items.slice(-5000))) : localStorage.removeItem(OUTBOX); } catch { /* ignore */ } };
 
 export function saveProgress(items) {
+  if (local.active()) { local.progress(items); return; }
   if (!state.user || !items.length) return;
   api('/api/progress', { method: 'POST', body: { items } }).catch((e) => {
     if (e.offline) writeOutbox([...readOutbox(), ...items]);

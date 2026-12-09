@@ -3,10 +3,8 @@ import {
   LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState, hanziSide, hanziSize,
 } from './core.js';
 import { ic, bao } from './bao.js';
-import { flag, currentCourse } from './topbar.js';
-import { deckRow } from './cards.js';
-import * as HSK from './course.js';
-import * as EN from './en.js';
+import { flag } from './topbar.js';
+import { hubDecks } from './decks.js';
 
 /* ================================================================ общие */
 
@@ -82,13 +80,11 @@ export async function renderCardsHub(app) {
       <span class="fc-kind-f">${flag('hist')}</span><span class="fc-kind-t"><b>Вариант ЕГЭ</b><small>Задания ФИПИ по номерам</small></span></a>`
     : `<a class="fc-kind" href="${state.user ? `#/create?kind=${k || 'own'}` : `#/login?next=${encodeURIComponent(`#/create?kind=${k || 'own'}`)}`}">
       <span class="fc-kind-f">${flag(KINDS[k].flag)}</span><span class="fc-kind-t"><b>${KINDS[k].name}</b><small>${KINDS[k].hint}</small></span></a>`)).join('');
-  // Слова открытого курса: учить их карточками можно сразу, без создания набора.
-  const course = currentCourse();
-  const src = { hsk: HSK, en: EN }[course];
-  const decks = src ? await src.cardDecks().catch(() => null) : null;
+  // Слова и термины курсов попадают сюда сами: учить их можно сразу, без создания набора.
+  const decks = await hubDecks().catch(() => '');
   app.innerHTML = `<div class="fc-page">
     <h1 class="fc-title">Карточки</h1>
-    ${decks ? `<h2 class="fc-h">${esc(decks.title)}<a href="${decks.all}">Все слова</a></h2><div class="fc-decks">${decks.rows.map(deckRow).join('')}</div>` : ''}
+    ${decks}
     ${due ? `<a class="fc-due" href="#/review"><span class="fc-due-ic">${ic('repeat')}</span><span><b>Пора повторить</b><small>${termsWord(due)} ждут повторения</small></span><span class="cz-btn small">Повторить</span></a>` : ''}
     ${home && home.assignments && home.assignments.length ? `<h2 class="fc-h">Задания класса</h2><div class="fc-list">${home.assignments.map((a) => `<a class="fc-row" href="#/sets/${a.setId}/learn"><span class="fc-row-f">${ic('cap')}</span>
       <span class="fc-row-t"><b>${esc(a.setTitle)}</b><small>${esc(a.className)} · ${dueLabel(a.dueAt)} · ${a.mastered} из ${a.termCount}</small></span>${ic('next', 'fc-row-go')}</a>`).join('')}</div>` : ''}
