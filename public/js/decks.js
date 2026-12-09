@@ -6,7 +6,7 @@
  *   deck(scope) → { title, words: [{ key, term, definition, example, py, mark }], cards, filters }, rows(), mark(), reset(), say(), can()
  */
 import { esc, $$, plural, local, currentRoute } from './core.js';
-import { ic, bao } from './bao.js';
+import { ic, dragon } from './bao.js';
 import { flag, myCourses, currentCourse, COURSES } from './topbar.js';
 import { deckModes, deckRow } from './cards.js';
 import * as HSK from './course.js';
@@ -92,7 +92,7 @@ export async function renderDeck(app, route, id) {
     ${known + learning ? `<div class="fc-prog"><div class="progress-bar"><span class="pb-m" style="flex:${known}"></span><span class="pb-l" style="flex:${learning}"></span><span class="pb-n" style="flex:${n - known - learning}"></span></div>
       <div class="fc-prog-k"><span><i class="dot m"></i>Знаю ${known}</span><span><i class="dot l"></i>Ещё учу ${learning}</span><span><i class="dot n"></i>Новые ${n - known - learning}</span></div></div>` : ''}
     <h2 class="fc-h">${src.listTitle}</h2><div class="dk-list">${d.words.map(word).join('')}</div>`
-    : `<div class="fc-empty">${bao('happy', 'md')}<p>${at.scope === 'again' ? 'В стопке «Ещё учу» пусто.' : 'Здесь появится всё из пройденных уроков.'}</p></div>`;
+    : `<div class="fc-empty">${dragon('happy', 'md')}<p>${at.scope === 'again' ? 'В стопке «Ещё учу» пусто.' : 'Здесь появится всё из пройденных уроков.'}</p></div>`;
   app.innerHTML = `<div class="fc-page fc-set">
     <div class="fc-edit-top"><a class="fc-back" href="#/cards" aria-label="К карточкам">${ic('back')}</a></div>
     <div class="fc-set-head"><span class="fc-set-f">${flag(c.flag)}</span><div><h1>${esc(d.title)}</h1><p>${plural(n, ...src.noun)}</p></div></div>

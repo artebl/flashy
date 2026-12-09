@@ -5,7 +5,7 @@ import * as K from './course.js';
 import * as E from './ege.js';
 import * as EN from './en.js';
 import * as D from './decks.js';
-import { bao, ic } from './bao.js';
+import { ic } from './bao.js';
 import * as TB from './topbar.js';
 import * as PL from './placement.js';
 import { initNewYear } from './newyear.js';
@@ -13,7 +13,7 @@ import { initSwipe, takeSlide, drawBar } from './nav.js';
 
 const app = $('#app');
 const logoMark = $('.logo-mark');
-if (logoMark) logoMark.innerHTML = bao('happy');
+if (logoMark) logoMark.innerHTML = '<img src="/mascots/logo.webp" width="34" height="34" alt="">';
 document.querySelectorAll('[data-ic]').forEach((el) => (el.innerHTML = ic(el.dataset.ic)));
 /** Режим по адресу: курс, карточки или нейтральные страницы (главная, вход, настройки). */
 const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') || path === '/en' || path.startsWith('/en/') || path.startsWith('/level') || (path === '/cards' && TB.currentCourse()) ? 'course'

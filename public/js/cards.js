@@ -5,7 +5,7 @@
  * стопка «Ещё учу» идёт следующим проходом.
  */
 import { esc, $, $$, shuffle, plural, go } from './core.js';
-import { ic, bao, confetti } from './bao.js';
+import { ic, dragon, confetti } from './bao.js';
 import { haptic, fillBar } from './fx.js';
 
 /**
@@ -195,7 +195,7 @@ export function playDeck(app, o) {
     o.hush();
     document.body.classList.remove('cz-playing');
     const rest = learning;
-    app.innerHTML = `<div class="cz-end cards"><div class="cz-end-hero">${bao('happy', 'md')}</div><h1>${known ? 'Карточки разложены' : 'Начало положено'}</h1>
+    app.innerHTML = `<div class="cz-end cards"><div class="cz-end-hero">${dragon('happy', 'md')}</div><h1>${known ? 'Карточки разложены' : 'Начало положено'}</h1>
       <div class="cz-piles big"><span class="cz-pile again">${ic('replay')} Ещё учу <b>${rest.length}</b></span><span class="cz-pile know">Знаю <b>${known}</b> ${ic('check')}</span></div>
       <div class="cz-end-btns"><button class="cz-btn" data-go>Повторить ${plural(rest.length, ...noun)}</button><a class="cz-btn ghost" href="${o.home}">Закончить</a></div>
       ${o.modes ? `<h2 class="cz-more-h">Или закрепите по-другому</h2>${o.modes(false)}` : ''}
@@ -221,7 +221,7 @@ export function playDeck(app, o) {
       $('[data-go]', app).focus({ preventScroll: true });
     };
     const summary = () => {
-      app.innerHTML = `<div class="cz-end"><div class="cz-end-hero">${bao('cheer', 'xl')}</div><h1>Все карточки пройдены!</h1>
+      app.innerHTML = `<div class="cz-end"><div class="cz-end-hero">${dragon('cheer', 'xl')}</div><h1>Все карточки пройдены!</h1>
         <p class="muted">${esc(o.title)}: ${plural(total, ...noun)}, +5 XP.</p>
         <div class="cz-end-btns"><a class="cz-btn ghost" href="${o.again}">${ic('replay')} Ещё раз</a><a class="cz-btn" href="${o.home}">Готово</a></div>
         ${o.modes ? `<h2 class="cz-more-h">Закрепите в другом режиме</h2>${o.modes(true)}` : ''}</div>`;

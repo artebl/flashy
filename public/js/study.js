@@ -4,7 +4,7 @@ import {
   hanChars, hanziSide, hanziSize, canSpeak, local,
 } from './core.js';
 import { deckModes } from './cards.js';
-import { ic, bao } from './bao.js';
+import { ic } from './bao.js';
 
 /** Пример употребления на обороте карточки (в проверке ответов не участвует). */
 const exampleHtml = (c) => (c.example ? `<div class="fc-example">${rich(c.example)}</div>` : '');

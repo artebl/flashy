@@ -1,57 +1,72 @@
 /*
- * Айдентика курса: маскот Бао (паровая булочка баоцзы) и набор своих SVG-иконок.
+ * Айдентика: шесть маскотов (рисунки в /mascots/*.webp) и набор своих SVG-иконок.
  * Иконки нарисованы в одной сетке 24×24, линия 2.25, скруглённые концы. Цвет — currentColor.
+ *
+ * Дракон (dragon) главный: логотип, карточки, цели, серия. Панда (panda) ведёт китайский,
+ * птица (bird) и бобёр (beaver) английский, енот (raccoon) и черепаха (turtle) ЕГЭ.
  */
 
-/** Новогодний колпак (виден, когда на html класс ny). Аргумент ставит его на голову героя. */
-const hat = (t = '') => `<g class="ny-hat"${t ? ` transform="${t}"` : ''}>
-      <path d="M36 30 C40 8 60 -8 80 -3 C94 1 101 12 103 25 C96 18 89 16 84 18 C86 22 86 26 85 30 C70 22 51 22 36 30 Z" fill="#B3160E" stroke="#3A1800" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M78 6 C86 8 92 12 95 17" fill="none" stroke="#DE5A4B" stroke-width="3" stroke-linecap="round"/>
-      <path d="M32 37 C42 24 79 24 89 37 C92 42 88 47 83 44 C71 35 50 35 38 44 C33 47 29 42 32 37 Z" fill="#FFFBE9" stroke="#3A1800" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="103" cy="28" r="7.5" fill="#FFFBE9" stroke="#3A1800" stroke-width="3"/></g>`;
+/** Размеры рисунков: по ним фигура ставится на пол и надевается колпак. */
+const SIZE = { 'beaver-big': [428, 493], 'beaver-cheer': [344, 326], 'beaver-happy': [330, 300], 'beaver-idle': [326, 304], 'beaver-sad': [286, 310], 'beaver-star': [318, 332], 'beaver-think': [292, 290], 'bird-big': [452, 438], 'bird-happy': [336, 344], 'bird-idle': [400, 326], 'bird-sad': [286, 356], 'bird-star': [354, 342], 'bird-think': [284, 354], 'dragon-big': [460, 465], 'dragon-cheer': [343, 400], 'dragon-happy': [400, 365], 'dragon-idle': [400, 385], 'dragon-sad': [347, 400], 'dragon-star': [386, 400], 'dragon-think': [345, 400], 'panda-big': [397, 475], 'panda-cheer': [368, 400], 'panda-happy': [400, 387], 'panda-idle': [360, 400], 'panda-sad': [351, 400], 'panda-star': [398, 400], 'panda-think': [323, 400], 'raccoon-big': [446, 513], 'turtle-big': [328, 495], 'turtle-cheer': [314, 352], 'turtle-happy': [360, 352], 'turtle-idle': [332, 378], 'turtle-sad': [290, 358], 'turtle-star': [288, 362], 'turtle-think': [300, 366] };
+const POSES = ['idle', 'happy', 'think', 'cheer', 'star', 'sad'];
+const PAIR = { bird: ['bird', 'beaver'], beaver: ['bird', 'beaver'], raccoon: ['raccoon', 'turtle'], turtle: ['raccoon', 'turtle'] };
 
-/** Бао. mood: idle | happy | sad | cheer | think | sleep. */
-export function bao(mood = 'idle', cls = '') {
-  const mouth = {
-    idle: '<path d="M53 77 Q60 83 67 77" class="b-line"/>',
-    happy: '<path d="M51 75 Q60 88 69 75 Z" class="b-mouth"/><path d="M55.5 81.5 Q60 85 64.5 81.5" fill="#FF8C8C"/>',
-    cheer: '<path d="M49 73 Q60 94 71 73 Z" class="b-mouth"/><path d="M54 84 Q60 89.5 66 84" fill="#FF8C8C"/>',
-    star: '<path d="M50 74 Q60 92 70 74 Z" class="b-mouth"/><path d="M54.5 83 Q60 88 65.5 83" fill="#FF8C8C"/>',
-    sad: '<path d="M53 82 Q60 75 67 82" class="b-line"/>',
-    think: '<path d="M55 79 Q60 77 66 79" class="b-line"/>',
-    sleep: '<ellipse cx="60" cy="79" rx="3.2" ry="3.8" class="b-mouth"/>',
-  }[mood] || '';
-  const eyes = mood === 'star' ? starEyes(45, 75, 64)
-    : mood === 'sleep'
-    ? '<path d="M39 64 Q45 68 51 64" class="b-line"/><path d="M69 64 Q75 68 81 64" class="b-line"/>'
-    : mood === 'cheer' || mood === 'happy'
-      ? '<path d="M39 66 Q45 58 51 66" class="b-line b-eye-arc"/><path d="M69 66 Q75 58 81 66" class="b-line b-eye-arc"/>'
-      : `<g class="b-eyes"><ellipse cx="45" cy="64" rx="5.2" ry="6.6" class="b-ink"/><ellipse cx="75" cy="64" rx="5.2" ry="6.6" class="b-ink"/>
-         <circle cx="46.8" cy="61.4" r="1.9" fill="#fff"/><circle cx="76.8" cy="61.4" r="1.9" fill="#fff"/></g>`;
-  const brows = mood === 'sad' ? '<path d="M38 57 L49 53" class="b-line"/><path d="M82 57 L71 53" class="b-line"/>'
-    : mood === 'think' ? '<path d="M70 53 Q76 50 82 53" class="b-line"/>' : '';
-  const arms = mood === 'cheer' || mood === 'star'
-    ? '<path d="M16 72 Q6 60 9 46" class="b-arm"/><path d="M104 72 Q114 60 111 46" class="b-arm"/>'
-    : mood === 'think' ? '<path d="M98 82 Q92 90 82 86" class="b-arm"/>'
-      : '<path d="M15 80 Q8 86 11 93" class="b-arm"/><path d="M105 80 Q112 86 109 93" class="b-arm"/>';
-  const extra = mood === 'sad' ? '<path d="M88 50 q4 7 0 9 q-4 -2 0 -9z" fill="#7CC3FF" stroke="#3A1800" stroke-width="2"/>'
-    : mood === 'sleep' ? '<text x="88" y="38" class="b-z">z</text><text x="98" y="26" class="b-z small">z</text>' : '';
-  return `<svg class="bao ${mood} ${cls}" viewBox="0 0 120 112" aria-hidden="true" focusable="false">
-    <ellipse cx="60" cy="106" rx="38" ry="5" class="b-shadow"/>
-    <g class="b-body">
-      ${arms}
-      <path d="M12 82 C10 46 34 22 60 22 C86 22 110 46 108 82 C107 98 90 103 60 103 C30 103 13 98 12 82 Z" class="b-dough"/>
-      <path d="M22 90 C30 98 46 100 60 100 C74 100 90 98 98 90" class="b-soft"/>
-      <g class="b-pleats">
-        <path d="M60 25 C52 30 44 33 35 35"/><path d="M60 25 C56 32 52 37 48 41"/><path d="M60 25 C60 33 60 38 60 42"/>
-        <path d="M60 25 C64 32 68 37 72 41"/><path d="M60 25 C68 30 76 33 85 35"/>
-      </g>
-      <path d="M53 24 C54 15 66 15 67 24 C64 21 56 21 53 24 Z" class="b-knob"/>
-      ${brows}${eyes}
-      <ellipse cx="34" cy="76" rx="6.5" ry="4" class="b-cheek"/><ellipse cx="86" cy="76" rx="6.5" ry="4" class="b-cheek"/>
-      ${mouth}${extra}${hat('translate(0 -3)')}
-    </g></svg>`;
+/** Новогодний колпак (виден, когда на html класс ny): [x, y, ширина] в долях рисунка и наклон в градусах. Нет записи — нет колпака. */
+const HATS = {
+  'dragon-idle': [.44, .12, .3, -8], 'dragon-happy': [.45, .12, .3, -4], 'dragon-think': [.4, .12, .34, -8], 'dragon-cheer': [.42, .12, .34, -6], 'dragon-big': [.36, .16, .36, -14],
+  'panda-idle': [.66, .07, .32, 10], 'panda-happy': [.64, .12, .32, -10], 'panda-think': [.62, .08, .36, 10], 'panda-cheer': [.62, .1, .34, -6], 'panda-star': [.48, .09, .32, -6], 'panda-sad': [.46, .06, .32, 0], 'panda-big': [.48, .1, .34, 10],
+  'bird-idle': [.5, .2, .28, 4], 'bird-happy': [.42, .15, .42, 0], 'bird-think': [.4, .14, .42, 4], 'bird-big': [.56, .16, .3, 10],
+  'beaver-idle': [.42, .07, .34, 0], 'beaver-happy': [.52, .07, .34, 4], 'beaver-think': [.44, .09, .36, -4], 'beaver-cheer': [.5, .06, .34, 4], 'beaver-big': [.36, .07, .32, -4],
+  'turtle-idle': [.4, .08, .4, -6], 'turtle-happy': [.52, .07, .38, -4], 'turtle-think': [.42, .08, .42, -6], 'turtle-cheer': [.64, .07, .4, 8], 'turtle-star': [.38, .07, .44, -6], 'turtle-big': [.4, .06, .4, 4],
+  'raccoon-big': [.5, .12, .26, 14],
+};
+function hat(art, x, y, w, h) {
+  const t = HATS[art];
+  if (!t) return '';
+  return `<g class="ny-hat" transform="translate(${(x + t[0] * w).toFixed(1)} ${(y + t[1] * h).toFixed(1)}) rotate(${t[3]}) scale(${((t[2] * w) / 100).toFixed(3)})">
+    <path d="M-43 -4 C-42 -44 -18 -76 16 -78 C46 -79 64 -58 67 -30 C58 -42 48 -45 38 -42 C42 -28 43 -16 43 -4 Z" fill="#C8281C"/>
+    <path d="M38 -42 C48 -45 58 -42 67 -30 C64 -58 46 -79 16 -78 C34 -70 42 -58 38 -42 Z" fill="#8F0500"/>
+    <path d="M-30 -20 C-27 -42 -13 -58 6 -64" fill="none" stroke="#E4584A" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-40 -14 C-20 -24 20 -24 40 -14 C54 -10 54 12 40 13 C20 4 -20 4 -40 13 C-54 12 -54 -10 -40 -14 Z" fill="#FFFBE9"/>
+    <path d="M-44 8 C-22 -2 22 -2 44 8 C43 11 42 13 40 13 C20 4 -20 4 -40 13 C-42 13 -43 11 -44 8 Z" fill="#E9DCC0"/>
+    <circle cx="67" cy="-26" r="14" fill="#FFFBE9"/><path d="M55 -19 A14 14 0 0 0 80 -22 A16 16 0 0 1 55 -19 Z" fill="#E9DCC0"/></g>`;
 }
+
+/** Какой рисунок показать. У енота одна поза, поэтому задумывается и огорчается за него черепаха. */
+function artOf(name, mood, big) {
+  if (mood === 'sleep') mood = 'happy';
+  if (name === 'raccoon') {
+    if (mood !== 'think' && mood !== 'sad') return 'raccoon-big';
+    name = 'turtle';
+  }
+  const joy = mood !== 'think' && mood !== 'sad';
+  if (big && SIZE[`${name}-big`] && joy === (name !== 'turtle')) return `${name}-big`;
+  return SIZE[`${name}-${mood}`] ? `${name}-${mood}` : `${name}-idle`;
+}
+
+/** Позы ведущих подгружаются заранее, чтобы реакция на ответ появлялась сразу. */
+const warmed = new Set();
+function warm(name) {
+  if (warmed.has(name)) return;
+  for (const n of PAIR[name] || [name]) {
+    warmed.add(n);
+    (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => POSES.forEach((m) => { new Image().src = `/mascots/${artOf(n, m)}.webp`; }));
+  }
+}
+
+/** Маскот. name: dragon | panda | bird | beaver | raccoon | turtle; mood: idle | happy | sad | cheer | star | think | sleep. */
+export function mascot(name = 'dragon', mood = 'idle', cls = '') {
+  warm(name);
+  const art = artOf(name, mood, cls.includes('fx-'));
+  const [iw, ih] = SIZE[art], k = Math.min(116 / iw, 104 / ih);
+  const w = iw * k, h = ih * k, x = 60 - w / 2, y = 107 - h;
+  return `<svg class="bao mascot ${name} ${mood} ${cls}" viewBox="0 0 120 112" aria-hidden="true" focusable="false">
+    <ellipse cx="60" cy="106.5" rx="${(w * 0.36).toFixed(1)}" ry="4" class="b-shadow"/>
+    <g class="b-body"><image href="/mascots/${art}.webp" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>${hat(art, x, y, w, h)}</g></svg>`;
+}
+
+/** Главный маскот. */
+export const dragon = (mood, cls) => mascot('dragon', mood, cls);
 
 const I = {
   headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/>',
@@ -119,77 +134,6 @@ const I = {
   download: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/>',
   pause: '<path d="M8.5 5v14M15.5 5v14"/>',
 };
-/** Глаза-звёздочки для праздничных моментов. */
-function starEyes(lx, rx, y, r = 8) {
-  const star = (cx) => {
-    const pts = [];
-    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; pts.push(`${(cx + rr * Math.cos(a)).toFixed(1)},${(y + rr * Math.sin(a)).toFixed(1)}`); }
-    return `<polygon points="${pts.join(' ')}" fill="#FFC21A" stroke="#3A1800" stroke-width="2" stroke-linejoin="round"/>`;
-  };
-  return `<g class="b-star-eyes">${star(lx)}${star(rx)}</g>`;
-}
-const MOUTH = {
-  idle: '<path d="M54 80 Q60 85 66 80" class="b-line"/>',
-  happy: '<path d="M52 78 Q60 90 68 78 Z" class="b-mouth"/>',
-  cheer: '<path d="M50 77 Q60 96 70 77 Z" class="b-mouth"/><path d="M54.5 87 Q60 91.5 65.5 87" fill="#FF8C8C"/>',
-  star: '<path d="M51 77 Q60 94 69 77 Z" class="b-mouth"/><path d="M55 86 Q60 90 65 86" fill="#FF8C8C"/>',
-  sad: '<path d="M54 84 Q60 78 66 84" class="b-line"/>',
-  think: '<path d="M55 82 Q60 80 66 82" class="b-line"/>',
-};
-const ARMS = (mood, col) => (mood === 'cheer' || mood === 'star'
-  ? `<path d="M17 74 Q6 62 9 48" class="b-arm" style="stroke:${col}"/><path d="M103 74 Q114 62 111 48" class="b-arm" style="stroke:${col}"/>`
-  : `<path d="M16 82 Q9 88 12 95" class="b-arm" style="stroke:${col}"/><path d="M104 82 Q111 88 108 95" class="b-arm" style="stroke:${col}"/>`);
-
-/** Мао — панда-подружка Бао. Отвечает за женские реплики диалогов. */
-export function mao(mood = 'idle', cls = '') {
-  const happy = mood === 'happy' || mood === 'cheer';
-  const eyes = mood === 'star' ? starEyes(44, 76, 63, 7.5)
-    : happy ? '<path d="M38 65 Q44 58 50 65" class="b-line" style="stroke:#fff"/><path d="M70 65 Q76 58 82 65" class="b-line" style="stroke:#fff"/>'
-      : `<g class="b-eyes"><circle cx="44.5" cy="63" r="5.6" fill="#fff"/><circle cx="75.5" cy="63" r="5.6" fill="#fff"/><circle cx="45.5" cy="63.5" r="3.2" class="b-ink"/><circle cx="76.5" cy="63.5" r="3.2" class="b-ink"/></g>`;
-  return `<svg class="bao mascot mao ${mood} ${cls}" viewBox="0 0 120 112" aria-hidden="true" focusable="false">
-    <ellipse cx="60" cy="106" rx="38" ry="5" class="b-shadow"/>
-    <g class="b-body">
-      ${ARMS(mood, '#2B211A')}
-      <circle cx="31" cy="31" r="12.5" fill="#2B211A" stroke="#3A1800" stroke-width="3"/><circle cx="89" cy="31" r="12.5" fill="#2B211A" stroke="#3A1800" stroke-width="3"/>
-      <path d="M13 70 C13 40 34 23 60 23 C86 23 107 40 107 70 C107 95 88 103 60 103 C32 103 13 95 13 70 Z" fill="#FFFFFF" stroke="#3A1800" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M24 92 C32 99 46 100 60 100 C74 100 88 99 96 92" fill="none" stroke="#E9E4F0" stroke-width="3" stroke-linecap="round"/>
-      <ellipse cx="44" cy="63" rx="11" ry="14" transform="rotate(28 44 63)" fill="#2B211A"/><ellipse cx="76" cy="63" rx="11" ry="14" transform="rotate(-28 76 63)" fill="#2B211A"/>
-      ${eyes}
-      <ellipse cx="60" cy="74" rx="4.6" ry="3.2" fill="#2B211A"/>
-      <ellipse cx="30" cy="80" rx="6" ry="3.6" class="b-cheek"/><ellipse cx="90" cy="80" rx="6" ry="3.6" class="b-cheek"/>
-      ${(MOUTH[mood] || MOUTH.idle).replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g, (m, a, b) => `${a} ${Number(b) + 3}`)}${hat('translate(13 4) scale(.78)')}
-    </g></svg>`;
-}
-
-/** Лун — дракончик (龙 lóng). Отвечает за мужские реплики диалогов. */
-export function lun(mood = 'idle', cls = '') {
-  const happy = mood === 'happy' || mood === 'cheer';
-  const eyes = mood === 'star' ? starEyes(45, 75, 62)
-    : happy ? '<path d="M39 64 Q45 56 51 64" class="b-line"/><path d="M69 64 Q75 56 81 64" class="b-line"/>'
-      : `<g class="b-eyes"><ellipse cx="45" cy="62" rx="5.4" ry="6.8" class="b-ink"/><ellipse cx="75" cy="62" rx="5.4" ry="6.8" class="b-ink"/>
-         <circle cx="46.8" cy="59.4" r="2" fill="#fff"/><circle cx="76.8" cy="59.4" r="2" fill="#fff"/></g>`;
-  return `<svg class="bao mascot lun ${mood} ${cls}" viewBox="0 0 120 112" aria-hidden="true" focusable="false">
-    <ellipse cx="60" cy="106" rx="38" ry="5" class="b-shadow"/>
-    <g class="b-body">
-      ${ARMS(mood, '#1F7A52')}
-      <path d="M40 30 C36 20 38 12 44 8 C44 16 48 22 52 26 Z" fill="#FFD25C" stroke="#3A1800" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M80 30 C84 20 82 12 76 8 C76 16 72 22 68 26 Z" fill="#FFD25C" stroke="#3A1800" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M14 58 C6 54 4 46 6 40 C12 44 18 46 22 46 Z" fill="#7BD9A8" stroke="#3A1800" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M106 58 C114 54 116 46 114 40 C108 44 102 46 98 46 Z" fill="#7BD9A8" stroke="#3A1800" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M13 72 C12 42 34 24 60 24 C86 24 108 42 107 72 C107 95 88 103 60 103 C32 103 13 95 13 72 Z" fill="#3CC486" stroke="#3A1800" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M33 99 C32 84 44 76 60 76 C76 76 88 84 87 99 C80 102 70 103 60 103 C50 103 40 102 33 99 Z" fill="#E4F8D2"/>
-      <path d="M52 27 L56 19 L60 26 L64 19 L68 27" fill="#FFB347" stroke="#3A1800" stroke-width="2.4" stroke-linejoin="round"/>
-      ${eyes}
-      <circle cx="55.5" cy="71" r="1.6" class="b-ink"/><circle cx="64.5" cy="71" r="1.6" class="b-ink"/>
-      <ellipse cx="33" cy="74" rx="6" ry="3.6" class="b-cheek"/><ellipse cx="87" cy="74" rx="6" ry="3.6" class="b-cheek"/>
-      ${(MOUTH[mood] || MOUTH.idle).replace(/(\d+) (\d+)/g, (m, a, b) => `${a} ${Number(b) - 2}`)}${hat('translate(20 3) scale(.66)')}
-    </g></svg>`;
-}
-
-/** Любой из трёх маскотов по имени: bao | mao | lun. */
-export function mascot(name, mood = 'idle', cls = '') {
-  return name === 'mao' ? mao(mood, cls) : name === 'lun' ? lun(mood, cls) : bao(mood, cls);
-}
 
 /** Иконка из набора курса. */
 export function ic(name, cls = '') {

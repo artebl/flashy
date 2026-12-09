@@ -268,7 +268,7 @@ function lanternSvg() {
 }
 
 /** Перелёт маскота между заданиями после серии. bonus — сколько опыта набегает на фонарике. */
-export function flyBy({ who = 'bao', bonus = 2, host } = {}) {
+export function flyBy({ who = 'dragon', bonus = 2, host } = {}) {
   return new Promise((resolve) => {
     const el = layer('fx-fly');
     if (host) { const r = host.getBoundingClientRect(); el.style.top = `${Math.max(0, r.top)}px`; }
@@ -339,7 +339,7 @@ export function flyBy({ who = 'bao', bonus = 2, host } = {}) {
  * Конец урока. Сначала крупный план в полосах скорости, затем фон стягивается в круг к target
  * (герой экрана итогов), а маскот переезжает в его рамку. После этого слой убирается.
  */
-export function lessonIntro({ who = 'bao', title = 'Урок пройден!', perfect = false, target } = {}) {
+export function lessonIntro({ who = 'dragon', title = 'Урок пройден!', perfect = false, target } = {}) {
   return new Promise((resolve) => {
     const el = layer(`fx-intro${perfect ? ' perfect' : ''}`);
     const safe = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

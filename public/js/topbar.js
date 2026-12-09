@@ -4,7 +4,7 @@
  * только сообщают ей, какой курс открыт и что делать по кнопкам настроек и заморозки.
  */
 import { state, esc, $, $$, go, plural } from './core.js';
-import { ic, bao } from './bao.js';
+import { ic } from './bao.js';
 import { nyOn, setNewYear } from './newyear.js';
 
 /** Курсы приложения. store: ключ прогресса в localStorage (как в модулях курсов). */
@@ -333,4 +333,3 @@ export function homeTarget() {
   return id ? byId(id).href : '#/courses';
 }
 
-export { bao };
