@@ -18,8 +18,9 @@
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
-import { unitBtn, openLevels, scrollToLevel } from './nav.js';
+import { unitBtn, openLevels, scrollToLevel, pathView, nextLevelBtn } from './nav.js';
 import { playDeck } from './cards.js';
+import { nyCount } from './newyear.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, micSession, wireBank, fillBar } from './fx.js';
 
 const ID = 'en';
@@ -1160,15 +1161,23 @@ export async function renderPath(app, route) {
     if (state.user) p = await pull(p);
     if (!Object.keys(p.done).length && !p.from) return go('#/level/en');
   }
+  // «Старт» (звуки) живёт в начале A1, отдельного экрана у него нет.
+  const levelOf = (n) => (n.level === 's' ? 'a1' : n.level);
+  const view = pathView('en', C.nodes, levelOf);
+  if (C.byId.has(qv(route, 'at'))) view.set(levelOf(C.byId.get(qv(route, 'at'))));
   const draw = () => {
-    const current = nextNode(C, p);
+    const whole = nextNode(C, p), vk = view.now(p, whole);
+    const VL = C.levels.find((L) => L.key === vk), lvNodes = view.list(vk), nextL = C.levels[C.levels.indexOf(VL) + 1];
+    const current = view.next(vk, p, whole);
+    const lvDone = lvNodes.filter((n) => p.done[n.id]).length;
     const lastIdx = Math.max(startIdx(C, p) - 1, ...C.nodes.filter((n) => p.done[n.id]).map((n) => n.index));
     const due = srsDue(C, p).length;
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
     const fromL = p.from && p.from !== 's' ? C.levels.find((L) => L.key === p.from) : null;
-    const hello = !doneCount && fromL ? `Hi! Начинаем с уровня ${fromL.code}. Шаги ниже открыты, к ним можно вернуться в любой момент.`
+    const hello = !doneCount && fromL ? `Hi! Начинаем с уровня ${fromL.code}. Другой уровень можно выбрать по нажатию на плашку юнита.`
       : !doneCount ? 'Hi! Я Бао. Начнём со звуков, а потом шаг за шагом дойдём до свободных разговоров уровня C1.'
+      : !current && whole ? `Уровень ${VL.code} пройден! Можно повторить его или идти дальше.`
       : !current ? 'Курс пройден! Well done! Повторяйте слова и проходите тесты уровней ещё раз.'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title}${current.u ? ` · ${current.u.ru}` : ''}. Let's go?`;
     let html = `<div class="cz-page en-page">
@@ -1176,11 +1185,12 @@ export async function renderPath(app, route) {
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/en/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
       ${due ? dueCard(due) : ''}
+      ${nyCount()}
       <div class="cz-goal${todayXp >= goalOf(p) ? ' met' : ''}"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, goalOf(p))} / ${goalOf(p)} XP</span></div>
         <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / goalOf(p)) * 100)}%"></span></div>
-        <div class="cz-goal-sub">${doneCount} из ${C.nodes.length} шагов курса</div></div>`;
-    for (const L of C.levels) {
-      if (L.key !== 's') html += `<h2 class="cz-section-title en-level"><span class="en-lv ${LEVEL_COLOR[L.key]}">${esc(L.code)}</span>${esc(L.ru)}</h2><p class="eg-block-sub">${esc(L.sub)}</p>`;
+        <div class="cz-goal-sub">${lvDone} из ${lvNodes.length} шагов уровня ${esc(VL.code)}</div></div>`;
+    html += `<h2 class="cz-section-title en-level"><span class="en-lv ${LEVEL_COLOR[vk]}">${esc(VL.code)}</span>${esc(VL.ru)}</h2><p class="eg-block-sub">${esc(VL.sub)}</p>`;
+    for (const L of C.levels.filter((x) => x.key === vk || (vk === 'a1' && x.key === 's'))) {
       const groups = L.units.map((u) => ({ u, nodes: C.nodes.filter((x) => x.unit === u.key) }));
       const tail = C.nodes.filter((x) => x.level === L.key && !x.unit);
       for (const { u, nodes } of groups) {
@@ -1207,6 +1217,7 @@ export async function renderPath(app, route) {
           ${p.best[nd.id] ? `<div class="eg-best">${p.best[nd.id]}%</div>` : ''}</div></div></section>`;
       }
     }
+    if (nextL) html += nextLevelBtn(nextL.key, `${nextL.code} ${nextL.ru}`);
     html += `<p class="cz-foot-note">Порядок тем идёт за учебниками English File уровней Elementary, Pre-intermediate и Intermediate. Тексты, диалоги и задания курса написаны для flashy, озвучка: записи из учебников, остальное синтезом речи.</p></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
@@ -1221,33 +1232,36 @@ export async function renderPath(app, route) {
       jump.onclick = () => { sfx('tap'); haptic('tap'); glideTo(curEl, { land: () => { landBounce(curEl); haptic('ok'); } }); };
       new IntersectionObserver(([e]) => { jump.classList.toggle('show', !e.isIntersecting); jump.classList.toggle('up', e.boundingClientRect.top < 0); }).observe(curEl);
     }
-    const curL = current ? C.levels.find((L) => L.key === current.level) : C.levels[C.levels.length - 1];
-    const lvNodes = C.nodes.filter((n) => n.level === curL.key);
-    const nextL = C.levels[C.levels.indexOf(curL) + 1];
-    setCourse('en', { onSettings: () => openSettings(p, draw), info: { label: curL.key === 's' ? 'A0' : curL.code, from: curL.key === 's' ? 'A0' : curL.code, to: nextL ? nextL.code : 'C2', pct: (lvNodes.filter((n) => p.done[n.id]).length / lvNodes.length) * 100 } });
+    setCourse('en', { onSettings: () => openSettings(p, draw), info: { label: VL.code, from: VL.code, to: nextL ? nextL.code : 'C2', pct: (lvDone / lvNodes.length) * 100 } });
+    const nb = $('[data-to-level]', app);
+    if (nb) nb.onclick = () => openLevel(nb.dataset.toLevel);
     const target = qv(route, 'at') || (current && current.id);
     const el = target && document.getElementById('n-' + target);
-    if (el && (qv(route, 'at') || doneCount || fromL)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+    if (el && (qv(route, 'at') || lvDone)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
   };
-  /** Нажали на плашку юнита: список уровней. Путь начинается с выбранного, пройденное остаётся. */
+  /** Показать на пути другой уровень. Путь начинается с выбранного, пройденное остаётся. */
+  function openLevel(k) {
+    const whole = nextNode(C, p);
+    if ((!whole || levelOf(whole) !== k) && view.list(k).some((n) => !p.done[n.id])) {
+      p.from = k === 'a1' ? 's' : k;
+      save(p); push(p);
+      try { localStorage.setItem('flashy-level-en', p.from); } catch { /* ignore */ }
+    }
+    view.set(k, p);
+    if (qv(route, 'at')) { history.replaceState(null, '', '#/en'); route = { ...route, query: new URLSearchParams() }; }
+    draw();
+    scrollToLevel(view.list(k), p, nextNode(C, p));
+  }
+  /** Нажали на плашку юнита: список уровней. */
   function pickLevel() {
-    const cur = nextNode(C, p);
+    const vk = view.now(p, nextNode(C, p));
     openLevels({
       title: 'Уровень английского',
-      items: C.levels.map((L) => {
-        const ns = C.nodes.filter((n) => n.level === L.key);
-        return { key: L.key, badge: L.key === 's' ? 'A0' : L.code, color: LEVEL_COLOR[L.key], title: L.ru, sub: L.sub, done: ns.filter((n) => p.done[n.id]).length, total: ns.length, cur: !!cur && cur.level === L.key };
+      items: C.levels.filter((L) => L.key !== 's').map((L) => {
+        const ns = view.list(L.key);
+        return { key: L.key, badge: L.code, color: LEVEL_COLOR[L.key], title: L.ru, sub: L.sub, done: ns.filter((n) => p.done[n.id]).length, total: ns.length, cur: L.key === vk };
       }),
-      onPick: (k) => {
-        const now = nextNode(C, p);
-        if (!now || now.level !== k) {
-          p.from = k;
-          save(p); push(p);
-          try { localStorage.setItem('flashy-level-en', k); } catch { /* ignore */ }
-          draw();
-        }
-        scrollToLevel(C.nodes.filter((n) => n.level === k), p, nextNode(C, p));
-      },
+      onPick: openLevel,
     });
   }
   function openNode(id) {

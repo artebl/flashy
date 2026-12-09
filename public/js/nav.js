@@ -218,5 +218,44 @@ export function openLevels({ title, items, onPick }) {
 export function scrollToLevel(nodes, p, current) {
   const nd = nodes.find((n) => current && n.id === current.id) || nodes.find((n) => !p.done[n.id]) || nodes[0];
   const el = nd && document.getElementById('n-' + nd.id);
-  if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+  // Новый уровень открываем с начала страницы, начатый с места, где остановились.
+  if (!nodes.some((n) => p.done[n.id])) window.scrollTo(0, 0);
+  else if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
 }
+
+/**
+ * Какой уровень (или блок) показывает путь курса: на странице всегда только он один.
+ * key — имя для памяти, of(node) — уровень шага, nodes — все шаги курса.
+ */
+const looking = {};
+export function pathView(key, nodes, of) {
+  const store = `flashy-view-${key}`;
+  const saved = () => { try { return localStorage.getItem(store) || ''; } catch { return ''; } };
+  const open = (k, p) => nodes.some((n) => String(of(n)) === k && !p.done[n.id]);
+  const has = (k) => nodes.some((n) => String(of(n)) === k);
+  return {
+    /** Уровень, который сейчас на экране: выбранный руками, иначе тот, где человек остановился. */
+    now(p, current) {
+      const s = saved();
+      if (looking[key] && has(looking[key])) return looking[key];
+      if (s && open(s, p)) return s;
+      return String(of(current || nodes[nodes.length - 1]));
+    },
+    set(k, p) {
+      looking[key] = String(k);
+      // Пройденный уровень открываем только посмотреть: в следующий раз вернёмся туда, где остановились.
+      if (p && open(String(k), p)) { try { localStorage.setItem(store, String(k)); } catch { /* ignore */ } }
+    },
+    list: (k) => nodes.filter((n) => String(of(n)) === String(k)),
+    /** С какого шага продолжать внутри уровня. */
+    next(k, p, current) {
+      if (current && String(of(current)) === String(k)) return current;
+      const ns = this.list(k);
+      let last = -1;
+      ns.forEach((n, i) => { if (p.done[n.id]) last = i; });
+      return ns.slice(last + 1).find((n) => !p.done[n.id]) || ns.find((n) => !p.done[n.id]) || null;
+    },
+  };
+}
+/** Кнопка в конце пути: следующий уровень. */
+export const nextLevelBtn = (k, name) => `<button type="button" class="cz-btn ghost lv-next" data-to-level="${esc(String(k))}"><span><small>Дальше</small>${esc(name)}</span>${ic('next')}</button>`;

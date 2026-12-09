@@ -147,7 +147,7 @@ const OUT = 'cubic-bezier(.16, 1, .3, 1)';
 const IN = 'cubic-bezier(.6, 0, .8, .4)';
 const SVGNS = 'http://www.w3.org/2000/svg';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const BOLT = { edge: '#C2410C', fill: '#FFC21A', core: '#FFF4C2' };
+const BOLT = { edge: '#8F0500', fill: '#FFC21A', core: '#FFF4C2' };
 
 function layer(cls) {
   const el = document.createElement('div');
@@ -257,12 +257,12 @@ export function comboStrike({ target, button, shakeEl, n }) {
 /** Фонарик опыта: красный китайский фонарь с числом. */
 function lanternSvg() {
   return `<svg class="fx-lantern-svg" viewBox="0 0 120 150" aria-hidden="true">
-    <path d="M60 0 V14" stroke="#3D2A1E" stroke-width="3.5"/>
-    <rect x="38" y="12" width="44" height="12" rx="4" fill="#FFC21A" stroke="#3D2A1E" stroke-width="3.2"/>
-    <path d="M14 76 C14 40 36 24 60 24 C84 24 106 40 106 76 C106 112 84 128 60 128 C36 128 14 112 14 76 Z" fill="#F0483E" stroke="#3D2A1E" stroke-width="3.4"/>
-    <path d="M42 28 C30 46 30 106 42 124 M78 28 C90 46 90 106 78 124 M60 24 V128" fill="none" stroke="#C22E2A" stroke-width="3"/>
-    <path d="M24 56 C30 40 44 32 56 31" fill="none" stroke="#FF9A8C" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-    <rect x="38" y="126" width="44" height="12" rx="4" fill="#FFC21A" stroke="#3D2A1E" stroke-width="3.2"/>
+    <path d="M60 0 V14" stroke="#3A1800" stroke-width="3.5"/>
+    <rect x="38" y="12" width="44" height="12" rx="4" fill="#FFC21A" stroke="#3A1800" stroke-width="3.2"/>
+    <path d="M14 76 C14 40 36 24 60 24 C84 24 106 40 106 76 C106 112 84 128 60 128 C36 128 14 112 14 76 Z" fill="#B3160E" stroke="#3A1800" stroke-width="3.4"/>
+    <path d="M42 28 C30 46 30 106 42 124 M78 28 C90 46 90 106 78 124 M60 24 V128" fill="none" stroke="#7A0B06" stroke-width="3"/>
+    <path d="M24 56 C30 40 44 32 56 31" fill="none" stroke="#DE5A4B" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    <rect x="38" y="126" width="44" height="12" rx="4" fill="#FFC21A" stroke="#3A1800" stroke-width="3.2"/>
     <path d="M52 138 L50 150 M60 138 V150 M68 138 L70 150" stroke="#FFC21A" stroke-width="3.5" stroke-linecap="round"/>
   </svg>`;
 }
@@ -320,7 +320,7 @@ export function flyBy({ who = 'bao', bonus = 2, host } = {}) {
       el.append(svg);
       for (let i = 0; i < 14; i++) {
         const a = (i / 14) * Math.PI * 2, d = rnd(60, 110), s = rnd(6, 11);
-        const q = svgEl('rect', { x: -s / 2, y: -s / 2, width: s, height: s, rx: 2, fill: i % 3 ? '#FFC21A' : '#F0483E' });
+        const q = svgEl('rect', { x: -s / 2, y: -s / 2, width: s, height: s, rx: 2, fill: i % 3 ? '#FFC21A' : '#B3160E' });
         const g = svgEl('g', { transform: `translate(${r.left + r.width / 2} ${r.top + r.height / 2})` });
         g.append(q); svg.append(g);
         q.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) rotate(${rnd(90, 300)}deg)`, opacity: 0 }], { duration: 520, easing: OUT, fill: 'forwards' });
@@ -394,7 +394,7 @@ export function lessonIntro({ who = 'bao', title = 'Урок пройден!', p
         { duration: 500, easing: OUT, fill: 'both' });
       raysEl.animate([{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], { duration: 380, easing: 'ease-out' });
       const mr = m.getBoundingClientRect(), cx = mr.left + mr.width / 2, cy = mr.top + mr.height * 0.55;
-      const colors = perfect ? ['#FFFFFF', '#FFF4C2', '#FF8A3D'] : ['#FFFFFF', '#FFD25C', '#FFF4C2'];
+      const colors = perfect ? ['#FFFFFF', '#FFF4C2', '#FFECC5'] : ['#FFFFFF', '#FFD25C', '#FFF4C2'];
       for (let i = 0; i < 16; i++) {
         const s = document.createElement('i');
         s.className = `fx-spark${i % 3 === 0 ? ' dot' : ''}`;

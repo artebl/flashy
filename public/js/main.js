@@ -7,6 +7,7 @@ import * as EN from './en.js';
 import { bao, ic } from './bao.js';
 import * as TB from './topbar.js';
 import * as PL from './placement.js';
+import { initNewYear } from './newyear.js';
 import { initSwipe, takeSlide, drawBar } from './nav.js';
 
 const app = $('#app');
@@ -18,6 +19,7 @@ const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') 
   : path === '/' || /^\/(login|register|settings)/.test(path) ? '' : 'cards');
 let cleanup = null;
 initSwipe();
+initNewYear();
 
 const ROUTES = [
   [/^\/$/, () => { location.replace(TB.homeTarget()); }],

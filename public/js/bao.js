@@ -3,6 +3,13 @@
  * Иконки нарисованы в одной сетке 24×24, линия 2.25, скруглённые концы. Цвет — currentColor.
  */
 
+/** Новогодний колпак (виден, когда на html класс ny). Аргумент ставит его на голову героя. */
+const hat = (t = '') => `<g class="ny-hat"${t ? ` transform="${t}"` : ''}>
+      <path d="M36 30 C40 8 60 -8 80 -3 C94 1 101 12 103 25 C96 18 89 16 84 18 C86 22 86 26 85 30 C70 22 51 22 36 30 Z" fill="#B3160E" stroke="#3A1800" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M78 6 C86 8 92 12 95 17" fill="none" stroke="#DE5A4B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M32 37 C42 24 79 24 89 37 C92 42 88 47 83 44 C71 35 50 35 38 44 C33 47 29 42 32 37 Z" fill="#FFFBE9" stroke="#3A1800" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="103" cy="28" r="7.5" fill="#FFFBE9" stroke="#3A1800" stroke-width="3"/></g>`;
+
 /** Бао. mood: idle | happy | sad | cheer | think | sleep. */
 export function bao(mood = 'idle', cls = '') {
   const mouth = {
@@ -27,7 +34,7 @@ export function bao(mood = 'idle', cls = '') {
     ? '<path d="M16 72 Q6 60 9 46" class="b-arm"/><path d="M104 72 Q114 60 111 46" class="b-arm"/>'
     : mood === 'think' ? '<path d="M98 82 Q92 90 82 86" class="b-arm"/>'
       : '<path d="M15 80 Q8 86 11 93" class="b-arm"/><path d="M105 80 Q112 86 109 93" class="b-arm"/>';
-  const extra = mood === 'sad' ? '<path d="M88 50 q4 7 0 9 q-4 -2 0 -9z" fill="#7CC3FF" stroke="#3D2A1E" stroke-width="2"/>'
+  const extra = mood === 'sad' ? '<path d="M88 50 q4 7 0 9 q-4 -2 0 -9z" fill="#7CC3FF" stroke="#3A1800" stroke-width="2"/>'
     : mood === 'sleep' ? '<text x="88" y="38" class="b-z">z</text><text x="98" y="26" class="b-z small">z</text>' : '';
   return `<svg class="bao ${mood} ${cls}" viewBox="0 0 120 112" aria-hidden="true" focusable="false">
     <ellipse cx="60" cy="106" rx="38" ry="5" class="b-shadow"/>
@@ -42,7 +49,7 @@ export function bao(mood = 'idle', cls = '') {
       <path d="M53 24 C54 15 66 15 67 24 C64 21 56 21 53 24 Z" class="b-knob"/>
       ${brows}${eyes}
       <ellipse cx="34" cy="76" rx="6.5" ry="4" class="b-cheek"/><ellipse cx="86" cy="76" rx="6.5" ry="4" class="b-cheek"/>
-      ${mouth}${extra}
+      ${mouth}${extra}${hat('translate(0 -3)')}
     </g></svg>`;
 }
 
@@ -117,7 +124,7 @@ function starEyes(lx, rx, y, r = 8) {
   const star = (cx) => {
     const pts = [];
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; pts.push(`${(cx + rr * Math.cos(a)).toFixed(1)},${(y + rr * Math.sin(a)).toFixed(1)}`); }
-    return `<polygon points="${pts.join(' ')}" fill="#FFC21A" stroke="#3D2A1E" stroke-width="2" stroke-linejoin="round"/>`;
+    return `<polygon points="${pts.join(' ')}" fill="#FFC21A" stroke="#3A1800" stroke-width="2" stroke-linejoin="round"/>`;
   };
   return `<g class="b-star-eyes">${star(lx)}${star(rx)}</g>`;
 }
@@ -143,14 +150,14 @@ export function mao(mood = 'idle', cls = '') {
     <ellipse cx="60" cy="106" rx="38" ry="5" class="b-shadow"/>
     <g class="b-body">
       ${ARMS(mood, '#2B211A')}
-      <circle cx="31" cy="31" r="12.5" fill="#2B211A" stroke="#3D2A1E" stroke-width="3"/><circle cx="89" cy="31" r="12.5" fill="#2B211A" stroke="#3D2A1E" stroke-width="3"/>
-      <path d="M13 70 C13 40 34 23 60 23 C86 23 107 40 107 70 C107 95 88 103 60 103 C32 103 13 95 13 70 Z" fill="#FFFFFF" stroke="#3D2A1E" stroke-width="3.2" stroke-linejoin="round"/>
+      <circle cx="31" cy="31" r="12.5" fill="#2B211A" stroke="#3A1800" stroke-width="3"/><circle cx="89" cy="31" r="12.5" fill="#2B211A" stroke="#3A1800" stroke-width="3"/>
+      <path d="M13 70 C13 40 34 23 60 23 C86 23 107 40 107 70 C107 95 88 103 60 103 C32 103 13 95 13 70 Z" fill="#FFFFFF" stroke="#3A1800" stroke-width="3.2" stroke-linejoin="round"/>
       <path d="M24 92 C32 99 46 100 60 100 C74 100 88 99 96 92" fill="none" stroke="#E9E4F0" stroke-width="3" stroke-linecap="round"/>
       <ellipse cx="44" cy="63" rx="11" ry="14" transform="rotate(28 44 63)" fill="#2B211A"/><ellipse cx="76" cy="63" rx="11" ry="14" transform="rotate(-28 76 63)" fill="#2B211A"/>
       ${eyes}
       <ellipse cx="60" cy="74" rx="4.6" ry="3.2" fill="#2B211A"/>
       <ellipse cx="30" cy="80" rx="6" ry="3.6" class="b-cheek"/><ellipse cx="90" cy="80" rx="6" ry="3.6" class="b-cheek"/>
-      ${(MOUTH[mood] || MOUTH.idle).replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g, (m, a, b) => `${a} ${Number(b) + 3}`)}
+      ${(MOUTH[mood] || MOUTH.idle).replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g, (m, a, b) => `${a} ${Number(b) + 3}`)}${hat('translate(13 4) scale(.78)')}
     </g></svg>`;
 }
 
@@ -165,17 +172,17 @@ export function lun(mood = 'idle', cls = '') {
     <ellipse cx="60" cy="106" rx="38" ry="5" class="b-shadow"/>
     <g class="b-body">
       ${ARMS(mood, '#1F7A52')}
-      <path d="M40 30 C36 20 38 12 44 8 C44 16 48 22 52 26 Z" fill="#FFD25C" stroke="#3D2A1E" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M80 30 C84 20 82 12 76 8 C76 16 72 22 68 26 Z" fill="#FFD25C" stroke="#3D2A1E" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M14 58 C6 54 4 46 6 40 C12 44 18 46 22 46 Z" fill="#7BD9A8" stroke="#3D2A1E" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M106 58 C114 54 116 46 114 40 C108 44 102 46 98 46 Z" fill="#7BD9A8" stroke="#3D2A1E" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M13 72 C12 42 34 24 60 24 C86 24 108 42 107 72 C107 95 88 103 60 103 C32 103 13 95 13 72 Z" fill="#3CC486" stroke="#3D2A1E" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M40 30 C36 20 38 12 44 8 C44 16 48 22 52 26 Z" fill="#FFD25C" stroke="#3A1800" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M80 30 C84 20 82 12 76 8 C76 16 72 22 68 26 Z" fill="#FFD25C" stroke="#3A1800" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M14 58 C6 54 4 46 6 40 C12 44 18 46 22 46 Z" fill="#7BD9A8" stroke="#3A1800" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M106 58 C114 54 116 46 114 40 C108 44 102 46 98 46 Z" fill="#7BD9A8" stroke="#3A1800" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M13 72 C12 42 34 24 60 24 C86 24 108 42 107 72 C107 95 88 103 60 103 C32 103 13 95 13 72 Z" fill="#3CC486" stroke="#3A1800" stroke-width="3.2" stroke-linejoin="round"/>
       <path d="M33 99 C32 84 44 76 60 76 C76 76 88 84 87 99 C80 102 70 103 60 103 C50 103 40 102 33 99 Z" fill="#E4F8D2"/>
-      <path d="M52 27 L56 19 L60 26 L64 19 L68 27" fill="#FFB347" stroke="#3D2A1E" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M52 27 L56 19 L60 26 L64 19 L68 27" fill="#FFB347" stroke="#3A1800" stroke-width="2.4" stroke-linejoin="round"/>
       ${eyes}
       <circle cx="55.5" cy="71" r="1.6" class="b-ink"/><circle cx="64.5" cy="71" r="1.6" class="b-ink"/>
       <ellipse cx="33" cy="74" rx="6" ry="3.6" class="b-cheek"/><ellipse cx="87" cy="74" rx="6" ry="3.6" class="b-cheek"/>
-      ${(MOUTH[mood] || MOUTH.idle).replace(/(\d+) (\d+)/g, (m, a, b) => `${a} ${Number(b) - 2}`)}
+      ${(MOUTH[mood] || MOUTH.idle).replace(/(\d+) (\d+)/g, (m, a, b) => `${a} ${Number(b) - 2}`)}${hat('translate(20 3) scale(.66)')}
     </g></svg>`;
 }
 
@@ -200,7 +207,7 @@ export function confetti(x = window.innerWidth / 2, y = window.innerHeight / 3, 
   document.body.append(cv);
   const g = cv.getContext('2d');
   g.scale(dpr, dpr);
-  const colors = ['#FF6B2C', '#1DB57A', '#FFB800', '#2F9BFF', '#F0567A', '#9B5CF6'];
+  const colors = ['#8F0500', '#C8281C', '#0B6B45', '#E0A01B', '#FFECC5', '#562400'];
   const parts = Array.from({ length: n }, () => {
     const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1, v = 7 + Math.random() * 9;
     return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.4,

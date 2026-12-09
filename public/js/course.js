@@ -13,8 +13,9 @@ import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural
 import { loadHanziWriter, HZ_GRID } from './study.js';
 import { bao, ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
-import { unitBtn, openLevels, scrollToLevel } from './nav.js';
+import { unitBtn, openLevels, scrollToLevel, nextLevelBtn } from './nav.js';
 import { playDeck } from './cards.js';
+import { nyCount } from './newyear.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, loadSfx, glideTo, landBounce, wireBank, fillBar } from './fx.js';
 
 /* Уровни HSK: у каждого свой файл курса (/course/hskN.json), своя озвучка и свой прогресс. */
@@ -1784,11 +1785,11 @@ function openFreeze(p, note = 0) {
 
 /* ================================================================ недельные лиги */
 const LEAGUES = [
-  ['Бамбуковая', '竹', '#5DB043', '#3A7D26', '#E4F5DC'],
-  ['Фарфоровая', '瓷', '#3D96F0', '#1D66B8', '#DDEEFF'],
-  ['Нефритовая', '玉', '#18A86F', '#0B6B45', '#DFF6EB'],
-  ['Золотая', '金', '#F5A700', '#A86A00', '#FFF3D1'],
-  ['Драконья', '龙', '#F2552C', '#B23A14', '#FFE6DC'],
+  ['Бамбуковая', '竹', '#5C8A45', '#38602A', '#E8EFD6'],
+  ['Фарфоровая', '瓷', '#4C8696', '#2E5A67', '#E3EFEC'],
+  ['Нефритовая', '玉', '#1F8A58', '#0B5A37', '#DDEBDD'],
+  ['Золотая', '金', '#D0900F', '#7A4A00', '#FFECC5'],
+  ['Драконья', '龙', '#C8281C', '#8F0500', '#FBE4D8'],
 ];
 /** Значок лиги: щит с иероглифом. */
 function leagueBadge(t, cls = '', locked = false) {
@@ -1802,7 +1803,7 @@ function leagueBadge(t, cls = '', locked = false) {
     : `<text x="32" y="47" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" stroke="${d}" stroke-width="5" paint-order="stroke" font-family="PingFang SC, Noto Sans SC, sans-serif">${zh}</text>`}
   </svg>`;
 }
-const avaColor = (name) => ['#FF6B2C', '#2B8FF0', '#18A86F', '#8B54E8', '#EC4F7C', '#F5A700'][[...name].reduce((a, ch) => a + ch.codePointAt(0), 0) % 6];
+const avaColor = (name) => ['#8F0500', '#562400', '#0B5A37', '#3F6B45', '#A8322B', '#9A5A12'][[...name].reduce((a, ch) => a + ch.codePointAt(0), 0) % 6];
 function leftText(ms) {
   const h = Math.max(0, Math.floor(ms / 3600000)), d = Math.floor(h / 24);
   return d >= 1 ? `${plural(d, 'день', 'дня', 'дней')} ${h % 24} ч` : `${plural(h, 'час', 'часа', 'часов')}`;
@@ -1897,29 +1898,26 @@ function openSettings(p, redraw) {
 }
 
 /** Путь курса: разделы → уроки → шаги. Все шаги открыты. */
-/** Сундук на дорожке: свой рисунок, закрытый и открытый. */
+/** Подарок на дорожке: закрытый и открытый. */
 function chestSvg(open) {
+  const bow = '<path d="M48 22 C41 5 22 2 22 12 C22 21 36 24 48 22 Z" class="gf-bow"/><path d="M48 22 C55 5 74 2 74 12 C74 21 60 24 48 22 Z" class="gf-bow"/><circle cx="48" cy="21" r="6" class="gf-bow"/>';
+  const lid = `<rect x="10" y="23" width="76" height="17" rx="5" class="gf-lid"/><rect x="41" y="23" width="14" height="17" class="gf-rib"/><rect x="10" y="23" width="76" height="17" rx="5" class="gf-line"/>${bow}`;
   return `<svg class="cz-chest-svg" viewBox="0 0 96 84" aria-hidden="true">
     <ellipse cx="48" cy="80" rx="34" ry="4" class="ch-shadow"/>
-    <rect x="12" y="38" width="72" height="38" rx="8" class="ch-body"/>
-    <rect x="12" y="38" width="72" height="9" class="ch-band"/>
-    <rect x="22" y="38" width="9" height="38" class="ch-strap"/><rect x="65" y="38" width="9" height="38" class="ch-strap"/>
-    <rect x="12" y="38" width="72" height="38" rx="8" class="ch-line"/>
-    ${open
-    ? `<path d="M16 38 L22 10 Q48 2 74 10 L80 38 Z" class="ch-inside"/><path d="M14 12 Q48 0 82 12 L80 20 Q48 9 16 20 Z" class="ch-lid"/><circle cx="34" cy="30" r="4" class="ch-gem"/><circle cx="50" cy="26" r="5" class="ch-gem b"/><circle cx="64" cy="31" r="4" class="ch-gem"/>`
-    : `<path d="M12 40 C12 20 26 14 48 14 C70 14 84 20 84 40 Z" class="ch-lid"/><path d="M22 18 L22 40 M74 18 L74 40" class="ch-strap-l"/><path d="M12 40 C12 20 26 14 48 14 C70 14 84 20 84 40 Z" class="ch-line"/>`}
-    <rect x="40" y="38" width="16" height="18" rx="4" class="ch-lock"/><circle cx="48" cy="46" r="3" class="ch-key"/>
+    ${open ? '<path d="M16 42 L20 28 H76 L80 42 Z" class="gf-in"/><circle cx="32" cy="34" r="6" class="gf-ball"/><circle cx="49" cy="31" r="7" class="gf-ball r"/><circle cx="65" cy="35" r="6" class="gf-ball c"/>' : ''}
+    <rect x="16" y="38" width="64" height="38" rx="6" class="gf-box"/><rect x="41" y="38" width="14" height="38" class="gf-rib"/><rect x="16" y="38" width="64" height="38" rx="6" class="gf-line"/>
+    ${open ? `<g transform="translate(2 -20) rotate(-10 48 30)">${lid}</g>` : lid}
   </svg>`;
 }
 /** Иллюстрации у дорожки: маскот с предметом. */
 const VIGNETTES = [['bao', 'happy', 'book'], ['mao', 'idle', 'tea'], ['lun', 'happy', 'ball'], ['bao', 'idle', 'brush'], ['mao', 'happy', 'phone'], ['lun', 'idle', 'lantern']];
 const PROPS = {
-  book: '<g transform="translate(34 74)"><path d="M0 4 Q13 -2 26 4 L26 28 Q13 22 0 28 Z" fill="#2B8FF0" stroke="#3D2A1E" stroke-width="3" stroke-linejoin="round"/><path d="M26 4 Q39 -2 52 4 L52 28 Q39 22 26 28 Z" fill="#5AA8F5" stroke="#3D2A1E" stroke-width="3" stroke-linejoin="round"/><path d="M6 10 Q13 7 20 10 M32 10 Q39 7 46 10 M6 16 Q13 13 20 16" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>',
-  tea: '<g transform="translate(42 76)"><path d="M0 4 H30 L27 24 Q15 30 3 24 Z" fill="#fff" stroke="#3D2A1E" stroke-width="3" stroke-linejoin="round"/><path d="M30 9 Q40 10 36 18 Q33 21 28 20" fill="none" stroke="#3D2A1E" stroke-width="3"/><path d="M5 12 H25" stroke="#18A86F" stroke-width="3"/><path d="M10 -2 Q6 -8 10 -13 M19 -2 Q15 -8 19 -13" stroke="#B5A699" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>',
-  ball: '<g transform="translate(60 92)"><circle r="15" fill="#FF6B2C" stroke="#3D2A1E" stroke-width="3"/><path d="M-15 0 H15 M0 -15 Q-8 0 0 15 M0 -15 Q8 0 0 15" stroke="#3D2A1E" stroke-width="2.4" fill="none"/></g>',
-  brush: '<g transform="translate(78 58) rotate(28)"><rect x="-3" y="0" width="6" height="34" rx="3" fill="#C26A00" stroke="#3D2A1E" stroke-width="2.6"/><path d="M-5 34 H5 L3 46 Q0 50 -3 46 Z" fill="#2B211A"/></g>',
+  book: '<g transform="translate(34 74)"><path d="M0 4 Q13 -2 26 4 L26 28 Q13 22 0 28 Z" fill="#8F0500" stroke="#3A1800" stroke-width="3" stroke-linejoin="round"/><path d="M26 4 Q39 -2 52 4 L52 28 Q39 22 26 28 Z" fill="#B5302A" stroke="#3A1800" stroke-width="3" stroke-linejoin="round"/><path d="M6 10 Q13 7 20 10 M32 10 Q39 7 46 10 M6 16 Q13 13 20 16" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>',
+  tea: '<g transform="translate(42 76)"><path d="M0 4 H30 L27 24 Q15 30 3 24 Z" fill="#fff" stroke="#3A1800" stroke-width="3" stroke-linejoin="round"/><path d="M30 9 Q40 10 36 18 Q33 21 28 20" fill="none" stroke="#3A1800" stroke-width="3"/><path d="M5 12 H25" stroke="#0B6B45" stroke-width="3"/><path d="M10 -2 Q6 -8 10 -13 M19 -2 Q15 -8 19 -13" stroke="#B5A699" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>',
+  ball: '<g transform="translate(60 92)"><circle r="15" fill="#FF6B2C" stroke="#3A1800" stroke-width="3"/><path d="M-15 0 H15 M0 -15 Q-8 0 0 15 M0 -15 Q8 0 0 15" stroke="#3A1800" stroke-width="2.4" fill="none"/></g>',
+  brush: '<g transform="translate(78 58) rotate(28)"><rect x="-3" y="0" width="6" height="34" rx="3" fill="#C26A00" stroke="#3A1800" stroke-width="2.6"/><path d="M-5 34 H5 L3 46 Q0 50 -3 46 Z" fill="#2B211A"/></g>',
   phone: '<g transform="translate(46 70)"><rect width="28" height="40" rx="6" fill="#2B211A"/><rect x="3" y="5" width="22" height="28" rx="2" fill="#7CC3FF"/><rect x="6" y="9" width="12" height="4" rx="2" fill="#fff"/><rect x="9" y="16" width="13" height="4" rx="2" fill="#fff"/></g>',
-  lantern: '<g transform="translate(86 50)"><path d="M0 0 V8" stroke="#3D2A1E" stroke-width="2.4"/><rect x="-7" y="6" width="14" height="5" rx="2" fill="#FFC21A" stroke="#3D2A1E" stroke-width="2"/><ellipse cy="22" rx="13" ry="13" fill="#F0483E" stroke="#3D2A1E" stroke-width="2.6"/><rect x="-7" y="33" width="14" height="5" rx="2" fill="#FFC21A" stroke="#3D2A1E" stroke-width="2"/></g>',
+  lantern: '<g transform="translate(86 50)"><path d="M0 0 V8" stroke="#3A1800" stroke-width="2.4"/><rect x="-7" y="6" width="14" height="5" rx="2" fill="#FFC21A" stroke="#3A1800" stroke-width="2"/><ellipse cy="22" rx="13" ry="13" fill="#F0483E" stroke="#3A1800" stroke-width="2.6"/><rect x="-7" y="33" width="14" height="5" rx="2" fill="#FFC21A" stroke="#3A1800" stroke-width="2"/></g>',
 };
 function vignette([who, mood, prop]) {
   const svg = mascot(who, mood, 'cz-vig-m');
@@ -1958,6 +1956,7 @@ export async function renderPath(app, route) {
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/course/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
       ${due ? dueCard(due) : ''}
+      ${nyCount()}
       <div class="cz-goal${todayXp >= goalOf(p) ? ' met' : ''}"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, goalOf(p))} / ${goalOf(p)} XP</span>
         <button class="cz-goal-edit" data-goal-edit aria-label="Изменить цель дня">${ic('pencil')}</button></div>
         <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / goalOf(p)) * 100)}%"></span></div>
@@ -1974,7 +1973,7 @@ export async function renderPath(app, route) {
         html += `<section class="cz-unit-block"><div class="cz-unit ${unitColor(n)}" id="u${n}">${unitBtn(`${n ? `Урок ${n}. ${L.ru}` : 'Звуки и тоны'}. Выбрать уровень HSK`, `<span class="cz-unit-k">HSK ${LEVEL} · ${n ? `урок ${n}` : 'старт'} · ${done}/${ln.length}${ic('down', 'cz-unit-caret')}</span>
             <span class="cz-unit-t">${n ? esc(L.ru) : 'Звуки и тоны'}</span><span class="cz-unit-zh">${n ? esc(L.title) : '声调 · pīnyīn'}</span>`)}
           ${n ? `<a class="cz-guide" href="#/course/guide/${n}" title="Справочник урока" aria-label="Справочник урока ${n}">${ic('book')}</a>` : ''}</div><div class="cz-path">`;
-        // Шаги, сундук в середине урока и маскоты-иллюстрации по сторонам дорожки.
+        // Шаги, подарок в середине урока и маскоты-иллюстрации по сторонам дорожки.
         const items = ln.map((nd) => ({ nd }));
         if (ln.length >= 4) items.splice(Math.ceil(ln.length / 2) + 1, 0, { chest: `c${n}`, after: ln[Math.ceil(ln.length / 2)] });
         const lessonOpen = ln.some((x) => p.done[x.id]) || (current && current.lesson === n) || !current;
@@ -1984,7 +1983,7 @@ export async function renderPath(app, route) {
           if (it.chest) {
             const opened = !!p.chests[it.chest];
             const ready = !opened && !!p.done[it.after.id];
-            html += `<div class="cz-node-wrap chest-wrap" style="--off:${off}px"><button class="cz-chest ${opened ? 'open' : ready ? 'ready' : 'lock'}" data-chest="${it.chest}" aria-label="${opened ? 'Сундук открыт' : ready ? 'Открыть сундук' : 'Сундук откроется после шагов выше'}">${chestSvg(opened)}</button></div>`;
+            html += `<div class="cz-node-wrap chest-wrap" style="--off:${off}px"><button class="cz-chest ${opened ? 'open' : ready ? 'ready' : 'lock'}" data-chest="${it.chest}" aria-label="${opened ? 'Подарок открыт' : ready ? 'Открыть подарок' : 'Подарок откроется после шагов выше'}">${chestSvg(opened)}</button></div>`;
           } else {
             const nd = it.nd;
             const isDone = !!p.done[nd.id];
@@ -2008,11 +2007,14 @@ export async function renderPath(app, route) {
       }
       if (sec.n) html += `<a class="cz-unit-cards" href="#/course/cards/s${sec.n}">${ic('cards')}<span>Слова раздела ${sec.n} карточками</span></a>`;
     }
+    if (LEVEL < HSK_LEVELS.length) html += nextLevelBtn(LEVEL + 1, `HSK ${LEVEL + 1}`);
     html += `<p class="cz-foot-note">Материал курса: ${esc(C.source || 'учебник «新HSK教程 1»')}. Озвучка: записи дикторов из аудио к учебнику${LEVEL === 1 ? ', остальное — нейросетевой голос (Matcha-TTS, корпус Baker)' : ', остальное — голос браузера'}.</p></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     $$('[data-chest]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openChest(b); }));
     $$('[data-levels]', app).forEach((b) => (b.onclick = pickLevel));
+    const nb = $('[data-to-level]', app);
+    if (nb) nb.onclick = () => openLevel(nb.dataset.toLevel);
     const curEl = current && document.getElementById('n-' + current.id);
     if (curEl && 'IntersectionObserver' in window) {
       const jump = document.createElement('button');
@@ -2044,18 +2046,19 @@ export async function renderPath(app, route) {
         return { key: lv, badge: lv, color: `c${lv - 1}`, title: `HSK ${lv}`, sub: HSK_SUB[lv], cur: here,
           done: C.nodes.filter((x) => p.done[x.id]).length, total: here ? C.nodes.length : 0, note: passed ? `Пройдено ${plural(passed, 'шаг', 'шага', 'шагов')}` : '' };
       }),
-      onPick: (lv) => {
-        if (Number(lv) === LEVEL) return scrollToLevel(C.nodes, p, nextNode(p));
-        const to = `#/course?level=${lv}`;
-        // Тот же адрес роутер не перерисует: сначала выбираем уровень, потом обновляем страницу.
-        if (location.hash === to) { setHskLevel(lv); renderPath(app, route); } else go(to);
-      },
+      onPick: openLevel,
     });
+  }
+  function openLevel(lv) {
+    if (Number(lv) === LEVEL) return scrollToLevel(C.nodes, p, nextNode(p));
+    const to = `#/course?level=${lv}`;
+    // Тот же адрес роутер не перерисует: сначала выбираем уровень, потом обновляем страницу.
+    if (location.hash === to) { setHskLevel(lv); renderPath(app, route); } else go(to);
   }
 
   function openChest(b) {
     const id = b.dataset.chest;
-    if (b.classList.contains('lock')) { toast('Сундук откроется, когда пройдёте шаги выше'); return; }
+    if (b.classList.contains('lock')) { toast('Подарок откроется, когда пройдёте шаги выше'); return; }
     if (p.chests[id]) return;
     const gain = 5;
     p.chests[id] = Date.now();
