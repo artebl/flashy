@@ -7,15 +7,17 @@ import * as EN from './en.js';
 import { bao, ic } from './bao.js';
 import * as TB from './topbar.js';
 import * as PL from './placement.js';
+import { initSwipe, takeSlide, drawBar } from './nav.js';
 
 const app = $('#app');
 const logoMark = $('.logo-mark');
 if (logoMark) logoMark.innerHTML = bao('happy');
 document.querySelectorAll('[data-ic]').forEach((el) => (el.innerHTML = ic(el.dataset.ic)));
 /** Режим по адресу: курс, карточки или нейтральные страницы (главная, вход, настройки). */
-const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') || path === '/en' || path.startsWith('/en/') || path.startsWith('/level') ? 'course'
+const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') || path === '/en' || path.startsWith('/en/') || path.startsWith('/level') || (path === '/cards' && TB.currentCourse()) ? 'course'
   : path === '/' || /^\/(login|register|settings)/.test(path) ? '' : 'cards');
 let cleanup = null;
+initSwipe();
 
 const ROUTES = [
   [/^\/$/, () => { location.replace(TB.homeTarget()); }],
@@ -57,9 +59,10 @@ const ROUTES = [
   [/^\/course\/review$/, (g) => K.renderReview(g)],
   [/^\/course\/mock$/, (g) => K.renderMock(g)],
   [/^\/course\/league$/, (g) => K.renderLeague(g)],
-  [/^\/course\/cards\/([ls]\d+)$/, (g, r, m) => K.renderCards(g, r, m[1])],
+  [/^\/course\/cards\/([ls]\d+|again)$/, (g, r, m) => K.renderCards(g, r, m[1])],
   [/^\/en$/, (g, r) => EN.renderPath(g, r)],
   [/^\/en\/words$/, (g, r) => EN.renderWords(g, r)],
+  [/^\/en\/cards\/([a-z0-9]+)$/, (g, r, m) => EN.renderCards(g, r, m[1])],
   [/^\/en\/gym$/, (g) => EN.renderGym(g)],
   [/^\/en\/guide\/([a-z0-9]+)$/, (g, r, m) => EN.renderGuide(g, r, m[1])],
   [/^\/en\/play\/([a-z0-9]+)$/, (g, r, m) => EN.renderPlay(g, r, m[1])],
@@ -111,18 +114,20 @@ async function router() {
   { const lc = /^\/course(\/|$)/.test(r.path) && r.path !== '/course/league' ? 'hsk' : /^\/en(\/|$)/.test(r.path) ? 'en' : (r.path.match(/^\/ege\/(hist|soc)/) || [])[1]; if (lc) { try { localStorage.setItem('flashy-last-course', lc); } catch { /* ignore */ } TB.addCourse(lc); } }
   const found = ROUTES.find(([re]) => re.test(r.path));
   TB.onRoute(modeOf(r.path));
+  drawBar(r.path);
   document.body.classList.toggle('study-mode', /^\/sets\/\d+\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor|hanzi)$/.test(r.path) || r.path === '/review');
   // «Загрузка…» только если страница правда грузится, иначе старая сразу сменяется новой с мягким появлением
-  app.classList.remove('page-in', 'page-in-up');
+  app.classList.remove('page-in', 'page-in-up', 'page-in-next', 'page-in-prev');
+  const slide = takeSlide();
   const slow = setTimeout(() => { if (gen === renderGen && !app.firstElementChild?.matches('.cz-page, .cz-play, .cz-skel')) app.innerHTML = '<div class="loading">Загрузка…</div>'; }, 180);
   app.innerHTML = '';
   window.scrollTo(0, 0);
   const g = guardedApp();
   try {
     if (!found) { g.innerHTML = '<div class="center-box"><h2>Страница не найдена</h2><a class="btn" href="#/">На главную</a></div>'; return; }
-    const lesson = /^\/course\/(play|review|cards|tones|practice)/.test(r.path) || /^\/ege\/\w+\/(play|train)\//.test(r.path) || /^\/en\/(play|train)\//.test(r.path);
-    app.classList.add(lesson ? 'page-in-up' : 'page-in');
-    setTimeout(() => { if (gen === renderGen) app.classList.remove('page-in', 'page-in-up'); }, 700);
+    const lesson = /^\/course\/(play|review|cards|tones|practice)/.test(r.path) || /^\/ege\/\w+\/(play|train)\//.test(r.path) || /^\/en\/(play|train|cards)\//.test(r.path);
+    app.classList.add(lesson ? 'page-in-up' : slide ? `page-in-${slide}` : 'page-in');
+    setTimeout(() => { if (gen === renderGen) app.classList.remove('page-in', 'page-in-up', 'page-in-next', 'page-in-prev'); }, 700);
     cleanup = await found[1](g, r, r.path.match(found[0]));
     if (typeof cleanup !== 'function') cleanup = null;
   } catch (e) {

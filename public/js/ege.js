@@ -14,6 +14,7 @@
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
+import { unitBtn, openLevels, scrollToLevel } from './nav.js';
 import { courseSummary } from './course.js';
 import { enSummary } from './en.js';
 import { wikiImage, cachedImage, figure, hasPicture, withPictures } from './ege-media.js';
@@ -805,12 +806,7 @@ function goalScreen(K, p) {
 }
 
 /* ================================================================ страницы */
-const tabs = (key, on) => `<nav class="cz-tabs" aria-label="Режим">
-  <a href="#/ege/${key}" class="${on === 'path' ? 'on' : ''}">${ic('path')}<span>Уроки</span></a>
-  <a href="#/ege/${key}/ref" class="${on === 'ref' ? 'on' : ''}">${ic(key === 'hist' ? 'clock' : 'book')}<span>Справочник</span></a>
-  ${key === 'hist' ? `<a href="#/ege/${key}/atlas" class="${on === 'atlas' ? 'on' : ''}">${ic('map')}<span>Атлас</span></a>` : ''}
-  <a href="#/ege/${key}/exam" class="${on === 'exam' ? 'on' : ''}">${ic('flag')}<span>Пробник</span></a></nav>`;
-const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel tabs"></div><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
+const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
   <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div>`;
 const colorOf = (n) => `c${n % 5}`;
 const dueCard = (key, n) => `<a class="cz-due" href="#/ege/${key}/train/due"><span class="cz-due-ic">${ic('repeat')}</span>
@@ -871,7 +867,7 @@ export async function renderPath(app, route, key) {
     const hello = !doneCount ? C.hello
       : !current ? 'Курс пройден! Повторяйте факты в разделе справочника и решайте пробник ещё раз.'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title}. Поехали?`;
-    let html = `<div class="cz-page eg-page">${tabs(key, 'path')}
+    let html = `<div class="cz-page eg-page">
       <div class="cz-hello">${mascot(K.who, todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/ege/${key}/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
@@ -887,9 +883,8 @@ export async function renderPath(app, route, key) {
       for (const { u, nodes } of groups) {
         if (!nodes.length) continue;
         const done = nodes.filter((x) => p.done[x.id]).length;
-        html += `<section class="cz-unit-block"><div class="cz-unit ${u.n ? colorOf(b.n) : 'c5'}" id="u${b.n}-${u.n}"><div class="cz-unit-txt">
-          <div class="cz-unit-k">${b.intro ? 'Старт' : u.n ? `Тема ${b.n}.${u.n}` : `Блок ${b.n}`} · ${done}/${nodes.length}</div>
-          <div class="cz-unit-t">${esc(u.title)}</div></div></div><div class="cz-path">`;
+        html += `<section class="cz-unit-block"><div class="cz-unit ${u.n ? colorOf(b.n) : 'c5'}" id="u${b.n}-${u.n}">${unitBtn(`${u.title}. Выбрать блок курса`, `<span class="cz-unit-k">${b.intro ? 'Старт' : u.n ? `Тема ${b.n}.${u.n}` : `Блок ${b.n}`} · ${done}/${nodes.length}${ic('down', 'cz-unit-caret')}</span>
+          <span class="cz-unit-t">${esc(u.title)}</span>`)}</div><div class="cz-path">`;
         nodes.forEach((nd, i) => {
           const off = Math.round(Math.sin((i * Math.PI) / 2.6) * 56);
           const isDone = !!p.done[nd.id], isCur = current && nd.id === current.id, locked = !isDone && !isCur && nd.index > lastIdx;
@@ -904,13 +899,14 @@ export async function renderPath(app, route, key) {
       }
     }
     const fin = C.byId.get('final');
-    html += `<section class="cz-unit-block"><div class="cz-unit c5"><div class="cz-unit-txt"><div class="cz-unit-k">Финиш</div><div class="cz-unit-t">Итоговый пробник по всему курсу</div></div></div>
+    html += `<section class="cz-unit-block"><div class="cz-unit c5">${unitBtn('Итоговый пробник. Выбрать блок курса', `<span class="cz-unit-k">Финиш${ic('down', 'cz-unit-caret')}</span><span class="cz-unit-t">Итоговый пробник по всему курсу</span>`)}</div>
       <div class="cz-path"><div class="cz-node-wrap" style="--off:0px">${current && current.id === 'final' ? '<div class="cz-start">Начать</div>' : ''}
       <button class="cz-node exam c5${p.done.final ? ' done' : ''}${current && current.id === 'final' ? ' cur' : ''}" data-node="final" id="n-final" aria-label="${esc(fin.title)}">${ic('trophy')}</button>
       ${p.best.final ? `<div class="eg-best">${p.best.final}%</div>` : ''}</div></div></section>`;
     html += `<p class="cz-foot-note">${esc(C.note || '')}</p></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
+    $$('[data-levels]', app).forEach((b) => (b.onclick = pickBlock));
     const curEl = current && document.getElementById('n-' + current.id);
     if (curEl && 'IntersectionObserver' in window) {
       const jump = document.createElement('button');
@@ -926,6 +922,18 @@ export async function renderPath(app, route, key) {
     const el = target && document.getElementById('n-' + target);
     if (el && (qv(route, 'at') || doneCount)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
   };
+  /** Нажали на плашку темы: список блоков курса, выбор прокручивает путь к блоку. */
+  function pickBlock() {
+    const cur = nextNode(C, p);
+    openLevels({
+      title: 'Блоки курса',
+      items: C.blocks.map((b) => {
+        const ns = C.nodes.filter((n) => n.block === b.n);
+        return { key: b.n, badge: b.intro ? ic('bulb') : b.n, color: b.intro ? 'c5' : colorOf(b.n), title: b.title, sub: b.sub || '', done: ns.filter((n) => p.done[n.id]).length, total: ns.length, cur: !!cur && cur.block === b.n };
+      }),
+      onPick: (k) => scrollToLevel(C.nodes.filter((n) => String(n.block) === String(k)), p, nextNode(C, p)),
+    });
+  }
   function openNode(id) {
     const nd = C.byId.get(id);
     const old = $('.cz-pop-node', app);
@@ -1066,7 +1074,7 @@ export async function renderRef(app, route, key) {
   const learned = (it) => { const s = p.srs[it.id]; return s ? (s.b >= 3 ? 'm' : 'l') : ''; };
   const opened = openSet();
   const word = { date: ['дата', 'даты', 'дат'], person: ['личность', 'личности', 'личностей'], term: ['понятие', 'понятия', 'понятий'], culture: ['памятник', 'памятника', 'памятников'], judg: ['суждение', 'суждения', 'суждений'] }[kind];
-  let html = `<div class="cz-page eg-page">${tabs(key, 'ref')}
+  let html = `<div class="cz-page eg-page">
     ${due ? dueCard(key, due) : ''}
     <div class="eg-ref-kinds" role="tablist">${kinds.map(([k, t]) => `<a role="tab" aria-selected="${k === kindQ}" class="${k === kindQ ? 'on' : ''}" href="#/ege/${key}/ref?k=${k}">${t}<small>${C.items.filter((x) => x.kind === KIND_OF[k]).length}</small></a>`).join('')}</div>
     <div class="eg-ref-tools"><input class="eg-search" type="search" placeholder="Поиск по всем периодам" value="${esc(qv(route, 'q'))}" aria-label="Поиск по справочнику" data-q>
@@ -1118,7 +1126,7 @@ export async function renderAtlasPage(app, route, key, id) {
   app.innerHTML = skeleton();
   const C = await loadCourse(key);
   const p = load(key);
-  const head = `<div class="cz-page eg-page egm-page">${tabs(key, 'atlas')}`;
+  const head = `<div class="cz-page eg-page egm-page">`;
   if (id) await renderAtlasMap(app, key, head, id); else await renderAtlas(app, key, head, C.blocks);
   setCourse(key, { onSettings: () => openSettings(key, p, () => renderAtlasPage(app, route, key, id)) });
 }
@@ -1127,7 +1135,7 @@ export async function renderAtlasPage(app, route, key, id) {
 export async function renderExamPage(app, route, key, sub, id) {
   app.innerHTML = skeleton();
   const p = load(key);
-  const head = `<div class="cz-page eg-page ex-page">${tabs(key, 'exam')}`;
+  const head = `<div class="cz-page eg-page ex-page">`;
   const ctx = { load: () => load(key), finish: (q, xp) => { award(q, xp); save(key, q); push(key, q); } };
   if (sub === 'p2') await renderP2(app, key, head, id, ctx);
   else if (sub === 'build') await renderBuilder(app, key, head);

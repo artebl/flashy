@@ -645,15 +645,11 @@ body.cz-playing .nav { display: none; }
 
 /* ---- страница пути */
 .cz-page { max-width: 640px; margin: 0 auto; padding: 12px 16px 72px; }
-.cz-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--z-line); padding: 5px; border-radius: var(--z-r-m); margin: 4px 0 10px; }
-.cz-tabs a { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: var(--z-r-s); font-weight: 700; color: var(--z-ink-2); min-height: 44px; }
-.cz-tabs a:hover { text-decoration: none; color: var(--z-ink); }
 /* Уровень HSK: переключатель над путём курса */
 .cz-levels { display: flex; gap: 6px; margin: 0 0 10px; overflow-x: auto; scrollbar-width: none; }
 .cz-levels a { flex: 1 0 auto; text-align: center; padding: 8px 12px; min-height: 40px; display: flex; align-items: center; justify-content: center; border-radius: var(--z-r-s); border: 2px solid var(--z-line); font-weight: 700; color: var(--z-ink-2); white-space: nowrap; }
 .cz-levels a:hover { text-decoration: none; color: var(--z-ink); border-color: var(--z-line-2); }
 .cz-levels a.on { color: var(--z-ink); border-color: var(--z-hurma); background: var(--z-hurma-s); color: var(--z-hurma-d); }
-.cz-tabs a.on { background: var(--z-card); color: var(--z-hurma); box-shadow: 0 2px 0 var(--z-line-2); }
 .cz-stats-bar { position: relative; z-index: 1; display: flex; gap: 8px; align-items: center; padding: 6px 0; background: var(--z-paper); }
 .cz-grow { flex: 1; }
 .cz-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; padding: 6px 12px 6px 9px; border-radius: 99px; background: var(--z-card); border: 2px solid var(--z-line); font-variant-numeric: tabular-nums; }
@@ -935,8 +931,8 @@ html.dark .cz-opt.sel { color: #8CC5FF; }
 /* ---- карточки */
 .cz-play.cards .cz-label { margin-top: 18px; font-size: 1.05rem; color: var(--z-ink-2); font-weight: 600; }
 .cz-fc-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 8px 0 20px; }
-.cz-fc { width: min(100%, 420px); aspect-ratio: 4 / 3.4; border: 0; padding: 0; background: none; cursor: pointer; perspective: 1200px; font: inherit; color: inherit; }
-.cz-fc-in { position: relative; display: block; width: 100%; height: 100%; transition: transform .45s var(--z-out); transform-style: preserve-3d; }
+.cz-fc { width: min(100%, 420px); aspect-ratio: 4 / 3.4; border: 0; padding: 0; background: none; cursor: pointer; perspective: 1200px; font: inherit; color: inherit; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.cz-fc-in { position: relative; display: block; width: 100%; height: 100%; transition: transform .3s var(--z-out); transform-style: preserve-3d; }
 .cz-fc.flipped .cz-fc-in { transform: rotateY(180deg); }
 .cz-fc-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 18px; backface-visibility: hidden;
   -webkit-backface-visibility: hidden; background: var(--z-card); border: 2px solid var(--z-line-2); border-radius: var(--z-r-l); box-shadow: 0 6px 0 var(--z-line-2); }
@@ -944,11 +940,31 @@ html.dark .cz-opt.sel { color: #8CC5FF; }
 .cz-fc-hz { font-size: 4rem; line-height: 1.15; }
 .cz-fc-py { color: var(--z-hurma); font-weight: 700; font-size: 1.3rem; }
 .cz-fc-ru { font-size: 1.5rem; font-weight: 700; text-align: center; }
-.cz-fc-hint { position: absolute; bottom: 14px; font-size: .8rem; color: var(--z-ink-2); }
+.cz-fc-hint { position: absolute; bottom: 14px; left: 10px; right: 10px; text-align: center; font-size: .8rem; color: var(--z-ink-2); }
 .cz-fc-line { display: grid; gap: 2px; text-align: center; margin-top: 8px; padding-top: 10px; border-top: 2px dashed var(--z-line); }
 .cz-fc-line .cz-hz { font-size: 1.1rem; }
 .cz-fc-line small { color: var(--z-ink-2); }
 .cz-fc-btns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; padding: 12px 0 max(18px, env(safe-area-inset-bottom)); max-width: 460px; width: 100%; margin: 0 auto; }
+
+/* две стопки карточек: «Ещё учу» слева, «Знаю» справа, над своими кнопками */
+.cz-piles { display: flex; justify-content: space-between; gap: 12px; width: 100%; max-width: 420px; margin: 0 auto 10px; }
+.cz-pile { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 99px; font-weight: 700; font-size: .92rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cz-pile { transition: transform .16s var(--z-out), background-color .16s, color .16s; }
+.cz-pile.hot { transform: scale(1.12); }
+.cz-pile.again.hot { color: #fff; background: var(--z-cherry); }
+.cz-pile.know.hot { color: #fff; background: var(--z-jade-d); }
+.cz-pile b { font-weight: 800; min-width: 1ch; text-align: center; }
+.cz-pile.again { background: var(--z-cherry-s); color: var(--z-cherry-t); }
+.cz-pile.know { background: var(--z-jade-s); color: var(--z-jade-t); }
+.cz-piles.big { justify-content: center; flex-wrap: wrap; margin: 12px 0 8px; }
+.cz-piles.big .cz-pile { font-size: 1.05rem; padding: 9px 16px; }
+.cz-play.cards .cz-label { margin-bottom: 12px; }
+.cz-rest { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; width: 100%; margin-top: 8px; }
+/* экран карточек ровно по высоте окна: без лишней прокрутки под кнопками */
+main:has(> .cz-play.cards) { padding-top: 0; padding-bottom: 0; }
+body.cz-playing #install-hint { display: none; }
+/* быстрые нажатия не увеличивают страницу двойным тапом; щипок работает как раньше */
+html, body, main, button, a, label, input { touch-action: manipulation; }
 
 /* ---- итоги и серия */
 .cz-end { max-width: 480px; margin: 0 auto; padding: 32px 20px max(32px, env(safe-area-inset-bottom)); text-align: center; min-height: 100dvh; display: flex; flex-direction: column;
@@ -2083,12 +2099,8 @@ html.dark .egm-sw { outline: 1px solid var(--z-line); }
 .eg-confuse span { flex: 1; display: grid; gap: 2px; line-height: 1.35; }
 .eg-confuse small { color: var(--z-ink-2); }
 
-.cz-tabs:has(> a:nth-child(3)) { grid-template-columns: repeat(3, 1fr); }
-@media (max-width: 420px) { .cz-tabs:has(> a:nth-child(3)) a { gap: 5px; padding: 8px 4px; font-size: .92rem; } }
 .egm-box:not(.big) .egm-svg { max-height: 60vh; }
 .egm-box:not(.big) .egm-scroll { overflow: hidden; }
-.cz-tabs:has(> a:nth-child(4)) { grid-template-columns: repeat(4, 1fr); }
-@media (max-width: 520px) { .cz-tabs:has(> a:nth-child(4)) a { flex-direction: column; gap: 2px; padding: 6px 2px; font-size: .78rem; min-height: 52px; } .cz-tabs:has(> a:nth-child(4)) a svg { width: 18px; height: 18px; } }
 
 /* ---------- пробники ЕГЭ ---------- */
 .ex-hero { padding: 18px; border-radius: var(--z-r-l); background: var(--z-card); border: 2px solid var(--z-line); margin: 6px 0 16px; }
@@ -2859,3 +2871,67 @@ body.atl-lock { overflow: hidden; }
   .cz-foot.show, .cz-foot.show .cz-fb > :first-child, .cz-foot.show .cz-fb-title { animation: none; }
   .cz-bar span { transition: none; }
 }
+
+/* ---- свайп между разделами курса */
+.can-swipe main { touch-action: pan-y pinch-zoom; }
+.swiping .cz-jump { display: none; }
+@keyframes page-in-next { from { opacity: 0; transform: translateX(34%); } }
+@keyframes page-in-prev { from { opacity: 0; transform: translateX(-34%); } }
+#app.page-in-next > * { animation: page-in-next .24s var(--z-out) both; }
+#app.page-in-prev > * { animation: page-in-prev .24s var(--z-out) both; }
+.fc-page a.cz-wrow { color: var(--z-ink); text-decoration: none; }
+.fc-decks { display: grid; gap: 10px; }
+.cz-wrow-n.c5 { --c: #C26A00; }
+
+/* ---- плашка урока открывает выбор уровня */
+button.cz-unit-txt { display: grid; flex: 1; gap: 0; border: 0; padding: 0; margin: -10px 0 -10px -16px; padding: 10px 0 10px 16px; min-height: 48px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--z-r-m) 0 0 var(--z-r-m); }
+button.cz-unit-txt:hover { background: rgba(255,255,255,.1); }
+button.cz-unit-txt:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+.cz-unit:has(> button.cz-unit-txt:active) { transform: translateY(2px); }
+.cz-unit-k { display: flex; align-items: center; gap: 5px; }
+.cz-unit-caret { font-size: 1rem; flex: none; }
+.cz-unit > button.cz-unit-txt:only-child { margin-right: -8px; border-radius: var(--z-r-m); }
+.lv-pick .tb-pick-list { padding-top: 14px; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+.lv-row > .lv-badge { flex: none; width: 48px; height: 48px; font-size: 1.1rem; line-height: 1; }
+.lv-row small { line-height: 1.35; }
+.lv-prog { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
+.lv-prog .cz-meter { flex: 1; width: auto; max-width: 220px; }
+.lv-prog small, .lv-note { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.lv-go { color: var(--z-ink-2); flex: none; }
+.en-fc-w { font-size: 2.5rem; font-weight: 800; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.en-fc-w.long { font-size: 1.7rem; }
+.en-cards-go { width: auto; margin: 12px 14px 6px; display: inline-flex; }
+@media (prefers-reduced-motion: reduce) { #app.page-in-next > *, #app.page-in-prev > * { animation: none; } .cz-fc-in { transition: none; } }
+
+/* ---- нижняя полоса: половина курсу, половина карточкам */
+.has-bar { --bb-h: calc(70px + env(safe-area-inset-bottom)); }
+#botbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: var(--z-paper); border-top: 2px solid var(--z-line); padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); font-family: "Rubik", system-ui, sans-serif; }
+#botbar[hidden], body:has(.cz-foot, .fc-save-bar, .pl-foot) #botbar { display: none; }
+.bb-in { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 640px; height: 56px; margin: 0 auto; }
+.bb-set { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; min-width: 0; }
+#botbar a { color: var(--z-ink-2); text-decoration: none; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+.bb-set a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; font-size: .69rem; line-height: 1.1; border-radius: var(--z-r-s); }
+.bb-set:has(> :nth-child(4)) a { font-size: .65rem; }
+.bb-ic { display: grid; place-items: center; width: 42px; height: 32px; border-radius: 11px; border: 2px solid transparent; font-size: 1.35rem; transition: transform .12s var(--z-out); }
+.bb-set a:hover { color: var(--z-ink); }
+#botbar .bb-set a.on { color: var(--z-hurma-d); font-weight: 700; }
+.bb-set a.on .bb-ic { background: var(--z-hurma-s); border-color: color-mix(in srgb, var(--z-hurma) 45%, transparent); color: var(--z-hurma); }
+.bb-set a:active .bb-ic { transform: scale(.88, .84); }
+.bb-big { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; margin-bottom: 4px; border-radius: var(--z-r-m); border: 2px solid var(--z-line-2); background: var(--z-card); box-shadow: 0 4px 0 var(--z-line-2); font-size: 1.05rem; transition: transform .1s var(--z-out), box-shadow .1s var(--z-out); }
+#botbar .bb-big { color: var(--z-ink); font-weight: 800; }
+.bb-big .ic { font-size: 1.6rem; color: var(--z-hurma); }
+.bb-big .flag { width: 36px; height: 27px; }
+.bb-big:active { transform: translateY(4px); box-shadow: 0 0 0 var(--z-line-2); }
+#botbar a:focus-visible { outline: 3px solid var(--z-sky); outline-offset: -2px; }
+@keyframes bb-pop { from { opacity: 0; transform: translateY(12px) scale(.7, .6); } 60% { opacity: 1; transform: translateY(-3px) scale(.96, 1.06); } }
+@keyframes bb-big-l { from { opacity: 0; transform: translateX(50%) scale(.6, .8); } 65% { opacity: 1; transform: translateX(-3px) scale(1.03, .96); } }
+@keyframes bb-big-r { from { opacity: 0; transform: translateX(-50%) scale(.6, .8); } 65% { opacity: 1; transform: translateX(3px) scale(1.03, .96); } }
+#botbar.turn .bb-set a { animation: bb-pop .24s var(--z-out) calc(var(--i) * 35ms) both; }
+#botbar.to-cards .bb-big { animation: bb-big-l .26s var(--z-out) both; }
+#botbar.to-course .bb-big { animation: bb-big-r .26s var(--z-out) both; }
+.has-bar main { padding-bottom: calc(var(--bb-h) + 28px); }
+.has-bar .cz-jump { bottom: calc(var(--bb-h) + 14px); }
+.has-bar #toasts { bottom: calc(var(--bb-h) + 14px); }
+@media (pointer: coarse) { body:has(:is(input[type="search"], input[type="text"], input:not([type]), textarea):focus) #botbar { display: none; } }
+@media (prefers-reduced-motion: reduce) { #botbar.turn .bb-set a, #botbar .bb-big { animation: none !important; } }
+@media print { #botbar { display: none; } }
