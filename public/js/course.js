@@ -13,6 +13,8 @@ import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural
 import { loadHanziWriter, HZ_GRID } from './study.js';
 import { bao, ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
+import { unitBtn, openLevels, scrollToLevel } from './nav.js';
+import { playDeck } from './cards.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, loadSfx, glideTo, landBounce, wireBank, fillBar } from './fx.js';
 
 /* Уровни HSK: у каждого свой файл курса (/course/hskN.json), своя озвучка и свой прогресс. */
@@ -247,6 +249,8 @@ function streakNow(p) {
 function merge(a, b) {
   if (!b) return a;
   const m = { ...a, done: { ...b.done }, days: { ...b.days }, words: { ...b.words }, cards: { ...(b.cards || {}), ...(a.cards || {}) } };
+  // Отметка карточки: время со знаком (плюс — знаю, минус — ещё учу); важнее та, что поставлена позже.
+  for (const [k, v] of Object.entries(b.cards || {})) if (Math.abs(v) > Math.abs(m.cards[k] || 0)) m.cards[k] = v;
   for (const [k, v] of Object.entries(a.done)) m.done[k] = Math.max(v, m.done[k] || 0);
   for (const [k, v] of Object.entries(a.days)) m.days[k] = Math.max(v, m.days[k] || 0);
   for (const [k, v] of Object.entries(a.words)) if (!m.words[k] || (v.last || 0) > (m.words[k].last || 0)) m.words[k] = v;
@@ -1807,14 +1811,14 @@ function leftText(ms) {
 export async function renderLeague(app) {
   const p = load();
   if (!state.user) {
-    app.innerHTML = `<div class="cz-page league">${tabs('')}<a class="cz-back" href="#/course">${ic('back')} К курсу</a>
+    app.innerHTML = `<div class="cz-page league"><a class="cz-back" href="#/course">${ic('back')} К курсу</a>
       <div class="cz-lg-empty">${leagueBadge(0, 'xl')}<h1>Недельные лиги</h1>
       <p class="muted">Каждую неделю вы соревнуетесь по опыту с другими учениками Flashy. Лучшие поднимаются в следующую лигу: от Бамбуковой до Драконьей.</p>
       <p class="muted">Лиги работают с аккаунтом, чтобы видеть друг друга.</p>
       <a class="cz-btn" href="#/login?next=${encodeURIComponent('#/course/league')}">Войти</a></div></div>`;
     return;
   }
-  app.innerHTML = `<div class="cz-page league" aria-busy="true">${tabs('')}<div class="cz-skel hello"></div>${'<div class="cz-skel bar"></div>'.repeat(5)}</div>`;
+  app.innerHTML = `<div class="cz-page league" aria-busy="true"><div class="cz-skel hello"></div>${'<div class="cz-skel bar"></div>'.repeat(5)}</div>`;
   if (p.updatedAt) await api(`/api/course/${courseId()}`, { method: 'PUT', body: { data: p, answers: 0 } }).catch(() => {});
   const r = await api('/api/league');
   const [name, , c, d] = LEAGUES[r.tier];
@@ -1830,7 +1834,7 @@ export async function renderLeague(app) {
       <b class="cz-lg-name">${esc(u.name)}${u.me ? ' <small>вы</small>' : ''}</b>
       <span class="cz-lg-xp">${u.xp} XP</span></li>`;
   }).join('');
-  app.innerHTML = `<div class="cz-page league">${tabs('')}
+  app.innerHTML = `<div class="cz-page league">
     <div class="cz-lg-head" style="--lc:${c};--ld:${d}">
       <div class="cz-lg-tiers">${LEAGUES.map((_, t) => leagueBadge(t, t === r.tier ? 'cur' : '', t > r.tier)).join('')}</div>
       <h1>${name} лига</h1>
@@ -1845,10 +1849,7 @@ export async function renderLeague(app) {
 }
 
 /* ================================================================ страницы */
-const tabs = (on) => `<nav class="cz-tabs" aria-label="Режим">
-  <a href="#/course" class="${on === 'course' ? 'on' : ''}">${ic('path')}<span>Уроки</span></a>
-  <a href="#/course/words" class="${on === 'words' ? 'on' : ''}">${ic('cards')}<span>Слова</span></a></nav>`;
-const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel tabs"></div><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
+const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
   <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div>`;
 const unitColor = (n) => (n === 0 ? 'c5' : `c${(n - 1) % 5}`);
 
@@ -1925,6 +1926,9 @@ function vignette([who, mood, prop]) {
   return `<div class="cz-vig-in">${svg.replace('</svg>', `${PROPS[prop] || ''}</svg>`).replace('viewBox="0 0 120 112"', 'viewBox="0 0 120 124"')}</div>`;
 }
 
+const HSK_SUB = { 1: 'Знакомство, семья, время, покупки', 2: 'Поездки, спорт, учёба, здоровье', 3: 'Переезд, работа, погода, праздники', 4: 'Работа, климат, искусство, перемены' };
+/** Пройденные шаги другого уровня: из сохранённого прогресса, без загрузки курса. */
+function storedDone(lv) { try { return JSON.parse(localStorage.getItem(`flashy-course-hsk${lv}`)).done || {}; } catch { return {}; } }
 /** Переключатель уровня HSK над путём курса. */
 const levelBar = () => `<nav class="cz-levels" aria-label="Уровень HSK">${HSK_LEVELS.map((n) => `<a href="#/course?level=${n}" class="${n === LEVEL ? 'on' : ''}"${n === LEVEL ? ' aria-current="page"' : ''}>HSK ${n}</a>`).join('')}</nav>`;
 
@@ -1949,7 +1953,7 @@ export async function renderPath(app, route) {
       : !doneCount ? (C.nodes[0] && C.nodes[0].kind === 'theory' && !C.nodes[0].lesson ? 'Привет! Я Бао. Начнём с тонов: это пять минут.' : `Привет! Я Бао. Начнём HSK ${LEVEL} с первого урока.`)
       : !current ? 'Курс пройден! Повторяйте слова в режиме «Слова».'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title.toLowerCase()}. Поехали?`;
-    let html = `<div class="cz-page">${tabs('course')}${levelBar()}
+    let html = `<div class="cz-page">${levelBar()}
       <div class="cz-hello">${bao(todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/course/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
@@ -1967,9 +1971,8 @@ export async function renderPath(app, route) {
         const L = C.lessons[n - 1];
         const ln = C.nodes.filter((x) => x.lesson === n);
         const done = ln.filter((x) => p.done[x.id]).length;
-        html += `<section class="cz-unit-block"><div class="cz-unit ${unitColor(n)}" id="u${n}"><div class="cz-unit-txt">
-            <div class="cz-unit-k">${n ? `Урок ${n}` : 'Перед первым уроком'} · ${done}/${ln.length}</div>
-            <div class="cz-unit-t">${n ? esc(L.ru) : 'Звуки и тоны'}</div><div class="cz-unit-zh">${n ? esc(L.title) : '声调 · pīnyīn'}</div></div>
+        html += `<section class="cz-unit-block"><div class="cz-unit ${unitColor(n)}" id="u${n}">${unitBtn(`${n ? `Урок ${n}. ${L.ru}` : 'Звуки и тоны'}. Выбрать уровень HSK`, `<span class="cz-unit-k">HSK ${LEVEL} · ${n ? `урок ${n}` : 'старт'} · ${done}/${ln.length}${ic('down', 'cz-unit-caret')}</span>
+            <span class="cz-unit-t">${n ? esc(L.ru) : 'Звуки и тоны'}</span><span class="cz-unit-zh">${n ? esc(L.title) : '声调 · pīnyīn'}</span>`)}
           ${n ? `<a class="cz-guide" href="#/course/guide/${n}" title="Справочник урока" aria-label="Справочник урока ${n}">${ic('book')}</a>` : ''}</div><div class="cz-path">`;
         // Шаги, сундук в середине урока и маскоты-иллюстрации по сторонам дорожки.
         const items = ln.map((nd) => ({ nd }));
@@ -2009,6 +2012,7 @@ export async function renderPath(app, route) {
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     $$('[data-chest]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openChest(b); }));
+    $$('[data-levels]', app).forEach((b) => (b.onclick = pickLevel));
     const curEl = current && document.getElementById('n-' + current.id);
     if (curEl && 'IntersectionObserver' in window) {
       const jump = document.createElement('button');
@@ -2030,6 +2034,24 @@ export async function renderPath(app, route) {
     const el = target && document.getElementById('n-' + target);
     if (el && (route.query.at || doneCount || p.from)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
   };
+
+  function pickLevel() {
+    openLevels({
+      title: 'Уровень китайского',
+      items: HSK_LEVELS.map((lv) => {
+        const here = lv === LEVEL;
+        const passed = here ? 0 : Object.keys(storedDone(lv)).length;
+        return { key: lv, badge: lv, color: `c${lv - 1}`, title: `HSK ${lv}`, sub: HSK_SUB[lv], cur: here,
+          done: C.nodes.filter((x) => p.done[x.id]).length, total: here ? C.nodes.length : 0, note: passed ? `Пройдено ${plural(passed, 'шаг', 'шага', 'шагов')}` : '' };
+      }),
+      onPick: (lv) => {
+        if (Number(lv) === LEVEL) return scrollToLevel(C.nodes, p, nextNode(p));
+        const to = `#/course?level=${lv}`;
+        // Тот же адрес роутер не перерисует: сначала выбираем уровень, потом обновляем страницу.
+        if (location.hash === to) { setHskLevel(lv); renderPath(app, route); } else go(to);
+      },
+    });
+  }
 
   function openChest(b) {
     const id = b.dataset.chest;
@@ -2088,13 +2110,13 @@ export async function renderWords(app) {
   const C = await loadCourse();
   let p = load();
   srsInit(p);
-  const learned = (ws) => ws.filter((w) => p.cards[w.hz] || p.srs[w.hz]).length;
+  const learned = (ws) => ws.filter((w) => p.cards[w.hz] > 0 || p.srs[w.hz]).length;
   const draw = () => {
     const all = C.allWords.filter((w) => !w.proper);
     const due = srsDue(p).length;
     const inSrs = Object.keys(p.srs).length;
     const nextDay = Object.values(p.srs).map((x) => x.d).sort()[0];
-    let html = `<div class="cz-page">${tabs('words')}
+    let html = `<div class="cz-page">
       <div class="cz-words-hero">${bao('think', 'md')}<div><h1>Слова HSK ${LEVEL}</h1>
         <p class="muted">${learned(uniqBy(all, (w) => w.hz))} из ${uniqBy(all, (w) => w.hz).length} слов уже в прогрессе. Слова пройденных уроков попадают сюда сами.</p></div></div>
       ${due ? dueCard(due) : inSrs ? `<div class="cz-due calm"><span class="cz-due-ic">${ic('check')}</span><span class="cz-due-t"><b>Все слова повторены</b><small>Следующее повторение ${nextDay === addDays(today(), 1) ? 'завтра' : nextDay ? new Date(nextDay + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : 'скоро'}. В повторении ${plural(inSrs, 'слово', 'слова', 'слов')}.</small></span></div>` : ''}
@@ -2126,93 +2148,66 @@ export async function renderWords(app) {
   if (state.user) { p = await pull(p); draw(); }
 }
 
-/** Карточки: лицо — иероглиф, оборот — перевод. «Знаю» убирает карточку, «Ещё учу» возвращает её позже. */
+/** Слова урока без имён собственных и повторов. */
+const lessonWords = (C, n) => uniqBy(C.lessons[n - 1].words.filter((w) => !w.proper), (w) => w.hz);
+/** Слова, которые человек отложил в стопку «Ещё учу». */
+const againWords = (C, p) => uniqBy(C.allWords.filter((w) => !w.proper && p.cards[w.hz] < 0), (w) => w.hz);
+
+/**
+ * Карточки слов: scope l3 — урок 3, s2 — раздел 2, again — стопка «Ещё учу» всего курса.
+ * Отметки хранятся в p.cards: время со знаком плюс — знаю, со знаком минус — ещё учу.
+ */
 export async function renderCards(app, route, scope) {
   const C = await loadCourse();
-  let words = [];
-  let title = '';
-  if (scope[0] === 'l') { const L = C.lessons[Number(scope.slice(1)) - 1]; if (L) { words = L.words; title = `Урок ${L.n}. ${L.ru}`; } }
-  if (scope[0] === 's') { const sec = C.sections[Number(scope.slice(1)) - 1]; if (sec) { words = sec.lessons.flatMap((n) => C.lessons[n - 1].words); title = `Раздел ${sec.n}. ${sec.title}`; } }
-  words = uniqBy(words.filter((w) => !w.proper), (w) => w.hz);
-  if (!words.length) throw new Error('Набор слов не найден');
-  let p = load();
-  const deck = shuffle(words);
-  prefetch(deck.map((w) => [w.hz]));
-  const total = deck.length;
-  let known = 0, flipped = false, cur = null, onKey = null;
+  const p = load();
+  let words = [], title = '';
+  const n = Number(scope.slice(1));
+  if (scope === 'again') { words = againWords(C, p); title = 'Ещё учу'; }
+  else if (scope[0] === 'l' && C.lessons[n - 1]) { words = lessonWords(C, n); title = `Урок ${n}. ${C.lessons[n - 1].ru}`; }
+  else if (scope[0] === 's' && C.sections[n - 1]) { words = uniqBy(C.sections[n - 1].lessons.flatMap((k) => lessonWords(C, k)), (w) => w.hz); title = `Раздел ${n}. ${C.sections[n - 1].title}`; }
+  if (!words.length) { if (scope === 'again') return go('#/cards'); throw new Error('Набор слов не найден'); }
+  prefetch(words.map((w) => [w.hz]));
+  const fromHub = route.query.get('from') === 'cards';
   const lineFor = (w) => C.lessons.flatMap((L) => L.texts.flatMap((t) => t.lines)).find((ln) => ln.zh.includes(w.hz) && ln.zh.length <= 16);
-  document.body.classList.add('cz-playing');
-  app.innerHTML = `<div class="cz-play cards">
-    <div class="cz-top"><button class="cz-x" data-quit title="Выйти" aria-label="Выйти">${ic('close')}</button>
-      <div class="cz-bar"><span></span></div><span class="cz-count" data-count></span></div>
-    <p class="cz-label center-text">${esc(title)}</p>
-    <div class="cz-fc-wrap" data-wrap></div>
-    <div class="cz-fc-btns" data-btns></div></div>`;
-  $('[data-quit]', app).onclick = () => go('#/course/words');
-  const wrap = $('[data-wrap]', app), btns = $('[data-btns]', app);
-  function show() {
-    $('.cz-bar span', app).style.width = `${Math.max(3, (known / total) * 100)}%`;
-    $('[data-count]', app).textContent = `${known}/${total}`;
-    if (!deck.length) return end();
-    cur = deck[0];
-    flipped = false;
-    const ln = lineFor(cur);
-    wrap.innerHTML = `<button class="cz-fc" data-card aria-label="Перевернуть карточку"><span class="cz-fc-in">
-      <span class="cz-fc-face front">${cur.img ? `<span class="cz-emoji">${cur.img}</span>` : ''}<span class="cz-hz cz-fc-hz">${esc(cur.hz)}</span>
-        ${p.settings.pinyin ? `<span class="cz-fc-py">${esc(cur.py)}</span>` : ''}<span class="cz-fc-hint">Нажмите, чтобы перевернуть</span></span>
-      <span class="cz-fc-face back"><span class="cz-hz">${esc(cur.hz)}</span><span class="cz-fc-py">${esc(cur.py)}</span><span class="cz-fc-ru">${esc(cur.ru)}</span>
-        ${ln ? `<span class="cz-fc-line"><span class="cz-hz">${esc(ln.zh)}</span><small>${esc(ln.ru)}</small></span>` : ''}</span></span></button>
-      <button class="cz-say big" data-say aria-label="Послушать">${ic('speaker')}</button>`;
-    btns.innerHTML = '<button class="cz-btn" data-flip>Показать перевод</button>';
-    $('[data-card]', wrap).onclick = flip;
-    $('[data-flip]', btns).onclick = flip;
-    $('[data-say]', wrap).onclick = (ev) => say(cur.hz, false, null, null, ev.currentTarget);
-    say(cur.hz);
-  }
-  function flip() {
-    flipped = !flipped;
-    $('[data-card]', wrap).classList.toggle('flipped', flipped);
-    if (flipped) {
-      btns.innerHTML = `<button class="cz-btn bad" data-again>${ic('replay')} Ещё учу</button><button class="cz-btn ok" data-know>${ic('check')} Знаю</button>`;
-      $('[data-again]', btns).onclick = () => answer(false);
-      $('[data-know]', btns).onclick = () => answer(true);
-    }
-  }
-  function answer(ok) {
-    const w = deck.shift();
-    const st = p.words[w.hz] || { ok: 0, bad: 0 };
-    st[ok ? 'ok' : 'bad']++; st.last = Date.now(); p.words[w.hz] = st;
-    if (ok) { known++; p.cards[w.hz] = Date.now(); beep(true); }
-    else { haptic('tap'); delete p.cards[w.hz]; deck.splice(Math.min(deck.length, 3), 0, w); }
-    save(p);
-    show();
-  }
-  function end() {
-    document.removeEventListener('keydown', onKey);
-    document.body.classList.remove('cz-playing');
-    const aw = award(p, 5);
-    save(p); push(p, total); scheduleReminders(p);
-    const screens = [];
-    if (aw.firstToday) screens.push(() => streakScreen(p, aw.freezeEarned));
-    if (aw.goalHit) screens.push(() => goalScreen(p));
-    const step = () => { const sc = screens.shift(); if (!sc) return summary(); app.innerHTML = sc(); $('[data-go]', app).onclick = step; $('[data-go]', app).focus({ preventScroll: true }); };
-    const summary = () => {
-    app.innerHTML = `<div class="cz-end"><div class="cz-end-hero">${bao('cheer', 'xl')}</div><h1>Все карточки пройдены!</h1>
-      <p class="muted">${esc(title)}: ${plural(total, 'слово', 'слова', 'слов')} выучено, +5 XP.</p>
-      <div class="cz-end-btns"><a class="cz-btn ghost" href="#/course/cards/${scope}?r=${Date.now()}">${ic('replay')} Ещё раз</a><a class="cz-btn" href="#/course/words">К словам</a></div></div>`;
-    beep('win');
-    confetti();
-    };
-    step();
-  }
-  onKey = (ev) => {
-    if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); if (!flipped) flip(); else answer(true); }
-    else if (flipped && ev.key === '1') answer(false);
-    else if (flipped && ev.key === '2') answer(true);
-  };
-  document.addEventListener('keydown', onKey);
-  show();
-  return () => { document.removeEventListener('keydown', onKey); stopSay(); document.body.classList.remove('cz-playing'); };
+  return playDeck(app, {
+    words, title, beep,
+    home: fromHub ? '#/cards' : '#/course/words',
+    again: scope === 'again' ? '#/cards' : `#/course/cards/${scope}?${fromHub ? 'from=cards&' : ''}r=${Date.now()}`,
+    front: (w) => `${w.img ? `<span class="cz-emoji">${w.img}</span>` : ''}<span class="cz-hz cz-fc-hz">${esc(w.hz)}</span>${p.settings.pinyin ? `<span class="cz-fc-py">${esc(w.py)}</span>` : ''}`,
+    back: (w) => { const ln = lineFor(w); return `<span class="cz-hz">${esc(w.hz)}</span><span class="cz-fc-py">${esc(w.py)}</span><span class="cz-fc-ru">${esc(w.ru)}</span>
+      ${ln ? `<span class="cz-fc-line"><span class="cz-hz">${esc(ln.zh)}</span><small>${esc(ln.ru)}</small></span>` : ''}`; },
+    rest: (w) => `<span class="cz-hz">${esc(w.hz)}</span><span class="cz-py">${esc(w.py)}</span><span class="cz-vru">${esc(w.ru)}</span>`,
+    say: (w, btn) => say(w.hz, false, null, null, btn),
+    hush: stopSay,
+    known: (w) => p.cards[w.hz] > 0,
+    mark: (w, ok) => {
+      const st = p.words[w.hz] || { ok: 0, bad: 0 };
+      st[ok ? 'ok' : 'bad']++; st.last = Date.now(); p.words[w.hz] = st;
+      p.cards[w.hz] = ok ? Date.now() : -Date.now();
+      save(p);
+    },
+    sync: (k) => push(p, k),
+    finish: () => {
+      const aw = award(p, 5);
+      save(p); scheduleReminders(p);
+      const screens = [];
+      if (aw.firstToday) screens.push(() => streakScreen(p, aw.freezeEarned));
+      if (aw.goalHit) screens.push(() => goalScreen(p));
+      return screens;
+    },
+  });
+}
+
+/** Наборы слов курса для страницы «Карточки»: текущий урок и стопка «Ещё учу». */
+export async function cardDecks() {
+  const C = await loadCourse();
+  const p = load();
+  const cur = nextNode(p);
+  const n = Math.max(1, (cur && cur.lesson) || 1);
+  const ws = lessonWords(C, n), again = againWords(C, p).length;
+  const out = [{ href: `#/course/cards/l${n}?from=cards`, badge: n, color: unitColor(n), title: `Урок ${n}. ${C.lessons[n - 1].ru}`, sub: plural(ws.length, 'слово', 'слова', 'слов'), done: ws.filter((w) => p.cards[w.hz] > 0).length, total: ws.length }];
+  if (again) out.push({ href: '#/course/cards/again', badge: ic('replay'), color: 'c4', title: 'Ещё учу', sub: plural(again, 'слово отложено', 'слова отложены', 'слов отложено') });
+  return { title: `Слова HSK ${LEVEL}`, all: '#/course/words', rows: out };
 }
 
 export async function renderPlay(app, route, id) {
