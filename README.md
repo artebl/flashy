@@ -99,8 +99,10 @@ npm test             # тесты парсера и API
 
 Прогресс хранится в браузере и синхронизируется с аккаунтом (`GET/PUT /api/course/hsk1`). Данные: `scripts/course/hsk1.txt` →
 `node scripts/course/build_hsk1.js` → `public/course/hsk1.json`; черты иероглифов курса лежат в `public/course/strokes` (работают офлайн).
-Озвучка записана заранее голосом Matcha-TTS, обученным на дикторском корпусе Biaobei (Baker; корпус только для некоммерческого использования): чёткие тоны путунхуа. Все слова, иероглифы, реплики, примеры теории; мужские роли диалогов звучат пересинтезированным мужским голосом (WORLD) (`public/course/audio/*.mp3`, карта `public/course/audio.json`,
-скрипт `scripts/course/gen_audio.py`). Звук идёт через Web Audio: клипы скачиваются заранее, поэтому кнопки звучат и в Safari на iPhone.
+Озвучка лежит готовыми клипами (`public/course/audio/*.mp3`, карты `audio.json` и `audio-hsk2…4.json`). Главное — записи дикторов из аудио к учебникам
+(`scripts/course/book_audio.py`); чего в них нет (отдельные иероглифы, имена, фразы тетради), читает нейросеть Qwen3-TTS, голос Vivian, Apache 2.0
+(`scripts/course/zh_targets.mjs` составляет список, `scripts/course/zh_tts_qwen.py` озвучивает на Маке и сверяет тон каждого слога по высоте голоса).
+Новый клип появился или сменился — запусти шаг `build`. Звук идёт через Web Audio: клипы скачиваются заранее, поэтому кнопки звучат и в Safari на iPhone.
 
 ## Структура
 

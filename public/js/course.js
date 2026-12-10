@@ -288,7 +288,7 @@ function push(p, answers = 0) {
  * (iOS и Safari иначе молча не играют звук, запущенный не из обработчика нажатия),
  * а клипы скачиваются заранее целиком, без Range-запросов, и декодируются в память.
  * Озвучка — заранее подготовленные клипы (public/course/audio): реплики диалогов, слова и скороговорки —
- * записи дикторов из аудио к учебнику 新HSK教程 1 (scripts/course/book_audio.py), остальное — нейросетевой голос.
+ * записи дикторов из аудио к учебникам (scripts/course/book_audio.py), остальное — нейросетевой голос (scripts/course/zh_tts_qwen.py).
  * Нет клипа — говорит лучший китайский голос браузера.
  */
 const ac = audioCtx;
@@ -1992,7 +1992,7 @@ export async function renderPath(app, route) {
       if (sec.n) html += `<a class="cz-unit-cards" href="#/sets/c-hsk-s${sec.n}">${ic('cards')}<span>Слова раздела ${sec.n} карточками</span></a>`;
     }
     if (LEVEL < HSK_LEVELS.length) html += nextLevelBtn(LEVEL + 1, `HSK ${LEVEL + 1}`);
-    html += `<p class="cz-foot-note">Материал курса: ${esc(C.source || 'учебник «新HSK教程 1»')}. Озвучка: записи дикторов из аудио к учебнику${LEVEL === 1 ? ', остальное — нейросетевой голос (Matcha-TTS, корпус Baker)' : ', остальное — голос браузера'}.</p></div></div>`;
+    html += `<p class="cz-foot-note">Материал курса: ${esc(C.source || 'учебник «新HSK教程 1»')}. Озвучка: записи дикторов из аудио к учебнику, остальное — нейросетевой голос (Qwen3-TTS).</p></div></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     $$('[data-chest]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openChest(b); }));
