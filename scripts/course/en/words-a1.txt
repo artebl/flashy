@@ -1,0 +1,587 @@
+# Наборы слов A1 по темам словаря English File Beginner и Elementary. Примеры свои.
+# @ юнит | Название набора; дальше: слово | перевод | эмодзи или пример | перевод примера
+
+@ 1 | Числа до 12
+zero | ноль | 0️⃣
+one | один | 1️⃣
+two | два | 2️⃣
+three | три | 3️⃣
+four | четыре | 4️⃣
+five | пять | 5️⃣
+six | шесть | 6️⃣
+seven | семь | 7️⃣
+eight | восемь | 8️⃣
+nine | девять | 9️⃣
+ten | десять | 🔟
+eleven | одиннадцать
+twelve | двенадцать
+@ 1 | Числа до 100
+thirteen | тринадцать
+fourteen | четырнадцать
+fifteen | пятнадцать
+sixteen | шестнадцать
+seventeen | семнадцать
+eighteen | восемнадцать
+nineteen | девятнадцать
+twenty | двадцать
+thirty | тридцать
+forty | сорок
+fifty | пятьдесят
+sixty | шестьдесят
+seventy | семьдесят
+eighty | восемьдесят
+ninety | девяносто
+a hundred | сто | 💯
+a thousand | тысяча
+a million | миллион
+@ 1 | Кто есть кто
+I | я | I am Anna. | Я Анна.
+you | ты, вы | You are my friend. | Ты мой друг.
+he | он | He is a teacher. | Он учитель.
+she | она | She is in London. | Она в Лондоне.
+it | это, оно | It is a book. | Это книга.
+we | мы | We are students. | Мы студенты.
+they | они | They are from Spain. | Они из Испании.
+man | мужчина | 👨
+woman | женщина | 👩
+boy | мальчик | 👦
+girl | девочка | 👧
+child | ребёнок | 🧒
+people | люди | 👥
+@ 1 | В классе
+class | класс, урок | 🏫
+lesson | урок | The lesson is at nine. | Урок в девять.
+open | открывать | Open your books. | Откройте книги.
+close | закрывать | Close the door. | Закрой дверь.
+listen | слушать | 👂
+write | писать | ✍️
+read the text | прочитать текст | Read the text, please. | Прочитайте текст, пожалуйста.
+look at | смотреть на | Look at the board. | Посмотрите на доску.
+answer the question | ответить на вопрос | Answer the question. | Ответьте на вопрос.
+repeat | повторять | Repeat, please. | Повторите, пожалуйста.
+understand | понимать | I don't understand. | Я не понимаю.
+know | знать | I don't know. | Я не знаю.
+spell | назвать по буквам | How do you spell it? | Как это пишется?
+sorry | извините | Sorry, I'm late. | Извините, я опоздал.
+excuse me | извините (обращение) | Excuse me, where's the class? | Извините, где класс?
+word | слово | This is a new word. | Это новое слово.
+
+@ 2 | Страны
+the United States | Соединённые Штаты | 🇺🇸
+Brazil | Бразилия | 🇧🇷
+Mexico | Мексика | 🇲🇽
+Germany | Германия | 🇩🇪
+France | Франция | 🇫🇷
+Japan | Япония | 🇯🇵
+Turkey | Турция | 🇹🇷
+Egypt | Египет | 🇪🇬
+Poland | Польша | 🇵🇱
+India | Индия | 🇮🇳
+Australia | Австралия | 🇦🇺
+England | Англия | 🏴󠁧󠁢󠁥󠁮󠁧󠁿
+@ 2 | Национальности
+American | американец, американский
+English | англичанин, английский
+German | немец, немецкий
+French | француз, французский
+Japanese | японец, японский
+Chinese | китаец, китайский
+Turkish | турок, турецкий
+Brazilian | бразилец, бразильский
+Mexican | мексиканец, мексиканский
+Egyptian | египтянин, египетский
+Polish | поляк, польский
+Indian | индиец, индийский
+@ 2 | Стороны света и мир
+world | мир | 🌍
+Europe | Европа | Italy is in Europe. | Италия в Европе.
+Africa | Африка | Egypt is in Africa. | Египет в Африке.
+Asia | Азия | China is in Asia. | Китай в Азии.
+America | Америка | He lives in America. | Он живёт в Америке.
+north | север | ⬆️
+south | юг | ⬇️
+east | восток | ➡️
+west | запад | ⬅️
+capital | столица | Rome is the capital of Italy. | Рим столица Италии.
+language | язык | She speaks three languages. | Она говорит на трёх языках.
+
+@ 3 | Мелочи в сумке
+pencil | карандаш | ✏️
+notebook | тетрадь | 📓
+dictionary | словарь | 📖
+newspaper | газета | 📰
+magazine | журнал | 📔
+headphones | наушники | 🎧
+charger | зарядка | 🔌
+credit card | кредитная карта | 💳
+identity card | удостоверение личности | 🪪
+coin | монета | 🪙
+scissors | ножницы | ✂️
+sunglasses | солнечные очки | 🕶️
+tissue | бумажный платок | 🤧
+file | папка, файл | 🗂️
+diary | ежедневник, дневник | 📒
+camera | фотоаппарат | 📷
+@ 3 | В комнате
+door | дверь | 🚪
+window | окно | 🪟
+chair | стул | 🪑
+board | доска
+computer | компьютер | 🖥️
+tablet | планшет | 📱
+lamp | лампа | 💡
+photo | фотография | 🖼️
+clock | часы (настенные) | 🕰️
+box | коробка | 📦
+thing | вещь | What's this thing? | Что это за вещь?
+piece of paper | листок бумаги | 📄
+@ 3 | Одежда
+coat | пальто | 🧥
+shirt | рубашка | 👔
+T-shirt | футболка | 👕
+trousers | брюки | 👖
+skirt | юбка
+dress | платье | 👗
+sweater | свитер
+socks | носки | 🧦
+trainers | кроссовки | 👟
+boots | ботинки, сапоги | 🥾
+hat | шляпа | 👒
+cap | кепка | 🧢
+scarf | шарф | 🧣
+gloves | перчатки | 🧤
+clothes | одежда | I like your clothes. | Мне нравится твоя одежда.
+wear | носить (одежду) | I wear jeans every day. | Я ношу джинсы каждый день.
+
+@ 4 | Цвета
+yellow | жёлтый | 🟡
+orange | оранжевый; апельсин | 🍊
+pink | розовый | 🩷
+brown | коричневый | 🟤
+grey | серый | 🩶
+purple | фиолетовый | 🟣
+dark | тёмный | 🌑
+light | светлый | Her eyes are light brown. | У неё светло-карие глаза.
+colour | цвет | What colour is it? | Какого это цвета?
+@ 4 | Противоположности
+good | хороший | 👍
+bad | плохой | 👎
+new | новый | 🆕
+old | старый | 🏚️
+young | молодой | 👶
+long | длинный | a long day | длинный день
+short | короткий | a short film | короткий фильм
+tall | высокий (о человеке) | My brother is tall. | Мой брат высокий.
+high | высокий | a high mountain | высокая гора
+low | низкий | a low table | низкий стол
+fast | быстрый | ⚡
+slow | медленный | 🐌
+easy | лёгкий | The test is easy. | Тест лёгкий.
+difficult | трудный | English isn't difficult. | Английский не трудный.
+rich | богатый | 🤑
+poor | бедный | a poor man | бедный человек
+full | полный | The bus is full. | Автобус полный.
+empty | пустой | an empty box | пустая коробка
+strong | сильный | 💪
+weak | слабый | weak coffee | слабый кофе
+beautiful | красивый | a beautiful city | красивый город
+ugly | некрасивый | an ugly house | некрасивый дом
+right | правильный | That's right! | Верно!
+wrong | неправильный | It's the wrong key. | Это не тот ключ.
+the same | такой же | We have the same bag. | У нас одинаковые сумки.
+different | другой, разный | Our phones are different. | У нас разные телефоны.
+@ 4 | Чувства и оценки
+thirsty | хочется пить | 🥤
+bored | скучно | 😒
+stressed | на нервах | 😫
+fine | нормально, хорошо | 🙂
+great | отлично | 🎉
+terrible | ужасный | The film is terrible. | Фильм ужасный.
+fantastic | фантастический | 🤩
+nice | приятный | Tom is very nice. | Том очень приятный.
+funny | смешной | 😂
+interesting | интересный | an interesting book | интересная книга
+boring | скучный | It's a boring lesson. | Это скучный урок.
+friendly | дружелюбный | The people are friendly. | Люди дружелюбные.
+
+@ 5 | Мой день подробно
+wake up | просыпаться | ⏰
+have a shower | принимать душ | 🚿
+have a bath | принимать ванну | 🛁
+get dressed | одеваться | 👕
+brush my teeth | чистить зубы | 🪥
+go to school | ходить в школу | 🎒
+start | начинать | I start work at nine. | Я начинаю работу в девять.
+have lunch | обедать | 🥪
+go home | идти домой | 🏠
+get home | приходить домой | I get home at six. | Я прихожу домой в шесть.
+have dinner | ужинать | 🍽️
+do homework | делать уроки | 📝
+relax | отдыхать | 🛋️
+check emails | проверять почту | 📧
+go to sleep | засыпать | 😴
+sleep | спать | 💤
+@ 5 | Простые глаголы
+do | делать | What do you do? | Чем ты занимаешься?
+have | иметь | I have two cats. | У меня две кошки.
+go | идти, ехать | We go to the park. | Мы ходим в парк.
+eat | есть | 🍴
+make | делать, готовить | I make coffee. | Я варю кофе.
+take | брать | I take the bus. | Я езжу на автобусе.
+want | хотеть | I want a new phone. | Я хочу новый телефон.
+need | нуждаться | You need a coat. | Тебе нужно пальто.
+like | нравиться | I like tea. | Мне нравится чай.
+love | любить | ❤️
+hate | ненавидеть | I hate Mondays. | Ненавижу понедельники.
+say | сказать | Say hello! | Поздоровайся!
+study | учиться | I study English. | Я учу английский.
+buy | покупать | 🛒
+use | пользоваться | Use my phone. | Возьми мой телефон.
+play | играть | 🎮
+walk | идти пешком | 🚶
+run | бегать | 🏃
+think | думать | 🤔
+tell | рассказать | Tell me, please. | Расскажи мне, пожалуйста.
+
+@ 6 | Профессии
+actor | актёр | 🎭
+builder | строитель | 👷
+chef | шеф-повар | 👨‍🍳
+cleaner | уборщик | 🧹
+dentist | стоматолог | 🦷
+lawyer | юрист | ⚖️
+musician | музыкант | 🎸
+pilot | пилот | 👨‍✈️
+police officer | полицейский | 👮
+receptionist | администратор | 🛎️
+soldier | солдат | 🪖
+vet | ветеринар | 🐶
+hairdresser | парикмахер | 💇
+footballer | футболист | ⚽
+flight attendant | бортпроводник | 🧳
+accountant | бухгалтер | 🧮
+architect | архитектор | 📐
+journalist | журналист | 🎤
+factory worker | рабочий на заводе | 🏭
+taxi driver | таксист | 🚕
+@ 6 | О работе
+company | компания | She works for a big company. | Она работает в большой компании.
+factory | завод | He works in a factory. | Он работает на заводе.
+restaurant | ресторан | 🍽️
+shop | магазин | 🏬
+wear a uniform | носить форму | Nurses wear a uniform. | Медсёстры носят форму.
+meeting | встреча, совещание | I have a meeting at ten. | У меня встреча в десять.
+email | письмо, почта | ✉️
+money | деньги | 💵
+travel | путешествовать | Pilots travel a lot. | Пилоты много путешествуют.
+at home | дома | I work at home. | Я работаю дома.
+outside | на улице | Builders work outside. | Строители работают на улице.
+unemployed | безработный | He's unemployed now. | Он сейчас безработный.
+retired | на пенсии | My grandfather is retired. | Мой дедушка на пенсии.
+
+@ 7 | Большая семья
+grandmother | бабушка | 👵
+grandfather | дедушка | 👴
+aunt | тётя | My aunt lives in Rome. | Моя тётя живёт в Риме.
+uncle | дядя | My uncle is a doctor. | Мой дядя врач.
+niece | племянница | His niece is five. | Его племяннице пять лет.
+nephew | племянник | My nephew likes cars. | Мой племянник любит машины.
+children | дети | 🧒
+baby | малыш | 👶
+boyfriend | парень | Her boyfriend is tall. | Её парень высокий.
+girlfriend | девушка | His girlfriend is Italian. | Его девушка итальянка.
+partner | партнёр | My partner is a chef. | Мой партнёр повар.
+married | женат, замужем | 💍
+single | не женат, не замужем | My sister is single. | Моя сестра не замужем.
+twins | близнецы | 👯
+@ 7 | Чьё это
+my | мой | This is my house. | Это мой дом.
+your | твой, ваш | Is this your bag? | Это твоя сумка?
+his | его | His name is Leo. | Его зовут Лео.
+her | её | Her car is red. | Её машина красная.
+our | наш | Our dog is old. | Наша собака старая.
+their | их | Their house is big. | Их дом большой.
+mine | мой (без предмета) | This pen is mine. | Эта ручка моя.
+yours | твой (без предмета) | Is this yours? | Это твоё?
+@ 7 | Животные дома
+dog | собака | 🐕
+cat | кошка | 🐈
+bird | птица | 🐦
+fish | рыба | 🐟
+horse | лошадь | 🐎
+cow | корова | 🐄
+sheep | овца | 🐑
+mouse | мышь | 🐭
+pet | домашний питомец | Have you got a pet? | У тебя есть питомец?
+
+@ 8 | Остальные дни и месяцы
+Tuesday | вторник
+Wednesday | среда
+Thursday | четверг
+today | сегодня | What day is it today? | Какой сегодня день?
+week | неделя | 📅
+January | январь | ❄️
+February | февраль
+March | март
+April | апрель
+May | май
+June | июнь
+July | июль
+August | август
+September | сентябрь | 🍂
+October | октябрь | 🎃
+November | ноябрь
+December | декабрь | 🎄
+spring | весна | 🌷
+autumn | осень | 🍁
+@ 8 | Какой по счёту
+first | первый | 🥇
+second | второй | 🥈
+third | третий | 🥉
+fourth | четвёртый
+fifth | пятый
+sixth | шестой
+seventh | седьмой
+eighth | восьмой
+ninth | девятый
+tenth | десятый
+twelfth | двенадцатый
+twentieth | двадцатый
+date | дата | What's the date today? | Какое сегодня число?
+birthday | день рождения | 🎂
+year | год | 2026
+@ 8 | Время
+hour | час | one hour | один час
+minute | минута | Wait a minute! | Подожди минуту!
+a quarter past | четверть (после часа) | It's a quarter past two. | Четверть третьего.
+a quarter to | без четверти | It's a quarter to six. | Без четверти шесть.
+midday | полдень | 🕛
+midnight | полночь | 🌃
+at night | ночью | 🌙
+before | до | before lunch | до обеда
+after | после | after work | после работы
+then | потом | I get up, then I have a shower. | Я встаю, потом иду в душ.
+next | следующий | next Monday | в следующий понедельник
+
+@ 9 | Спорт и увлечения
+play football | играть в футбол | ⚽
+play tennis | играть в теннис | 🎾
+play chess | играть в шахматы | ♟️
+go running | бегать | 🏃
+go to the gym | ходить в спортзал | 🏋️
+go shopping | ходить по магазинам | 🛍️
+ride a bike | кататься на велосипеде | 🚲
+ski | кататься на лыжах | ⛷️
+draw | рисовать (карандашом) | ✏️
+paint | рисовать красками | 🎨
+cook | готовить | 🍳
+take photos | фотографировать | 📸
+listen to music | слушать музыку | 🎶
+watch films | смотреть фильмы | 🎬
+meet friends | встречаться с друзьями | I meet friends on Fridays. | По пятницам я встречаюсь с друзьями.
+play computer games | играть в компьютерные игры | 🕹️
+@ 9 | Глаголы на каждый день
+call | звонить | 📞
+give | давать | Give me the key. | Дай мне ключ.
+find | находить | I can't find my phone. | Не могу найти телефон.
+look for | искать | I'm looking for my bag. | Я ищу сумку.
+hear | слышать | I can't hear you. | Я тебя не слышу.
+see | видеть | 👀
+come | приходить | Can you come at five? | Можешь прийти в пять?
+bring | приносить | Bring your book. | Принеси свою книгу.
+put | класть | Put it on the table. | Положи на стол.
+turn on | включать | Turn on the light. | Включи свет.
+turn off | выключать | Turn off the TV. | Выключи телевизор.
+park | парковаться; парк | You can't park here. | Здесь нельзя парковаться.
+send | отправлять | Send me a message. | Отправь мне сообщение.
+teach | учить (кого-то) | She teaches English. | Она преподаёт английский.
+once a week | раз в неделю | I swim once a week. | Я плаваю раз в неделю.
+twice a day | два раза в день | Twice a day, after food. | Два раза в день после еды.
+
+@ 10 | Дом и комнаты
+house | дом | 🏡
+flat | квартира | 🏢
+room | комната | My room is small. | Моя комната маленькая.
+kitchen | кухня | 🍳
+bathroom | ванная | 🛁
+bedroom | спальня | 🛏️
+living room | гостиная | 🛋️
+dining room | столовая | We eat in the dining room. | Мы едим в столовой.
+hall | прихожая | Your coat is in the hall. | Твоё пальто в прихожей.
+garage | гараж | The car is in the garage. | Машина в гараже.
+garden | сад | 🌳
+balcony | балкон | We have a balcony. | У нас есть балкон.
+floor | пол; этаж | The bag is on the floor. | Сумка на полу.
+wall | стена | 🧱
+ceiling | потолок | a white ceiling | белый потолок
+stairs | лестница | 🪜
+@ 10 | Мебель
+bed | кровать | 🛏️
+sofa | диван | 🛋️
+armchair | кресло | 💺
+cupboard | шкаф (для посуды) | The cups are in the cupboard. | Чашки в шкафу.
+wardrobe | платяной шкаф | My dress is in the wardrobe. | Моё платье в шкафу.
+shelf | полка | 📚
+mirror | зеркало | 🪞
+carpet | ковёр | a red carpet | красный ковёр
+cooker | плита | The cooker is new. | Плита новая.
+dishwasher | посудомойка | We need a dishwasher. | Нам нужна посудомойка.
+washing machine | стиральная машина | 🧺
+shower | душ | 🚿
+bath | ванна | 🛁
+sink | раковина | The cup is in the sink. | Чашка в раковине.
+toilet | туалет | 🚽
+plant | растение | 🪴
+pillow | подушка | a soft pillow | мягкая подушка
+towel | полотенце | a clean towel | чистое полотенце
+@ 10 | Где это
+next to | рядом с | The lamp is next to the bed. | Лампа рядом с кроватью.
+between | между | The bank is between the shops. | Банк между магазинами.
+behind | позади | The cat is behind the sofa. | Кошка за диваном.
+in front of | перед | The car is in front of the house. | Машина перед домом.
+above | над | The clock is above the door. | Часы над дверью.
+near | около | We live near the park. | Мы живём около парка.
+here | здесь | Come here! | Иди сюда!
+there | там | Sit there. | Сядь там.
+left | левый, слева | ⬅️
+on the right | справа | The bank is on the right. | Банк справа.
+@ 10 | Погода
+the sun | солнце | ☀️
+it's raining | идёт дождь | 🌧️
+it's snowing | идёт снег | ❄️
+foggy | туманно | 🌫️
+warm | тёплый | It's warm today. | Сегодня тепло.
+cold | холодный | 🥶
+hot | жаркий, горячий | 🥵
+cool | прохладный | a cool evening | прохладный вечер
+
+@ 11 | Овощи и фрукты
+potato | картофель | 🥔
+tomato | помидор | 🍅
+carrot | морковь | 🥕
+onion | лук | 🧅
+mushroom | гриб | 🍄
+pepper | перец | 🫑
+peas | горох | 🫛
+lettuce | салат (листья) | 🥬
+salad | салат (блюдо) | 🥗
+fruit | фрукты | 🍇
+banana | банан | 🍌
+strawberry | клубника | 🍓
+pineapple | ананас | 🍍
+grapes | виноград | 🍇
+lemon | лимон | 🍋
+@ 11 | Еда на столе
+meat | мясо | 🥩
+sausage | колбаса, сосиска | 🌭
+pasta | паста | 🍝
+soup | суп | 🍲
+chips | картошка фри | 🍟
+sandwich | сэндвич | 🥪
+cereal | хлопья | 🥣
+butter | сливочное масло | 🧈
+oil | растительное масло | 🫒
+sugar | сахар | 🍬
+salt | соль | 🧂
+jam | варенье | Bread and jam, please. | Хлеб с вареньем, пожалуйста.
+@ 11 | Сладкое и напитки
+coffee | кофе | ☕
+tea | чай | 🍵
+juice | сок | 🧃
+wine | вино | 🍷
+beer | пиво | 🍺
+cake | торт | 🍰
+biscuit | печенье | 🍪
+chocolate | шоколад | 🍫
+ice cream | мороженое | 🍦
+sweets | конфеты | 🍬
+nuts | орехи | 🥜
+crisps | чипсы | a bag of crisps | пачка чипсов
+dessert | десерт | 🍮
+snack | перекус | I want a snack. | Хочу перекусить.
+@ 11 | В кафе
+a bottle of | бутылка | a bottle of water | бутылка воды
+a cup of | чашка | a cup of tea | чашка чая
+a glass of | стакан | a glass of juice | стакан сока
+fork | вилка | 🍴
+knife | нож | 🔪
+spoon | ложка | 🥄
+plate | тарелка | 🍽️
+the bill | счёт | Can I have the bill? | Можно счёт?
+delicious | вкусный | 😋
+main course | основное блюдо | Fish is my main course. | Моё основное блюдо рыба.
+how much | сколько (стоит) | How much is it? | Сколько это стоит?
+price | цена | 🏷️
+
+@ 12 | Места в городе
+bank | банк | 🏦
+post office | почта | 🏤
+supermarket | супермаркет | 🛒
+market | рынок | 🍅
+chemist's | аптека | 💊
+church | церковь | ⛪
+mosque | мечеть | 🕌
+museum | музей | 🏛️
+art gallery | художественная галерея | 🖼️
+cinema | кино | 🎦
+theatre | театр | 🎭
+castle | замок | 🏰
+zoo | зоопарк | 🦁
+police station | полицейский участок | 🚓
+town hall | мэрия | The town hall is old. | Мэрия старая.
+square | площадь | a big square | большая площадь
+river | река | 🏞️
+car park | парковка | 🅿️
+railway station | вокзал | 🚉
+airport | аэропорт | ✈️
+@ 12 | Транспорт
+car | машина | 🚗
+bus | автобус | 🚌
+train | поезд | 🚆
+plane | самолёт | 🛫
+taxi | такси | 🚕
+bike | велосипед | 🚲
+motorbike | мотоцикл | 🏍️
+boat | лодка | ⛵
+by car | на машине | We go by car. | Мы едем на машине.
+on foot | пешком | I go to work on foot. | Я хожу на работу пешком.
+@ 12 | В отеле
+hotel | отель | 🏨
+reception | стойка регистрации | 🛎️
+lift | лифт | 🛗
+single room | одноместный номер | A single room, please. | Одноместный номер, пожалуйста.
+double room | двухместный номер | a double room for two nights | двухместный номер на две ночи
+book a room | забронировать номер | Can I book a room? | Можно забронировать номер?
+check in | заселиться | We check in at two. | Мы заселяемся в два.
+check out | выехать | They checked out today. | Они выехали сегодня.
+swimming pool | бассейн | 🏊
+bar | бар | 🍸
+spa | спа | 💆
+@ 12 | Прошлое: правильные глаголы
+arrived | приехал | We arrived at six. | Мы приехали в шесть.
+stayed | остался, жил | I stayed at home. | Я остался дома.
+finished | закончил | The film finished late. | Фильм закончился поздно.
+wanted | хотел | I wanted a pizza. | Я хотел пиццу.
+studied | учился | She studied French. | Она учила французский.
+stopped | остановился | The bus stopped. | Автобус остановился.
+asked | спросил | He asked my name. | Он спросил, как меня зовут.
+helped | помог | Tom helped me. | Том помог мне.
+moved | переехал | They moved to Spain. | Они переехали в Испанию.
+died | умер | He died in 1990. | Он умер в 1990 году.
+was born | родился | I was born in May. | Я родился в мае.
+could | мог | I could swim at five. | В пять лет я умел плавать.
+@ 12 | Прошлое: неправильные глаголы
+came | пришёл | He came home at ten. | Он пришёл домой в десять.
+said | сказал | She said yes. | Она сказала «да».
+made | сделал | I made a cake. | Я сделала торт.
+gave | дал | Mum gave me money. | Мама дала мне денег.
+wrote | написал | He wrote a letter. | Он написал письмо.
+knew | знал | I knew the answer. | Я знал ответ.
+thought | подумал | I thought about it. | Я подумал об этом.
+sat | сидел | We sat in the garden. | Мы сидели в саду.
+slept | спал | I slept well. | Я хорошо спал.
+drank | пил | They drank coffee. | Они пили кофе.
+drove | ехал за рулём | She drove to work. | Она поехала на работу.
+told | рассказал | Leo told me. | Лео мне рассказал.
+sent | отправил | I sent an email. | Я отправил письмо.
+wore | носил | She wore a red hat. | На ней была красная шляпа.

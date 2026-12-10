@@ -1,0 +1,352 @@
+# Английский C1, юниты 13–18: добор грамматики и письма уровня Advanced. Тексты свои.
+= C1
+
+# 13 | It's high time | Давно пора
+can: Говорить о нереальном, желательном и требуемом: сослагательное наклонение
+theory: It's time, would rather, as if
+Прошедшее время о настоящем: It's time you went (тебе пора). I'd rather you didn't (лучше не надо). He acts as if he owned the place (будто он хозяин).
+> It's high time we left. | Нам давно пора.
+> I'd rather you didn't smoke. | Лучше бы ты не курил.
+? Я бы предпочёл, чтобы ты остался. | I'd rather you stayed. | I'd rather you stay. | I'd rather you to stay.
+theory: Suggest, insist, demand that he be
+После suggest, recommend, insist, demand, it's vital that глагол в начальной форме для всех лиц, без -s: I suggest that he see a doctor.
+> They demanded that he resign. | Они потребовали, чтобы он ушёл.
+> It's vital that she be told. | Крайне важно, чтобы ей сказали.
+? Я настаиваю, чтобы он пришёл. | I insist that he come. | I insist that he comes to. | I insist him to come.
+theory: Застывшие формы
+If need be (если потребуется), be that as it may (как бы то ни было), come what may (будь что будет), far be it from me (не мне…), suffice it to say (достаточно сказать).
+> We'll walk all night if need be. | Будем идти всю ночь, если потребуется.
+? «Достаточно сказать»: | suffice it to say | suffice to say it be | it suffices say
+words:
+if need be | если потребуется | 🆘 | I'll wait all day if need be. | Буду ждать весь день, если надо.
+suffice it to say | достаточно сказать | 💬 | Suffice it to say, we lost. | Достаточно сказать, что мы проиграли.
+far be it from me | не мне… | 🙊 | Far be it from me to judge. | Не мне судить.
+it's high time | давно пора | ⏰ | It's high time you called her. | Тебе давно пора ей позвонить.
+imperative | крайне важный | ❗ | It's imperative that we act. | Крайне важно действовать.
+urge | настоятельно призывать | 📣 | I urge you to reconsider. | Настоятельно прошу передумать.
+propose that | предложить, чтобы | 💡 | I propose that we vote. | Предлагаю проголосовать.
+board | правление | 🏢 | The board met on Monday. | Правление собралось в понедельник.
+dialog: Анна на совете больницы просит открыть курсы языка для пациентов.
+Manager: Mrs Petrova, you suggest that we spend money on language classes? | Миссис Петрова, вы предлагаете тратить деньги на курсы языка?
+Anna: I do. It's high time we listened to our patients. | Да. Давно пора слушать наших пациентов.
+~ I do. It's high time we listen to our patients. / I do. It's high time we have listened to our patients.
+Manager: I'd rather we waited until next year. | Я бы предпочёл подождать до следующего года.
+Anna: With respect, it's vital that the programme start now. | При всём уважении, крайне важно начать сейчас.
+~ With respect, it's vital that the programme started now. / With respect, it's vital the programme starting now.
+Manager: And if the board refuses? | А если правление откажет?
+Anna: Then I'll teach them myself, if need be. | Тогда, если потребуется, буду учить их сама.
+~ Then I'll teach them myself, if it need. / Then I'll teach them myself, if needs to be.
+fill:
+It's time you ___ up. You're thirty! | grew | grow, have grown | Пора повзрослеть. Тебе тридцать!
+I'd rather you ___ tell anyone. | didn't | don't, won't | Лучше никому не говори.
+He behaves as if he ___ the king. | were | is being, has been | Он ведёт себя, будто он король.
+The doctor recommended that she ___ in bed. | stay | stays, stayed to | Врач рекомендовал ей лежать.
+It's essential that everyone ___ on time. | be | is being, was | Необходимо, чтобы все были вовремя.
+Suffice ___ to say, the party was a disaster. | it | that, so | Достаточно сказать, что вечеринка провалилась.
+fix:
+It's high time we go home. | go | It's high time we went home. | После it's high time прошедшее время.
+I suggest that he sees a lawyer. | sees | I suggest that he see a lawyer. | После suggest that начальная форма без -s.
+read: Совет, которого никто не просил
+There is a certain kind of person who treats every conversation as though it were a medical emergency. Mention that you slept badly and they will insist that you buy a new mattress; admit that you are tired and they will recommend that your entire diet be reconsidered. Far be it from me to suggest that their intentions are anything but kind. Yet unsolicited advice, research tells us, is rarely heard as kindness. It is heard as criticism. When people share a problem, they generally want to be understood, and would rather we asked a question than offered a solution. 'It's as if you were handing someone a map,' says one psychologist, 'when all they wanted was company on the walk.' Perhaps it is high time we learned a different reflex: to pause, to say 'That sounds hard', and to wait. If need be, we can always give advice later. The odds are that nobody will ask for it.
+? Как обычно воспринимают непрошеный совет? | Как критику | Как доброту | Как шутку
+? Чего хотят люди, рассказывая о проблеме? | Понимания | Решения | Денег
+? Что предлагает автор? | Остановиться и послушать | Советовать быстрее | Не слушать никого
+write: Напишите открытое письмо городским властям: что давно пора изменить и что вы предлагаете. 180–220 слов.
+- Есть it's high time + прошедшее время
+- Есть suggest, demand или it's vital that + начальная форма
+- Тон официальный: без сокращений и разговорных слов
+> Dear Members of the Council, I am writing to draw your attention to the state of cycling in our city. Suffice it to say that three of my colleagues have been injured this year alone. It is high time the city took its cyclists seriously. At present, the few lanes that exist end without warning, as though they had been designed by someone who had never ridden a bicycle. Children are driven to schools that are ten minutes away, simply because their parents would rather they arrived alive. I therefore propose that a network of protected lanes be built along the four main avenues. Furthermore, it is essential that every new road include space for bicycles from the outset. Experts recommend that such projects be tested first; a single street, closed to cars for one summer, would cost very little. I realise that resources are limited. Be that as it may, the cost of doing nothing is paid daily in our hospitals. I urge you to act, and I would be glad to help in any way I can. Yours faithfully, A. Petrova
+
+# 14 | Said to have been | Говорят, что был
+can: Свободно владеть пассивом: слухи, процессы, неприятности
+theory: He is said to have…
+О прошлом: is said + to have + третья форма. He is said to have lost millions. Говорят, он потерял миллионы.
+> She is believed to have left the country. | Считается, что она покинула страну.
+> He's thought to be hiding. | Полагают, что он скрывается.
+? Говорят, он был шпионом. | He is said to have been a spy. | He is said to be been a spy. | It is said him to be a spy.
+theory: Get вместо be
+Разговорный пассив, часто о неприятном или внезапном: get fired, get robbed, get hurt, get paid.
+> He got fired last week. | Его уволили на прошлой неделе.
+> I got stung by a bee. | Меня ужалила пчела.
+? Нас обокрали! (разговорно) | We got robbed! | We got rob! | We were got robbed!
+theory: Being done, to be done, having been done
+Пассив после предлогов и глаголов: I hate being watched. I want to be told. Having been warned, he was careful.
+> She objects to being called 'dear'. | Она против того, чтобы её звали «дорогая».
+> Nobody likes to be ignored. | Никто не любит, когда его игнорируют.
+? Я не люблю, когда мне врут. | I don't like being lied to. | I don't like being lied. | I don't like lying to me.
+words:
+be rumoured to | по слухам | 🗣️ | He's rumoured to be ill. | По слухам, он болен.
+be presumed | считаться (предположительно) | ❓ | presumed dead | предположительно погибший
+be deemed | считаться, признаваться | ⚖️ | It was deemed unsafe. | Это признали небезопасным.
+vanish | исчезнуть | 🫥 | The ship vanished. | Корабль исчез.
+wreck | обломки, крушение | 🚢 | They found the wreck. | Нашли обломки.
+treasure | сокровище | 💰 | hidden treasure | спрятанные сокровища
+eyewitness | очевидец | 👁️ | according to an eyewitness | по словам очевидца
+archive | архив | 🗄️ | an old archive | старый архив
+get caught | попасться | 🚓 | He got caught cheating. | Он попался на списывании.
+dialog: Даниэль нашёл в архиве письмо о пропавшем корабле и показывает Анне.
+Daniel: Look. The ship is said to have sunk here in 1790. | Смотри. Говорят, корабль затонул здесь в 1790 году.
+Anna: And the captain is rumoured to have survived, isn't he? | А капитан, по слухам, выжил?
+~ And the captain is rumoured to has survived, isn't he? / And it's rumoured the captain to survive, isn't it?
+Daniel: Yes. He's believed to have hidden gold on this island. | Да. Считается, он спрятал золото на этом острове.
+Anna: Has it ever been found? | Его когда-нибудь находили?
+~ Has it ever found? / Is it ever being found?
+Daniel: No. People keep getting arrested for digging! | Нет. Людей всё время арестовывают за раскопки!
+Anna: I'd rather not get arrested. I hate being photographed. | Лучше без ареста. Ненавижу, когда меня фотографируют.
+~ I'd rather not get arrested. I hate to being photographed. / I'd rather not got arrested. I hate being photographing.
+fill:
+He is ___ to have escaped through a window. | believed | believing, believe | Считается, что он сбежал через окно.
+The painting is thought to have ___ stolen. | been | be, being | Полагают, что картину украли.
+I hate ___ told what to do. | being | been, be | Ненавижу, когда мне указывают.
+My phone ___ stolen on the bus. | got | get, has | У меня украли телефон в автобусе.
+She's said ___ speak nine languages. | to | that, as | Говорят, она говорит на девяти языках.
+___ been warned, they took umbrellas. | Having | Being, Have | Предупреждённые, они взяли зонты.
+fix:
+It is said him to be rich. | him | He is said to be rich. | Начинаем с человека: He is said to…
+I don't like to being laughed at. | to | I don't like being laughed at. | Like + being без to.
+read: Золото «Марии»
+For two centuries the Maria has been presumed lost. She is known to have left Lisbon in March 1790, carrying silver, letters and, it is whispered, a chest of gold that was never officially recorded. Having been caught in a storm, she is thought to have gone down within sight of land. Eleven men were rescued; the captain was not among them. Yet a man answering his description is reported to have been seen in a nearby village, paying for bread with a gold coin. The island has been dug up so often that it resembles a cheese. Treasure hunters have been fined, injured and, in one case, rescued from a hole they had themselves dug. Last spring a historian, tired of being asked about gold, opened a box in the village archive that had been labelled 'of no interest'. Inside was the captain's diary. The chest did exist. It is recorded as having contained four hundred sets of false teeth. The gold coin, presumably, was his own.
+? Что на самом деле было в сундуке? | Вставные зубы | Золото | Письма
+? Почему остров похож на сыр? | Его изрыли кладоискатели | Там пещеры | Так его назвали
+? Где нашли дневник капитана? | В коробке с пометкой «неинтересно» | На дне моря | В яме
+write: Напишите статью о местной легенде или загадке. 180–220 слов.
+- Есть is said to have, is believed to
+- Есть being + третья форма
+- Есть ироничный или неожиданный финал
+> The House on Sadovaya Street is said to be haunted. Built in 1887 for a wealthy merchant, it is believed to have been the scene of a tragedy: his daughter, forbidden to marry a musician, is rumoured to have vanished on the eve of her wedding. Ever since, a piano is reported to have been heard at night, although no piano has been found in the building. Over the years the house has been used as a school, a bank and a warehouse, and everyone who has worked there has a story. Cleaners complain of being watched. A guard got locked in the cellar, despite having been given the only key. Two years ago, tired of being asked about ghosts, the owners had microphones installed. What was recorded is now known to the whole street. The music was real. It had been drifting through an old chimney from the flat next door, where a ninety-year-old lady plays every night. Asked about her name, she smiled. Her grandmother, she said, had once married a musician and moved exactly one house away. Nobody had thought of looking there.
+
+# 15 | Needn't have worried | Зря волновался
+can: Передавать оттенки: зря сделал, вполне может быть, никак не мог
+theory: Needn't have и didn't need to
+Needn't have done: сделал, но зря. Didn't need to do: не было нужды, и, скорее всего, не сделал.
+> You needn't have cooked. We've eaten. | Зря ты готовил. Мы поели.
+> I didn't need to pay: it was free. | Платить не пришлось: было бесплатно.
+? Зря ты волновался. | You needn't have worried. | You didn't need worry. | You mustn't have worried.
+theory: May well, might as well
+May well: вполне возможно (He may well be right). Might as well: почему бы и нет, всё равно (We might as well walk).
+> She may well win. | Она вполне может победить.
+> There's no bus. We might as well walk. | Автобуса нет. Пойдём уж пешком.
+? «Вполне может пойти дождь»: | It may well rain. | It may as well to rain. | It might good rain.
+theory: Can't possibly, must surely, could do with
+Усиление: You can't possibly be serious! (Ты же не серьёзно!) И желание: I could do with a coffee (не отказался бы от кофе).
+> You can't possibly mean that. | Ты же не всерьёз.
+> I could do with a holiday. | Мне бы не помешал отпуск.
+? «Мне бы не помешал сон»: | I could do with some sleep. | I could make with some sleep. | I can do some sleep.
+words:
+could do with | не помешало бы | ☕ | I could do with a break. | Мне не помешал бы перерыв.
+might as well | почему бы и не | 🤷 | We might as well start. | Можно уже и начать.
+may well | вполне может | 🎯 | You may well be right. | Ты вполне можешь быть прав.
+be obliged to | быть обязанным | 📜 | You're not obliged to answer. | Вы не обязаны отвечать.
+be supposed to | предполагается, что должен | 📋 | You're supposed to knock. | Вообще-то надо стучать.
+no wonder | неудивительно | 😏 | No wonder you're tired. | Неудивительно, что ты устал.
+in vain | напрасно | 🕳️ | We waited in vain. | Мы ждали напрасно.
+needless to say | само собой | 💬 | Needless to say, he forgot. | Само собой, он забыл.
+dialog: Том приготовил ужин на двадцать человек. Пришла одна Анна.
+Anna: Tom, you needn't have cooked so much! | Том, зря ты столько наготовил!
+~ Tom, you mustn't have cooked so much! / Tom, you didn't need cooked so much!
+Tom: I thought everyone was coming. Nobody called! | Я думал, придут все. Никто не позвонил!
+Anna: They may well have got lost. | Они вполне могли заблудиться.
+~ They may good have got lost. / They might as well got lost.
+Tom: All eighteen? They can't possibly have all got lost! | Все восемнадцать? Не могли же все заблудиться!
+Anna: What time did you say on the invitation? | Какое время ты указал в приглашении?
+Tom: Saturday at seven. Oh. Today's Friday, isn't it? | Суббота, семь. Ой. Сегодня пятница?
+Anna: We might as well eat. I could do with a good dinner! | Давай уж поедим. Я бы не отказалась от хорошего ужина!
+~ We may as good eat. I could make with a good dinner! / We must as well eat. I could do a good dinner!
+fill:
+You ___ have bought flowers, but thank you! | needn't | mustn't, didn't need | Не стоило покупать цветы, но спасибо!
+It's late. We might as ___ stay here. | well | good, far | Уже поздно. Можно и здесь остаться.
+He ___ well be the best player in the world. | may | must, can | Он вполне может быть лучшим игроком в мире.
+I could do ___ a cup of tea. | with | for, by | Я бы не отказался от чая.
+You can't ___ be hungry. You've just eaten! | possibly | surely not, well | Ты не можешь быть голоден. Ты только что ел!
+We're ___ to wear a tie, but nobody does. | supposed | obliged of, need | Вообще-то надо носить галстук, но никто не носит.
+fix:
+You didn't need have come. | need | You needn't have come. | Зря пришёл: needn't have come.
+We may as good go home now. | good | We may as well go home now. | Выражение: may as well.
+read: Инструкция, которую никто не читал
+Every object in our house came with instructions, and needless to say, none of us ever read them. My father regards manuals as a personal insult. 'Any fool could do it,' he says, shortly before doing it wrong. Last month he bought a machine that was supposed to wash windows by itself. He needn't have spent two hours building it, as it turned out; it had come fully built, and what he had so carefully assembled was the box. Undaunted, he switched it on. The machine could well have been designed for some purpose, but windows were not it. It washed the cat, a bookshelf and my uncle, who must surely have seen it coming, yet who sat there in silence, like a man to whom such things happen regularly. 'You might have warned me,' he said at last. My mother, who may well be the only adult in the family, picked up the instructions and read the first line aloud: 'Congratulations! You can't possibly go wrong.'
+? Что собирал отец два часа? | Коробку | Робота | Окно
+? Кого помыла машина? | Кошку, полку и дядю | Окна | Маму
+? В чём ирония последней строки? | Инструкция обещала, что ошибиться нельзя | Она на другом языке | Её не было
+write: Расскажите смешную историю о том, как кто-то сделал что-то зря. 180–220 слов.
+- Есть needn't have и could have
+- Есть may well, might as well или can't possibly
+- Есть ирония и неожиданный конец
+> My grandmother believes that every journey may well be her last, which is why she packs for all of them as though she were emigrating. Last summer we drove her to the country for two days. She had filled four suitcases. 'You can't possibly need an iron,' I said. 'You never know,' she replied, which is her answer to everything. She needn't have brought the umbrella, since it hadn't rained for six weeks. She certainly needn't have brought the second umbrella. By the time we'd loaded the car, there was no room for my brother, and he might as well have walked: the traffic was so bad that his train got there first. On the second evening, however, the sky turned black, a tree fell across the road, and the electricity went off for three days. No wonder she looked so pleased. While the neighbours sat in the dark, we had candles, soup, dry socks and, yes, two umbrellas. She handed me the iron. 'It's heavy,' she said. 'Put it on the door, so the wind doesn't open it.' I could have apologised. I should have. Instead I said the only thing one could possibly say: 'You never know.'
+
+# 16 | Having said nothing | Промолчав
+can: Управлять инфинитивом и герундием в сложных фразах
+theory: To have done: о более раннем
+Perfect infinitive показывает, что действие было раньше: I'm sorry to have kept you waiting. She seems to have forgotten.
+> He claims to have met her. | Он утверждает, что встречал её.
+> It's nice to have seen you. | Было приятно повидаться.
+? Кажется, я потерял ключи. | I seem to have lost my keys. | I seem to lose my keys. | I seem having lost my keys.
+theory: Having done после предлога
+He denied having taken the money. Он отрицал, что взял деньги. I regret having said it. After having…
+> She was accused of having lied. | Её обвинили во лжи.
+> I'm proud of having finished. | Горжусь, что закончил.
+? Он признался, что украл. | He admitted having stolen it. | He admitted to have stolen it. | He admitted have stolen it.
+theory: Чей герундий
+Кто делает: I object to his smoking (официально) или him smoking. There's no point in + -ing. It's no use + -ing. I can't bear + -ing.
+> There's no point in arguing. | Нет смысла спорить.
+> It's no use crying. | Слезами горю не поможешь.
+? Нет смысла ждать. | There's no point in waiting. | There's no point to wait for. | It's no point wait.
+words:
+there's no point in | нет смысла | 🚫 | There's no point in waiting. | Нет смысла ждать.
+it's no use | бесполезно | 🤷 | It's no use complaining. | Жаловаться бесполезно.
+can't bear | не выносить | 😖 | I can't bear waiting. | Не выношу ожидания.
+be worth doing | стоить того | 💎 | It's worth trying. | Стоит попробовать.
+be bound to | обязательно (случится) | 🎯 | It's bound to rain. | Дождь непременно будет.
+be accused of | быть обвинённым в | 👉 | He was accused of cheating. | Его обвинили в жульничестве.
+claim to | утверждать, что | 📢 | She claims to know him. | Она утверждает, что знает его.
+take the blame | взять вину на себя | 🙋 | He took the blame. | Он взял вину на себя.
+dialog: В офисе Прии пропал торт. Прия расследует, Даниэль главный подозреваемый.
+Priya: Daniel, do you deny having been in the kitchen? | Даниэль, ты отрицаешь, что был на кухне?
+Daniel: I don't. But I'm not proud of it. | Нет. Но я этим не горжусь.
+Priya: You seem to have chocolate on your tie. | Похоже, у тебя на галстуке шоколад.
+~ You seem have chocolate on your tie. / You seem to having chocolate on your tie.
+Daniel: There's no point in lying, is there? | Врать нет смысла, да?
+~ There's no point to lying, is there? / There's no point lie, is there?
+Priya: So you admit having eaten the cake? | Значит, признаёшь, что съел торт?
+~ So you admit to have eaten the cake? / So you admit have eating the cake?
+Daniel: Only half. I saw the boss leave with the rest! | Только половину. Я видел, как начальник унёс остальное!
+fill:
+I'm sorry to ___ kept you waiting. | have | having, had | Простите, что заставил ждать.
+He denied ___ the window. | having broken | to have broken, have broken | Он отрицал, что разбил окно.
+There's no point in ___ about it. | worrying | worry, to worry | Нет смысла об этом волноваться.
+She seems ___ changed her mind. | to have | having, to has | Похоже, она передумала.
+It's no use ___ to him. He never listens. | talking | to talk, talk | Говорить с ним бесполезно. Он не слушает.
+I regret not ___ studied harder. | having | to have, have | Жалею, что не учился усерднее.
+fix:
+He admitted to have lied to her. | have | He admitted having lied to her. | После admit герундий: having lied.
+It's no use to cry over it. | to | It's no use crying over it. | It's no use + -ing.
+read: Искусство ничего не делать
+To have done nothing all day is, for most of us, something to apologise for. We speak of having 'wasted' a Sunday as though it had been stolen. Yet a growing number of psychologists claim to have found evidence that idleness is worth defending. In one experiment, volunteers were asked to sit alone for fifteen minutes without anything to do. Many admitted having found it unpleasant. Some, astonishingly, chose to give themselves a small electric shock rather than go on sitting there. But those who persevered reported having had better ideas afterwards than they'd had for weeks. Boredom, it appears, is bound to produce something, provided that we resist reaching for a screen. There's no point in pretending that it's easy. It's no use scheduling it, either: idleness planned is merely another task. The trick seems to lie in having the courage not to fill the silence. I, for one, intend to try. I only regret not having started sooner, and, having said that, I've just checked my phone.
+? Что выбрали некоторые участники вместо скуки? | Слабый удар током | Сон | Телефон
+? Что дала скука тем, кто выдержал? | Хорошие идеи | Отдых | Ничего
+? В чём ирония конца? | Автор сам проверил телефон | Автор уснул | Автор бросил эксперимент
+write: Эссе-размышление: привычка, от которой трудно отказаться. 180–220 слов.
+- Есть having + третья форма после глагола или предлога
+- Есть to have + третья форма
+- Есть there's no point in или it's worth
+> I must admit to a weakness: I read other people's newspapers on the train. Having grown up in a house where nothing printed was ever thrown away, I can't bear to see a page unread, even if it happens to be in somebody else's hands. I claim to have inherited this from my grandfather, who was once accused of having followed a stranger for two stops in order to finish an article about bees. There's no point in pretending that it isn't rude. I've been caught more than once, and I still regret having corrected a man's crossword aloud. Yet it seems to have taught me something. People fold their papers towards those who are interested. Some have even been known to wait before turning the page. Now that everyone stares at a telephone, there's nothing left to steal, and, having complained for years about being bored, I find that I miss those silent conversations. Perhaps the habit was worth having after all. Last week a girl beside me was reading a real book. I had reached page thirty-one before she noticed. 'Shall I start again,' she asked, 'or can you catch up?'
+
+# 17 | Mind you | Впрочем
+can: Говорить как носитель: связки живой речи и устойчивые сочетания
+theory: Слова-связки разговора
+Mind you (впрочем), as a matter of fact (вообще-то), by the way (кстати), anyway (в общем), after all (в конце концов), to be honest (честно говоря), on the whole (в целом).
+> It was expensive. Mind you, it was worth it. | Было дорого. Впрочем, оно того стоило.
+> As a matter of fact, I agree. | Вообще-то, я согласен.
+? «Впрочем» в конце мысли: | mind you | by the way | on purpose
+theory: Делать: make, do, have, take
+Make a decision, an effort, a fuss, do research, harm, someone a favour, have a word, a go, second thoughts, take a chance, offence, for granted.
+> Could you do me a favour? | Можешь оказать мне услугу?
+> Don't take offence. | Не обижайся.
+? Провести исследование: | do research | make research | have research
+theory: Неточность как вежливость
+Sort of, kind of, or so, -ish, or something, stuff: twenty-ish people, at about eightish, a week or so.
+> I'll be there at sevenish. | Буду около семи.
+> He's sort of shy. | Он вроде как стесняется.
+? «Недели две»: | two weeks or so | two weeks like | two ish weeks
+words:
+mind you | впрочем | 🧠 | Mind you, he's only six. | Впрочем, ему всего шесть.
+as a matter of fact | вообще-то | ☝️ | As a matter of fact, I know him. | Вообще-то я его знаю.
+after all | в конце концов | 🏁 | After all, it's your life. | В конце концов, это твоя жизнь.
+on the whole | в целом | 🌍 | On the whole, I liked it. | В целом мне понравилось.
+make an effort | постараться | 💪 | Please make an effort. | Постарайся, пожалуйста.
+make a fuss | поднимать шум | 📢 | Don't make a fuss. | Не поднимай шум.
+take offence | обижаться | 😠 | He took offence. | Он обиделся.
+do someone a favour | оказать услугу | 🤝 | Do me a favour. | Сделай одолжение.
+sort of | вроде как | 🤏 | I sort of like it. | Мне вроде как нравится.
+get the hang of | приноровиться | 🪝 | You'll get the hang of it. | Приноровишься.
+dialog: Десять лет спустя. Анна встречает Мию в том же лондонском кафе.
+Mia: Anna! Your English is incredible. | Анна! Твой английский невероятный.
+Anna: Thanks. Mind you, it's taken me ten years or so! | Спасибо. Впрочем, на это ушло лет десять!
+~ Thanks. Mind me, it's taken me ten years or such! / Thanks. By mind, it's taken me like so ten years!
+Mia: Do you remember your first day? You said 'I Anna'! | Помнишь свой первый день? Ты сказала «I Anna»!
+Anna: As a matter of fact, I do. I was sort of terrified. | Вообще-то помню. Я была, можно сказать, в ужасе.
+~ In the matter of fact, I do. I was sort terrified. / As matter of the fact, I do. I was sorts of terrified.
+Mia: And now you're teaching! How's it going? | А теперь ты сама преподаёшь! Как дела?
+Anna: On the whole, great. You just have to make an effort every day. | В целом отлично. Просто надо стараться каждый день.
+~ On the all, great. You just have to do an effort every day. / In a whole, great. You just have to take an effort every day.
+Mia: Well, after all, you had a good teacher. You married him! | Ну, в конце концов, у тебя был хороший учитель. Ты за него вышла!
+fill:
+Could you ___ me a favour? | do | make, give | Не окажешь мне услугу?
+He didn't even make ___ effort. | an | the, some of | Он даже не постарался.
+It's far. ___ you, it's a lovely drive. | Mind | Know, Think | Это далеко. Впрочем, дорога красивая.
+Let's meet at ___. | eightish | eight so, about-eight | Давай встретимся около восьми.
+Please don't ___ offence, but you're wrong. | take | have, make | Не обижайся, но ты не прав.
+As a ___ of fact, I was born here. | matter | way, case | Вообще-то, я здесь родился.
+fix:
+We need to make more research. | make | We need to do more research. | Research сочетается с do.
+He did a huge fuss about it. | did | He made a huge fuss about it. | Говорят make a fuss.
+read: Слова, которые ничего не значат
+Listen to any two friends chatting and you will hear, scattered like crumbs, words that no dictionary can quite explain: 'well', 'you know', 'sort of', 'anyway'. Teachers used to tell us to get rid of them. Linguists, mind you, have come round to the opposite view. These little words, they argue, do a great deal of work. 'Well' warns you that the answer may not be the one you were hoping for. 'Anyway' closes a door politely. 'Sort of' lets you say something true without sounding too sure of yourself, which, after all, is half of good manners. As a matter of fact, if you took all such words out of a conversation, the speakers would come across as cold, arrogant and, oddly enough, rather less human. Foreigners who get the hang of them often sound more fluent than those with a far larger vocabulary. So make an effort, by all means, to learn ten new words a day. But if you really want to sound at home in a language, learn to say nothing in it, sort of, beautifully.
+? Что делает слово well? | Предупреждает о неожиданном ответе | Заканчивает разговор | Выражает радость
+? Как звучат люди без этих слов? | Холодными и высокомерными | Умными | Вежливыми
+? К чему призывает автор? | Освоить слова-связки | Избавиться от них | Учить только редкие слова
+write: Напишите дружеское письмо другу, которого не видели десять лет. 180–220 слов.
+- Есть mind you, anyway, after all, to be honest
+- Есть сочетания с make, do, take
+- Живой тон: сокращения, вопросы, шутки
+> Dear Mia, Well, here I am, finally making an effort! It's been, what, three years or so since my last letter, and to be honest I've no excuse. Mind you, neither have you. So what's new? As a matter of fact, quite a lot. We've moved to the coast, which was sort of Tom's idea, and I made a terrible fuss about it at first. I'd got used to London, after all. But you know what? I love it. I'm teaching English to nurses, two evenings a week, and on the whole they're wonderful. One of them told me yesterday, 'I born in Manila.' I nearly cried. Do you remember? Leo rang, by the way. He's opened a restaurant, it's always full, and he still can't wash up. He took offence when I said so, but only for about a minute. Anyway, I'm rambling. Do me a favour, will you? Come in June. The sea's freezing, the house is a mess, and there's nothing to do, sort of beautifully. We could sit in the garden, be twentyish again, and laugh at our mistakes. Lots of love, Anna
+
+# 18 | The final paper | Последняя работа
+can: Написать убедительное эссе, отчёт или предложение на уровне C1
+theory: Строение эссе
+Вступление: тема и ваша позиция. Два-три абзаца: в первой фразе мысль, дальше довод и пример. Заключение: вывод без новых идей.
+> The question is not whether, but how. | Вопрос не в том, стоит ли, а в том, как.
+> This view is open to question. | Эта точка зрения спорна.
+? Что не должно появляться в заключении? | Новые идеи | Вывод | Ваша позиция
+theory: Осторожность и уступка
+Академический тон осторожен: it could be argued that, there is some evidence that, tends to. Уступка делает вас убедительнее: Admittedly… Nevertheless…
+> It could be argued that cars are outdated. | Можно утверждать, что машины устарели.
+> Admittedly, it is expensive. Nevertheless, it works. | Правда, это дорого. Тем не менее это работает.
+? Самое академичное: | There is evidence to suggest that… | Everybody knows that… | I'm totally sure that…
+theory: Абзац держится на связках
+Не повторяйте слово: such an approach, this trend, the latter (последнее из двух), the former (первое). И меняйте начало фраз: Not only… but also; Rarely do we…
+> Rarely do we question our habits. | Мы редко ставим под вопрос свои привычки.
+> Tea or coffee? I prefer the latter. | Чай или кофе? Я предпочитаю второе.
+? «Первое из двух»: | the former | the first of | the latter
+words:
+admittedly | надо признать | 🤝 | Admittedly, I was wrong. | Надо признать, я ошибался.
+the former | первый (из двух) | 1️⃣ | I prefer the former. | Я предпочитаю первое.
+the latter | последний (из двух) | 2️⃣ | I chose the latter. | Я выбрал второе.
+undermine | подрывать | ⛏️ | It undermines trust. | Это подрывает доверие.
+reinforce | подкреплять | 🧱 | It reinforces the argument. | Это подкрепляет довод.
+compelling | убедительный | ✨ | a compelling argument | убедительный довод
+flawed | ошибочный, с изъяном | ❌ | The logic is flawed. | Логика ошибочна.
+underlying | лежащий в основе | 🧊 | the underlying problem | глубинная проблема
+implication | следствие, вывод | ➡️ | a serious implication | серьёзное следствие
+address an issue | взяться за проблему | 📌 | We must address this issue. | Надо взяться за эту проблему.
+dialog: Последний урок. Анна сдаёт работу, Хелен её проверяет.
+Helen: Your argument is compelling. Is it all your own work? | Довод убедительный. Вы сами написали?
+Anna: It is. Admittedly, my first draft was deeply flawed. | Сама. Надо признать, первый черновик был очень слаб.
+~ It is. Admitted, my first draft was deep flawed. / It is. Admitting, my first draft was deeply flaw.
+Helen: You compare learning and travel. Which do you prefer? | Вы сравниваете учёбу и путешествия. Что предпочитаете?
+Anna: The former, though the latter taught me more. | Первое, хотя второе научило меня большему.
+~ The first, though the last taught me more than. / The former, though the late taught me more.
+Helen: And your conclusion? | И ваш вывод?
+Anna: Not only does a language open doors, but it also changes who walks through them. | Язык не только открывает двери, но и меняет того, кто в них входит.
+~ Not only a language opens doors, but it also changes who walks through them. / Not only does a language opens doors, but also it change who walks through them.
+Helen: I have nothing left to teach you, Anna. | Мне больше нечему вас учить, Анна.
+fill:
+It ___ be argued that money changes people. | could | has, does | Можно утверждать, что деньги меняют людей.
+___ do we notice small changes. | Rarely | Usually, Often we | Мы редко замечаем мелкие перемены.
+Cats or dogs? I prefer the ___. | latter | later, last of | Кошки или собаки? Предпочитаю вторых.
+___, the plan is risky. Nevertheless, we should try. | Admittedly | However, Therefore | Надо признать, план рискованный. Тем не менее стоит попробовать.
+There is little evidence to ___ this claim. | support | hold up of, stand | Мало данных в пользу этого утверждения.
+Not only ___ it cheap, but it is also effective. | is | was it, it is | Это не только дёшево, но и эффективно.
+fix:
+Not only he is clever, but he is also kind. | he | Not only is he clever, but he is also kind. | После Not only в начале нужна инверсия.
+Rarely we question our habits. | we | Rarely do we question our habits. | После Rarely в начале нужна инверсия: do we.
+read: Зачем учить язык, если есть переводчик
+There is now a device the size of a button that will translate your words into forty languages before you have finished speaking. It could be argued, therefore, that learning a language has become a hobby, like baking one's own bread: charming, healthy and quite unnecessary. The argument is compelling, but flawed. Admittedly, no one needs five years of grammar in order to find a pharmacy. Were translation merely a matter of information, the button would have won already. Yet a language is less a code than a place. Those who learn one tend to report not only that they say different things in it, but that they become, however slightly, different people: bolder, or funnier, or more polite. Experiments reinforce the impression. Presented with the same moral dilemma in a second language, we reason more coolly and forgive more readily. The underlying point is that effort itself is a message. When you stumble through somebody's grammar, you are telling them that they were worth the trouble. No button can say that on your behalf. Not until machines can be embarrassed will they truly be able to speak.
+? Что автор думает о доводе «язык учить не нужно»? | Он убедителен, но ошибочен | Он верен | Он глуп
+? Что показывают эксперименты? | На втором языке мы рассуждаем хладнокровнее | Переводчик точнее | Язык учат пять лет
+? Почему усилие важно? | Оно показывает собеседнику, что он того стоит | Оно экономит деньги | Его требуют экзамены
+write: Итоговое эссе: «Нужно ли учить языки в эпоху переводчиков?» или тема на выбор. 250 слов.
+- Вступление с позицией, два-три абзаца, вывод без новых идей
+- Есть уступка: admittedly… nevertheless
+- Есть инверсия: Not only, Rarely или Never
+- Осторожный тон: it could be argued, tends to
+> Never before has it been so easy to be understood. With a phone in one's pocket, one can order soup in Seoul or apologise in Athens. It is hardly surprising that some now question whether learning languages is worth the effort. In this essay I shall argue that it is, precisely because it demands effort. / It could be argued that technology has made the matter one of pure economics. Courses are expensive, progress is slow, and a machine makes fewer mistakes than most students. Admittedly, for a weekend trip, such an approach is sensible. Nevertheless, it rests on a flawed assumption, namely that language is nothing more than the transfer of facts. / In reality, much of what we say is designed to build trust. There is considerable evidence that people respond more warmly to a hesitant sentence in their own tongue than to a fluent one from a machine. Moreover, the benefits are not limited to conversation. Learners tend to become more flexible in their thinking, and, having been beginners, more patient with others who are. Not only does a second language offer a new set of words, but it also exposes the limits of the first. The implication for schools is clear: rather than abandoning languages, they should teach them for what machines cannot provide. / To conclude, translation devices and language learning serve different ends. The former help us to be understood; the latter helps us to understand. Both have their place, but only one of them changes us.

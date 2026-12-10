@@ -30,8 +30,8 @@ const DAILY_GOAL = 30;
 const FREEZE_MAX = 2;
 const PASS = 0.6;
 const CHUNK = 7;
-const KIND_IC = { theory: 'bulb', sounds: 'tone', words: 'star', chat: 'chat', grammar: 'puzzle', read: 'book', listen: 'headphones', review: 'repeat', blitz: 'bolt', exam: 'flag' };
-const KIND_NAME = { theory: 'Теория', sounds: 'Звуки на слух', words: 'Слова', chat: 'Переписка', grammar: 'Грамматика', read: 'Чтение и аудирование', listen: 'Аудио из учебника', review: 'Повторение', blitz: 'Блиц', exam: 'Тест уровня' };
+const KIND_IC = { theory: 'bulb', sounds: 'tone', words: 'star', chat: 'chat', grammar: 'puzzle', read: 'book', listen: 'headphones', write: 'pencil', review: 'repeat', blitz: 'bolt', exam: 'flag' };
+const KIND_NAME = { theory: 'Теория', sounds: 'Звуки на слух', words: 'Слова', chat: 'Переписка', grammar: 'Грамматика', read: 'Чтение и аудирование', listen: 'Аудио из учебника', write: 'Письмо', review: 'Повторение', blitz: 'Блиц', exam: 'Тест уровня' };
 const PRAISE = ['Отлично!', 'Верно!', 'Так держать!', 'Здорово!', 'Great!', 'Well done!', 'Точно!'];
 const MALE = new Set(['Tom', 'Leo', 'Marco', 'Tourist', 'Guest', 'Daniel', 'Sam']);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -53,6 +53,11 @@ async function loadCourse() {
   return COURSE;
 }
 
+/** Слова порциями на один шаг: поровну, не больше CHUNK. */
+function pieces(ws) {
+  const parts = Math.ceil(ws.length / CHUNK), size = Math.ceil(ws.length / Math.max(1, parts));
+  return Array.from({ length: parts }, (_, k) => ws.slice(k * size, (k + 1) * size));
+}
 function prepare(c) {
   const nodes = [];
   c.words = [];
@@ -70,16 +75,23 @@ function prepare(c) {
       if (u.theory.length) add('theory');
       u.pairs = u.pairs.filter((pr) => hasClip(pr.a) && hasClip(pr.b));
       if (u.pairs.length >= 2) add('sounds', { sfx: 'p' });
-      const parts = Math.ceil(u.words.length / CHUNK);
-      const size = Math.ceil(u.words.length / Math.max(1, parts));
-      for (let k = 0; k < parts; k++) {
-        const ws = u.words.slice(k * size, (k + 1) * size);
-        add('words', { sfx: `w${k + 1}`, words: ws, title: parts > 1 ? `Слова ${k + 1}/${parts}` : 'Слова' });
-      }
-      if (u.dialog) add('chat', { sfx: 'd' });
-      if (u.fill.length || u.fix.length) add('grammar', { sfx: 'g' });
-      if (u.read) add('read', { sfx: 'r' });
-      if (u.listen && u.listen.length) add('listen', { sfx: 'l' });
+      const base = u.words.filter((w) => !w.set);
+      pieces(base).forEach((ws, k, all) => add('words', { sfx: `w${k + 1}`, words: ws, title: all.length > 1 ? `Слова ${k + 1}/${all.length}` : 'Слова' }));
+      // Наборы слов по темам идут вперемежку с остальными шагами юнита, чтобы слова не стояли сплошной стеной.
+      const sets = [...new Set(u.words.map((w) => w.set).filter(Boolean))]
+        .flatMap((t) => pieces(u.words.filter((w) => w.set === t)).map((ws, k, all) => ({ words: ws, title: all.length > 1 ? `${t} ${k + 1}/${all.length}` : t })));
+      const steps = [];
+      if (u.dialog) steps.push(['chat', { sfx: 'd' }]);
+      if (u.fill.length || u.fix.length) steps.push(['grammar', { sfx: 'g' }]);
+      if (u.read) steps.push(['read', { sfx: 'r' }]);
+      if (u.listen && u.listen.length) steps.push(['listen', { sfx: 'l' }]);
+      if (u.write) steps.push(['write', { sfx: 'z' }]);
+      let put = 0;
+      steps.forEach(([kind, extra], i) => {
+        add(kind, extra);
+        const till = Math.round((sets.length * (i + 1)) / steps.length);
+        for (; put < till; put++) add('words', { sfx: `s${put + 1}`, ...sets[put] });
+      });
       if (u.words.length) add('review', { sfx: 'x' });
       if ((L.key === 'a1' && u.n === 12) || (L.key === 'a2' && u.n === 5) || (L.key === 'b1' && u.n === 4)) add('blitz', { sfx: 'v', title: 'Блиц: неправильные глаголы' });
     }
@@ -263,18 +275,21 @@ const norm = (s) => s.toLowerCase().replace(/[’']/g, "'").replace(/[.,!?;:«»
 const wordsOf = (s) => s.replace(/[.,!?;:«»"…]/g, ' ').split(/\s+/).filter(Boolean);
 const opt = (html, ok, extra = {}) => ({ html, ok, ...extra });
 /** Похожие слова для вариантов: сначала того же юнита, потом пройденные. */
-function others(C, w, pool, n, key = (x) => x.en) {
-  const near = shuffle(w.unit.words.filter((x) => x !== w));
-  const far = shuffle((pool && pool.length >= 6 ? pool : C.words).filter((x) => x.unit !== w.unit));
+function others(C, w, pool, n, key = (x) => x.en, fits = () => true) {
+  // Слова того же набора ближе всего по теме: среди них выбирать интереснее.
+  const near = shuffle(w.unit.words.filter((x) => x !== w && fits(x))).sort((a, b) => (b.set === w.set) - (a.set === w.set));
+  const far = shuffle((pool && pool.length >= 6 ? pool : C.words).filter((x) => x.unit !== w.unit && fits(x)));
   return uniqBy([...near, ...far].filter((x) => key(x) !== key(w) && x.ru !== w.ru), key).slice(0, n);
 }
 function wordEx(C, w, pool, type) {
   type ||= pick(['pickRu', 'pickEn', 'listen', w.img ? 'pickImg' : 'pickRu', 'spell']);
   if (type === 'listen' && !hasClip(w.en)) type = 'pickEn';
+  // Длинное выражение по буквам не пишем: его проще узнать, чем набрать без ошибки.
+  if (type === 'spell' && w.en.length > 18) type = 'pickEn';
   const right = `<b>${esc(w.en)}</b> — ${esc(w.ru)}`;
   if (type === 'spell') return { type: 'spell', w, right };
   if (type === 'pickImg') {
-    const d = others(C, w, pool.filter((x) => x.img), 3);
+    const d = uniqBy(others(C, w, pool, 12, (x) => x.en, (x) => x.img && x.img !== w.img), (x) => x.img).slice(0, 3);
     if (d.length >= 3) return { type, w, label: `Выберите: «${esc(w.ru)}»`, cls: 'cards img', opts: shuffle([w, ...d]).map((x) => opt(`<div class="cz-emoji">${x.img}</div><span class="en-w">${esc(x.en)}</span>`, x === w, { say: x.en })), right };
     type = 'pickEn';
   }
@@ -305,7 +320,7 @@ const buildable = (s) => wordsOf(s.en).length <= 10;
 function unitSents(u) {
   const out = [];
   if (u.dialog) for (const ln of u.dialog.lines) out.push({ en: ln.en, ru: ln.ru, who: ln.who });
-  for (const w of u.words) out.push({ en: w.ex, ru: w.exRu });
+  for (const w of u.words) if (w.ex && w.exRu) out.push({ en: w.ex, ru: w.exRu });
   for (const f of u.fill) if (f.ru) out.push({ en: f.q.replace('___', f.a), ru: f.ru });
   return uniqBy(out, (x) => x.en);
 }
@@ -325,6 +340,9 @@ function pairEx(pr) {
 function cardEx(card) {
   return { type: 'mcq', label: esc(card.q.ask), prompt: '', opts: shuffle(card.q.opts.map((o, i) => opt(esc(o), i === card.q.a))), right: esc(card.q.opts[card.q.a]), why: card.text };
 }
+
+/** Слова юнита, которые человек уже встречал; основные слова юнита считаем встреченными. */
+const seenWords = (u, p) => u.words.filter((w) => !w.set || p.srs[w.id]);
 
 function buildSession(C, node, p) {
   const ex = [];
@@ -388,8 +406,10 @@ function buildSession(C, node, p) {
     if (picks[4] && wordsOf(picks[4].en).length <= 8) ex.push({ type: 'typeLine', s: picks[4] });
     return ex;
   }
+  if (node.kind === 'write') return [{ type: 'write', u }];
   if (node.kind === 'review') {
-    const words = weakFirst(u.words, p);
+    // Повторяем то, что человек уже видел: непройденные наборы в повторение не попадают.
+    const words = weakFirst(seenWords(u, p), p);
     const m = matchEx(words.slice(0, 6));
     if (m) ex.push(m);
     for (const w of words.slice(0, 5)) ex.push(wordEx(C, w, node.known));
@@ -406,10 +426,10 @@ function buildSession(C, node, p) {
 function buildExam(C, L, p) {
   const ex = [];
   const units = L.units;
-  const words = weakFirst(units.flatMap((u) => u.words), p);
+  const words = weakFirst(units.flatMap((u) => seenWords(u, p)), p);
   ex.push(matchEx(words.slice(0, 10)));
   for (const w of shuffle(words.slice(0, 30)).slice(0, 6)) ex.push(wordEx(C, w, words, pick(['pickRu', 'pickEn', 'listen', 'spell'])));
-  for (const u of units) ex.push(fillEx(pick(u.fill)));
+  for (const u of shuffle(units).slice(0, 14)) ex.push(fillEx(pick(u.fill)));
   for (const u of shuffle(units.filter((x) => x.fix.length)).slice(0, 4)) ex.push(fixEx(pick(u.fix)));
   for (const u of shuffle(units).slice(0, 3)) {
     const q = pick(u.read.qs);
@@ -497,9 +517,9 @@ const RENDER = {
       <div class="cz-intro">${w.img ? `<div class="cz-emoji">${w.img}</div>` : ''}
         <div class="en-intro-w">${esc(w.en)}</div><div class="cz-intro-py">${speakerBtn(true)}</div>
         <div class="cz-intro-ru">${esc(w.ru)}</div>
-        <button class="en-intro-ex${hasClip(w.ex) ? '' : ' mute'}" data-ex>${hasClip(w.ex) ? ic('speaker') : ''}<span><b>${esc(w.ex)}</b><small>${esc(w.exRu)}</small></span></button></div>`;
+        ${w.ex ? `<button class="en-intro-ex${hasClip(w.ex) ? '' : ' mute'}" data-ex>${hasClip(w.ex) ? ic('speaker') : ''}<span><b>${esc(w.ex)}</b>${w.exRu ? `<small>${esc(w.exRu)}</small>` : ''}</span></button>` : ''}</div>`;
     wireSay(host, w.en, null, true);
-    $('[data-ex]', host).onclick = (ev) => say(w.ex, { btn: ev.currentTarget });
+    if (w.ex) $('[data-ex]', host).onclick = (ev) => say(w.ex, { btn: ev.currentTarget });
     return silent(ctx, 'Дальше');
   },
   pickRu: choice, pickEn: choice, pickImg: choice, listen: choice, mcq: choice,
@@ -680,12 +700,31 @@ const RENDER = {
     const r = e.r;
     host.innerHTML = `<p class="cz-label">Чтение и аудирование</p>
       <div class="en-read"><h2>${esc(r.title)}</h2>
-        <div class="cz-row"><button class="cz-btn ghost small" data-say>${ic('play')} Слушать</button><button class="cz-btn ghost small" data-slow>${ic('slow')} Медленно</button><button class="cz-btn ghost small" data-tr>${ic('eye')} Перевод</button></div>
+        <div class="cz-row"><button class="cz-btn ghost small" data-say>${ic('play')} Слушать</button><button class="cz-btn ghost small" data-slow>${ic('slow')} Медленно</button>${r.ru ? `<button class="cz-btn ghost small" data-tr>${ic('eye')} Перевод</button>` : ''}</div>
         <p class="en-read-t">${esc(r.text)}</p><p class="en-read-ru" hidden>${esc(r.ru)}</p></div>
-      <p class="eg-hint">Сначала послушайте, потом прочитайте. Дальше будут вопросы.</p>`;
+      <p class="eg-hint">${hasClip(r.text) ? 'Сначала послушайте, потом прочитайте.' : 'Прочитайте текст.'} Дальше будут вопросы.</p>`;
     wireSay(host, r.text, null, false);
-    $('[data-tr]', host).onclick = (ev) => { const t = $('.en-read-ru', host); t.hidden = !t.hidden; ev.currentTarget.classList.toggle('on', !t.hidden); };
+    const tr = $('[data-tr]', host);
+    if (tr) tr.onclick = (ev) => { const t = $('.en-read-ru', host); t.hidden = !t.hidden; ev.currentTarget.classList.toggle('on', !t.hidden); };
     return silent(ctx, 'К вопросам');
+  },
+  /** Письмо: пишем сами, сверяемся по пунктам и с образцом. Черновик остаётся на этом устройстве. */
+  write(host, ctx, e) {
+    const w = e.u.write, key = `flashy-en-write-${e.u.key}`;
+    host.innerHTML = `<p class="cz-label">Письмо</p>
+      <div class="en-read en-write"><h2>${esc(w.task)}</h2>
+        <ul class="en-write-list">${w.check.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <textarea class="eg-input en-input en-area en-write-in" data-in rows="8" maxlength="4000" autocomplete="off" spellcheck="true" lang="en" placeholder="Пишите по-английски" aria-label="Ваш текст"></textarea>
+      <p class="eg-hint" data-n></p>
+      <button class="cz-btn ghost small" data-model aria-expanded="false">${ic('eye')} Показать образец</button>
+      <div class="en-read en-write-model" hidden><p class="en-read-t" lang="en">${w.model.split(' / ').map(esc).join('<br>')}</p></div>`;
+    const ta = $('[data-in]', host), box = $('.en-write-model', host), btn = $('[data-model]', host);
+    try { ta.value = localStorage.getItem(key) || ''; } catch { /* приватный режим */ }
+    const count = () => { const n = wordsOf(ta.value).length; $('[data-n]', host).textContent = n ? `Написано: ${plural(n, 'слово', 'слова', 'слов')}` : 'Напишите сами, потом сравните с образцом.'; };
+    ta.oninput = () => { count(); try { localStorage.setItem(key, ta.value); } catch { /* ignore */ } };
+    btn.onclick = () => { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', String(!box.hidden)); btn.innerHTML = `${ic('eye')} ${box.hidden ? 'Показать' : 'Скрыть'} образец`; };
+    count();
+    return silent(ctx, 'Готово');
   },
   /** Запись из учебника целиком: плеер и расшифровка, строка подсвечивается, по строке можно перемотать. */
   bookTrack(host, ctx, e) {
@@ -995,7 +1034,7 @@ function playSession(app, C, { node, exercises, practice, title }) {
       if (passed) p.done[node.id] = (p.done[node.id] || 0) + 1;
       if (exam) p.best[node.id] = Math.max(p.best[node.id] || 0, acc);
       if (passed && node.kind === 'words') srsSeed(p, node.words);
-      if (passed && node.kind === 'review') srsSeed(p, node.u.words);
+      if (passed && node.kind === 'review') srsSeed(p, seenWords(node.u, p));
     }
     save(p);
     push(p, answers);
@@ -1139,6 +1178,7 @@ const NODE_WHAT = {
   grammar: 'Вставить слово, найти ошибку, собрать фразу',
   read: 'Короткий текст: послушать, прочитать, ответить, записать фразу на слух',
   listen: 'Настоящие записи из учебника: послушать целиком, потом собрать и записать фразы на слух',
+  write: 'Напишите свой текст и сверьте его с образцом',
   review: 'Слова и фразы юнита вперемешку, слабые первыми',
   blitz: '60 секунд на неправильные глаголы: верна ли форма. Зачёт от 10 ответов',
   exam: 'Задания по всем юнитам уровня без подсказок. Зачёт от 60%',
@@ -1221,7 +1261,7 @@ export async function renderPath(app, route) {
       }
     }
     if (nextL) html += nextLevelBtn(nextL.key, `${nextL.code} ${nextL.ru}`);
-    html += `<p class="cz-foot-note">Порядок тем идёт за учебниками English File уровней Elementary, Pre-intermediate и Intermediate. Тексты, диалоги и задания курса написаны для flashy, озвучка: записи из учебников, остальное синтезом речи.</p></div></div>`;
+    html += `<p class="cz-foot-note">Темы, грамматика и словарь идут за учебниками English File и Prepare. Тексты, диалоги и задания написаны для flashy, озвучка: записи из учебников, остальное синтезом речи.</p></div></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     units.pin(app, pickLevel);

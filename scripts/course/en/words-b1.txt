@@ -1,0 +1,468 @@
+# Наборы слов B1 по темам словаря English File Intermediate и Prepare Intermediate / Intermediate Plus. Примеры свои.
+
+@ 1 | Рыба, овощи, фрукты
+crab | краб | 🦀
+lobster | омар | 🦞
+prawns | креветки | 🦐
+squid | кальмар | 🦑
+salmon | лосось | Salmon is full of healthy oils.
+tuna | тунец | I had a tuna sandwich.
+beef | говядина | Beef takes hours to cook.
+pork | свинина | He doesn't eat pork.
+lamb | баранина | Lamb goes well with mint.
+aubergine | баклажан | 🍆
+cabbage | капуста | Cabbage soup is cheap and tasty.
+cucumber | огурец | 🥒
+avocado | авокадо | 🥑
+beetroot | свёкла | Borscht is made with beetroot.
+garlic | чеснок | 🧄
+beans | фасоль | 🫘
+cherries | вишня, черешня | 🍒
+peach | персик | 🍑
+pear | груша | 🍐
+mango | манго | 🥭
+watermelon | арбуз | 🍉
+raspberries | малина | We picked raspberries in the garden.
+@ 1 | Как приготовить
+baked | запечённый | I'd like a baked potato.
+boiled | варёный | a boiled egg for breakfast
+fried | жареный | Fried food isn't very healthy.
+grilled | на гриле | grilled fish with lemon
+roast chicken | жареная в духовке курица | Roast chicken is my Sunday dinner.
+steamed | на пару | steamed vegetables
+stir | помешивать | Stir the soup slowly.
+pour | наливать | Pour the milk into a glass.
+mix | смешивать | Mix the eggs and the flour.
+slice | ломтик | a slice of bread
+freezer | морозилка | The peas are in the freezer.
+eat out | есть в кафе и ресторанах | We eat out twice a month.
+cut down on | сократить потребление | I'm trying to cut down on sugar.
+cut out | исключить (из рациона) | He cut out meat completely.
+fattening | калорийный | Cakes are very fattening.
+portion | порция | The portions here are huge.
+
+@ 2 | Характер глубже
+affectionate | ласковый | My cat isn't very affectionate.
+ambitious | амбициозный | She's ambitious and wants to be a manager.
+anxious | тревожный | I feel anxious before exams.
+bossy | любящий командовать | My elder sister is so bossy!
+charming | обаятельный | He's charming, but don't trust him.
+competitive | любящий соревноваться | The brothers are very competitive.
+curious | любопытный | Children are naturally curious.
+honest | честный | Be honest with me.
+imaginative | с богатым воображением | an imaginative child
+impatient | нетерпеливый | Don't be so impatient!
+independent | самостоятельный | She's independent and lives alone.
+jealous | ревнивый, завистливый | He's jealous of his brother.
+loyal | верный | Dogs are loyal animals.
+mature | зрелый | He's very mature for his age.
+moody | с перепадами настроения | Teenagers can be moody.
+patient | терпеливый | Teachers have to be patient.
+sociable | общительный | I'm sociable and love parties.
+selfish | эгоистичный | It was selfish to eat it all.
+spoilt | избалованный | He's a spoilt child.
+thoughtful | внимательный к другим | What a thoughtful present!
+@ 2 | Семья
+only child | единственный ребёнок | I'm an only child.
+stepmother | мачеха | My stepmother is very kind.
+half-brother | сводный брат | I have a half-brother in Spain.
+relative | родственник | All my relatives came to the party.
+generation | поколение | three generations in one house
+bring up | воспитывать | His gran brought him up.
+take after | быть похожим на (родителя) | I take after my father.
+childhood friend | друг детства | She married a childhood friend.
+get to know | узнать поближе | It takes time to get to know people.
+keep in touch | поддерживать связь | We keep in touch by email.
+lose touch | потерять связь | We lost touch after school.
+trust | доверять | I trust my best friend.
+
+@ 3 | Деньги подробнее
+account | счёт (в банке) | I opened a bank account.
+cash machine | банкомат | Is there a cash machine near here?
+budget | бюджет | We have a small budget.
+charge | брать плату | They charge ten pounds an hour.
+cost | стоить | How much does it cost?
+inherit | наследовать | She inherited a house.
+invest | вкладывать | He invested money in gold.
+loan | кредит | We took out a loan for the car.
+mortgage | ипотека | Their mortgage is for twenty years.
+raise money | собирать деньги | We raised money for charity.
+tax | налог | Taxes are high here.
+insurance | страховка | Travel insurance is a good idea.
+discount | скидка | Students get a discount.
+exchange | обменять | Can I exchange these shoes?
+in debt | в долгах | He's in debt to his brother.
+wealthy | состоятельный | a wealthy family
+be worth | стоить (иметь ценность) | The painting is worth a million.
+waste money | тратить деньги впустую | Don't waste money on games.
+living costs | расходы на жизнь | Living costs are rising.
+charity | благотворительность | He gives money to charity.
+@ 3 | Магазин и реклама
+advert | реклама, объявление | I saw an advert for a flat.
+advertise | рекламировать | They advertise on TV.
+brand | бренд | a famous sports brand
+customer service | обслуживание клиентов | Their customer service is awful.
+purchase | покупка | Keep the receipt for every purchase.
+reduced | со скидкой | Everything is reduced today.
+in stock | в наличии | Is it in stock?
+out of stock | нет в наличии | Sorry, it's out of stock.
+shop around | прицениваться | Shop around before you buy.
+good value | хорошее соотношение цены и качества | This café is good value.
+free delivery | бесплатная доставка | There's free delivery this week.
+luxury | роскошь | A pool is a luxury.
+
+@ 4 | Катастрофы и природа
+flood | наводнение | The flood destroyed the bridge.
+earthquake | землетрясение | The earthquake lasted a minute.
+hurricane | ураган | A hurricane is coming.
+snowstorm | метель | We drove home in a snowstorm.
+drought | засуха | The drought killed the plants.
+thunder | гром | I heard thunder far away.
+heavy rain | ливень | Heavy rain stopped the match.
+survive | выжить | Only two people survived.
+destroy | разрушать | The fire destroyed the house.
+escape | сбежать, спастись | They escaped through a window.
+drown | утонуть | He nearly drowned.
+blow away | сдуть | The wind blew my hat away.
+burn down | сгореть дотла | The school burned down.
+put out | потушить | They put out the fire.
+climate change | изменение климата | Climate change affects everyone.
+environment | окружающая среда | We must protect the environment.
+recycle | перерабатывать | We recycle glass and paper.
+endangered | под угрозой исчезновения | Tigers are endangered.
+wildlife | дикая природа | The wildlife here is amazing.
+landscape | пейзаж | a beautiful mountain landscape
+@ 4 | В дороге
+passenger | пассажир | The passengers were angry.
+departure | отправление | Departure is at six.
+arrival | прибытие | Call me on arrival.
+delayed | задержанный | Our flight is delayed.
+cancel | отменить | They cancelled the train.
+traffic | движение (на дороге) | There was a lot of traffic.
+fine (money) | штраф | I got a parking fine.
+lane | полоса | Stay in the left lane.
+seat belt | ремень безопасности | Fasten your seat belt.
+roadworks | дорожные работы | The roadworks start on Monday.
+cycle lane | велодорожка | The city needs more cycle lanes.
+petrol station | заправка | Is there a petrol station near here?
+break down | сломаться (о машине) | Our car broke down.
+run out of petrol | остаться без бензина | We ran out of petrol.
+give someone a lift | подвезти | Can you give me a lift?
+tour | экскурсия | We took a tour of the castle.
+explore | исследовать | I love exploring old towns.
+destination | место назначения | Paris is a popular destination.
+
+@ 5 | Школа
+nursery school | детский сад | My son goes to nursery school.
+secondary school | средняя школа | She's at secondary school.
+state school | государственная школа | He went to a state school.
+private school | частная школа | Private schools are expensive.
+boarding school | школа-интернат | She hated boarding school.
+head teacher | директор школы | The head teacher is very strict.
+term | четверть, семестр | Summer term starts in April.
+timetable | расписание | Check the timetable.
+textbook | учебник | Open your textbooks at page ten.
+education | образование | Education should be free.
+qualification | квалификация | What qualifications do you have?
+misbehave | плохо себя вести | Children misbehave when they're bored.
+be expelled | быть исключённым | He was expelled from school.
+get into trouble | попасть в неприятности | I got into trouble for talking.
+make progress | делать успехи | You're making good progress.
+attend | посещать | Attend all the classes.
+graduate | окончить университет | She graduated in 2020.
+degree course | учебная программа вуза | It's a three-year degree course.
+@ 5 | Спорт
+referee | судья (футбол) | The referee made a mistake.
+captain | капитан | She's the team captain.
+spectator | зритель | 50,000 spectators watched.
+stadium | стадион | 🏟️
+pitch | поле (футбольное) | The pitch was wet.
+court | корт | a tennis court
+beat | победить | They beat us 3–0.
+draw | ничья | The match ended in a draw.
+get fit | прийти в форму | I want to get fit.
+get injured | получить травму | He got injured in training.
+warm up | разминаться | Always warm up first.
+work out | тренироваться | I work out at the gym.
+competition | соревнование | She won a swimming competition.
+champion | чемпион | 🏆
+opponent | соперник | My opponent was very strong.
+be sent off | быть удалённым с поля | Two players were sent off.
+
+@ 6 | Кино
+scene | сцена | The last scene made me cry.
+script | сценарий | He wrote the script.
+sequel | продолжение | The sequel was terrible.
+soundtrack | саундтрек | I love the soundtrack.
+special effects | спецэффекты | The special effects are amazing.
+star | звезда; сниматься в главной роли | It stars a famous actor.
+subtitles | субтитры | I watch films with subtitles.
+trailer | трейлер | Have you seen the trailer?
+cast | актёрский состав | The film has a great cast.
+action film | боевик | Action films are too loud.
+thriller | триллер | a clever thriller
+romantic comedy | романтическая комедия | We watched a romantic comedy.
+historical film | исторический фильм | It's a historical film about Rome.
+animation | анимация | Children love animation.
+dubbed | дублированный | The film is dubbed into Russian.
+be on location | на натуре, на месте | It was shot on location in Peru.
+audience | зрители | The audience laughed.
+moving | трогательный | a moving story
+violent | жестокий | The film is too violent.
+gripping | захватывающий | a gripping story
+@ 6 | Сделано руками
+be made of | быть сделанным из | The ring is made of gold.
+wood | дерево (материал) | The table is made of wood.
+metal | металл | a metal box
+plastic | пластик | Plastic is bad for the sea.
+leather | кожа (материал) | a leather jacket
+cotton | хлопок | a cotton shirt
+wool | шерсть | a wool sweater
+silk | шёлк | a silk scarf
+glass | стекло | a glass door
+stone | камень | an old stone house
+brick | кирпич | a red brick wall
+discover | открывать (новое) | He discovered a new planet.
+create | создавать | She creates computer games.
+fix | чинить | Can you fix my bike?
+sew | шить | 🪡
+invention | изобретение | The wheel was a great invention.
+tool | инструмент | 🛠️
+
+@ 7 | Тело и жесты
+ankle | щиколотка | I hurt my ankle.
+elbow | локоть | Take your elbows off the table.
+wrist | запястье | She broke her wrist.
+thumb | большой палец | 👍
+chin | подбородок | He has a beard on his chin.
+cheek | щека | She kissed him on the cheek.
+forehead | лоб | Your forehead is hot.
+lips | губы | 💋
+tongue | язык | 👅
+skin | кожа | She has dry skin.
+clap | хлопать | 👏
+nod | кивать | He nodded and said yes.
+smile | улыбаться | She smiled at me.
+stare | пристально смотреть | Don't stare at people.
+whistle | свистеть | He whistled a song.
+bite | кусать | The dog bit me.
+kick | пинать | Kick the ball!
+taste | пробовать на вкус | Taste this soup.
+touch | трогать | Don't touch the paintings.
+point | показывать пальцем | Don't point at people.
+wave | махать рукой | 👋
+yawn | зевать | 🥱
+breathe | дышать | Breathe slowly.
+shake hands | пожимать руки | 🤝
+@ 7 | Чувства восприятия
+look | выглядеть | You look tired.
+sound | звучать | It sounds great.
+feel | ощущаться; чувствовать | Silk feels soft.
+smell like | пахнуть как | It smells like coffee.
+taste like | быть на вкус как | It tastes like chicken.
+as if | как будто | He looks as if he hasn't slept.
+expression | выражение (лица) | a strange expression on her face
+body language | язык тела | Body language tells a lot.
+eye contact | зрительный контакт | Make eye contact.
+gesture | жест | It's a rude gesture here.
+lie | лгать; ложь | He's lying to us.
+tell the truth | говорить правду | Please tell the truth.
+secret | секрет | Can you keep a secret?
+proof | доказательство | We have no proof.
+
+@ 8 | Где жить
+in the country | за городом | They live in the country.
+in the suburbs | в пригороде | a house in the suburbs
+village | деревня | a small village by the sea
+on the coast | на побережье | a hotel on the coast
+cottage | загородный домик | an old stone cottage
+block of flats | многоквартирный дом | 🏢
+attic | чердак | There are boxes in the attic.
+basement | подвал | The gym is in the basement.
+roof | крыша | The roof is leaking.
+chimney | дымовая труба | Smoke came from the chimney.
+fireplace | камин | We sat by the fireplace.
+terrace | терраса | dinner on the terrace
+fence | забор | a white fence
+entrance | вход | The main entrance is closed.
+top floor | последний этаж | I live on the top floor.
+ground floor | первый этаж | The shop is on the ground floor.
+spacious | просторный | a spacious kitchen
+cosy | уютный | a cosy living room
+air conditioning | кондиционер | Turn on the air conditioning.
+central heating | отопление | The flat has central heating.
+furniture | мебель | Their furniture is old.
+housework | домашняя работа | I hate housework.
+move in | въехать | We move in on Monday.
+@ 8 | Мечты и решения
+goal | цель | My goal is to speak English.
+ambition | стремление | Her ambition is to fly.
+adventure | приключение | Life is an adventure.
+challenge | сложная задача, вызов | It's a big challenge.
+confidence | уверенность | He lacks confidence.
+courage | смелость | It takes courage to start again.
+possibility | возможность | There's a possibility of rain.
+choice | выбор | It was a hard choice.
+encourage | поддерживать, подбадривать | My parents encouraged me.
+succeed | преуспеть | If you work hard, you'll succeed.
+success | успех | The party was a success.
+failure | неудача | Failure teaches you a lot.
+solve a problem | решить проблему | We solved the problem.
+deal with | справляться с | I can't deal with it now.
+
+@ 9 | Работа
+employee | сотрудник | The company has 100 employees.
+employer | работодатель | Ask your employer.
+CV | резюме | Send us your CV.
+interview | собеседование | I have a job interview.
+full-time | на полный день | a full-time job
+part-time | на неполный день | I work part-time.
+temporary | временный | a temporary job
+permanent | постоянный | a permanent contract
+contract | договор | Read the contract first.
+get promoted | получить повышение | She got promoted in June.
+get fired | быть уволенным | He got fired for being late.
+resign | уволиться самому | I resigned last week.
+be made redundant | попасть под сокращение | Ten people were made redundant.
+do overtime | работать сверхурочно | I do overtime every month.
+work shifts | работать посменно | Nurses work shifts.
+be self-employed | работать на себя | My dad is self-employed.
+run a business | вести бизнес | They run a small business.
+set up a company | основать компанию | He set up a company at twenty.
+retire | выйти на пенсию | She retired at sixty.
+pension | пенсия | His pension is small.
+wage | заработная плата | Wages are low here.
+colleague at work | коллега по работе | She's a colleague at work.
+staff | персонал | The staff were friendly.
+responsible for | ответственный за | I'm responsible for sales.
+@ 9 | Удача и ошибки
+unfortunate | неудачный | an unfortunate mistake
+unluckily | к несчастью | Unluckily, we missed the train.
+hopeful | полный надежды | I'm hopeful about the future.
+hopeless | безнадёжный | I'm hopeless at maths.
+useful | полезный | useful advice
+useless | бесполезный | This map is useless.
+harmful | вредный | Smoking is harmful.
+painful | болезненный | a painful decision
+painless | безболезненный | The test is painless.
+blame | винить | Don't blame me!
+forgive | прощать | Please forgive me.
+fault | вина | It was my fault.
+by mistake | по ошибке | I took your bag by mistake.
+on purpose | нарочно | He did it on purpose.
+by accident | случайно | I broke it by accident.
+
+@ 10 | Глаголы общения
+agree | соглашаться | I agree with you.
+disagree | не соглашаться | We often disagree.
+discuss | обсуждать | Let's discuss the plan.
+suggest | предлагать | He suggested a walk.
+recommend | рекомендовать | I recommend this hotel.
+insist | настаивать | She insisted on paying.
+demand | требовать | They demanded more money.
+mention | упоминать | He mentioned your name.
+describe | описывать | Describe the thief.
+whisper | шептать | 🤫
+scream | визжать, кричать | Someone screamed.
+greet | приветствовать | She greeted us at the door.
+interrupt | перебивать | Don't interrupt me.
+joke | шутка; шутить | I'm only joking!
+remind | напоминать | Remind me to call Mum.
+advise | советовать | The doctor advised me to rest.
+translate | переводить | Can you translate this?
+pronounce | произносить | How do you pronounce it?
+argument | спор; довод | a strong argument
+conversation | разговор | a long conversation
+@ 10 | Жалобы и сервис
+faulty | неисправный | The phone was faulty.
+broken screen | разбитый экран | My phone has a broken screen.
+damaged | повреждённый | The box was damaged.
+guarantee | гарантия | a two-year guarantee
+replace | заменить | Could you replace it?
+disappointing | разочаровывающий | The food was disappointing.
+unacceptable | неприемлемый | This is unacceptable!
+get your money back | вернуть деньги | I got my money back.
+service charge | плата за обслуживание | The service charge is ten per cent.
+tip | чаевые | We left a tip.
+opinion | мнение | In my opinion, it's too late.
+point of view | точка зрения | I see your point of view.
+
+@ 11 | Город и общество
+community | сообщество | a small community
+crowd | толпа | a crowd of fans
+crime | преступление | Crime is falling.
+criminal | преступник | The police caught the criminal.
+arrest | арестовать | They arrested two men.
+judge | судья | The judge was fair.
+prison | тюрьма | He spent a year in prison.
+law | закон | It's against the law.
+government | правительство | The government raised taxes.
+election | выборы | The election is in May.
+citizen | гражданин | a Spanish citizen
+war | война | The war lasted five years.
+peace | мир | We all want peace.
+population | население | The population is growing.
+public space | общественное место | Parks are public spaces.
+power cut | отключение электричества | There was a power cut.
+recycling bin | бак для переработки | Put the glass in the recycling bin.
+pollution | загрязнение | Air pollution is a problem.
+facilities | удобства, инфраструктура | The town has good facilities.
+local | местный | local food
+@ 11 | Герои и искусство
+hero | герой | a national hero
+leader | лидер | a strong leader
+inventor | изобретатель | Edison was an inventor.
+composer | композитор | a Russian composer
+sculptor | скульптор | The sculptor worked in Rome.
+sculpture | скульптура | 🗿
+masterpiece | шедевр | It's a masterpiece.
+talented | талантливый | a talented musician
+original | оригинальный | an original idea
+creative | творческий | She's very creative.
+brilliant | блестящий | a brilliant idea
+traditional | традиционный | a traditional dance
+contemporary | современный (об искусстве) | contemporary art
+classical music | классическая музыка | 🎻
+perform | выступать | They performed in Paris.
+performance | выступление | What a performance!
+stage | сцена (театра) | She walked onto the stage.
+celebrity | знаменитость | He hates being a celebrity.
+
+@ 12 | Интернет и техника
+app | приложение | 📲
+device | устройство | Turn off all devices.
+update | обновить | Update the app.
+log in | войти (в аккаунт) | I can't log in.
+log out | выйти (из аккаунта) | Log out when you finish.
+username | имя пользователя | Choose a username.
+attach | прикрепить | I've attached a photo.
+post | публиковать | She posts every day.
+comment | комментарий | Nice comment!
+share | делиться | Share this link.
+follow | подписываться | I follow this band.
+keyboard | клавиатура | ⌨️
+connection | соединение | The connection is slow.
+wireless | беспроводной | wireless headphones
+virus | вирус | My laptop has a virus.
+back up | сделать резервную копию | Back up your files.
+shut down | выключить (компьютер) | Shut down the computer.
+print | печатать | 🖨️
+spam | спам | I get a lot of spam.
+social media | соцсети | I'm not on social media.
+@ 12 | Фразовые глаголы на каждый день
+wake someone up | разбудить | Don't wake the baby up.
+put on | надеть | Put on your coat.
+take something off | снять | Take your shoes off.
+try something on | примерить | Can I try this on?
+throw away | выбросить | I threw away my old jeans.
+fill in | заполнить | Fill in this form.
+go on holiday | поехать в отпуск | We go on holiday in August.
+go off | сработать; испортиться | My alarm didn't go off.
+let down | подвести | Don't let me down.
+call back | перезвонить | I'll call you back.
+hang up | повесить трубку | She hung up.
+hurry up | поторопиться | Hurry up, we're late!
+grow out of | вырасти из | He's grown out of his shoes.
+show around | показать (место) | I'll show you around.
+carry on | продолжать | Carry on, please.
+find out about | узнать о | How did you find out about it?
