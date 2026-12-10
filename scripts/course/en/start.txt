@@ -187,7 +187,6 @@ swear | swore | sworn | клясться
 sweep | swept | swept | мести
 tear | tore | torn | рвать
 weep | wept | wept | плакать
-wind | wound | wound | заводить, виться
 withdraw | withdrew | withdrawn | отзывать
 undergo | underwent | undergone | подвергаться
 overcome | overcame | overcome | преодолевать
