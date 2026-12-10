@@ -14,6 +14,7 @@ import { loadMaps, mapBox, wireZoom } from './ege-map.js';
 
 const FILES = { hist: '/course/ege-exam-hist.json', soc: '/course/ege-exam-soc.json' };
 const CACHE = {};
+const PICS = {}; // изображения заданий 8, 16, 17: имя → { src, w, h, page, name }
 async function loadExam(key) {
   if (CACHE[key]) return CACHE[key];
   const r = await fetch(FILES[key]);
@@ -21,6 +22,7 @@ async function loadExam(key) {
   const d = await r.json();
   d.byVar = new Map(d.variants.map((v) => [v.id, v]));
   d.byP2 = new Map(d.part2.map((t) => [t.id, t]));
+  Object.assign(PICS, d.images || {});
   if (d.max) MAXP[key] = d.max;
   CACHE[key] = d;
   return d;
@@ -108,10 +110,31 @@ function graphSvg(g) {
   </svg>`;
 }
 
+/** Изображение задания. Без сети вместо картинки показываем её словесное описание. */
+function picture(id, alt, n) {
+  const p = PICS[id];
+  if (!p) return alt ? `<p class="ex-img-no">${esc(alt)}</p>` : '';
+  const a = alt || p.name || '';
+  return `<figure class="ex-img">${n ? `<b class="ex-img-n">${n}</b>` : ''}<img src="${esc(p.src)}" width="${p.w}" height="${p.h}" alt="${esc(a)}" loading="lazy" decoding="async">
+    <figcaption><a href="${esc(p.page)}" target="_blank" rel="noopener">Источник: Викисклад</a></figcaption></figure>`;
+}
+function pictures(t) {
+  if (t.imgs) return `<div class="ex-imgs">${t.imgs.map((id, j) => picture(id, '', j + 1)).join('')}</div>`;
+  return t.img ? picture(t.img, t.alt) : '';
+}
+function wirePics(root) {
+  for (const img of $$('.ex-img img', root)) img.onerror = () => {
+    img.hidden = true;
+    img.closest('.ex-img').classList.add('no');
+    img.insertAdjacentHTML('afterend', `<p>${esc(img.alt)}</p>`);
+  };
+}
+
 function taskBody(t, i) {
   let h = `<div class="ex-k"><b>${t.n}</b><span>${t.n <= 0 ? '' : `Задание ${t.n}`} · ${balls(t.pts)}</span></div>`;
   if (t.text) h += `<div class="ex-text">${md(t.text)}</div>`;
   if (t.src) h += `<blockquote class="ex-src">${md(t.src)}${t.srcFrom ? `<cite>${esc(t.srcFrom)}</cite>` : ''}</blockquote>`;
+  h += pictures(t);
   if (t.map) h += `<div class="ex-map" data-mapid="${t.map}"></div>`;
   if (t.graph) h += graphSvg(t.graph);
   if (t.chart) h += chartHtml(t.chart);
@@ -136,6 +159,7 @@ function taskBody(t, i) {
 }
 
 async function mountMaps(root, items) {
+  wirePics(root);
   const need = $$('[data-mapid]', root);
   if (!need.length) return;
   const D = await loadMaps();
@@ -284,8 +308,9 @@ function review(app, key, head, V, draft, ctx) {
     <p class="ex-note">Первая часть проверена автоматически. Ниже вторая часть: сравните свой ответ с эталоном и честно отметьте, что в нём есть. Экзаменатор засчитывает только конкретные факты, без общих рассуждений.</p>
     <div class="ex-p1-res">${V.tasks.map((t, i) => (t.kind === 'open' ? '' : `<div class="ex-p1-i ${auto[i] === t.pts ? 'ok' : auto[i] ? 'part' : 'bad'}"><b>${t.n}</b><span>${auto[i]}/${t.pts}</span></div>`)).join('')}</div>
     <details class="ex-crit"><summary>Ответы первой части</summary><ol class="ex-keys">${V.tasks.map((t, i) => (t.kind === 'open' ? '' : `<li><b>${t.n}.</b> Верно: <code>${esc(ansText(t))}</code> · ваш ответ: <code>${esc(draft.a[i] || '—')}</code>${t.why ? `<small>${esc(t.why)}</small>` : ''}</li>`)).join('')}</ol></details>
-    ${p2.map((t) => `<article class="ex-task open"><div class="ex-k"><b>${t.n}</b><span>Задание ${t.n} · ${balls(t.pts)}</span></div>${t.ask ? `<div class="ex-ask">${md(t.ask)}</div>` : ''}${selfCheck(t, String(draft.a[V.tasks.indexOf(t)] || '').trim())}</article>`).join('')}
+    ${p2.map((t) => `<article class="ex-task open"><div class="ex-k"><b>${t.n}</b><span>Задание ${t.n} · ${balls(t.pts)}</span></div>${pictures(t)}${t.ask ? `<div class="ex-ask">${md(t.ask)}</div>` : ''}${selfCheck(t, String(draft.a[V.tasks.indexOf(t)] || '').trim())}</article>`).join('')}
     <div class="ex-actions"><button class="cz-btn" data-total>Подсчитать итог</button></div>`;
+  wirePics(app);
   p2.forEach((t) => wireSelfCheck($(`[data-sc="${t.id || t.n}"]`, app), t, (v) => (self[V.tasks.indexOf(t)] = v)));
   $('[data-total]', app).onclick = () => {
     const prim = auto.reduce((s, x) => s + (x || 0), 0) + Object.values(self).reduce((s, x) => s + x, 0);
@@ -341,7 +366,9 @@ function generated(key, C) {
   const out = [];
   const units = C.blocks.flatMap((b) => b.units.map((u) => ({ ...u, block: b.n })));
   if (key === 'hist') {
-    const dates = uniqBy(units.flatMap((u) => u.dates || []).filter((d) => yr(d.y) && d.ev), (d) => d.y);
+    const good = (us) => uniqBy(us.flatMap((u) => u.dates || []).filter((d) => yr(d.y) && d.ev), (d) => d.y);
+    const isWorld = (u) => u.block === C.blocks[C.blocks.length - 1].n;
+    const dates = good(units.filter((u) => !isWorld(u))), world = good(units.filter(isWorld));
     const culture = uniqBy(units.flatMap((u) => u.culture || []).filter((c) => c.name && c.info), (c) => c.name);
     for (let k = 0; k < 30; k++) {
       const r = seeded(1000 + k);
@@ -352,7 +379,9 @@ function generated(key, C) {
     }
     for (let k = 0; k < 30; k++) {
       const r = seeded(2000 + k);
-      const pick = sh(dates, r).slice(0, 3);
+      // как в КИМ-2027: одно из трёх событий из всеобщей истории
+      const w = world[Math.floor(r() * world.length)];
+      const pick = sh([...sh(dates.filter((d) => !w || d.y !== w.y), r).slice(0, w ? 2 : 3), ...(w ? [w] : [])], r);
       out.push({ n: 2, ref: `g2-${k}`, t: { n: 2, pts: 1, kind: 'order', text: 'Расположите в хронологической последовательности события. Запишите цифры в правильном порядке.',
         opts: pick.map((d) => d.ev), ans: pick.map((d, i) => [yr(d.y), i + 1]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).join('') } });
     }

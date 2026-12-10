@@ -7,6 +7,7 @@
  *   !title|… !hello|… !note|…   свойства курса
  *   @B|Название блока|подзаголовок     новый блок; @B0 — вводный блок (без контрольной)
  *   @U|Название темы                   новая тема блока
+ *   @+|блок.тема                       дописать материал в конец уже готовой темы (номера прежних карточек не сдвигаются)
  *   T|Заголовок карточки               карточка теории, ниже её строки:
  *   >текст                             абзац («>- » — пункт списка)
  *   ?|вопрос|верный|неверный|…         вопрос к последней карточке
@@ -52,6 +53,7 @@ function build(name) {
       else if (k === '!note') c.note = a[0];
       else if (k === '@B' || k === '@B0') { B = { n: c.blocks.length + (c.blocks[0] && c.blocks[0].intro ? 0 : 1), title: a[0], sub: a[1] || '', units: [] }; if (k === '@B0') { B.intro = true; B.n = 0; } c.blocks.push(B); U = null; card = null; }
       else if (k === '@U') { if (!B) return errors.push(`${where}: тема вне блока`); U = { n: B.units.length + 1, title: a[0], cards: [], dates: [], persons: [], terms: [], culture: [], judg: [], qs: [] }; B.units.push(U); card = null; }
+      else if (k === '@+') { const [bn, un] = String(a[0]).split('.').map(Number); B = c.blocks.find((b) => b.n === bn); U = B && B.units[un - 1]; card = null; if (!U) errors.push(`${where}: нет темы ${a[0]}`); }
       else if (k === 'T') { if (unit() && need(1)) { card = { t: a[0], text: '' }; U.cards.push(card); } }
       else if (k === '?') { if (!card) return errors.push(`${where}: вопрос без карточки`); if (need(3)) card.q = { ask: a[0], opts: a.slice(1).filter(Boolean), a: 0 }; }
       else if (k === 'D') { if (unit() && need(2)) U.dates.push({ y: a[0], ev: a[1], ...(a[2] ? { hint: a[2] } : {}) }); }

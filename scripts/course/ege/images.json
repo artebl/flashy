@@ -1,0 +1,380 @@
+{
+ "kulikovo": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/6/69/%D0%9F%D0%BE%D1%87%D1%82%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BC%D0%B0%D1%80%D0%BA%D0%B0_%D0%A1%D0%A1%D0%A1%D0%A0_%E2%84%96_5106._1980._600-%D0%BB%D0%B5%D1%82%D0%B8%D0%B5_%D0%9A%D1%83%D0%BB%D0%B8%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%B1%D0%B8%D1%82%D0%B2%D1%8B.jpg",
+  "w": 500,
+  "h": 250,
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D1%87%D1%82%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BC%D0%B0%D1%80%D0%BA%D0%B0_%D0%A1%D0%A1%D0%A1%D0%A0_%E2%84%96_5106._1980._600-%D0%BB%D0%B5%D1%82%D0%B8%D0%B5_%D0%9A%D1%83%D0%BB%D0%B8%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%B1%D0%B8%D1%82%D0%B2%D1%8B.jpg",
+  "lic": "Public domain"
+ },
+ "sputnik": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/The_Soviet_Union_1957_CPA_2093_stamp_%28Launching_of_First_Artificial_Earth_Satellite._Sputnik_1_encircling_Globe%29_1200dpi.jpg/500px-The_Soviet_Union_1957_CPA_2093_stamp_%28Launching_of_First_Artificial_Earth_Satellite._Sputnik_1_encircling_Globe%29_1200dpi.jpg",
+  "w": 500,
+  "h": 714,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1957_CPA_2093_stamp_(Launching_of_First_Artificial_Earth_Satellite._Sputnik_1_encircling_Globe)_1200dpi.jpg",
+  "lic": "Public domain"
+ },
+ "gagarin": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/The_Soviet_Union_1964_CPA_3014_stamp_%28Space_Exploration._Gagarin_and_Vostok_1%29.jpg/500px-The_Soviet_Union_1964_CPA_3014_stamp_%28Space_Exploration._Gagarin_and_Vostok_1%29.jpg",
+  "w": 500,
+  "h": 352,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1964_CPA_3014_stamp_(Space_Exploration._Gagarin_and_Vostok_1).jpg",
+  "lic": "Public domain"
+ },
+ "chelyuskin": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/The_Soviet_Union_1984_CPA_5497_stamp_%2850th_Anniversary_of_Chelyuskin%27s_Murmansk-Vladivostok._Evacuation_of_sinking_ship_to_ice_floe%29_1200dpi.jpg/500px-The_Soviet_Union_1984_CPA_5497_stamp_%2850th_Anniversary_of_Chelyuskin%27s_Murmansk-Vladivostok._Evacuation_of_sinking_ship_to_ice_floe%29_1200dpi.jpg",
+  "w": 500,
+  "h": 359,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1984_CPA_5497_stamp_(50th_Anniversary_of_Chelyuskin%27s_Murmansk-Vladivostok._Evacuation_of_sinking_ship_to_ice_floe)_1200dpi.jpg",
+  "lic": "Public domain"
+ },
+ "dnepr": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/The_Soviet_Union_1968_CPA_3608_stamp_%28Dneprostroi_Dam_and_Sculpture_%27On_Guard%27_%28Leonid_Sherwood%2C_1933%29%29.jpg/500px-The_Soviet_Union_1968_CPA_3608_stamp_%28Dneprostroi_Dam_and_Sculpture_%27On_Guard%27_%28Leonid_Sherwood%2C_1933%29%29.jpg",
+  "w": 500,
+  "h": 357,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1968_CPA_3608_stamp_(Dneprostroi_Dam_and_Sculpture_%27On_Guard%27_(Leonid_Sherwood,_1933)).jpg",
+  "lic": "Public domain"
+ },
+ "suvorov": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/4/41/The_Soviet_Union_1950_CPA_1516_stamp_%28150th_death_Anniversary_of_Alexander_Suvorov_%281730-1800%29._%27Suvorov_Crossing_the_Alps%27_by_Vasily_Surikov%2C_1899%29.jpg",
+  "w": 500,
+  "h": 677,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1950_CPA_1516_stamp_(150th_death_Anniversary_of_Alexander_Suvorov_(1730-1800)._%27Suvorov_Crossing_the_Alps%27_by_Vasily_Surikov,_1899).jpg",
+  "lic": "Public domain"
+ },
+ "stalingrad": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/The_Soviet_Union_1968_CPA_3611_stamp_%2825th_Anniversary_of_the_Battle_of_Stalingrad%2C_1943._Monument_%28Yevgeny_Vuchetich%29_and_German_Prisoners_of_War%29.jpg/500px-The_Soviet_Union_1968_CPA_3611_stamp_%2825th_Anniversary_of_the_Battle_of_Stalingrad%2C_1943._Monument_%28Yevgeny_Vuchetich%29_and_German_Prisoners_of_War%29.jpg",
+  "w": 500,
+  "h": 357,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1968_CPA_3611_stamp_(25th_Anniversary_of_the_Battle_of_Stalingrad,_1943._Monument_(Yevgeny_Vuchetich)_and_German_Prisoners_of_War).jpg",
+  "lic": "Public domain"
+ },
+ "parade": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/The_Soviet_Union_1968_CPA_3612_stamp_%28Moscow_Victory_Parade_of_1945_and_Soviet_War_Memorial_%28Yevgeny_Vuchetich%29%2C_Treptower_Park%2C_Berlin%29.jpg/500px-The_Soviet_Union_1968_CPA_3612_stamp_%28Moscow_Victory_Parade_of_1945_and_Soviet_War_Memorial_%28Yevgeny_Vuchetich%29%2C_Treptower_Park%2C_Berlin%29.jpg",
+  "w": 500,
+  "h": 361,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1968_CPA_3612_stamp_(Moscow_Victory_Parade_of_1945_and_Soviet_War_Memorial_(Yevgeny_Vuchetich),_Treptower_Park,_Berlin).jpg",
+  "lic": "Public domain"
+ },
+ "decemb": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/a/ae/The_Soviet_Union_1950_CPA_1591_stamp_%28125th_anniversary_of_the_Decembrist_Revolt._Decembrists_and_Senate_Square%2C_Saint_Petersburg%29_small_resolution.jpg",
+  "w": 500,
+  "h": 357,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1950_CPA_1591_stamp_(125th_anniversary_of_the_Decembrist_Revolt._Decembrists_and_Senate_Square,_Saint_Petersburg)_small_resolution.jpg",
+  "lic": "Public domain"
+ },
+ "celina": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/The_Soviet_Union_1954_CPA_1776_stamp_%28Agriculture_in_the_USSR._Development_of_virgin_and_fallow_lands%29.jpg/500px-The_Soviet_Union_1954_CPA_1776_stamp_%28Agriculture_in_the_USSR._Development_of_virgin_and_fallow_lands%29.jpg",
+  "w": 500,
+  "h": 337,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1954_CPA_1776_stamp_(Agriculture_in_the_USSR._Development_of_virgin_and_fallow_lands).jpg",
+  "lic": "Public domain"
+ },
+ "aurora": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/The_Soviet_Union_1970_CPA_3909_stamp_%28Cruiser_%27Aurora%27%29.jpg/500px-The_Soviet_Union_1970_CPA_3909_stamp_%28Cruiser_%27Aurora%27%29.jpg",
+  "w": 500,
+  "h": 354,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1970_CPA_3909_stamp_(Cruiser_%27Aurora%27).jpg",
+  "lic": "Public domain"
+ },
+ "soyuz": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/The_Soviet_Union_1975_CPA_4476_stamp_%28Apollo_Soyuz_space_test_project_%28Russo-American_cooperation%29._Apollo_%26_Soyuz_after_docking%2C_Earth%29.jpg/500px-The_Soviet_Union_1975_CPA_4476_stamp_%28Apollo_Soyuz_space_test_project_%28Russo-American_cooperation%29._Apollo_%26_Soyuz_after_docking%2C_Earth%29.jpg",
+  "w": 500,
+  "h": 253,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1975_CPA_4476_stamp_(Apollo_Soyuz_space_test_project_(Russo-American_cooperation)._Apollo_%26_Soyuz_after_docking,_Earth).jpg",
+  "lic": "Public domain"
+ },
+ "s2517": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/c/c3/1961_CPA_2517.jpg",
+  "w": 500,
+  "h": 697,
+  "page": "https://commons.wikimedia.org/wiki/File:1961_CPA_2517.jpg",
+  "lic": "Public domain"
+ },
+ "chkalov": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/0/06/1938_CPA_598_%28cropped%29.jpg",
+  "w": 500,
+  "h": 784,
+  "page": "https://commons.wikimedia.org/wiki/File:1938_CPA_598_(cropped).jpg",
+  "lic": "Public domain"
+ },
+ "papanin": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/f/fd/1938_CPA_583.jpg",
+  "w": 500,
+  "h": 704,
+  "page": "https://commons.wikimedia.org/wiki/File:1938_CPA_583.jpg",
+  "lic": "Public domain"
+ },
+ "moor": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Dmitry_Moor_1920_Did_you_volunteer.jpg/500px-Dmitry_Moor_1920_Did_you_volunteer.jpg",
+  "w": 500,
+  "h": 733,
+  "page": "https://commons.wikimedia.org/wiki/File:Dmitry_Moor_1920_Did_you_volunteer.jpg",
+  "lic": "Public domain"
+ },
+ "sevast2": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Sevastopol_revers.jpg/500px-Sevastopol_revers.jpg",
+  "w": 500,
+  "h": 627,
+  "page": "https://commons.wikimedia.org/wiki/File:Sevastopol_revers.jpg",
+  "lic": "CC SA 1.0"
+ },
+ "m1812b": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/e/ee/100_year_1812_revers.jpg",
+  "w": 500,
+  "h": 577,
+  "page": "https://commons.wikimedia.org/wiki/File:100_year_1812_revers.jpg",
+  "lic": "CC SA 1.0"
+ },
+ "rom2": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Romanovs3002.png/500px-Romanovs3002.png",
+  "w": 500,
+  "h": 573,
+  "page": "https://commons.wikimedia.org/wiki/File:Romanovs3002.png",
+  "lic": "CC BY-SA 4.0"
+ },
+ "vic20": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/RR3009-0001R_USSR-1965-1ruble-CuNi-Victory20-b.jpg/500px-RR3009-0001R_USSR-1965-1ruble-CuNi-Victory20-b.jpg",
+  "w": 500,
+  "h": 500,
+  "page": "https://commons.wikimedia.org/wiki/File:RR3009-0001R_USSR-1965-1ruble-CuNi-Victory20-b.jpg",
+  "lic": "Public domain"
+ },
+ "olymp": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/RR3009-0010R_USSR-1980-1ruble-CuNi-Olympics80_Mossovet-b.jpg/500px-RR3009-0010R_USSR-1980-1ruble-CuNi-Olympics80_Mossovet-b.jpg",
+  "w": 500,
+  "h": 500,
+  "page": "https://commons.wikimedia.org/wiki/File:RR3009-0010R_USSR-1980-1ruble-CuNi-Olympics80_Mossovet-b.jpg",
+  "lic": "Public domain"
+ },
+ "teresh": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/The_Soviet_Union_1963_CPA_2889_stamp_%28Second_%27Team%27_Manned_Space_Flight._Valentina_Tereshkova_in_space_helmet%29_cancelled.jpg/500px-The_Soviet_Union_1963_CPA_2889_stamp_%28Second_%27Team%27_Manned_Space_Flight._Valentina_Tereshkova_in_space_helmet%29_cancelled.jpg",
+  "w": 500,
+  "h": 311,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Soviet_Union_1963_CPA_2889_stamp_(Second_%27Team%27_Manned_Space_Flight._Valentina_Tereshkova_in_space_helmet)_cancelled.jpg",
+  "lic": "Public domain"
+ },
+ "leonov": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/1967_CPA_3476_cancelled.jpg/500px-1967_CPA_3476_cancelled.jpg",
+  "w": 500,
+  "h": 258,
+  "page": "https://commons.wikimedia.org/wiki/File:1967_CPA_3476_cancelled.jpg",
+  "lic": "Public domain"
+ },
+ "bam": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/1981_CPA_5156.jpg/500px-1981_CPA_5156.jpg",
+  "w": 500,
+  "h": 370,
+  "page": "https://commons.wikimedia.org/wiki/File:1981_CPA_5156.jpg",
+  "lic": "Public domain"
+ },
+ "poltava": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/RR3318-0014R.png/500px-RR3318-0014R.png",
+  "w": 500,
+  "h": 500,
+  "page": "https://commons.wikimedia.org/wiki/File:RR3318-0014R.png",
+  "lic": "Public domain"
+ },
+ "nerl": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Bogolyubovo_asv2019-01_img02_Intercession_Church.jpg/500px-Bogolyubovo_asv2019-01_img02_Intercession_Church.jpg",
+  "w": 500,
+  "h": 667,
+  "page": "https://commons.wikimedia.org/wiki/File:Bogolyubovo_asv2019-01_img02_Intercession_Church.jpg",
+  "name": "церковь Покрова на Нерли"
+ },
+ "uspmk": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Dormition_Cathedral%2C_Moscow.jpg/500px-Dormition_Cathedral%2C_Moscow.jpg",
+  "w": 500,
+  "h": 750,
+  "page": "https://commons.wikimedia.org/wiki/File:Dormition_Cathedral%2C_Moscow.jpg",
+  "name": "Успенский собор Московского Кремля"
+ },
+ "kolom": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Kolomenskoe_Ascension_Church_and_the_bell_tower_of_the_George_Church.jpg/500px-Kolomenskoe_Ascension_Church_and_the_bell_tower_of_the_George_Church.jpg",
+  "w": 500,
+  "h": 668,
+  "page": "https://commons.wikimedia.org/wiki/File:Kolomenskoe_Ascension_Church_and_the_bell_tower_of_the_George_Church.jpg",
+  "name": "церковь Вознесения в Коломенском"
+ },
+ "vasily": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Saint_Basil%27s_Cathedral_in_Moscow.jpg/500px-Saint_Basil%27s_Cathedral_in_Moscow.jpg",
+  "w": 500,
+  "h": 555,
+  "page": "https://commons.wikimedia.org/wiki/File:Saint_Basil%27s_Cathedral_in_Moscow.jpg",
+  "name": "собор Покрова на Рву"
+ },
+ "petropavl": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Peters_Great_boathouse_Saint_Peter_and_Paul_Cathedral_in_Saint_Petersburg.jpg/500px-Peters_Great_boathouse_Saint_Peter_and_Paul_Cathedral_in_Saint_Petersburg.jpg",
+  "w": 500,
+  "h": 749,
+  "page": "https://commons.wikimedia.org/wiki/File:Peters_Great_boathouse_Saint_Peter_and_Paul_Cathedral_in_Saint_Petersburg.jpg",
+  "name": "Петропавловский собор"
+ },
+ "zimny": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/%D0%97%D0%B8%D0%BC%D0%BD%D0%B8%D0%B9_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%D0%BE%D1%81%D0%B5%D0%BD%D1%8C%D1%8E.jpg/500px-%D0%97%D0%B8%D0%BC%D0%BD%D0%B8%D0%B9_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%D0%BE%D1%81%D0%B5%D0%BD%D1%8C%D1%8E.jpg",
+  "w": 500,
+  "h": 333,
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%97%D0%B8%D0%BC%D0%BD%D0%B8%D0%B9_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%D0%BE%D1%81%D0%B5%D0%BD%D1%8C%D1%8E.jpg",
+  "name": "Зимний дворец"
+ },
+ "smolny": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/%D0%A1%D0%BC%D0%BE%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80_2.jpg/500px-%D0%A1%D0%BC%D0%BE%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80_2.jpg",
+  "w": 500,
+  "h": 731,
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BC%D0%BE%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80_2.jpg",
+  "name": "Смольный собор"
+ },
+ "tavrich": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/RUS-2016-SPB-Tauride_Palace.jpg/500px-RUS-2016-SPB-Tauride_Palace.jpg",
+  "w": 500,
+  "h": 314,
+  "page": "https://commons.wikimedia.org/wiki/File:RUS-2016-SPB-Tauride_Palace.jpg",
+  "name": "Таврический дворец"
+ },
+ "pashkov": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Casa_Pashkov%2C_Mosc%C3%BA%2C_Rusia%2C_2016-10-03%2C_DD_36-37_HDR.jpg/500px-Casa_Pashkov%2C_Mosc%C3%BA%2C_Rusia%2C_2016-10-03%2C_DD_36-37_HDR.jpg",
+  "w": 500,
+  "h": 211,
+  "page": "https://commons.wikimedia.org/wiki/File:Casa_Pashkov%2C_Mosc%C3%BA%2C_Rusia%2C_2016-10-03%2C_DD_36-37_HDR.jpg",
+  "name": "дом Пашкова"
+ },
+ "medny": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/The_Bronze_Horseman_%28St._Petersburg%2C_Russia%29.jpg/500px-The_Bronze_Horseman_%28St._Petersburg%2C_Russia%29.jpg",
+  "w": 500,
+  "h": 365,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Bronze_Horseman_%28St._Petersburg%2C_Russia%29.jpg",
+  "name": "«Медный всадник»"
+ },
+ "kazan": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Kazan_Cathedral_Saint_Petersburg.jpg/500px-Kazan_Cathedral_Saint_Petersburg.jpg",
+  "w": 500,
+  "h": 226,
+  "page": "https://commons.wikimedia.org/wiki/File:Kazan_Cathedral_Saint_Petersburg.jpg",
+  "name": "Казанский собор в Петербурге"
+ },
+ "isaak": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Saint_Isaac%27s_Cathedral_in_SPB.jpeg/500px-Saint_Isaac%27s_Cathedral_in_SPB.jpeg",
+  "w": 500,
+  "h": 331,
+  "page": "https://commons.wikimedia.org/wiki/File:Saint_Isaac%27s_Cathedral_in_SPB.jpeg",
+  "name": "Исаакиевский собор"
+ },
+ "admir": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Admiralty_SPB.jpg/500px-Admiralty_SPB.jpg",
+  "w": 500,
+  "h": 375,
+  "page": "https://commons.wikimedia.org/wiki/File:Admiralty_SPB.jpg",
+  "name": "Адмиралтейство"
+ },
+ "minin": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%BF%D0%B0%D0%BC%D1%8F%D1%82%D0%BD%D0%B8%D0%BA_%D0%9C%D0%B8%D0%BD%D0%B8%D0%BD%D1%83_%D0%B8_%D0%9F%D0%BE%D0%B6%D0%B0%D1%80%D1%81%D0%BA%D0%BE%D0%BC%D1%83_%D0%B8_%D0%A5%D1%80%D0%B0%D0%BC_%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D0%B8%D1%8F_%D0%91%D0%BB%D0%B0%D0%B6%D0%B5%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE.jpg/500px-%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%BF%D0%B0%D0%BC%D1%8F%D1%82%D0%BD%D0%B8%D0%BA_%D0%9C%D0%B8%D0%BD%D0%B8%D0%BD%D1%83_%D0%B8_%D0%9F%D0%BE%D0%B6%D0%B0%D1%80%D1%81%D0%BA%D0%BE%D0%BC%D1%83_%D0%B8_%D0%A5%D1%80%D0%B0%D0%BC_%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D0%B8%D1%8F_%D0%91%D0%BB%D0%B0%D0%B6%D0%B5%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE.jpg",
+  "w": 500,
+  "h": 380,
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%BF%D0%B0%D0%BC%D1%8F%D1%82%D0%BD%D0%B8%D0%BA_%D0%9C%D0%B8%D0%BD%D0%B8%D0%BD%D1%83_%D0%B8_%D0%9F%D0%BE%D0%B6%D0%B0%D1%80%D1%81%D0%BA%D0%BE%D0%BC%D1%83_%D0%B8_%D0%A5%D1%80%D0%B0%D0%BC_%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D0%B8%D1%8F_%D0%91%D0%BB%D0%B0%D0%B6%D0%B5%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE.jpg",
+  "name": "памятник Минину и Пожарскому"
+ },
+ "alexkol": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Alexander_column.jpg/500px-Alexander_column.jpg",
+  "w": 500,
+  "h": 399,
+  "page": "https://commons.wikimedia.org/wiki/File:Alexander_column.jpg",
+  "name": "Александровская колонна"
+ },
+ "bolshoy": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Moscow-Bolshoi-Theare-1.jpg/500px-Moscow-Bolshoi-Theare-1.jpg",
+  "w": 500,
+  "h": 416,
+  "page": "https://commons.wikimedia.org/wiki/File:Moscow-Bolshoi-Theare-1.jpg",
+  "name": "Большой театр"
+ },
+ "bkd": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0_-_%D0%9A%D1%80%D0%B5%D0%BC%D0%BB%D1%8C%2C_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B9_%D0%9A%D1%80%D0%B5%D0%BC%D0%BB%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5%D1%86.jpg/500px-%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0_-_%D0%9A%D1%80%D0%B5%D0%BC%D0%BB%D1%8C%2C_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B9_%D0%9A%D1%80%D0%B5%D0%BC%D0%BB%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5%D1%86.jpg",
+  "w": 500,
+  "h": 375,
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0_-_%D0%9A%D1%80%D0%B5%D0%BC%D0%BB%D1%8C%2C_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B9_%D0%9A%D1%80%D0%B5%D0%BC%D0%BB%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5%D1%86.jpg",
+  "name": "Большой Кремлёвский дворец"
+ },
+ "tysyach": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D1%81%D0%BA%D0%B8%D0%B9_%D0%BA%D1%80%D0%B5%D0%BC%D0%BB%D1%8C_%D0%9F%D0%B0%D0%BC%D1%8F%D1%82%D0%BD%D0%B8%D0%BA_%D1%82%D1%8B%D1%81%D1%8F%D1%87%D0%B5%D0%BB%D0%B5%D1%82%D0%B8%D1%8E_%D0%A0%D1%83%D1%81%D0%B8.jpg/500px-%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D1%81%D0%BA%D0%B8%D0%B9_%D0%BA%D1%80%D0%B5%D0%BC%D0%BB%D1%8C_%D0%9F%D0%B0%D0%BC%D1%8F%D1%82%D0%BD%D0%B8%D0%BA_%D1%82%D1%8B%D1%81%D1%8F%D1%87%D0%B5%D0%BB%D0%B5%D1%82%D0%B8%D1%8E_%D0%A0%D1%83%D1%81%D0%B8.jpg",
+  "w": 500,
+  "h": 550,
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D1%81%D0%BA%D0%B8%D0%B9_%D0%BA%D1%80%D0%B5%D0%BC%D0%BB%D1%8C_%D0%9F%D0%B0%D0%BC%D1%8F%D1%82%D0%BD%D0%B8%D0%BA_%D1%82%D1%8B%D1%81%D1%8F%D1%87%D0%B5%D0%BB%D0%B5%D1%82%D0%B8%D1%8E_%D0%A0%D1%83%D1%81%D0%B8.jpg",
+  "name": "памятник «Тысячелетие России»"
+ },
+ "gim": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Museo_Estatal_de_Historia%2C_Mosc%C3%BA%2C_Rusia%2C_2016-10-03%2C_DD_49.jpg/500px-Museo_Estatal_de_Historia%2C_Mosc%C3%BA%2C_Rusia%2C_2016-10-03%2C_DD_49.jpg",
+  "w": 500,
+  "h": 374,
+  "page": "https://commons.wikimedia.org/wiki/File:Museo_Estatal_de_Historia%2C_Mosc%C3%BA%2C_Rusia%2C_2016-10-03%2C_DD_49.jpg",
+  "name": "Исторический музей"
+ },
+ "spas": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/%D0%A1%D0%BE%D0%B1%D0%BE%D1%80_%D0%92%D0%BE%D1%81%D0%BA%D1%80%D0%B5%D1%81%D0%B5%D0%BD%D0%B8%D1%8F_%D0%A5%D1%80%D0%B8%D1%81%D1%82%D0%BE%D0%B2%D0%B0_1.jpg/500px-%D0%A1%D0%BE%D0%B1%D0%BE%D1%80_%D0%92%D0%BE%D1%81%D0%BA%D1%80%D0%B5%D1%81%D0%B5%D0%BD%D0%B8%D1%8F_%D0%A5%D1%80%D0%B8%D1%81%D1%82%D0%BE%D0%B2%D0%B0_1.jpg",
+  "w": 500,
+  "h": 750,
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BE%D0%B1%D0%BE%D1%80_%D0%92%D0%BE%D1%81%D0%BA%D1%80%D0%B5%D1%81%D0%B5%D0%BD%D0%B8%D1%8F_%D0%A5%D1%80%D0%B8%D1%81%D1%82%D0%BE%D0%B2%D0%B0_1.jpg",
+  "name": "Спас на Крови"
+ },
+ "pushkin": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/PushkinMskVblizi.jpg/500px-PushkinMskVblizi.jpg",
+  "w": 500,
+  "h": 750,
+  "page": "https://commons.wikimedia.org/wiki/File:PushkinMskVblizi.jpg",
+  "name": "памятник А.С. Пушкину"
+ },
+ "yarosl": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Yaroslavsky_Train_Terminal%2C_Moscow%2C_Russia_-_2013-05-19_-_90650652.jpg/500px-Yaroslavsky_Train_Terminal%2C_Moscow%2C_Russia_-_2013-05-19_-_90650652.jpg",
+  "w": 500,
+  "h": 352,
+  "page": "https://commons.wikimedia.org/wiki/File:Yaroslavsky_Train_Terminal%2C_Moscow%2C_Russia_-_2013-05-19_-_90650652.jpg",
+  "name": "Ярославский вокзал"
+ },
+ "ryabush": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/%D0%9E%D1%81%D0%BE%D0%B1%D0%BD%D1%8F%D0%BA_%D0%A0%D1%8F%D0%B1%D1%83%D1%88%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE02.JPG/500px-%D0%9E%D1%81%D0%BE%D0%B1%D0%BD%D1%8F%D0%BA_%D0%A0%D1%8F%D0%B1%D1%83%D1%88%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE02.JPG",
+  "w": 500,
+  "h": 375,
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%81%D0%BE%D0%B1%D0%BD%D1%8F%D0%BA_%D0%A0%D1%8F%D0%B1%D1%83%D1%88%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE02.JPG",
+  "name": "особняк Рябушинского"
+ },
+ "mavz": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Mauzoleumlenina_%28cropped%29.jpeg/500px-Mauzoleumlenina_%28cropped%29.jpeg",
+  "w": 500,
+  "h": 341,
+  "page": "https://commons.wikimedia.org/wiki/File:Mauzoleumlenina_%28cropped%29.jpeg",
+  "name": "Мавзолей В.И. Ленина"
+ },
+ "troica": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Andrey_Rublev_-_%D0%A1%D0%B2._%D0%A2%D1%80%D0%BE%D0%B8%D1%86%D0%B0_-_Google_Art_Project.jpg/500px-Andrey_Rublev_-_%D0%A1%D0%B2._%D0%A2%D1%80%D0%BE%D0%B8%D1%86%D0%B0_-_Google_Art_Project.jpg",
+  "w": 500,
+  "h": 619,
+  "page": "https://commons.wikimedia.org/wiki/File:Andrey_Rublev_-_%D0%A1%D0%B2._%D0%A2%D1%80%D0%BE%D0%B8%D1%86%D0%B0_-_Google_Art_Project.jpg",
+  "name": "икона «Троица»"
+ },
+ "strelec": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Surikov_streltsi.jpg/500px-Surikov_streltsi.jpg",
+  "w": 500,
+  "h": 288,
+  "page": "https://commons.wikimedia.org/wiki/File:Surikov_streltsi.jpg",
+  "name": "«Утро стрелецкой казни»"
+ },
+ "grozny": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Iv%C3%A1n_el_Terrible_y_su_hijo%2C_por_Ili%C3%A1_Repin.jpg/500px-Iv%C3%A1n_el_Terrible_y_su_hijo%2C_por_Ili%C3%A1_Repin.jpg",
+  "w": 500,
+  "h": 393,
+  "page": "https://commons.wikimedia.org/wiki/File:Iv%C3%A1n_el_Terrible_y_su_hijo%2C_por_Ili%C3%A1_Repin.jpg",
+  "name": "«Иван Грозный и сын его Иван»"
+ },
+ "pompei": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Karl_Brullov_-_The_Last_Day_of_Pompeii_-_Google_Art_Project.jpg/500px-Karl_Brullov_-_The_Last_Day_of_Pompeii_-_Google_Art_Project.jpg",
+  "w": 500,
+  "h": 351,
+  "page": "https://commons.wikimedia.org/wiki/File:Karl_Brullov_-_The_Last_Day_of_Pompeii_-_Google_Art_Project.jpg",
+  "name": "«Последний день Помпеи»"
+ },
+ "burlaki": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Ilya_Repin_-_Barge_Haulers_on_the_Volga_-_Google_Art_Project.jpg/500px-Ilya_Repin_-_Barge_Haulers_on_the_Volga_-_Google_Art_Project.jpg",
+  "w": 500,
+  "h": 234,
+  "page": "https://commons.wikimedia.org/wiki/File:Ilya_Repin_-_Barge_Haulers_on_the_Volga_-_Google_Art_Project.jpg",
+  "name": "«Бурлаки на Волге»"
+ }
+}
