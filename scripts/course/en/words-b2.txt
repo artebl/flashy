@@ -610,3 +610,523 @@ come up | возникнуть | Something has come up.
 speak out | высказаться открыто | He spoke out against war.
 in actual fact | на самом-то деле | In actual fact, I was wrong.
 appeal to | нравиться, привлекать | The idea appeals to me.
+
+# Слова из текстов и упражнений учебников.
+@ 1 | Рабочее место
+workplace | рабочее место | safety in the workplace
+management | руководство | senior management
+executive | руководитель | a young executive
+assess | оценивать | They assess your skills.
+assessment | оценка, аттестация | a written assessment
+employment | занятость | full-time employment
+supervise | руководить, следить | She supervises ten people.
+work-life balance | баланс работы и жизни | a healthy work-life balance
+@ 1 | Сильные качества
+eager | стремящийся | eager to learn
+capable of | способный на | He's capable of more.
+decisive | решительный | a decisive leader
+dynamic | энергичный | a dynamic team
+persistent | настойчивый | a persistent salesman
+teamwork | работа в команде | Teamwork is essential.
+strategy | стратегия | a clear strategy
+@ 2 | Нервы
+anger | гнев | full of anger
+boredom | скука | die of boredom
+annoyance | досада | to my annoyance
+loneliness | одиночество | a feeling of loneliness
+exhausting | изнурительный | an exhausting day
+overwhelmed | перегруженный | I feel overwhelmed.
+obsessed with | одержимый | He's obsessed with football.
+@ 2 | Здоровье
+vaccine | вакцина | 💉
+immune | невосприимчивый | the immune system
+remedy | средство | a home remedy
+recovery | выздоровление | a quick recovery
+obesity | ожирение | Obesity is a growing problem.
+fit and unfit | в форме и не в форме | I'm terribly unfit.
+pregnant | беременная | 🤰
+@ 3 | Движение
+leap | прыгать, скакать | The cat leapt onto the table.
+rush | мчаться | She rushed out.
+crawl | ползти | The baby is crawling.
+wander | бродить | We wandered round the town.
+stumble | споткнуться | He stumbled and fell.
+sigh | вздыхать | She sighed.
+yell | орать | Don't yell at me!
+@ 3 | Рассказ
+narrator | рассказчик | an unreliable narrator
+plot twist | поворот сюжета | a brilliant plot twist
+suspense | напряжение | The suspense is killing me!
+legend | легенда | an old legend
+fairy tale | сказка | like in a fairy tale
+moral | мораль | the moral of the story
+evil | зло, злой | an evil king
+@ 4 | Технологии
+device | устройство | a mobile device
+generate | производить | generate electricity
+futuristic | футуристический | a futuristic city
+artificial intelligence | искусственный интеллект | the rise of artificial intelligence
+asteroid | астероид | ☄️
+orbit | орбита | in orbit around the Earth
+telescope | телескоп | 🔭
+recharge | перезарядить | recharge the battery
+@ 4 | Деньги
+income | доход | a low income
+salary | зарплата | a decent salary
+expense | расход | travel expenses
+capital | капитал | raise capital
+investor's risk | риск инвестора | It's the investor's risk.
+prosperous | процветающий | a prosperous town
+affordable | доступный по цене | affordable housing
+@ 5 | Сцена
+composer | композитор | a Russian composer
+orchestra pit | оркестровая яма | in the orchestra pit
+rehearsal | репетиция | a dress rehearsal
+applaud | аплодировать | Everyone applauded.
+audition | прослушивание | She passed the audition.
+hip-hop | хип-хоп | a hip-hop dancer
+tune | мелодия | a catchy tune
+@ 5 | Ум
+conscious | в сознании, осознающий | I was conscious of it.
+unconscious | без сознания | He was unconscious.
+perception | восприятие | our perception of time
+instinct | инстинкт | Trust your instincts.
+imagination | воображение | a vivid imagination
+recall | вспоминать | I can't recall his name.
+logical | логичный | a logical answer
+@ 6 | Преступление
+deceive | обманывать | He deceived us all.
+liar | лжец | You're a liar!
+suspicion | подозрение | above suspicion
+evidence | доказательства | There's no evidence.
+weapon | оружие | a dangerous weapon
+victim | жертва | the victim of a crime
+justice | справедливость | We want justice.
+criminal | преступник | a dangerous criminal
+@ 6 | Признаться
+admit | признавать | I admit it.
+confess | сознаться | He confessed everything.
+apology | извинение | I owe you an apology.
+excuse | оправдание | That's no excuse.
+conceal | скрывать | She concealed the truth.
+misunderstanding | недоразумение | It's just a misunderstanding.
+suspicious | подозрительный | a suspicious man
+@ 7 | Чувства
+affection | привязанность | full of affection
+jealousy | ревность | a fit of jealousy
+sympathy | сочувствие | I've no sympathy for him.
+empathy | эмпатия | She lacks empathy.
+warmth | тепло | the warmth of the sun
+admiration | восхищение | I'm full of admiration.
+desperate | отчаянный | a desperate attempt
+@ 7 | Последствия
+occur | происходить | It occurred at night.
+affect | влиять | It affects everyone.
+alter | изменять | It altered my life.
+prevent | предотвращать | prevent accidents
+encounter | столкнуться с | We encountered a problem.
+crucial | решающий | a crucial moment
+obstacle | препятствие | a serious obstacle
+@ 8 | Мир и политика
+democratic | демократический | a democratic country
+election | выборы | win an election
+ambassador | посол | the French ambassador
+royalty | члены королевской семьи | She met royalty.
+emperor | император | the last emperor
+establish | основывать | established in 1900
+organization | организация | a world organization
+protest | протест | a peaceful protest
+@ 8 | В новостях
+headline | заголовок | a shocking headline
+leaflet | листовка | hand out leaflets
+broadcast | вещать, передача | a live broadcast
+exaggerate | преувеличивать | Don't exaggerate!
+reliable source | надёжный источник | from a reliable source
+bias | предвзятость | media bias
+explosion | взрыв | a huge explosion
+@ 9 | Дом и город
+renovate | ремонтировать | We renovated the kitchen.
+restore | восстановить | They restored the church.
+infrastructure | инфраструктура | poor infrastructure
+mansion | особняк | a luxury mansion
+doorstep | порог | on the doorstep
+residential | жилой | a residential area
+coastal | прибрежный | a coastal town
+@ 9 | Материалы
+fabric | ткань | soft fabric
+steel | сталь | stainless steel
+machinery | механизмы | heavy machinery
+wire | провод | an electric wire
+mechanism | механизм | a simple mechanism
+shiny | блестящий | shiny shoes
+slippery | скользкий | a slippery floor
+@ 10 | Спорт и воля
+determination | решимость | with great determination
+motivation | мотивация | a lack of motivation
+triumph | триумф | a personal triumph
+peak | вершина, пик | at the peak of his career
+potential | потенциал | She has great potential.
+sportsman | спортсмен | a professional sportsman
+performance level | уровень результатов | a high performance level
+@ 10 | Отрицать и спорить
+reject | отвергать | They rejected my idea.
+refusal | отказ | a polite refusal
+objection | возражение | I have no objection.
+disapprove of | не одобрять | Dad disapproves of him.
+justify | оправдывать | It justifies the risk.
+disprove | опровергнуть | disprove a theory
+insist | настаивать | I insist on paying.
+@ 11 | Степени
+considerable | значительный | a considerable sum
+excessive | чрезмерный | excessive noise
+minimal | минимальный | at minimal cost
+rapid | быстрый | rapid growth
+gradual | постепенный | a gradual change
+vast | огромный | a vast desert
+fundamental | основополагающий | a fundamental mistake
+@ 11 | В поездке
+destination | место назначения | a popular destination
+exotic | экзотический | an exotic fruit
+hospitality | гостеприимство | Thank you for your hospitality.
+unforgettable | незабываемый | an unforgettable trip
+trail | тропа | a mountain trail
+scenic | живописный | a scenic route
+tempting | заманчивый | a tempting offer
+@ 12 | Фразовые глаголы
+deal with | справляться с | I'll deal with it.
+bring up | воспитывать; поднять тему | She was brought up in Spain.
+run over | переехать, сбить | He nearly ran over a cat.
+pull up | остановиться (о машине) | A taxi pulled up.
+drive off | уехать | He drove off angrily.
+finish with | закончить с | Have you finished with it?
+stop over | сделать остановку | We stopped over in Dubai.
+@ 12 | Фразы
+a piece of cake | проще простого | The exam was a piece of cake.
+take your breath away | захватывать дух | The view takes your breath away.
+all the time | всё время | It happens all the time.
+up and down | вверх и вниз | He walked up and down.
+round and round | по кругу | We drove round and round.
+one or two | один-два | one or two ideas
+more and more | всё больше | more and more people
+@ 13 | Подробности
+precise | точный | precise instructions
+unique | уникальный | a unique chance
+authentic | подлинный | authentic Italian food
+regional | региональный | regional food
+geographical | географический | a geographical map
+prehistoric | доисторический | prehistoric animals
+so-called | так называемый | his so-called friends
+@ 14 | Вид и звук
+glimpse | увидеть мельком | I glimpsed his face.
+fade | блёкнуть, стихать | The music faded.
+melt | таять | The snow melted.
+echo | эхо | 📣
+wildlife | дикая природа | protect wildlife
+moonlight | лунный свет | 🌕
+abruptly | резко | The car stopped abruptly.
+@ 15 | Польза и вред
+benefit | польза | health benefits
+drawback | недостаток | the only drawback
+advantageous | выгодный | an advantageous position
+restrict | ограничивать | restrict your sugar
+regulate | регулировать | regulate the temperature
+distribute | распределять | distribute food
+contribute | вносить вклад | contribute to society
+@ 15 | Окружающая среда
+extinction | вымирание | in danger of extinction
+destruction | разрушение | the destruction of forests
+endangered | под угрозой вымирания | endangered species
+greenhouse gas | парниковый газ | reduce greenhouse gases
+carbon dioxide | углекислый газ | carbon dioxide levels
+conservation | охрана природы | a conservation project
+landfill | свалка | It ends up in landfill.
+sustainable | экологичный, устойчивый | sustainable tourism
+@ 16 | Точные прилагательные
+gradual and sudden | постепенный и внезапный | sudden change
+awkward | неловкий | an awkward silence
+fussy | привередливый | a fussy eater
+arrogant | высокомерный | an arrogant man
+modest | скромный | a modest person
+outrageous | возмутительный | outrageous prices
+impressive | впечатляющий | an impressive view
+@ 17 | Порядок
+procedure | процедура | a simple procedure
+arrangement | договорённость | make arrangements
+maintain | поддерживать | maintain a house
+distribution | распределение | food distribution
+allocate | выделять | allocate money
+supervision | присмотр | under supervision
+restriction | ограничение | speed restrictions
+@ 18 | Слова с приставками
+disappear without trace | исчезнуть без следа | He disappeared without trace.
+underestimate | недооценивать | Don't underestimate her.
+overhear | случайно услышать | I overheard them.
+misuse | злоупотреблять | misuse of power
+unaware | не знающий | I was unaware of it.
+unfamiliar | незнакомый | an unfamiliar face
+unrealistic | нереалистичный | unrealistic plans
+irrelevant | не относящийся к делу | That's irrelevant.
+immoral | безнравственный | immoral behaviour
+@ 18 | Слова с суффиксами
+honesty | честность | Honesty is the best policy.
+disappointment | разочарование | to my disappointment
+frustration | досада | tears of frustration
+expectation | ожидание | high expectations
+enthusiasm | энтузиазм | full of enthusiasm
+perfection | совершенство | She plays to perfection.
+willingness | готовность | a willingness to help
+hopeless | безнадёжный | a hopeless situation
+
+# Остаток: частые слова учебников.
+@ 1 | В команде
+collaborate | сотрудничать | We collaborate with schools.
+accomplish | достичь, выполнить | accomplish a task
+assign | назначать, поручать | He was assigned a new task.
+monitor | следить | monitor progress
+instruct | инструктировать | He instructed us to wait.
+capacity | способность, вместимость | work at full capacity
+commitment | преданность делу | a strong commitment
+@ 2 | Психика
+emotionally | эмоционально | emotionally tired
+addiction | зависимость | a phone addiction
+depression | депрессия | suffer from depression
+tension | напряжение | reduce tension
+obsessive | навязчивый | obsessive behaviour
+phase | этап | It's just a phase.
+cope with | справляться с | cope with stress
+@ 3 | Картинка
+vivid | яркий | a vivid description
+scenario | сценарий | the worst-case scenario
+spectator | зритель | The spectators cheered.
+silhouette | силуэт | a dark silhouette
+narrow escape | чудом спастись | have a narrow escape
+burst into tears | расплакаться | She burst into tears.
+whisper | шептать | He whispered in my ear.
+@ 4 | Инженерия
+satellite dish | спутниковая антенна | 📡
+experimental | экспериментальный | an experimental drug
+technological | технологический | technological progress
+transmit | передавать | transmit a signal
+prototype | опытный образец | build a prototype
+capable machine | способная машина | a capable machine
+innovative | новаторский | an innovative idea
+@ 5 | Творчество
+creativity | творчество | It needs creativity.
+compose | сочинять музыку | He composed an opera.
+masterpiece | шедевр | a real masterpiece
+choir practice | репетиция хора | after choir practice
+glamorous | гламурный | a glamorous lifestyle
+performance | выступление | a live performance
+genre of music | музыкальный жанр | What genre of music?
+@ 6 | Полиция
+arrest | арестовать | They arrested two men.
+investigation | расследование | a murder investigation
+detect | обнаружить | detect a mistake
+identify the body | опознать тело | identify the body
+fine | штраф | a parking fine
+undercover | под прикрытием | an undercover police officer
+commit a crime | совершить преступление | commit a crime
+@ 7 | Отношения
+committed | преданный | a committed relationship
+intimate | близкий | intimate friends
+devote | посвящать | He devoted his life to art.
+tolerate | терпеть | I can't tolerate rudeness.
+resent | возмущаться, обижаться | I resent that remark.
+conflict | конфликт | a family conflict
+mutual | взаимный | mutual respect
+@ 8 | Общество
+civil war | гражданская война | a civil war
+invasion | вторжение | an invasion of privacy
+conquer | завоёвывать | conquer the world
+legal | законный | a legal document
+minister | министр | the prime minister
+revolution | революция | the French Revolution
+campaign | кампания | an election campaign
+@ 9 | Предметы и дом
+appliance | бытовой прибор | kitchen appliances
+decorative | декоративный | a decorative plate
+cement | цемент | a bag of cement
+raw materials | сырьё | raw materials
+texture | фактура | a smooth texture
+solid | твёрдый, прочный | solid wood
+layer | слой | a layer of dust
+@ 10 | Характер
+persistence | упорство | Persistence pays off.
+competitive | соперничающий, азартный | very competitive
+courageous | смелый | a courageous act
+self-control | самообладание | lose your self-control
+disciplined | дисциплинированный | a disciplined student
+confront | противостоять | confront your fears
+reluctant | неохотный | I was reluctant to go.
+@ 11 | Сравнить
+superior | лучший, превосходящий | superior quality
+equivalent | равноценный | an equivalent amount
+preferable | предпочтительный | preferable to nothing
+comparison | сравнение | in comparison with
+contrast | контраст | in sharp contrast
+distinguish | различать | I can't distinguish them.
+relatively | относительно | relatively cheap
+@ 13 | Пояснить
+define | определять | How do you define art?
+indicate | указывать | The sign indicates the exit.
+illustrate a point | пояснить мысль | illustrate a point
+imply | подразумевать | What are you implying?
+represent | представлять | It represents freedom.
+symbolize | символизировать | The dove symbolizes peace.
+associate with | связывать с | I associate it with summer.
+@ 14 | Движение и вещи
+whirl | кружиться | Leaves whirled in the wind.
+swing open | распахнуться | The door swung open.
+slide | скользить | He slid on the ice.
+spread | распространяться | The news spread fast.
+grab | схватить | She grabbed my arm.
+drag | тащить | He dragged the bag.
+float | плавать на поверхности | Wood floats.
+@ 15 | Аргументы
+justification | оправдание | There's no justification.
+perspective | точка зрения | from my perspective
+valid | обоснованный | a valid reason
+controversial | спорный | a controversial topic
+fact-based | основанный на фактах | a fact-based argument
+debate | дебаты | a heated debate
+compromise | компромисс | reach a compromise
+@ 16 | Вот какой
+bizarre | причудливый | a bizarre dream
+genuine | настоящий, искренний | a genuine smile
+stable | стабильный | a stable job
+tricky | хитрый, непростой | a tricky question
+dominant | господствующий | a dominant colour
+worthy | достойный | a worthy opponent
+noticeable | заметный | a noticeable difference
+@ 17 | Делается
+enable | позволять | It enables us to travel.
+obtain | получать | obtain a visa
+implement | внедрять | implement a plan
+eliminate | устранять | eliminate mistakes
+evaluate | оценивать | evaluate the results
+retain | удерживать | retain control
+transfer | переводить | transfer money
+@ 18 | Словообразование
+believable | правдоподобный | a believable story
+childlike | детский, непосредственный | childlike joy
+doubtful | сомнительный | It's doubtful.
+exceptionally | исключительно | exceptionally good
+overuse | чрезмерно использовать | overuse of phones
+uncover | раскрыть | uncover the truth
+misleadingly | обманчиво | misleadingly simple
+
+# Последний остаток.
+@ 2 | Отклик
+weird feeling | странное чувство | a weird feeling
+distress | страдание, тревога | in great distress
+fright | испуг | You gave me a fright!
+psychological | психологический | a psychological problem
+meaningful | осмысленный | a meaningful conversation
+affirmative | утвердительный | an affirmative answer
+distraction | отвлекающий фактор | without distractions
+@ 3 | Герои
+vanish without | исчезнуть без | vanish without warning
+haunted | с привидениями | a haunted house
+creature of habit | человек привычки | I'm a creature of habit.
+sword fight | бой на мечах | a sword fight
+tale | сказка, история | a tale of love
+villain | злодей | the villain of the film
+pause | пауза | a long pause
+@ 6 | На месте преступления
+poison | яд | a bottle of poison
+interfere | вмешиваться | Don't interfere.
+suspend | приостановить | He was suspended from school.
+secure | надёжный | a secure password
+inspector | инспектор | a police inspector
+possess | обладать | possess a gun
+defence | защита | in his defence
+@ 8 | Люди и страна
+enterprise | предприятие | a private enterprise
+tension between | напряжение между | tension between countries
+organ | орган | a government organ
+regulation | правило, норма | safety regulations
+statement of fact | констатация факта | a statement of fact
+welfare state | социальное государство | the welfare state
+mankind | человечество | a great step for mankind
+@ 11 | Путь
+scarce | скудный | Water is scarce.
+distant | далёкий | a distant country
+extensive | обширный | extensive damage
+grain | зерно | a grain of sand
+horizon | горизонт | on the horizon
+jungle trek | поход в джунгли | a jungle trek
+border crossing | пограничный переход | a border crossing
+@ 13 | О словах
+quotation | цитата | a famous quotation
+phrase | фраза | a useful phrase
+idiom | идиома | an English idiom
+abbreviation | сокращение | a common abbreviation
+synonym | синоним | a synonym of big
+punctuation | пунктуация | check your punctuation
+pronunciation | произношение | perfect pronunciation
+@ 16 | Как выглядит
+glittering | сверкающий | glittering jewels
+intense | сильный, напряжённый | intense heat
+imaginary | воображаемый | an imaginary friend
+universal | всеобщий | a universal truth
+definite | определённый | a definite answer
+absolute | полный, абсолютный | an absolute disaster
+iconic | культовый | an iconic building
+@ 17 | Что делают с этим
+modify | видоизменять | modify a car
+divide | разделять | divide it into two
+convert | превращать | convert a garage into a flat
+equip | оснащать | equip the kitchen
+integrate | объединять, включать | integrate new students
+expose | подвергать; раскрывать | expose the truth
+preserve | сохранять | preserve old buildings
+
+# Слова из списков в конце учебников.
+@ 1 | О работнике
+well-qualified | высококвалифицированный | a well-qualified nurse
+unprofessional | непрофессиональный | unprofessional behaviour
+cost-cutting | сокращение расходов | cost-cutting measures
+cutback | урезание | cutbacks in education
+trade union | профсоюз | join a trade union
+promotion at work | повышение на работе | get a promotion
+entitled to | имеющий право на | You're entitled to a refund.
+@ 2 | Каждый день
+day and night | день и ночь | work day and night
+week before last | позапрошлая неделя | the week before last
+for some time | какое-то время | I've known it for some time.
+get into shape | привести себя в форму | get into shape
+have difficulty sleeping | плохо спать | I have difficulty sleeping.
+speak a language | говорить на языке | speak a language
+all in all | в общем и целом | All in all, it was fun.
+@ 4 | Завтрашний мир
+offset your carbon footprint | компенсировать углеродный след | offset your carbon footprint
+electric vehicle | электромобиль | an electric vehicle
+long-lasting | долговечный | a long-lasting battery
+rent-free | без арендной платы | live rent-free
+unaffordable | недоступный по цене | unaffordable homes
+soundproof | звуконепроницаемый | a soundproof room
+non-existent | несуществующий | a non-existent problem
+@ 8 | О чём спорят
+raise a question | поднять вопрос | raise a question
+get the vote | получить право голоса | women got the vote
+complex issue | сложный вопрос | a complex issue
+historical | исторический | a historical film
+primary source | первоисточник | a primary source
+production cost | себестоимость | the production cost
+product placement | скрытая реклама | product placement in films
+@ 9 | Что едят и где
+pan-fried | жаренный на сковороде | pan-fried fish
+slow-roasted | томлёный | slow-roasted lamb
+sun-dried | вяленый | sun-dried tomatoes
+taste buds | вкусовые рецепторы | tickle your taste buds
+freshly baked | свежеиспечённый | freshly baked bread
+fatty | жирный | fatty food
+homemade jam | домашнее варенье | homemade jam
+@ 12 | Ещё обороты
+at that time | в то время | At that time, I was poor.
+in the picture | в курсе дела | Put me in the picture.
+hold up | задержать | I was held up in traffic.
+cut up | нарезать | Cut up the meat.
+cool down | остыть | Let it cool down.
+have no idea | понятия не иметь | I have no idea.
+make an impression | произвести впечатление | make a good impression

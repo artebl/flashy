@@ -523,3 +523,548 @@ shark | акула | 🦈
 rat | крыса | 🐀
 mosquito | комар | 🦟
 bee | пчела | 🐝
+
+# Слова из текстов и упражнений учебников.
+@ 1 | В дороге
+port | порт | ⚓
+deck | палуба | 🛳️
+cabin | каюта | 🛏️
+voyage | морское путешествие | 🧭
+captain of the ship | капитан корабля | 👨‍✈️
+yacht | яхта | ⛵
+excursion | экскурсия | 🚌
+@ 1 | Жить на природе
+tent | палатка | ⛺
+campfire | костёр | 🔥
+safari | сафари | 🦁
+cave | пещера | 🕳️
+volcano | вулкан | 🌋
+rainforest | тропический лес | 🌴
+shore | берег | 🏖️
+@ 1 | Впечатления
+luxurious | роскошный | 💎
+five-star | пятизвёздочный | ⭐
+magical | волшебный | 🪄
+pleasant | приятный | 🌸
+dreadful | ужасный | 😱
+convenient | удобный (подходящий) | 👍
+disaster | катастрофа | 💥
+@ 2 | Происшествие
+emergency | чрезвычайная ситуация | 🚨
+ambulance | скорая помощь | 🚑
+witness | свидетель | 👀
+attack | нападать | 🥊
+danger | опасность | ⚠️
+alarm | тревога; сигнализация | 🚨
+escape | сбежать | 🏃
+@ 2 | Портрет
+portrait | портрет | 🖼️
+make-up | макияж | 💄
+scar | шрам | 🩹
+fur | мех | 🧥
+pale | бледный | 🤍
+cute | милый | 🥰
+elegant | элегантный | 👗
+@ 2 | Какой человек
+artistic | творческий | 🎨
+sporty | спортивный | 🏃
+messy | неряшливый | 🗑️
+childish | ребяческий | 🧒
+optimist | оптимист | 🌞
+pessimist | пессимист | 🌧️
+personality | характер, личность | 🧬
+@ 3 | Вместе
+date | свидание | 🌹
+romance | роман (любовь) | 💞
+honeymoon | медовый месяц | 🏝️
+get-together | встреча друзей | 🥂
+housemate | сосед по дому | 🏘️
+fellow student | однокурсник | 🎓
+companion | спутник | 🚶
+@ 3 | Планирую
+option | вариант | 🔀
+suggestion | предложение, совет | 💡
+goal in life | цель в жизни | 🎯
+opportunity | возможность | 🚪
+decide to | решить сделать | ✔️
+prepare | готовиться | 🧳
+celebrate | праздновать | 🥳
+@ 4 | Угадать будущее
+possible | возможный | Anything is possible. | Всё возможно.
+possibly | возможно (наречие) | It's possibly true. | Возможно, это правда.
+certain | уверенный, точный | Are you certain? | Ты уверен?
+probability | вероятность | 🎲
+prediction about | прогноз о | 🔮
+luck | удача | 🍀
+hopefully | надеюсь | Hopefully, it won't rain. | Надеюсь, дождя не будет.
+@ 4 | Учёба
+essay | сочинение | ✍️
+presentation | презентация | 📊
+professor | профессор | 👨‍🏫
+tutor | репетитор | 🧑‍🏫
+biology | биология | 🧬
+chemistry | химия | ⚗️
+physics | физика | 🧲
+psychology | психология | 🧠
+@ 5 | Искусство
+photography | фотография (занятие) | 📷
+ballet | балет | 🩰
+folk music | народная музыка | 🪕
+jazz | джаз | 🎷
+comic | комикс | 💬
+fiction | художественная литература | 📖
+trilogy | трилогия | 📚
+@ 5 | Телевизор и сеть
+channel | канал | 📺
+episode | серия | 🎞️
+quiz show | викторина | ❓
+documentary | документальный фильм | 🎥
+podcast | подкаст | 🎙️
+livestream | прямой эфир | 🔴
+audience | зрители | 👥
+@ 6 | Дом и дела
+chore | домашняя обязанность | 🧹
+dust | пыль; вытирать пыль | 🌫️
+water the plants | поливать цветы | 🪴
+feed the cat | кормить кошку | 🐈
+tidy up | навести порядок | 🧺
+iron a shirt | гладить рубашку | 👔
+set the table | накрыть на стол | 🍴
+@ 6 | Техника
+gadget | устройство, гаджет | 📱
+machine | машина, аппарат | 🏭
+robot | робот | 🤖
+speaker | колонка | 🔊
+screen | экран | 🖥️
+button | кнопка | 🔘
+signal | сигнал | 📶
+@ 7 | Город
+monument | памятник | 🗿
+canal | канал (водный) | 🚤
+port city | портовый город | ⚓
+quarter | квартал; четверть | 🏘️
+district | район | 🗺️
+pyramid | пирамида | 🔺
+attraction | достопримечательность | 🎡
+@ 7 | Мир животных
+feather | перо | 🪶
+wing | крыло | 🪽
+nest | гнездо | 🪺
+bone | кость | 🦴
+bat | летучая мышь | 🦇
+beaver | бобёр | 🦫
+penguin | пингвин | 🐧
+@ 7 | Сравниваем
+similar | похожий | 👯
+similarity | сходство | 🪞
+difference | разница | ↔️
+identical | одинаковый | 👭
+opposite of | противоположность чего-то | 🔄
+equal | равный | 🟰
+common | распространённый | 🌍
+@ 8 | Вещи и мода
+necklace | ожерелье | 📿
+accessory | аксессуар | 🕶️
+antique | старинная вещь | 🏺
+label | этикетка | 🏷️
+silk | шёлк | 🧣
+size | размер | 📏
+brand | марка, бренд | ™️
+@ 8 | Покупаем
+trolley | тележка | 🛒
+queue | очередь | 🧍‍♂️
+stall | прилавок | 🏪
+customer service | служба поддержки | 🎧
+guarantee | гарантия | 📜
+purchase | покупка | 🛍️
+discount | скидка | 💯
+@ 8 | Вкусы
+plain | простой, без добавок | 🍚
+low-fat | обезжиренный | 🥛
+home-made | домашний (о еде) | 🥧
+fresh | свежий | 🥬
+bitter | горький | ☕
+creamy | сливочный | 🍦
+raw | сырой | 🥩
+@ 9 | Здоровье
+blood | кровь | 🩸
+disease | болезнь | 🦠
+medicine | лекарство | 💊
+surgery | операция | 🏥
+infection | инфекция | 🧫
+drug | лекарство; наркотик | 💉
+rash | сыпь | 🔴
+@ 9 | Больно
+bleed | кровоточить | 🩹
+faint | упасть в обморок | 😵
+itchy | зудящий | 🐜
+swollen | опухший | 🎈
+allergy | аллергия | 🤧
+stress | стресс | 😣
+pain | боль | ⚡
+@ 9 | Правила
+rule | правило | 📏
+forbidden | запрещено | 🚫
+permission | разрешение | 🆗
+dangerous | опасный | ☢️
+safety | безопасность | 🦺
+warning | предупреждение | ⚠️
+first aid | первая помощь | ⛑️
+@ 10 | Погода и мир вокруг
+thunderstorm | гроза | ⛈️
+rainfall | осадки | 🌧️
+freezing | очень холодно | 🥶
+icy | ледяной | 🧊
+breeze | лёгкий ветерок | 🍃
+sunlight | солнечный свет | 🌤️
+shade | тень (прохлада) | 🌳
+@ 10 | Наука
+planet | планета | 🪐
+oxygen | кислород | 🫁
+experiment | опыт | 🧪
+discovery | открытие | 🔭
+theory | теория | 🧠
+energy | энергия | ⚡
+chemical | химикат | ☣️
+@ 11 | Спорт
+athlete | спортсмен | 🏃
+handball | гандбол | 🤾
+martial arts | боевые искусства | 🥋
+gold medal | золотая медаль | 🥇
+championship | чемпионат | 🏆
+stadium seat | место на стадионе | 🏟️
+score a goal | забить гол | ⚽
+@ 11 | Эмоции
+fear | страх | 😨
+anxiety | тревога | 😰
+pleasure | удовольствие | 😌
+confusion | растерянность | 😕
+envy | зависть | 💚
+pride | гордость | 🦚
+sadness | грусть | 😢
+@ 12 | Движемся
+across | через, поперёк | 🌉
+along | вдоль | 🛤️
+towards | по направлению к | ➡️
+backwards | назад | ◀️
+onto | на (куда) | 🪜
+beneath | под | 🕳️
+beyond | за, дальше | 🏔️
+@ 12 | На транспорте
+terminal | терминал | 🛫
+aeroplane | самолёт (полное слово) | ✈️
+steering wheel | руль | 🛞
+vehicle | транспортное средство | 🚗
+runway | взлётная полоса | 🛬
+passenger | пассажир | 💺
+wheel | колесо | 🛞
+@ 13 | Сколько
+quantity | количество | 🔢
+maximum | максимум | 🔝
+minimum | минимум | 🔽
+percentage | процент, доля | 💯
+majority | большинство | 🗳️
+extra | дополнительный | ➕
+rare | редкий | 💎
+@ 13 | Ещё продукты
+wheat | пшеница | 🌾
+oats | овёс | 🥣
+pineapple | ананас | 🍍
+vinegar | уксус | 🍾
+mineral water | минеральная вода | 💧
+omelette | омлет | 🍳
+pastry | выпечка | 🥐
+@ 14 | Жизнь вокруг
+culture | культура | 🏺
+religion | религия | 🛐
+politics | политика | 🏛️
+education | образование | 🎓
+tourism | туризм | 📸
+industry | промышленность | 🏭
+population | население | 👪
+@ 14 | Что люди делают друг с другом
+respect | уважать | 🙇
+trust | доверять | 🤝
+support | поддерживать | 🫂
+protect | защищать | 🛡️
+criticize | критиковать | 👎
+impress | впечатлять | 😲
+insult | оскорблять | 🤬
+@ 15 | Люди
+celebrity | знаменитость | 🤩
+millionaire | миллионер | 💰
+stranger | незнакомец | 🕴️
+therapist | психотерапевт | 🛋️
+translator | переводчик | 🗣️
+technician | техник | 🔧
+busker | уличный музыкант | 🎸
+@ 15 | Предмет: описание
+metal | металл | 🔩
+plastic | пластик | 🧴
+cardboard | картон | 📦
+shape | форма | 🔺
+useful for | полезный для | 🧰
+container | контейнер | 🫙
+tool | инструмент | 🔨
+@ 16 | Вопросы о мире
+origin | происхождение | 🌱
+method | метод | 📐
+reason | причина | ❓
+result | результат | 📈
+proof | доказательство | 🔎
+fact | факт | 📌
+statistics | статистика | 📊
+@ 16 | Кто сделал
+director | режиссёр; директор | 🎬
+author | автор | ✍️
+researcher | исследователь | 🔬
+founder | основатель | 🏗️
+owner | владелец | 🔑
+organizer | организатор | 📋
+editor | редактор | 🖊️
+@ 17 | Включить и выключить
+plug in | включить в розетку | 🔌
+hang up | повесить трубку | 📞
+log in | войти (на сайт) | 🔐
+slow down | замедлиться | 🐢
+speed up | ускориться | 🏎️
+warm up | разогреться | 🤸
+carry on | продолжать | ▶️
+@ 17 | Глаголы
+stretch | тянуться | 🧘
+push | толкать | 👐
+pull | тянуть | 🪢
+drop | уронить | 🫳
+spin | крутиться | 🌀
+peel | чистить (фрукт) | 🍊
+wrap | заворачивать | 🎁
+@ 18 | Ещё описания
+ideal | идеальный | 🎯
+physical | физический | 💪
+mental | умственный | 🧠
+various | различный | 🎨
+particular | особый, конкретный | 🔍
+typical | типичный | 📋
+extreme | экстремальный | 🧗
+@ 18 | Наречия
+widely | широко | It's widely known. | Это широко известно.
+naturally | естественно | Naturally, I said yes. | Естественно, я согласился.
+surprisingly | на удивление | It's surprisingly cheap. | Это на удивление дёшево.
+particularly | особенно, в частности | I'm not particularly hungry. | Я не особенно голоден.
+aloud | вслух | Read it aloud. | Прочитай вслух.
+properly | как следует | Do it properly. | Сделай как следует.
+completely | полностью | I completely forgot. | Я совсем забыл.
+
+# Остаток: частые слова учебников.
+@ 1 | На экскурсии
+site | место, площадка | 🏗️
+museum exhibition | выставка в музее | 🖼️
+hot-air balloon | воздушный шар | 🎈
+view | вид | 🏞️
+crowd of tourists | толпа туристов | 👥
+tropical | тропический | 🌴
+relaxation | отдых | 🧘
+@ 2 | Погоня
+disappear | исчезнуть | 🫥
+follow | следовать | 👣
+search | искать, поиск | 🔎
+thief | вор | 🦹
+prison | тюрьма | 🔒
+murder | убийство | 🔪
+shock | потрясение | ⚡
+@ 3 | Общение
+communicate | общаться | 🗨️
+communication | общение | 📡
+relationship | отношения | 💑
+apologize | извиняться | 🙏
+promise | обещать | 🤞
+lie | врать | 🤥
+argue | спорить | 😤
+@ 4 | Мысли
+idea | идея | 💡
+thought | мысль | 💭
+belief | вера, убеждение | 🛐
+doubt | сомнение | 🤔
+explanation | объяснение | 🗣️
+solution | решение (проблемы) | 🔓
+research | исследование | 🔬
+@ 5 | Мир искусства
+literature | литература | 📚
+sculpture | скульптура | 🗿
+classic | классика | 🎻
+musical instrument | музыкальный инструмент | 🎼
+audio | аудио | 🔉
+visual | визуальный | 👁️
+cookbook | кулинарная книга | 📖
+@ 6 | В мастерской
+equipment | оборудование | 🧰
+instructions manual | инструкция | 📕
+engine | двигатель | ⚙️
+electric | электрический | 🔌
+electronic | электронный | 💾
+mechanic | механик | 🔧
+repair | ремонтировать | 🛠️
+@ 8 | Мода
+fashion | мода | 👗
+style | стиль | 🕴️
+fashionable | модный | 😎
+formal | строгий, официальный | 👔
+diamond | бриллиант | 💎
+perfume | духи | 🌸
+sunglasses | солнечные очки | 🕶️
+@ 9 | У доктора
+sick | больной | 🤒
+patient | пациент | 🛌
+cure | вылечить; лекарство | 💊
+treat | лечить | 👩‍⚕️
+therapy | терапия | 🛋️
+cancer | рак (болезнь) | 🎗️
+brain | мозг | 🧠
+@ 10 | Земля
+planet Earth | планета Земля | 🌍
+landscape | пейзаж, ландшафт | 🏞️
+mist | туман (лёгкий) | 🌫️
+hole | дыра, яма | 🕳️
+sand | песок | 🏖️
+ground | земля, почва | 🌱
+leaf | лист | 🍂
+@ 11 | Переживания
+emotion | эмоция | 🎭
+desire | желание | 💘
+shame | стыд | 😳
+relief | облегчение | 😮‍💨
+panic | паника | 😱
+excitement | волнение, восторг | 🤩
+mood | настроение | 🙂
+@ 12 | В городе и за городом
+tram | трамвай | 🚋
+lane | полоса, дорожка | 🛣️
+corridor | коридор | 🚪
+entrance | вход | 🚪
+exit | выход | 🏃
+escalator | эскалатор | 🛗
+half-way | на полпути | ↔️
+@ 14 | Человек и общество
+human | человек; человеческий | 🧑
+female | женский | ♀️
+male | мужской | ♂️
+citizen of | гражданин (страны) | 🛂
+individual | отдельный человек | 🧍
+responsibility | ответственность | ⚖️
+freedom | свобода | 🕊️
+@ 16 | Почему и как
+theme | тема | 🎯
+purpose | цель | 🏹
+process | процесс | 🔄
+system | система | ⚙️
+structure | структура | 🏛️
+example of | пример чего-то | 📌
+detail | деталь | 🔍
+@ 17 | Делать
+add | добавить | ➕
+remove | убрать, удалить | ➖
+connect | соединить | 🔗
+separate | разделить | ✂️
+mix | смешать | 🥣
+create | создавать | 🎨
+include | включать в себя | 📥
+@ 18 | Какой именно
+important | важный | ❗
+necessary | необходимый | 🔑
+successful | успешный | 🏆
+official | официальный | 📜
+modern | современный | 🏙️
+natural | природный | 🌿
+effective | эффективный | ✅
+
+# Последний остаток.
+@ 2 | Чувства в лицах
+dear | дорогой | 💌
+weird | странный | 👽
+scary | страшный | 😱
+sleepy | сонный | 🥱
+aggressive | агрессивный | 😡
+punctual | пунктуальный | ⏰
+tolerant | терпимый | ☮️
+@ 4 | В классе и после
+questionnaire | анкета | 📋
+summary | краткое изложение | 📃
+note-taking | конспектирование | 📓
+campus | кампус | 🏫
+graduation | выпускной | 🎓
+exam revision | повторение к экзамену | 📖
+philosophy | философия | 🤔
+@ 6 | Сеть
+user | пользователь | 👤
+wi-fi | вайфай | 📶
+caption | подпись к фото | 🖼️
+version | версия | 🔢
+error message | сообщение об ошибке | ⚠️
+program | программа | 💻
+browse | просматривать | 🌐
+@ 7 | Много разных
+variety | разнообразие | 🎨
+various kinds | разные виды | 🧺
+appearance | внешний вид | 🪞
+usual | обычный | 🔁
+quality of life | качество жизни | 🏡
+visible | видимый | 👁️
+overall | в целом | 📊
+@ 8 | Вещи и качество
+fashion show | показ мод | 👠
+handmade | сделанный вручную | 🧵
+tough | жёсткий, трудный | 🪨
+basic | простой, основной | 🧱
+medium size | средний размер | 📐
+best-selling | хитовый | 📈
+optional | необязательный | ❔
+@ 12 | В пути
+departure | отправление | 🛫
+destination city | город назначения | 📍
+passport control | паспортный контроль | 🛂
+visa | виза | 🪪
+rail | железная дорога | 🛤️
+trek | поход | 🥾
+overnight | на ночь, ночной | 🌃
+@ 16 | Мир
+leader | лидер | 🧑‍💼
+event | событие | 📅
+military | военный | 🪖
+presence | присутствие | 🙋
+revolutionary | революционный | 🔥
+independence | независимость | 🗽
+union | союз | 🤝
+
+# Слова из списков в конце учебников.
+@ 5 | Люди сцены
+administrator | администратор | 🗂️
+spectator | зритель | 👀
+supporter | болельщик | 📣
+visitor | посетитель | 🚶
+season | сезон | 🍂
+poster | плакат, афиша | 🖼️
+crowded | людный | 👥
+@ 8 | Реклама вещи
+item | предмет, товар | 🏷️
+model | модель | 🚗
+power | мощность, сила | ⚡
+raincoat | дождевик | 🧥
+short-sleeved | с коротким рукавом | 👕
+unfashionable | немодный | 👒
+inexpensive | недорогой | 🪙
+@ 9 | Ощущения
+ache | ныть, болеть | 🤕
+sore | больной, воспалённый | 😖
+throat | горло | 🧣
+cough | кашлять | 😷
+sneeze | чихать | 🤧
+rub | тереть | 👋
+stressful | напряжённый | 😩
+@ 18 | Плюс и минус
+helpful | полезный; отзывчивый | 🤝
+unhelpful | бесполезный | 🙅
+unusual | необычный | 🦄
+unclear | неясный | 🌫️
+unsafe | небезопасный | ⚠️
+unknown | неизвестный | ❓
+unpleasant | неприятный | 👃

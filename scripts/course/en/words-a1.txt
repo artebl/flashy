@@ -673,3 +673,531 @@ packed a suitcase | собрал чемодан | I packed a suitcase. | Я со
 painted a picture | нарисовал картину | She painted a picture. | Она нарисовала картину.
 laughed | смеялся | We laughed all night. | Мы смеялись всю ночь.
 relaxed | отдыхал | He relaxed on the beach. | Он отдыхал на пляже.
+
+# Слова из текстов и упражнений учебников, которых не было в словарных списках.
+@ 1 | Люди и вежливость
+bye | пока | 👋
+sir | сэр | 🤵
+lady | дама | 👩
+everyone | все, каждый | 👨‍👩‍👧‍👦
+yeah | ага (разговорное «да») | 👍
+member | участник | 🪪
+group | группа | 👥
+@ 1 | Слова об английском
+noun | существительное | a cat, a house | кошка, дом
+verb | глагол | go, eat, sleep | идти, есть, спать
+adjective | прилагательное | big, red, happy | большой, красный, счастливый
+adverb | наречие | slowly, well | медленно, хорошо
+pronoun | местоимение | I, you, she | я, ты, она
+preposition | предлог | in, on, at | в, на, у
+plural | множественное число | cats, books | кошки, книги
+@ 1 | Задания в учебнике
+example | пример | Look at the example. | Посмотрите на пример.
+exercise | упражнение | Do exercise two. | Сделайте упражнение два.
+correct | правильный | ✅
+underline | подчеркнуть | Underline the verb. | Подчеркните глагол.
+complete the sentence | дополните предложение | Complete the sentence. | Дополните предложение.
+list | список | 📋
+grammar | грамматика | 📘
+@ 2 | Откуда и куда
+foreign | иностранный | 🌐
+foreigner | иностранец | 🧳
+international | международный | 🌍
+national | национальный | 🎌
+southern | южный | ⬇️
+northern | северный | ⬆️
+western | западный | ⬅️
+@ 2 | Природа на открытке
+ocean | океан | 🌊
+farm | ферма | 🚜
+countryside | сельская местность | 🌾
+scenery | пейзаж | 🏞️
+wild | дикий | 🐗
+sunset | закат | 🌇
+sunrise | рассвет | 🌅
+@ 3 | Что в сумке и на столе
+handbag | дамская сумка | 👜
+pocket | карман | 👖
+packet | пачка | 📦
+battery | батарейка | 🔋
+pin | булавка | 📌
+torch | фонарик | 🔦
+gift | подарок (другое слово) | 🎁
+@ 3 | Ещё одежда
+shoe | туфля, ботинок | 👞
+jumper | свитер | 🧶
+sandals | сандалии | 👡
+pyjamas | пижама | 🛌
+helmet | шлем | ⛑️
+sleeve | рукав | 👕
+costume | костюм (карнавальный) | 🎭
+@ 3 | На кухонной полке
+jar | банка | 🫙
+jug | кувшин | 🏺
+mug | кружка | ☕
+bowl | миска | 🥣
+kettle | чайник | 🫖
+lid | крышка | 🍲
+tray | поднос | 🍽️
+@ 4 | Как он себя чувствует
+afraid | испуганный | 😨
+unhappy | несчастный | 😞
+glad | рад | 😊
+lonely | одинокий | 🧍
+alive | живой | 🫀
+awake | не спит, бодрствует | 👁️
+fine | в порядке | 👌
+@ 4 | Какой он
+strange | странный | 🤨
+silly | глупенький | 🤪
+crazy | сумасшедший | 🤯
+wonderful | чудесный | 🌟
+awful | ужасный | 😖
+perfect | идеальный | 💯
+simple | простой | 1️⃣
+@ 4 | Какая это вещь
+wet | мокрый | 💧
+dry | сухой | 🏜️
+wide | широкий | ↔️
+golden | золотой | 🏆
+silver | серебряный | 🥈
+sharp | острый | 🔪
+soft | мягкий | 🧸
+@ 5 | Маленькие важные слова
+again | снова | Say it again. | Скажи это снова.
+also | тоже, также | I also like tea. | Я тоже люблю чай.
+almost | почти | It's almost ready. | Почти готово.
+another | ещё один, другой | another cup of tea | ещё одна чашка чая
+together with | вместе с | together with my friends | вместе с друзьями
+enough | достаточно | That's enough. | Достаточно.
+only | только | only five minutes | только пять минут
+@ 5 | Мой день
+routine | распорядок дня | 📆
+weekday | будний день | 💼
+bedtime | время ложиться спать | 😴
+tonight | сегодня вечером | 🌙
+shave | бриться | 🪒
+every day | каждый день | 🗓️
+free time | свободное время | 🎈
+@ 6 | Ещё профессии
+policeman | полицейский | 👮
+waitress | официантка | 🧑‍🍳
+actress | актриса | 🎭
+farmer | фермер | 👩‍🌾
+businessman | бизнесмен | 💼
+secretary | секретарь | 📠
+librarian | библиотекарь | 📚
+@ 6 | Из сказки и из новостей
+king | король | 🤴
+queen | королева | 👸
+president | президент | 🏛️
+astronaut | космонавт | 👩‍🚀
+detective | сыщик | 🕵️
+magician | фокусник | 🎩
+hero | герой | 🦸
+@ 6 | Где работают
+farmhouse | дом на ферме | 🏡
+salon | салон | 💇
+studio | студия | 🎙️
+clinic | клиника | 🏥
+agency | агентство | 🏢
+laboratory | лаборатория | 🧪
+workshop | мастерская | 🛠️
+@ 7 | Родня
+adult | взрослый человек | 🧑
+marriage | брак, женитьба | 💍
+grandchild | внук или внучка | 👶
+grandma | бабуля | 👵
+granddad | дедуля | 👴
+mother-in-law | свекровь или тёща | 👩‍🦳
+brother-in-law | шурин, деверь, зять | 👨
+@ 7 | Звери поближе
+animal | животное | 🐾
+pig | свинья | 🐷
+goat | коза | 🐐
+duck | утка | 🦆
+hen | курица (живая) | 🐔
+owl | сова | 🦉
+puppy | щенок | 🐶
+@ 7 | Звери подальше
+zebra | зебра | 🦓
+gorilla | горилла | 🦍
+dolphin | дельфин | 🐬
+turtle | черепаха | 🐢
+lizard | ящерица | 🦎
+spider | паук | 🕷️
+insect | насекомое | 🐞
+@ 8 | Когда
+weekend plans | планы на выходные | 🗒️
+at the moment | в данный момент | ⏱️
+daytime | дневное время | ☀️
+birth | рождение | 🍼
+the past | прошлое | ⏪
+second | секунда | ⏲️
+anytime | в любое время | 🕰️
+@ 9 | Инструменты
+piano | пианино | 🎹
+violin | скрипка | 🎻
+trumpet | труба (инструмент) | 🎺
+saxophone | саксофон | 🎷
+microphone | микрофон | 🎤
+band | группа (музыкальная) | 🎸
+rhythm | ритм | 🪘
+@ 9 | Спорт: ещё слова
+ball | мяч | ⚽
+racket | ракетка | 🎾
+baseball | бейсбол | ⚾
+golf | гольф | ⛳
+marathon | марафон | 🏃
+race | гонка, забег | 🏁
+jump | прыгать | 🦘
+@ 9 | Умею делать
+solve a problem | решить задачу | 🧩
+fix | чинить | 🔧
+whistle | свистеть | 😗
+juggle | жонглировать | 🤹
+knit | вязать | 🧶
+type | печатать | ⌨️
+skate | кататься на коньках | ⛸️
+@ 10 | Дом: детали
+roof | крыша | 🏠
+upstairs | наверху | ⬆️
+downstairs | внизу | ⬇️
+stair | ступенька | 🪜
+doorbell | дверной звонок | 🔔
+curtain | штора | 🪟
+wallpaper | обои | 🖼️
+@ 10 | Уют
+cushion | диванная подушка | 🛋️
+blanket | одеяло, плед | 🧣
+sheet | простыня | 🛏️
+shampoo | шампунь | 🧴
+soap | мыло | 🧼
+bucket | ведро | 🪣
+brush | щётка | 🖌️
+@ 10 | Что сейчас делают
+cry | плакать | 😭
+smile | улыбаться | 😄
+kiss | целовать | 😘
+hug | обнимать | 🤗
+hide | прятаться | 🙈
+point at | показывать пальцем на | 👉
+hold hands | держаться за руки | 🧑‍🤝‍🧑
+@ 11 | Ещё еда
+berry | ягода | 🫐
+blueberry | черника | 🫐
+olive | оливка | 🫒
+spinach | шпинат | 🥬
+ham | ветчина | 🍖
+sauce | соус | 🥫
+curry | карри | 🍛
+@ 11 | Сладкое и напитки
+vanilla | ваниль | 🍦
+honey | мёд | 🍯
+lemonade | лимонад | 🍋
+fizzy water | газированная вода | 🫧
+champagne | шампанское | 🍾
+yoghurt | йогурт | 🥛
+flour | мука | 🌾
+@ 11 | Где едят
+canteen | столовая | 🍱
+pub | паб | 🍺
+brunch | поздний завтрак | 🥞
+picnic | пикник | 🧺
+barbecue | шашлык, барбекю | 🍢
+packed lunch | обед с собой | 🥡
+portion | порция | 🍽️
+@ 12 | В городе
+pavement | тротуар | 🚶
+crossroads | перекрёсток | ✚
+tower block | высотка | 🏙️
+bookshop | книжный магазин | 📚
+mall | торговый центр | 🏬
+bakery | пекарня | 🥖
+fountain | фонтан | ⛲
+@ 12 | Едем
+truck | грузовик | 🚚
+van | фургон | 🚐
+cab | такси (другое слово) | 🚖
+motorcycle | мотоцикл (другое слово) | 🏍️
+spaceship | космический корабль | 🚀
+canoe | каноэ | 🛶
+raft | плот | 🪵
+@ 12 | В отеле
+lift | лифт | 🛗
+hostel | хостел | 🎒
+luxury | роскошь | 💎
+reservation | бронь | 📅
+guest room | номер для гостей | 🛏️
+key card | карта-ключ | 💳
+facilities | удобства | 🏊
+@ 13 | В старом замке
+tunnel | туннель | 🚇
+cellar | погреб | 🍷
+tower | башня | 🗼
+crown | корона | 👑
+sword | меч | 🗡️
+treasure chest | сундук с сокровищами | 🧰
+monster | чудовище | 👹
+@ 14 | Как я провожу время
+camp | разбить лагерь | 🏕️
+jog | бегать трусцой | 🏃‍♀️
+draw pictures | рисовать картинки | ✏️
+sew clothes | шить одежду | 🧵
+collect stamps | собирать марки | 📮
+take part | участвовать | 🙋
+join a club | вступить в клуб | 🤝
+@ 14 | Нравится, не нравится
+prefer | предпочитать | I prefer tea. | Я предпочитаю чай.
+dislike | не любить | She dislikes cats. | Она не любит кошек.
+enjoy | получать удовольствие | I enjoy dancing. | Мне нравится танцевать.
+can't stand | терпеть не мочь | I can't stand rain. | Терпеть не могу дождь.
+fan | фанат | 📣
+favourite thing | любимая вещь | 💖
+feeling | чувство | 💗
+@ 15 | Деньги
+dollar | доллар | 💵
+pence | пенсы | 🪙
+credit | кредит | 💳
+pay for | платить за | 💷
+total | итого | 🧾
+free of charge | бесплатно | 🆓
+half price | полцены | 🏷️
+@ 15 | Тара
+bag of | пакет чего-то | 🛍️
+carton | картонная пачка | 🧃
+tin | консервная банка | 🥫
+can | жестяная банка | 🥤
+box | коробка | 📦
+bunch | пучок, гроздь | 🍇
+glass jar | стеклянная банка | 🫙
+@ 16 | Числа
+fourteenth | четырнадцатый | the fourteenth of May | четырнадцатое мая
+thirteenth | тринадцатый | Friday the thirteenth | пятница, тринадцатое
+eighteenth | восемнадцатый | the eighteenth century | восемнадцатый век
+nineteenth | девятнадцатый | the nineteenth of June | девятнадцатое июня
+million | миллион | a million dollars | миллион долларов
+billion | миллиард | a billion people | миллиард человек
+dozen | дюжина | a dozen eggs | дюжина яиц
+@ 16 | Торжество
+celebration | праздник, торжество | 🎊
+parade | парад | 🎺
+tradition | традиция | 🪆
+flag | флаг | 🚩
+anniversary | годовщина | 💐
+surprise | сюрприз | 🎁
+wish | желание; желать | 🌠
+@ 17 | Как это происходит
+suddenly | вдруг | Suddenly, it rained. | Вдруг пошёл дождь.
+immediately | немедленно | Come home immediately! | Немедленно домой!
+really | действительно, очень | I'm really tired. | Я очень устал.
+exactly | именно, точно | at exactly six | ровно в шесть
+probably | наверное | He's probably busy. | Он, наверное, занят.
+especially | особенно | I like fruit, especially apples. | Я люблю фрукты, особенно яблоки.
+maybe | может быть | Maybe tomorrow. | Может, завтра.
+@ 17 | Где-то и кто-то
+anybody | кто-нибудь | Is anybody home? | Есть кто-нибудь дома?
+anywhere | где-нибудь | I can't find it anywhere. | Нигде не могу найти.
+somehow | как-нибудь | We'll do it somehow. | Как-нибудь справимся.
+everywhere else | везде в других местах | It's open everywhere else. | В других местах везде открыто.
+wherever | где бы ни | Sit wherever you like. | Садись где хочешь.
+both | оба | Both are good. | Оба хороши.
+neither | ни один из двух | Neither is right. | Ни один не прав.
+@ 18 | Жизнь человека
+accident | авария, несчастный случай | 🚑
+war | война | ⚔️
+peace | мир | 🕊️
+dream | мечта | 💭
+success | успех | 🏅
+fame | слава | 🌟
+prize | приз | 🎖️
+@ 18 | Что случилось в жизни
+enter | войти | 🚪
+return | вернуться | 🔙
+kill | убить | ☠️
+win a prize | выиграть приз | 🏆
+become famous | стать знаменитым | 🤩
+get divorced | развестись | 💔
+move abroad | переехать за границу | 🛫
+
+# Остаток: частые слова учебников.
+@ 1 | Короткие слова
+this | это, этот | 👇
+these | эти | 👇👇
+that | то, тот | 👉
+those | те | 👉👉
+very | очень | very good | очень хорошо
+when | когда | When is it? | Когда это?
+who | кто | Who's that? | Кто это?
+@ 1 | В учебнике
+activity | занятие | 🧩
+task | задание | 📝
+project | проект | 📐
+paragraph | абзац | 📄
+vocabulary | словарный запас | 🗂️
+dialogue | диалог | 💬
+title | название | 🏷️
+@ 2 | Земля на карте
+continent | континент | 🌍
+globe | глобус | 🌐
+border | граница | 🚧
+direction | направление | 🧭
+nation | народ, страна | 🏳️
+nationality | национальность | 🛂
+area | область, район | 🗺️
+@ 3 | Мелочи
+mask | маска | 🎭
+logo | логотип | ®️
+rope | верёвка | 🪢
+thread | нитка | 🧵
+needle | игла | 🪡
+badge | значок | 📛
+wheelchair | инвалидное кресло | 🦽
+@ 3 | Фигуры
+circle | круг | ⚪
+triangle | треугольник | 🔺
+line | линия | ➖
+stripe | полоска | 🦓
+pattern | узор | 🔶
+dot | точка | ⚫
+cross | крест | ❌
+@ 4 | Он такой
+sure | уверенный | I'm sure. | Я уверен.
+true | правдивый, верный | It's true. | Это правда.
+idiot | идиот | 🤡
+stupid | глупый | 🙄
+talented | талантливый | 🎨
+special | особенный | ⭐
+amazing | потрясающий | 🤩
+@ 6 | Кто это
+person | человек | 🧍
+boss of | начальник чего-то | 👔
+expert | эксперт | 🎓
+servant | слуга | 🤵
+soldier in the army | солдат армии | 🪖
+photographer | фотограф | 📷
+journalist | журналист | 📰
+@ 7 | Ещё животные
+cow's milk | коровье молоко | 🥛
+bull | бык | 🐂
+chimpanzee | шимпанзе | 🐒
+parrot | попугай | 🦜
+kitten | котёнок | 🐱
+dinosaur | динозавр | 🦕
+snail | улитка | 🐌
+@ 9 | Развлечения
+movie | фильм (другое слово) | 🎬
+circus | цирк | 🎪
+festival | фестиваль | 🎡
+judo | дзюдо | 🥋
+cricket | крикет | 🏏
+badminton | бадминтон | 🏸
+doll | кукла | 🪆
+@ 10 | Вещи в доме
+oven | духовка | 🔥
+vase | ваза | 🏺
+tube | тюбик | 🧴
+hook | крючок | 🪝
+drawer | ящик стола | 🗄️
+furniture | мебель | 🪑
+switch | выключатель | 💡
+@ 11 | Блюда
+dish | блюдо | 🍽️
+steak | стейк | 🥩
+stew | рагу | 🍲
+spaghetti | спагетти | 🍝
+dairy | молочные продукты | 🧀
+speciality | фирменное блюдо | 👨‍🍳
+portion of chips | порция картошки | 🍟
+@ 12 | Что случилось
+mistake | ошибка | ❌
+problem | проблема | ❗
+situation | ситуация | 🧐
+nothing | ничего | Nothing happened. | Ничего не случилось.
+nobody | никто | Nobody called. | Никто не звонил.
+somebody | кто-то | Somebody called. | Кто-то звонил.
+quite | довольно | It was quite cold. | Было довольно холодно.
+@ 15 | Покупатели
+customer | покупатель | 🛒
+product | товар | 📦
+quality | качество | 🏅
+advertisement | реклама | 📢
+opinion | мнение | 💭
+choice | выбор | 🔀
+choose | выбирать | ☝️
+@ 17 | Ещё наречия
+finally | наконец | Finally, he came. | Наконец он пришёл.
+carefully and slowly | осторожно и медленно | 🐢
+smoothly | гладко | It went smoothly. | Всё прошло гладко.
+personally | лично | Personally, I like it. | Лично мне нравится.
+recently | недавно | I met her recently. | Я недавно её встретил.
+anyway | всё равно; в общем | Thanks anyway. | Всё равно спасибо.
+of course | конечно | Of course! | Конечно!
+@ 18 | Про жизнь
+death | смерть | ⚰️
+dead | мёртвый | 💀
+youth club | молодёжный клуб | 🎳
+childhood home | дом детства | 🏡
+career | карьера | 📈
+award | награда | 🏅
+memory | воспоминание | 📸
+
+# Последний остаток.
+@ 5 | Как и сколько
+many | много (штук) | 🔢
+much | много (неисчисляемого) | 🌊
+though | хотя | I'm happy, though tired. | Я рад, хотя устал.
+whole day | целый день | 🌞
+inside | внутри | 📦
+below | ниже | ⬇️
+underneath | под, снизу | 🕳️
+@ 9 | Досуг
+radio | радио | 📻
+television | телевизор | 📺
+crossword | кроссворд | 🔠
+playground | детская площадка | 🛝
+soccer | футбол (по-американски) | ⚽
+kayak | каяк | 🛶
+karate | карате | 🥋
+@ 8 | Время ещё
+recent | недавний | 🕐
+initial | первоначальный | 1️⃣
+midnight | полночь | 🕛
+halfway | на полпути | ↔️
+forever | навсегда | ♾️
+instant | мгновение | ⚡
+whenever | когда угодно | 🗓️
+@ 10 | Что ещё дома
+television set | телевизор (прибор) | 📺
+landline | домашний телефон | ☎️
+telephone | телефон | 📞
+tablecloth | скатерть | 🧵
+dirt | грязь | 🟤
+apron | фартук | 👩‍🍳
+bell | колокольчик, звонок | 🔔
+
+# Слова из списков в конце учебников.
+@ 5 | Что мы делаем
+talk | разговаривать | 🗣️
+arrive | прибывать | 🚉
+start | начинать | ▶️
+wash | мыть | 🧼
+pass | передать; проходить | 🤲
+offer | предлагать | 🤝
+turn | поворачивать | ↪️
+@ 5 | Слова вокруг дня
+breakfast | завтрак | 🥣
+lunch | обед | 🍱
+way | путь, способ | 🛤️
+thing | вещь, штука | 📦
+place | место | 📍
+end | конец | 🔚
+every | каждый | every morning | каждое утро
+@ 9 | Что я люблю
+music | музыка | 🎶
+football | футбол | ⚽
+tennis | теннис | 🎾
+swimming | плавание | 🏊
+hiking | пеший туризм | 🥾
+squash | сквош | 🎾
+table tennis | настольный теннис | 🏓
