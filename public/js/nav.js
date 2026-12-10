@@ -26,6 +26,9 @@ const HUB = '/cards';
 const HUB_MODES = [[HUB, 'cards', 'Наборы'], ['/review', 'repeat', 'Повтор', 'Повторить'], ['/create', 'plus', 'Создать']];
 const setModes = (id) => [[HUB, 'back', 'Наборы'], [`/sets/${id}/flashcards`, 'cards', 'Листать', 'Карточки'], [`/sets/${id}/learn`, 'brain', 'Учить', 'Заучивание'], [`/sets/${id}/test`, 'clipboard', 'Тест']];
 
+/** Ссылки, которым хватает места только в меню слева, на компьютере. */
+const MORE = [['/course/league', 'trophy', 'Лига'], ['/courses', 'flag', 'Все курсы'], ['/settings', 'user', 'Профиль']];
+
 /** Какая половина открыта на этой странице: course, cards или пусто, если полосы нет. */
 function sideOf(path) {
   if (/^\/(login|register|level)/.test(path) || path === '/') return '';
@@ -44,6 +47,7 @@ export function drawBar(path) {
   const id = currentCourse();
   let bar = $('#botbar');
   document.body.classList.toggle('has-bar', !!side);
+  document.documentElement.classList.toggle('side', !!side); // на компьютере полоса становится меню слева
   document.body.classList.toggle('can-swipe', seqAt() >= 0);
   if (!side) { if (bar) bar.hidden = true; return; }
   if (!bar) {
@@ -62,14 +66,15 @@ export function drawBar(path) {
   const setId = (path.match(/^\/sets\/(\d+)$/) || [])[1];
   const modes = setId ? setModes(setId) : HUB_MODES;
   const list = side === 'course' ? SECTIONS[id] || [['/courses', 'path', 'Курсы']] : modes;
-  const on = side === 'course' ? activeOf(list, path) : setId ? '' : path === HUB ? HUB : '';
+  const on = MORE.some((x) => x[0] === path) ? '' : side === 'course' ? activeOf(list, path) : setId ? '' : path === HUB ? HUB : '';
   const icons = `<div class="bb-set">${list.map(([href, icon, name, full], i) => `<a href="#${href}" class="${href === on ? 'on' : ''}" style="--i:${i}"${href === on ? ' aria-current="page"' : ''}${full ? ` aria-label="${full}"` : ''}><span class="bb-ic">${ic(icon)}</span><span>${name}</span></a>`).join('')}</div>`;
   const c = COURSES.find((x) => x.id === id);
   const big = side === 'course'
     ? `<a class="bb-big" href="#${HUB}">${ic('cards')}<span>Карточки</span></a>`
     : `<a class="bb-big" href="${c ? c.href : '#/courses'}">${c ? flag(c.flag) : ic('path')}<span>${c ? 'Курс' : 'Курсы'}</span></a>`;
   bar.hidden = false;
-  bar.innerHTML = `<div class="bb-in">${side === 'course' ? icons + big : big + icons}</div>`;
+  bar.innerHTML = `<div class="bb-in">${side === 'course' ? icons + big : big + icons}</div>
+    <div class="bb-more">${MORE.map(([href, icon, name]) => `<a href="#${href}" class="${path === href ? 'on' : ''}"${path === href ? ' aria-current="page"' : ''}><span class="bb-ic">${ic(icon)}</span><span>${name}</span></a>`).join('')}</div>`;
   // Половины меняются ролями только при переходе между курсом и карточками: тогда и анимация.
   bar.className = barSide && barSide !== side ? `turn to-${side}` : '';
   barSide = side;

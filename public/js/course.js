@@ -1223,7 +1223,7 @@ async function writeEx(host, ctx, e) {
     const w = HW.create($('.hz-target', host), c.ch, {
       width: size, height: size, padding: 10, renderer: 'svg',
       showCharacter: st === 'watch', showOutline: st !== 'free',
-      strokeColor: v('--ink'), outlineColor: dark ? '#3b4642' : '#d3d9d4', highlightColor: v('--accent'), drawingColor: v('--accent'), drawingWidth: 6,
+      strokeColor: v('--ink'), outlineColor: dark ? '#3B4A55' : '#DEDAD2', highlightColor: v('--accent-ink'), drawingColor: v('--accent-ink'), drawingWidth: 6,
       strokeAnimationSpeed: 1, delayBetweenStrokes: 250, delayBetweenLoops: 1400,
       showHintAfterMisses: st === 'trace' ? 1 : 3, highlightOnComplete: true,
       charDataLoader: loadStrokes,
@@ -1779,11 +1779,11 @@ function openFreeze(p, note = 0) {
 
 /* ================================================================ недельные лиги */
 const LEAGUES = [
-  ['Бамбуковая', '竹', '#5C8A45', '#38602A', '#E8EFD6'],
-  ['Фарфоровая', '瓷', '#4C8696', '#2E5A67', '#E3EFEC'],
-  ['Нефритовая', '玉', '#1F8A58', '#0B5A37', '#DDEBDD'],
-  ['Золотая', '金', '#D0900F', '#7A4A00', '#FFECC5'],
-  ['Драконья', '龙', '#C8281C', '#8F0500', '#FBE4D8'],
+  ['Бамбуковая', '竹', '#58CE35', '#23700F', '#E3F8DA'],
+  ['Фарфоровая', '瓷', '#49B8FF', '#0B67A8', '#DFF3FF'],
+  ['Нефритовая', '玉', '#2ED3C4', '#0A6E66', '#DDF8F5'],
+  ['Золотая', '金', '#FFC72B', '#855800', '#FFF3CF'],
+  ['Драконья', '龙', '#FF6460', '#B8211F', '#FFE4E1'],
 ];
 /** Значок лиги: щит с иероглифом. */
 function leagueBadge(t, cls = '', locked = false) {
@@ -1797,7 +1797,7 @@ function leagueBadge(t, cls = '', locked = false) {
     : `<text x="32" y="47" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" stroke="${d}" stroke-width="5" paint-order="stroke" font-family="PingFang SC, Noto Sans SC, sans-serif">${zh}</text>`}
   </svg>`;
 }
-const avaColor = (name) => ['#8F0500', '#562400', '#0B5A37', '#3F6B45', '#A8322B', '#9A5A12'][[...name].reduce((a, ch) => a + ch.codePointAt(0), 0) % 6];
+const avaColor = (name) => ['#23770F', '#0F72B8', '#A65400', '#B83269', '#0A746C', '#B8302C'][[...name].reduce((a, ch) => a + ch.codePointAt(0), 0) % 6];
 function leftText(ms) {
   const h = Math.max(0, Math.floor(ms / 3600000)), d = Math.floor(h / 24);
   return d >= 1 ? `${plural(d, 'день', 'дня', 'дней')} ${h % 24} ч` : `${plural(h, 'час', 'часа', 'часов')}`;
@@ -1844,8 +1844,8 @@ export async function renderLeague(app) {
 }
 
 /* ================================================================ страницы */
-const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
-  <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div>`;
+const skeleton = () => `<div class="cz-page has-rail" aria-busy="true"><div class="cz-rail"><div class="cz-skel hello"></div></div><div class="cz-col"><div class="cz-skel bar"></div>
+  <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div></div>`;
 const unitColor = (n) => (n === 0 ? 'c5' : `c${(n - 1) % 5}`);
 
 function openSettings(p, redraw) {
@@ -1934,8 +1934,8 @@ export async function renderPath(app, route) {
       : !doneCount ? (C.nodes[0] && C.nodes[0].kind === 'theory' && !C.nodes[0].lesson ? 'Привет! Начнём с тонов: это пять минут.' : `Привет! Начнём HSK ${LEVEL} с первого урока.`)
       : !current ? 'Курс пройден! Повторяйте слова в режиме «Слова».'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title.toLowerCase()}. Поехали?`;
-    let html = `<div class="cz-page">${levelBar()}
-      <div class="cz-hello">${mascot('panda', todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
+    let html = `<div class="cz-page has-rail">${levelBar()}
+      <div class="cz-rail"><div class="cz-hello">${mascot('panda', todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/course/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
       ${due ? dueCard(due) : ''}
@@ -1943,7 +1943,8 @@ export async function renderPath(app, route) {
       <div class="cz-goal${todayXp >= goalOf(p) ? ' met' : ''}"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, goalOf(p))} / ${goalOf(p)} XP</span>
         <button class="cz-goal-edit" data-goal-edit aria-label="Изменить цель дня">${ic('pencil')}</button></div>
         <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / goalOf(p)) * 100)}%"></span></div>
-        <div class="cz-goal-sub">${doneCount} из ${C.nodes.length} шагов курса</div></div>`;
+        <div class="cz-goal-sub">${doneCount} из ${C.nodes.length} шагов курса</div></div>
+      <a class="cz-rail-link" href="#/course/league">${ic('trophy')}<span><b>Недельная лига</b><small>Сравните свой опыт с другими</small></span>${ic('next')}</a></div><div class="cz-col">`;
     const startNodes = C.nodes.filter((x) => x.lesson === 0);
     const sections = [{ n: 0, title: 'Старт', lessons: startNodes.length ? [0] : [] }, ...C.sections];
     for (const sec of sections) {
@@ -1991,7 +1992,7 @@ export async function renderPath(app, route) {
       if (sec.n) html += `<a class="cz-unit-cards" href="#/sets/c-hsk-s${sec.n}">${ic('cards')}<span>Слова раздела ${sec.n} карточками</span></a>`;
     }
     if (LEVEL < HSK_LEVELS.length) html += nextLevelBtn(LEVEL + 1, `HSK ${LEVEL + 1}`);
-    html += `<p class="cz-foot-note">Материал курса: ${esc(C.source || 'учебник «新HSK教程 1»')}. Озвучка: записи дикторов из аудио к учебнику${LEVEL === 1 ? ', остальное — нейросетевой голос (Matcha-TTS, корпус Baker)' : ', остальное — голос браузера'}.</p></div>`;
+    html += `<p class="cz-foot-note">Материал курса: ${esc(C.source || 'учебник «新HSK教程 1»')}. Озвучка: записи дикторов из аудио к учебнику${LEVEL === 1 ? ', остальное — нейросетевой голос (Matcha-TTS, корпус Baker)' : ', остальное — голос браузера'}.</p></div></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     $$('[data-chest]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openChest(b); }));

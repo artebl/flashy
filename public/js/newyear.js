@@ -29,7 +29,7 @@ export function initNewYear() {
 }
 
 /* ---------------------------------------------------------------- дни до праздника */
-const TREE = '<svg class="ny-tree" viewBox="0 0 40 44" aria-hidden="true"><path d="M18 36h4v6h-4z" fill="#8A5226"/><path d="M20 5 30 18h-5l8 10h-6l7 9H6l7-9H7l8-10h-5z" fill="#FFECC5"/><path d="M20 1l1.6 3.3 3.6.5-2.6 2.5.6 3.6L20 9.2l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#E0A01B"/><circle cx="17" cy="20" r="2.2" fill="#C8281C"/><circle cx="24" cy="26" r="2.2" fill="#0B6B45"/><circle cx="14" cy="32" r="2.2" fill="#0B6B45"/><circle cx="26" cy="33" r="2.2" fill="#C8281C"/></svg>';
+const TREE = '<svg class="ny-tree" viewBox="0 0 40 44" aria-hidden="true"><path d="M18 36h4v6h-4z" fill="#C98A4B"/><path d="M20 5 30 18h-5l8 10h-6l7 9H6l7-9H7l8-10h-5z" fill="#8BE36B"/><path d="M20 1l1.6 3.3 3.6.5-2.6 2.5.6 3.6L20 9.2l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#FFC72B"/><circle cx="17" cy="20" r="2.2" fill="#FF5A55"/><circle cx="24" cy="26" r="2.2" fill="#49B8FF"/><circle cx="14" cy="32" r="2.2" fill="#49B8FF"/><circle cx="26" cy="33" r="2.2" fill="#FF5A55"/></svg>';
 /** Плашка на пути курса: сколько дней до Нового года, в первые дни января поздравление. */
 export function nyCount() {
   if (!nyOn()) return '';
@@ -61,7 +61,7 @@ function frame(t) {
   if (hide) return;
   const g = cv.getContext('2d');
   g.clearRect(0, 0, innerWidth, innerHeight);
-  const col = document.documentElement.classList.contains('dark') ? 'rgba(255,248,225,.5)' : '#F0DBAA';
+  const col = document.documentElement.classList.contains('dark') ? 'rgba(255,255,255,.45)' : '#CDE5F6';
   g.fillStyle = col;
   g.strokeStyle = col;
   for (const f of flakes) {
