@@ -77,23 +77,25 @@ export async function renderCardsHub(app) {
   const [home, lib, decks] = await Promise.all([state.user && api('/api/home').catch(() => null), state.user && api('/api/library').catch(() => null), own]);
   const due = home && home.review ? home.review.due : 0;
   const sets = lib ? lib.sets : [];
-  const kinds = KIND_ORDER.map((k) => (k === 'ege'
-    ? `<a class="fc-kind" href="#/ege/${localStorage.getItem('flashy-last-course') === 'soc' ? 'soc' : 'hist'}/exam/build">
-      <span class="fc-kind-f">${flag('hist')}</span><span class="fc-kind-t"><b>Вариант ЕГЭ</b><small>Задания ФИПИ по номерам</small></span></a>`
-    : `<a class="fc-kind" href="${state.user ? `#/create?kind=${k || 'own'}` : `#/login?next=${encodeURIComponent(`#/create?kind=${k || 'own'}`)}`}">
-      <span class="fc-kind-f">${flag(KINDS[k].flag)}</span><span class="fc-kind-t"><b>${KINDS[k].name}</b><small>${KINDS[k].hint}</small></span></a>`)).join('');
+  const tile = (href, f, name, hint) => `<a class="fc-kind" href="${href}"><span class="fc-kind-f">${flag(f)}</span><span class="fc-kind-t"><b>${name}</b><small>${hint}</small></span></a>`;
+  const ready = [['en', 'gb', 'Английский', 'Слова от A1 до C1'], ['hsk', 'cn', 'Китайский', 'Слова HSK 1–4'], ['hist', 'hist', 'История', 'Даты, личности, понятия'], ['soc', 'soc', 'Общество', 'Понятия ЕГЭ']]
+    .map(([id, f, name, hint]) => tile(`#/cards/${id}`, f, name, hint)).join('');
+  const kinds = tile(state.user ? '#/create?kind=own' : `#/login?next=${encodeURIComponent('#/create?kind=own')}`, 'cards', KINDS[''].name, KINDS[''].hint)
+    + tile(`#/ege/${localStorage.getItem('flashy-last-course') === 'soc' ? 'soc' : 'hist'}/exam/build`, 'hist', 'Вариант ЕГЭ', 'Задания ФИПИ по номерам');
   app.innerHTML = `<div class="fc-page">
     <h1 class="fc-title">Карточки</h1>
     ${decks}
     ${due ? `<a class="fc-due" href="#/review"><span class="fc-due-ic">${ic('repeat')}</span><span><b>Пора повторить</b><small>${termsWord(due)} ждут повторения</small></span><span class="cz-btn small">Повторить</span></a>` : ''}
     ${home && home.assignments && home.assignments.length ? `<h2 class="fc-h">Задания класса</h2><div class="fc-list">${home.assignments.map((a) => `<a class="fc-row" href="#/sets/${a.setId}/learn"><span class="fc-row-f">${ic('cap')}</span>
       <span class="fc-row-t"><b>${esc(a.setTitle)}</b><small>${esc(a.className)} · ${dueLabel(a.dueAt)} · ${a.mastered} из ${a.termCount}</small></span>${ic('next', 'fc-row-go')}</a>`).join('')}</div>` : ''}
-    <h2 class="fc-h">Новый набор</h2>
-    <div class="fc-kinds">${kinds}</div>
+    <h2 class="fc-h">Готовые карточки</h2>
+    <div class="fc-kinds">${ready}</div>
     <h2 class="fc-h">Мои наборы${sets.length > 8 ? '<a href="#/library">Все</a>' : ''}</h2>
     ${!state.user ? `<div class="fc-empty">${dragon('idle', 'md')}<p><a href="#/login">Войдите</a>, чтобы создавать наборы и учить их на любом устройстве.</p></div>`
       : sets.length ? `<div class="fc-list">${sets.slice(0, 8).map(setRow).join('')}</div>`
-        : `<div class="fc-empty">${dragon('think', 'md')}<p>Здесь появятся ваши наборы. Выберите тип выше и добавьте первые карточки.</p></div>`}
+        : `<div class="fc-empty">${dragon('think', 'md')}<p>Здесь появятся ваши наборы. Нажмите «Свои карточки» ниже и добавьте первые.</p></div>`}
+    <h2 class="fc-h">Новый набор</h2>
+    <div class="fc-kinds">${kinds}</div>
     <nav class="fc-more" aria-label="Ещё">
       <a href="#/import">${ic('download')}<span>Импорт из Quizlet</span></a>
       <a href="#/search">${ic('eye')}<span>Найти набор</span></a>

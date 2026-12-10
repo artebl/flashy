@@ -5,11 +5,11 @@
  * Поэтому после любой правки в public/ номер и сумму ниже обновляет `node scripts/shell.js`, за этим следит тест.
  * Данные (/api/) берутся из сети, а без неё из кэша.
  */
-const SHELL = 'flashy-shell-v74'; // сумма файлов: d3752f7c99da
+const SHELL = 'flashy-shell-v76'; // сумма файлов: 204cc34fef5a
 const HANZI = 'flashy-hanzi'; // порядок черт иероглифов (hanzi-writer-data с jsDelivr) не меняется — кэшируем навсегда
 const API = 'flashy-api';
 const AUDIO_CACHE = 'flashy-course-audio'; // клипы озвучки курса: имя файла — хэш текста, содержимое не меняется
-const SHELL_FILES = ['/', '/style.css', '/js/main.js', '/js/core.js', '/js/pages.js', '/js/study.js', '/js/hanzi.js', '/js/course.js', '/js/bao.js', '/js/mascots.js', '/js/fx.js', '/js/ege.js', '/js/ege-media.js', '/js/ege-map.js', '/js/ege-exam.js', '/js/en.js', '/js/topbar.js', '/js/nav.js', '/js/cards.js', '/js/swipe.js', '/js/decks.js', '/js/newyear.js', '/js/placement.js', '/course/en.json', '/course/ege-history.json', '/course/ege-social.json', '/course/sfx/ok.mp3', '/course/sfx/bad.mp3', '/course/sfx/combo.mp3', '/course/sfx/celebrate.mp3', '/course/sfx/win.mp3', '/course/sfx/streak.mp3', '/course/sfx/tap.mp3', '/course/sfx/thunder.mp3', '/course/sfx/impact.mp3', '/course/hsk1.json', '/course/audio.json', '/course/theory.json', '/course/workbook.json', '/fonts/rubik-cyrillic-wght-normal.woff2', '/fonts/rubik-latin-wght-normal.woff2', '/fonts/rubik-latin-ext-wght-normal.woff2', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png', '/icon-192.png'];
+const SHELL_FILES = ['/', '/style.css', '/js/main.js', '/js/acc.js', '/js/core.js', '/js/pages.js', '/js/study.js', '/js/hanzi.js', '/js/course.js', '/js/bao.js', '/js/mascots.js', '/js/fx.js', '/js/ege.js', '/js/ege-media.js', '/js/ege-map.js', '/js/ege-exam.js', '/js/en.js', '/js/topbar.js', '/js/nav.js', '/js/cards.js', '/js/swipe.js', '/js/decks.js', '/js/newyear.js', '/js/placement.js', '/course/en.json', '/course/ege-history.json', '/course/ege-social.json', '/course/sfx/ok.mp3', '/course/sfx/bad.mp3', '/course/sfx/combo.mp3', '/course/sfx/celebrate.mp3', '/course/sfx/win.mp3', '/course/sfx/streak.mp3', '/course/sfx/tap.mp3', '/course/sfx/thunder.mp3', '/course/sfx/impact.mp3', '/course/hsk1.json', '/course/audio.json', '/course/theory.json', '/course/workbook.json', '/fonts/rubik-cyrillic-wght-normal.woff2', '/fonts/rubik-latin-wght-normal.woff2', '/fonts/rubik-latin-ext-wght-normal.woff2', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   // cache: 'reload' — мимо HTTP-кэша браузера, иначе в новую версию попали бы старые файлы.

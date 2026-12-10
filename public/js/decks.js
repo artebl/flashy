@@ -5,10 +5,11 @@
  * из курса, а ответы пишутся в его прогресс. Каждый курс отдаёт deckSource:
  *   deck(scope) → { title, words: [{ key, term, definition, example, py, mark }], cards, filters }, rows(), mark(), reset(), say(), can()
  */
-import { esc, $$, plural, local, currentRoute } from './core.js';
+import { esc, $$, plural, local, currentRoute, state } from './core.js';
 import { ic, dragon } from './bao.js';
 import { flag, myCourses, currentCourse, courseStats, COURSES } from './topbar.js';
 import { deckModes, deckRow } from './cards.js';
+import { backLink } from './nav.js';
 
 /* Код курса грузится, только когда из него правда нужен набор. */
 const SRC = {};
@@ -108,11 +109,39 @@ export async function renderDeck(app, route, id) {
     <h2 class="fc-h">${src.listTitle}</h2><div class="dk-list">${d.words.map(word).join('')}</div>`
     : `<div class="fc-empty">${dragon('happy', 'md')}<p>${at.scope === 'again' ? 'В стопке «Ещё учу» пусто.' : 'Здесь появится всё из пройденных уроков.'}</p></div>`;
   app.innerHTML = `<div class="fc-page fc-set">
-    <div class="fc-edit-top"><a class="fc-back" href="#/cards" aria-label="К карточкам">${ic('back')}</a></div>
+    <div class="fc-edit-top"><a class="fc-back" href="#${backLink() || `/cards/${at.course}`}" aria-label="Назад">${ic('back')}</a></div>
     <div class="fc-set-head"><span class="fc-set-f">${flag(c.flag)}</span><div><h1>${esc(d.title)}</h1><p>${plural(n, ...src.noun)}</p></div></div>
     ${filters}${body}</div>`;
   $$('[data-i]', app).forEach((b) => (b.onclick = () => src.say(d.words[b.dataset.i].term, false, b)));
   return () => src.hush && src.hush();
+}
+
+/** С чего начать свой набор, если готовых мало: тип набора в редакторе. */
+const OWN = { en: 'en', hsk: 'hsk', hist: 'ege', soc: 'ege' };
+/** Готовые карточки курса: все наборы по его материалам, создавать ничего не нужно. */
+export async function renderReady(app, route, course) {
+  const c = COURSES.find((x) => x.id === course);
+  const head = `<div class="fc-edit-top"><a class="fc-back" href="#/cards" aria-label="К карточкам">${ic('back')}</a></div>
+    <div class="fc-set-head"><span class="fc-set-f">${flag(c.flag)}</span><div><h1>${esc(c.name)}</h1><p>Готовые карточки по курсу</p></div></div>`;
+  app.innerHTML = `<div class="fc-page fc-ready" aria-busy="true">${head}<div class="fc-decks">${'<div class="cz-skel fc-deck-skel"></div>'.repeat(5)}</div></div>`;
+  const src = await need(course);
+  const draw = async () => {
+    const r = await src.ready();
+    const list = (rows) => `<div class="fc-decks">${rows.map(deckRow).join('')}</div>`;
+    const levels = r.levels ? `<div class="dk-filters" role="group" aria-label="Уровень">${r.levels.map((l) => `<button type="button" class="${l.on ? 'on' : ''}" data-level="${l.key}" aria-pressed="${l.on}">${l.name}</button>`).join('')}</div>` : '';
+    const opened = r.groups && (r.groups.find((g) => g.open) || r.groups[0]);
+    const groups = (r.groups || []).map((g) => `<details class="eg-acc fc-group"${g === opened ? ' open' : ''}><summary><span class="cz-wrow-n ${g.color}">${esc(String(g.badge))}</span>
+      <span class="eg-acc-t"><b>${esc(g.title)}</b><small>${g.sub}</small></span><span class="eg-acc-ar" aria-hidden="true">${ic('next')}</span></summary>
+      <div class="eg-acc-body">${list(g.rows)}</div></details>`).join('');
+    const parts = (r.parts || []).map((x) => `<h2 class="fc-h">${x.title}</h2>${list(x.rows)}`).join('');
+    const own = `#/create?kind=${OWN[course]}`;
+    app.innerHTML = `<div class="fc-page fc-ready">${head}${levels}
+      ${r.top.length ? `<h2 class="fc-h">Моё</h2>${list(r.top)}` : ''}
+      ${groups ? `<h2 class="fc-h">${course === 'hsk' ? 'По разделам' : 'По уровням'}</h2>${groups}` : ''}${parts}
+      <a class="cz-btn ghost fc-own" href="${state.user ? own : `#/login?next=${encodeURIComponent(own)}`}">${ic('plus')} Создать свой набор</a></div>`;
+    $$('[data-level]', app).forEach((b) => (b.onclick = () => { if (b.classList.contains('on')) return; r.setLevel(b.dataset.level); draw(); }));
+  };
+  await draw();
 }
 
 const HUB = 'flashy-hub-rows';

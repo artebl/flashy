@@ -1024,7 +1024,9 @@ body.cz-playing #install-hint { display: none; }
 /* долгое нажатие на кнопку не выделяет её подпись */
 button, .btn, .cz-btn, .tb-tile, #botbar a, .cz-wrow, .dk-mode, .fc-row { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* быстрые нажатия не увеличивают страницу двойным тапом; щипок работает как раньше */
-html, body, main, button, a, label, input { touch-action: manipulation; }
+main, button, a, label, input { touch-action: manipulation; }
+/* вбок страницу листает палец (nav.js), вверх и вниз прокручивает браузер */
+html, body { touch-action: pan-y pinch-zoom; }
 
 /* ---- итоги и серия */
 .cz-end { max-width: 480px; margin: 0 auto; padding: 32px 20px max(32px, env(safe-area-inset-bottom)); text-align: center; min-height: 100dvh; display: flex; flex-direction: column;
@@ -1978,8 +1980,8 @@ html.dark .eg-acc-n { background: var(--z-line); color: var(--z-plum-t); }
 .eg-acc-t small { color: var(--z-ink-2); font-size: .84rem; }
 .eg-acc-ar { flex: none; transition: transform .2s cubic-bezier(.2,.8,.2,1); color: var(--z-ink-2); }
 .eg-acc-ar svg { width: 18px; height: 18px; }
-.eg-acc[open] > summary .eg-acc-ar { transform: rotate(90deg); }
-.eg-acc[open] > summary { border-bottom: 1px solid var(--z-line); border-radius: var(--z-r-m) var(--z-r-m) 0 0; }
+.eg-acc[open]:not(.folding) > summary .eg-acc-ar { transform: rotate(90deg); }
+.eg-acc[open]:not(.folding) > summary { border-bottom: 1px solid var(--z-line); border-radius: var(--z-r-m) var(--z-r-m) 0 0; }
 .eg-acc-body { padding: 10px; animation: egAccIn .22s cubic-bezier(.2,.8,.2,1); }
 @keyframes egAccIn { from { opacity: 0; transform: translateY(-4px); } }
 .eg-acc-train { width: auto; margin: 0 0 10px; }
@@ -2953,13 +2955,28 @@ body.cz-dragging * { cursor: grabbing !important; }
 
 /* ---- свайп между разделами курса и назад */
 main, .tb-pick, .tb-pick-list, .cz-why-bg, .cz-why-bg > *, .modal-backdrop, .modal { touch-action: pan-y pinch-zoom; }
-.swiping .cz-jump, .swiping .pl-foot, .swiping .fc-save-bar { visibility: hidden; }
+:is(.swiping, .sw-sheet) :is(.cz-jump, .pl-foot, .fc-save-bar) { visibility: hidden; }
+/* Лист: соседняя страница едет рядом с пальцем и ждёт, пока под ней соберётся настоящая. */
+.sw-sheet { position: fixed; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; will-change: transform; }
+.sw-sheet.snap * { animation: none !important; }
+.sw-sheet.in-next > main { animation: page-in-next .2s var(--z-out) both !important; }
+.sw-sheet.in-prev > main { animation: page-in-prev .2s var(--z-out) both !important; }
+html.sw-held #app { visibility: hidden; }
+.cz-skel.row { height: 72px; margin-top: 12px; border-radius: var(--z-r-m); }
 @keyframes page-in-next { from { opacity: 0; transform: translateX(14%); } }
 @keyframes page-in-prev { from { opacity: 0; transform: translateX(-14%); } }
 #app.page-in-next > * { animation: page-in-next .2s var(--z-out) both; }
 #app.page-in-prev > * { animation: page-in-prev .2s var(--z-out) both; }
 .fc-page a.cz-wrow, html.dark .fc-page a.cz-wrow { color: var(--z-ink); text-decoration: none; }
 .fc-decks { display: grid; gap: 10px; }
+/* готовые карточки курса */
+.fc-group > .eg-acc-body { padding: 6px; }
+.fc-group .fc-decks { gap: 2px; }
+.fc-group .cz-wrow { border-color: transparent; padding: 8px; }
+.fc-group .cz-wrow-t b { white-space: normal; text-wrap: pretty; line-height: 1.25; }
+.fc-ready .fc-decks > .cz-wrow .cz-wrow-t b { white-space: normal; text-wrap: pretty; line-height: 1.25; }
+.fc-ready .cz-wrow { margin: 0; }
+.fc-own { margin-top: 24px; }
 .fc-deck-skel { height: 72px; border-radius: var(--z-r-m); }
 .cz-wrow-n.c5 { --c: var(--z-ginger); --co: var(--z-ginger-on); }
 
@@ -3024,15 +3041,21 @@ body:has(.cz-foot) #toasts { bottom: auto; top: calc(10px + env(safe-area-inset-
 .ny-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s; }
 .ny-lights, .ny-hat { display: none; }
 .ny .ny-hat { display: block; }
-.ny .ny-lights { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 25px; pointer-events: none; overflow: hidden; }
-.ny-lights i { position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='26' viewBox='0 0 192 26'%3E%3Cpath d='M0 0Q48 18 96 0Q144 18 192 0' fill='none' stroke='%232A6A94' stroke-width='2'/%3E%3Cpath d='M14 5h4v3h-4z' fill='%232A6A94'/%3E%3Cpath d='M16 7.5c3.4 0 4.6 2.6 4.6 5.2 0 3.2-2.6 5.8-4.6 5.8s-4.6-2.6-4.6-5.8c0-2.6 1.2-5.2 4.6-5.2z' fill='%23D72101'/%3E%3Cpath d='M14 11.5v2' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' opacity='.75'/%3E%3Cpath d='M78 5h4v3h-4z' fill='%232A6A94'/%3E%3Cpath d='M80 7.5c3.4 0 4.6 2.6 4.6 5.2 0 3.2-2.6 5.8-4.6 5.8s-4.6-2.6-4.6-5.8c0-2.6 1.2-5.2 4.6-5.2z' fill='%2300ABFE'/%3E%3Cpath d='M78 11.5v2' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' opacity='.75'/%3E%3Cpath d='M142 9h4v3h-4z' fill='%232A6A94'/%3E%3Cpath d='M144 11.5c3.4 0 4.6 2.6 4.6 5.2 0 3.2-2.6 5.8-4.6 5.8s-4.6-2.6-4.6-5.8c0-2.6 1.2-5.2 4.6-5.2z' fill='%23FFB948'/%3E%3Cpath d='M142 15.5v2' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E") 50% 0 / 192px 26px repeat-x; animation: ny-blink 2.6s ease-in-out infinite alternate; }
+/* У гирлянды своя полоса под шапкой: страница, прокручиваясь, растворяется под ней, а липкие плашки встают ниже. */
+html.ny { --ny-h: 28px; }
+.ny .ny-lights { display: block; position: absolute; left: 0; right: 0; top: 100%; height: calc(var(--ny-h) + 12px); pointer-events: none; overflow: hidden; background: linear-gradient(var(--z-paper) 0 calc(100% - 14px), transparent); transition: background-color .2s; }
+.ny body:has(.tb-menu-wrap) .ny-lights { background: none; }
+.ny .tb-menu-in { padding-top: 34px; }
+.ny-lights i { position: absolute; inset: 0 0 auto; height: 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='26' viewBox='0 0 192 26'%3E%3Cpath d='M0 0Q48 18 96 0Q144 18 192 0' fill='none' stroke='%232A6A94' stroke-width='2'/%3E%3Cpath d='M14 5h4v3h-4z' fill='%232A6A94'/%3E%3Cpath d='M16 7.5c3.4 0 4.6 2.6 4.6 5.2 0 3.2-2.6 5.8-4.6 5.8s-4.6-2.6-4.6-5.8c0-2.6 1.2-5.2 4.6-5.2z' fill='%23D72101'/%3E%3Cpath d='M14 11.5v2' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' opacity='.75'/%3E%3Cpath d='M78 5h4v3h-4z' fill='%232A6A94'/%3E%3Cpath d='M80 7.5c3.4 0 4.6 2.6 4.6 5.2 0 3.2-2.6 5.8-4.6 5.8s-4.6-2.6-4.6-5.8c0-2.6 1.2-5.2 4.6-5.2z' fill='%2300ABFE'/%3E%3Cpath d='M78 11.5v2' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' opacity='.75'/%3E%3Cpath d='M142 9h4v3h-4z' fill='%232A6A94'/%3E%3Cpath d='M144 11.5c3.4 0 4.6 2.6 4.6 5.2 0 3.2-2.6 5.8-4.6 5.8s-4.6-2.6-4.6-5.8c0-2.6 1.2-5.2 4.6-5.2z' fill='%23FFB948'/%3E%3Cpath d='M142 15.5v2' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E") 50% 0 / 192px 26px repeat-x; animation: ny-blink 2.6s ease-in-out infinite alternate; }
 .ny-lights i + i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='26' viewBox='0 0 192 26'%3E%3Cpath d='M46 9h4v3h-4z' fill='%232A6A94'/%3E%3Cpath d='M48 11.5c3.4 0 4.6 2.6 4.6 5.2 0 3.2-2.6 5.8-4.6 5.8s-4.6-2.6-4.6-5.8c0-2.6 1.2-5.2 4.6-5.2z' fill='%23FFB948'/%3E%3Cpath d='M46 15.5v2' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' opacity='.75'/%3E%3Cpath d='M110 5h4v3h-4z' fill='%232A6A94'/%3E%3Cpath d='M112 7.5c3.4 0 4.6 2.6 4.6 5.2 0 3.2-2.6 5.8-4.6 5.8s-4.6-2.6-4.6-5.8c0-2.6 1.2-5.2 4.6-5.2z' fill='%23D72101'/%3E%3Cpath d='M110 11.5v2' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' opacity='.75'/%3E%3Cpath d='M174 5h4v3h-4z' fill='%232A6A94'/%3E%3Cpath d='M176 7.5c3.4 0 4.6 2.6 4.6 5.2 0 3.2-2.6 5.8-4.6 5.8s-4.6-2.6-4.6-5.8c0-2.6 1.2-5.2 4.6-5.2z' fill='%2300ABFE'/%3E%3Cpath d='M174 11.5v2' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E"); animation-name: ny-blink-b; }
 @keyframes ny-blink { from, 30% { opacity: 1; } 70%, to { opacity: .78; } }
 @keyframes ny-blink-b { from, 30% { opacity: .72; } 70%, to { opacity: 1; } }
-.ny main { padding-top: 34px; }
+.ny main { padding-top: 40px; }
 .ny #install-hint, .ny #offline-bar { margin-top: 28px; }
 .ny main:has(> .cz-play.cards), .ny body.cz-playing main { padding-top: 0; }
-.ny .cz-col { --pin-gap: 26px; }
+/* Плашка ждёт под полосой гирлянды, на 8 пикселей ниже лампочек. */
+.ny .cz-col { --pin-gap: 36px; }
+.ny .sticky-head { top: calc(var(--nav-h, 57px) + var(--ny-h)); }
 /* шапка снега на плашке урока */
 .ny .cz-pin > .cz-unit::after { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 15px; border-radius: 14px 14px 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='16' viewBox='0 0 132 16'%3E%3Cpath d='M0 0H132V6C125 13 115 13 109 7C104 3 98 4 94 8C87 15 76 14 70 8C65 3 59 5 55 9C49 14 40 13 35 7C30 2 25 4 21 7C15 12 6 12 0 6Z' fill='%23EEF8FF'/%3E%3Cpath d='M132 6C125 13 115 13 109 7C104 3 98 4 94 8C87 15 76 14 70 8C65 3 59 5 55 9C49 14 40 13 35 7C30 2 25 4 21 7C15 12 6 12 0 6' fill='none' stroke='%23BFE0F5' stroke-width='1.6'/%3E%3C/svg%3E") 12px 0 / 132px 16px repeat-x; pointer-events: none; }
 .ny .cz-pin > .cz-unit { position: relative; padding-top: 18px; }
@@ -3117,10 +3140,11 @@ html.dark .cz-node:not(.done):not(.cur):not(.lock) { color: var(--c); }
 .cz-end .dk-modes { width: 100%; max-width: 520px; margin: 12px auto 0; }
 .center-box ~ .dk-modes { max-width: 640px; margin: 12px auto 0; }
 .dk-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.dk-filters a, .fc-page .dk-filters a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 99px; font-weight: 700; color: var(--z-ink); background: var(--z-card); border: 2px solid var(--z-line-2); }
-@media (hover: hover) and (pointer: fine) { .dk-filters a:hover { text-decoration: none; border-color: var(--z-hurma); } }
+.dk-filters button { font: inherit; cursor: pointer; }
+.dk-filters :is(a, button), .fc-page .dk-filters a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 99px; font-weight: 700; color: var(--z-ink); background: var(--z-card); border: 2px solid var(--z-line-2); }
+@media (hover: hover) and (pointer: fine) { .dk-filters :is(a, button):hover { text-decoration: none; border-color: var(--z-hurma); } }
 .dk-filters a small { color: var(--z-ink-2); font-variant-numeric: tabular-nums; }
-.dk-filters a.on, .fc-page .dk-filters a.on { background: var(--z-sel); border-color: var(--z-sel); color: var(--z-sel-on); }
+.dk-filters :is(a, button).on, .fc-page .dk-filters a.on { background: var(--z-sel); border-color: var(--z-sel); color: var(--z-sel-on); }
 .dk-filters a.on small { color: inherit; }
 .dk-list { display: grid; background: var(--z-card); border: 2px solid var(--z-line); border-radius: var(--z-r-m); overflow: hidden; }
 .dk-word { display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 14px; min-height: 56px; }
