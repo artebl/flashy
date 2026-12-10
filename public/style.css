@@ -1589,15 +1589,21 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
  * Дорожка: липкая шапка урока, закрытые шаги, сундуки, иллюстрации, кнопка «к текущему».
  * ===================================================================== */
 /*
- * Плашки уроков прилипают под шапкой. Блок урока без собственной коробки (contents), поэтому все плашки липнут
- * внутри одного столбца: следующая наезжает на предыдущую и закрывает её целиком. Под шапку плашка не уходит никогда.
- * Полоска цвета фона (::before блока) лежит под плашкой и прячет дорожку в просвете между шапкой и плашкой.
+ * Плашка урока одна на всю дорожку и прилипает под шапкой (nav.js, unitPath): меняются только её цвет и надпись.
+ * Блок урока без собственной коробки (contents), чтобы плашка липла до конца столбца. Фон .cz-pin прячет дорожку
+ * в просвете между шапкой и плашкой и за её верхними углами.
  */
 .cz-col { --pin-gap: 8px; }
 .cz-unit-block { display: contents; }
-.cz-unit-block > .cz-unit { position: sticky; top: calc(var(--nav-h, 64px) + var(--pin-gap)); z-index: 6; min-height: var(--unit-h, 64px); }
-.cz-unit-block > .cz-unit.under { opacity: 0; }
-.cz-unit-block::before { content: ""; display: block; position: sticky; top: var(--nav-h, 64px); z-index: 5; height: 40px; margin: 0 -8px -40px; background: var(--z-paper); pointer-events: none; }
+.cz-pin { position: sticky; top: var(--nav-h, 64px); z-index: 6; margin: calc(var(--pin-gap) * -.5) -8px 8px; padding: var(--pin-gap) 8px 0; background: linear-gradient(var(--z-paper) 0 0) 0 0 / 100% calc(var(--pin-gap) + 32px) no-repeat; pointer-events: none; }
+.cz-pin > .cz-unit { min-height: var(--unit-h, 64px); margin: 0; pointer-events: auto; }
+.cz-pin.ghost { position: absolute; visibility: hidden; pointer-events: none; }
+/* Начало следующего урока: тихая строка с названием, она уходит под плашку. */
+.cz-unit-line { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; font-size: .95rem; font-weight: 700; line-height: 1.3; color: var(--z-ink-2); text-align: center; text-wrap: balance; }
+.cz-unit-line > span { min-width: 0; }
+.cz-unit-line::before, .cz-unit-line::after { content: ""; flex: 1 0 24px; border-top: 2px solid var(--z-line-2); }
+.cz-section-title.cz-part { display: block; margin: 40px 0 18px; font-size: 1.16rem; font-weight: 800; color: var(--z-ink); text-wrap: balance; }
+.cz-section-title.cz-part::before, .cz-section-title.cz-part::after { content: none; }
 .cz-path { position: relative; gap: 22px; padding-top: 34px; }
 .cz-path .cz-node.lock:not(.done) { background: var(--z-line); color: var(--z-ink-2); box-shadow: 0 7px 0 var(--z-line-2), inset 0 -5px 0 rgba(0,0,0,.05); }
 .cz-node.lock .ic { width: .95em; height: .95em; opacity: .75; }
@@ -1624,6 +1630,8 @@ html.dark .cz-chest.lock .cz-chest-svg { filter: grayscale(1) brightness(.55); }
 @keyframes cz-gain { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 20% { opacity: 1; transform: translateY(-6px) scale(1.08); } 75% { opacity: 1; transform: translateY(-16px); } 100% { opacity: 0; transform: translateY(-28px); } }
 /* иллюстрации по сторонам: высота 0, чтобы не раздвигать шаги */
 .cz-vig { position: relative; height: 0; width: 100%; pointer-events: none; }
+/* картинка замыкает короткий урок: оставляем место под звёзды, чтобы они не легли на заголовок ниже */
+.cz-path > .cz-vig:last-child { height: 56px; }
 .cz-vig-in, .cz-vig-stars { position: absolute; left: 50%; }
 .cz-vig-in { width: 128px; top: -64px; transform: translateX(calc(-50% + var(--side) * 118px)); }
 .cz-vig-m { display: block; width: 100%; height: auto; overflow: visible; }
@@ -3021,11 +3029,10 @@ body:has(.cz-foot) #toasts { bottom: auto; top: calc(64px + env(safe-area-inset-
 .ny #install-hint, .ny #offline-bar { margin-top: 28px; }
 .ny main:has(> .cz-play.cards), .ny body.cz-playing main { padding-top: 0; }
 .ny .cz-col { --pin-gap: 26px; }
-.ny .cz-unit-block::before { height: 60px; margin-bottom: -60px; }
 /* шапка снега на плашке урока */
-.ny .cz-unit-block > .cz-unit::after { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 15px; border-radius: 14px 14px 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='16' viewBox='0 0 132 16'%3E%3Cpath d='M0 0H132V6C125 13 115 13 109 7C104 3 98 4 94 8C87 15 76 14 70 8C65 3 59 5 55 9C49 14 40 13 35 7C30 2 25 4 21 7C15 12 6 12 0 6Z' fill='%23EEF8FF'/%3E%3Cpath d='M132 6C125 13 115 13 109 7C104 3 98 4 94 8C87 15 76 14 70 8C65 3 59 5 55 9C49 14 40 13 35 7C30 2 25 4 21 7C15 12 6 12 0 6' fill='none' stroke='%23BFE0F5' stroke-width='1.6'/%3E%3C/svg%3E") 12px 0 / 132px 16px repeat-x; pointer-events: none; }
-.ny .cz-unit-block > .cz-unit { padding-top: 18px; }
-.ny button.cz-unit-txt { margin-top: -18px; padding-top: 18px; }
+.ny .cz-pin > .cz-unit::after { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 15px; border-radius: 14px 14px 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='16' viewBox='0 0 132 16'%3E%3Cpath d='M0 0H132V6C125 13 115 13 109 7C104 3 98 4 94 8C87 15 76 14 70 8C65 3 59 5 55 9C49 14 40 13 35 7C30 2 25 4 21 7C15 12 6 12 0 6Z' fill='%23EEF8FF'/%3E%3Cpath d='M132 6C125 13 115 13 109 7C104 3 98 4 94 8C87 15 76 14 70 8C65 3 59 5 55 9C49 14 40 13 35 7C30 2 25 4 21 7C15 12 6 12 0 6' fill='none' stroke='%23BFE0F5' stroke-width='1.6'/%3E%3C/svg%3E") 12px 0 / 132px 16px repeat-x; pointer-events: none; }
+.ny .cz-pin > .cz-unit { position: relative; padding-top: 18px; }
+.ny .cz-pin button.cz-unit-txt { margin-top: -18px; padding-top: 18px; }
 /* полоса урока: карамельная трость */
 .ny .cz-bar span { background: repeating-linear-gradient(-55deg, var(--z-jade) 0 10px, #B0E0FF 10px 20px); box-shadow: inset 0 0 0 2px var(--z-jade); }
 .ny .cz-bar.streak span { background: repeating-linear-gradient(-55deg, var(--z-gold) 0 10px, #FFE3B8 10px 20px); box-shadow: inset 0 0 0 2px var(--z-gold); }

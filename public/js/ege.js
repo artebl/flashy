@@ -14,7 +14,7 @@
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
-import { unitBtn, openLevels, scrollToLevel, pathView, nextLevelBtn, pinUnits } from './nav.js';
+import { unitPath, nodeTint, openLevels, scrollToLevel, pathView, nextLevelBtn } from './nav.js';
 import { nyCount } from './newyear.js';
 import { playDeck, deckModes } from './cards.js';
 import { dragSheet } from './swipe.js';
@@ -880,23 +880,30 @@ export async function renderPath(app, route, key) {
         <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / goalOf(p)) * 100)}%"></span></div>
         <div class="cz-goal-sub">${lvDone} из ${lvNodes.length} шагов блока</div></div>
       <a class="cz-rail-link" href="#/course/league">${ic('trophy')}<span><b>Недельная лига</b><small>Сравните свой опыт с другими</small></span>${ic('next')}</a></div><div class="cz-col">`;
+    // Соседние темы разного цвета: пять цветов по кругу, начиная с цвета блока.
+    const units = unitPath();
+    let turn = VB.n;
     for (const b of VB === main[0] ? C.blocks.filter((x) => x.intro || x === VB) : [VB]) {
-      html += `<h2 class="cz-section-title">${b.intro ? '' : `Блок ${b.n}. `}${esc(b.title)}</h2>${b.sub ? `<p class="eg-block-sub">${esc(b.sub)}</p>` : ''}`;
+      html += `<h2 class="cz-section-title${turn === VB.n ? '' : ' cz-part'}">${b.intro ? '' : `Блок ${b.n}. `}${esc(b.title)}</h2>${b.sub ? `<p class="eg-block-sub">${esc(b.sub)}</p>` : ''}`;
       const groups = b.units.map((u) => ({ u, nodes: C.nodes.filter((x) => x.block === b.n && x.unit === u.n) }));
       const tail = C.nodes.filter((x) => x.block === b.n && x.unit === 0);
       if (tail.length) groups.push({ u: { n: 0, title: 'Итог блока' }, nodes: tail });
       for (const { u, nodes } of groups) {
         if (!nodes.length) continue;
         const done = nodes.filter((x) => p.done[x.id]).length;
-        html += `<section class="cz-unit-block"><div class="cz-unit ${u.n ? colorOf(b.n) : 'c5'}" id="u${b.n}-${u.n}">${unitBtn(`${u.title}. Выбрать блок курса`, `<span class="cz-unit-k">${b.intro ? 'Старт' : u.n ? `Тема ${b.n}.${u.n}` : `Блок ${b.n}`} · ${done}/${nodes.length}${ic('down', 'cz-unit-caret')}</span>
-          <span class="cz-unit-t">${esc(u.title)}</span>`)}</div><div class="cz-path">`;
+        const tint = colorOf(turn++);
+        html += `<section class="cz-unit-block">${units.start({
+          color: tint, title: u.title, what: `${u.title}. Выбрать блок курса`,
+          inner: `<span class="cz-unit-k">${b.intro ? 'Старт' : u.n ? `Тема ${b.n}.${u.n}` : `Блок ${b.n}`} · ${done}/${nodes.length}${ic('down', 'cz-unit-caret')}</span>
+          <span class="cz-unit-t">${esc(u.title)}</span>`,
+        })}<div class="cz-path">`;
         nodes.forEach((nd, i) => {
           const off = Math.round(Math.sin((i * Math.PI) / 2.6) * 56);
           const isDone = !!p.done[nd.id], isCur = current && nd.id === current.id, locked = !isDone && !isCur && nd.index > lastIdx;
           const best = p.best[nd.id];
           html += `<div class="cz-node-wrap" style="--off:${off}px">
             ${isCur ? '<div class="cz-start">Начать</div>' : ''}
-            <button class="cz-node ${nd.kind === 'final' ? 'exam' : nd.kind} ${u.n ? colorOf(b.n) : 'c5'}${isDone ? ' done' : ''}${isCur ? ' cur' : ''}${locked ? ' lock' : ''}" data-node="${nd.id}" id="n-${nd.id}" aria-label="${esc(nd.title)}${locked ? ', ещё не пройден' : ''}">
+            <button class="cz-node ${nd.kind === 'final' ? 'exam' : nd.kind} ${tint}${isDone ? ' done' : ''}${isCur ? ' cur' : ''}${locked ? ' lock' : ''}" data-node="${nd.id}" id="n-${nd.id}" aria-label="${esc(nd.title)}${locked ? ', ещё не пройден' : ''}">
               ${ic(locked ? 'lock' : isDone && !['exam', 'final'].includes(nd.kind) ? 'check' : KIND_IC[nd.kind])}</button>
             ${isCur ? `<div class="cz-node-label">${esc(nd.title)}</div>` : best ? `<div class="eg-best">${best}%</div>` : ''}</div>`;
         });
@@ -905,15 +912,17 @@ export async function renderPath(app, route, key) {
     }
     const fin = C.byId.get('final');
     if (nextB) html += nextLevelBtn(nextB.n, `Блок ${nextB.n}. ${nextB.title}`);
-    else html += `<section class="cz-unit-block"><div class="cz-unit c5">${unitBtn('Итоговый пробник. Выбрать блок курса', `<span class="cz-unit-k">Финиш${ic('down', 'cz-unit-caret')}</span><span class="cz-unit-t">Итоговый пробник по всему курсу</span>`)}</div>
+    else html += `<section class="cz-unit-block">${units.start({
+      color: colorOf(turn), title: 'Итоговый пробник', what: 'Итоговый пробник. Выбрать блок курса',
+      inner: `<span class="cz-unit-k">Финиш${ic('down', 'cz-unit-caret')}</span><span class="cz-unit-t">Итоговый пробник по всему курсу</span>`,
+    })}
       <div class="cz-path"><div class="cz-node-wrap" style="--off:0px">${current && current.id === 'final' ? '<div class="cz-start">Начать</div>' : ''}
-      <button class="cz-node exam c5${p.done.final ? ' done' : ''}${current && current.id === 'final' ? ' cur' : ''}" data-node="final" id="n-final" aria-label="${esc(fin.title)}">${ic('trophy')}</button>
+      <button class="cz-node exam ${colorOf(turn)}${p.done.final ? ' done' : ''}${current && current.id === 'final' ? ' cur' : ''}" data-node="final" id="n-final" aria-label="${esc(fin.title)}">${ic('trophy')}</button>
       ${p.best.final ? `<div class="eg-best">${p.best.final}%</div>` : ''}</div></div></section>`;
     html += `<p class="cz-foot-note">${esc(C.note || '')}</p></div></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
-    $$('[data-levels]', app).forEach((b) => (b.onclick = pickBlock));
-    pinUnits(app);
+    units.pin(app, pickBlock);
     const curEl = current && document.getElementById('n-' + current.id);
     if (curEl && 'IntersectionObserver' in window) {
       const jump = document.createElement('button');
@@ -955,7 +964,7 @@ export async function renderPath(app, route, key) {
     const old = $('.cz-pop-node', app);
     if (old) { const same = old.dataset.id === id; old.remove(); if (same) return; }
     const pop = document.createElement('div');
-    pop.className = `cz-pop-node ${nd.block ? colorOf(nd.block) : 'c5'}`;
+    pop.className = `cz-pop-node ${nodeTint(id)}`;
     pop.dataset.id = id;
     const what = nd.kind === 'drill' ? `${nd.items.length ? plural(nd.items.length, 'факт', 'факта', 'фактов') : ''}${nd.judg.length ? `${nd.items.length ? ' и ' : ''}суждения` : ''}: ${nd.items.slice(0, 3).map((x) => (x.kind === 'date' ? x.y : factText(x))).join(', ')}${nd.items.length > 3 ? '…' : ''}` : NODE_WHAT[nd.kind];
     const xp = nd.kind === 'final' ? 40 : nd.kind === 'exam' ? 20 : 10;
