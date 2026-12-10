@@ -104,8 +104,12 @@ test('курс английского: прогресс сохраняется, 
   assert.deepEqual(c.levels.map((L) => L.code), ['0', 'A1', 'A2', 'B1', 'B2', 'C1']);
   assert.ok(c.verbs.length >= 50);
   for (const L of c.levels.slice(1)) {
-    assert.equal(L.units.length, 12);
+    assert.equal(L.units.length, 18);
+    assert.ok(L.units.reduce((n, u) => n + u.words.length, 0) >= 500, `${L.code}: слов мало`);
     for (const u of L.units) {
+      assert.equal(new Set(u.words.map((w) => `${w.en}|${w.ru}`)).size, u.words.length, `${L.code} ${u.n}: слова повторяются`);
+      for (const w of u.words) assert.ok(w.en && w.ru, `${L.code} ${u.n}: слово без перевода`);
+      if (u.n > 12) assert.ok(u.write.model && u.write.check.length >= 2, `${L.code} ${u.n}: письмо`);
       assert.ok(u.words.length >= 8, `${L.code} ${u.n}`);
       assert.ok(u.dialog.lines.some((l) => l.alt), `${L.code} ${u.n}: выбор в диалоге`);
       for (const f of u.fill) assert.equal(f.q.split('___').length, 2);

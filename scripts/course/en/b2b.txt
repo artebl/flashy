@@ -1,0 +1,350 @@
+# Английский B2, юниты 13–18: добор грамматики уровня Upper-intermediate. Тексты свои.
+= B2
+
+# 13 | Which, by the way… | Кстати, который…
+can: Добавлять подробности в рассказ, не начиная новое предложение
+theory: Обязательное и дополнительное
+Без запятых: уточнение, без которого непонятно (The man who called you is here). С запятыми: лишняя деталь (My boss, who is sixty, runs marathons). В запятых that нельзя.
+> My sister, who lives in Rome, is a vet. | Моя сестра, которая живёт в Риме, ветеринар.
+> The book that I bought is great. | Книга, которую я купил, отличная.
+? В запятых нельзя: | that | who | which
+theory: Which обо всей фразе
+Which после запятой может относиться ко всему сказанному: He was late, which annoyed me. Он опоздал, что меня разозлило.
+> It rained all week, which was awful. | Всю неделю шёл дождь, и это было ужасно.
+? Она сдала экзамен, что всех удивило. | She passed, which surprised everyone. | She passed, what surprised everyone. | She passed, that surprised everyone.
+theory: Whom, whose, of which
+После предлога о людях whom: the man with whom I spoke (официально). Чаще: the man I spoke to. Количество: ten friends, most of whom…
+> I have two cats, both of which are black. | У меня две кошки, обе чёрные.
+? Я пригласил десять человек, трое из которых не пришли. | three of whom didn't come | three of who didn't come | three of them didn't come, whom
+words:
+moreover | более того | ➕ | It's cheap and, moreover, it's good. | Это дёшево и, более того, хорошо.
+in spite of | несмотря на | 🌧️ | We went in spite of the rain. | Мы пошли несмотря на дождь.
+detail | подробность | 🔍 | Tell me every detail. | Расскажи все подробности.
+extraordinary | необычайный | ✨ | an extraordinary story | необычайная история
+incident | происшествие | 🚨 | a strange incident | странное происшествие
+bystander | случайный свидетель | 👀 | A bystander called the police. | Свидетель вызвал полицию.
+luggage | багаж | 🧳 | My luggage is heavy. | Мой багаж тяжёлый.
+coincidentally | по совпадению | 🎲 | Coincidentally, we had the same name. | По совпадению, нас звали одинаково.
+dialog: Анна рассказывает Хелен, как нашла новую квартиру.
+Helen: So how did you find the flat? | Так как ты нашла квартиру?
+Anna: Through Priya, whose brother is an estate agent. | Через Прию, брат которой риелтор.
+~ Through Priya, who's brother is an estate agent. / Through Priya, that brother is an estate agent.
+Helen: And the neighbours? | А соседи?
+Anna: There are six, most of whom are musicians. | Их шестеро, и большинство музыканты.
+~ There are six, most of who are musicians. / There are six, most of which they are musicians.
+Helen: Oh dear! Is it noisy? | Ой! Шумно?
+Anna: They play every evening, which I actually love. | Они играют каждый вечер, что мне, вообще-то, нравится.
+~ They play every evening, what I actually love. / They play every evening, that I actually love.
+Helen: You should charge for tickets! | Продавай билеты!
+fill:
+My uncle, ___ is a pilot, has been everywhere. | who | that, which | Мой дядя, пилот, побывал везде.
+He forgot my birthday, ___ upset me. | which | what, that | Он забыл про мой день рождения, что меня расстроило.
+She has three sons, all of ___ play football. | whom | who, them | У неё три сына, и все играют в футбол.
+The hotel ___ we stayed was lovely. | where | which, that in | Отель, где мы жили, был чудесным.
+That's the writer ___ books I love. | whose | who, which | Это писатель, чьи книги я люблю.
+Paris, ___ I visited in May, was crowded. | which | that, where | Париж, где я был в мае, был переполнен.
+fix:
+My car, that is ten years old, broke down. | that | My car, which is ten years old, broke down. | Между запятыми that не ставят.
+He lied to me, what made me angry. | what | He lied to me, which made me angry. | Обо всей фразе говорят which.
+read: Чемодан, который вернулся
+In 1998 a suitcase, which belonged to a young musician called Daniel, disappeared at Heathrow Airport. It contained clothes, some letters and a notebook full of songs, most of which he had never shown to anyone. Daniel, who was then twenty-two, gave up music and became a teacher. Twenty years later a woman whose job was to empty an old airport warehouse opened a dusty green case. She found the notebook, read a few lines and started humming. Her son, who played in a band, put one of the songs online, which turned out to be a brilliant idea: it was heard by two million people, one of whom recognised every word. Daniel contacted them that night. He didn't want money. He wanted to know whether the woman, to whom he owed everything, would come to his first concert. She did, and she brought the suitcase.
+? Что было самым ценным в чемодане? | Тетрадь с песнями | Одежда | Деньги
+? Кто выложил песню в сеть? | Сын женщины | Даниэль | Аэропорт
+? Чего хотел Даниэль? | Чтобы женщина пришла на концерт | Денег | Вернуть письма
+write: Расскажите о необычном совпадении или находке. 120–150 слов.
+- Есть придаточные с запятыми: who, which, whose
+- Есть which обо всей фразе
+- Есть most of whom или one of which
+> Last year I lost my wallet in Kazan, which was a disaster because all my cards were in it. Two days later a man, whose name was also Artyom, called me. He'd found it in a taxi. We met in a café that I'd never noticed before, and started talking. It turned out that he'd studied at my school, where he'd had the same teachers, most of whom still remembered him. His sister, who lives in my building, knows my mother. We've been friends ever since, which just shows that even bad days can end well. I still lose things, but now I always look at the driver's name.
+
+# 14 | Walking home, I saw… | Идя домой, я увидел…
+can: Писать сжато и живо: деепричастия и короткие определения
+theory: Глагол с -ing вместо «когда» и «потому что»
+Если обе части об одном человеке, When I was walking home превращается в Walking home. Because he felt tired → Feeling tired.
+> Walking home, I met Leo. | Идя домой, я встретил Лео.
+> Not knowing what to say, he left. | Не зная, что сказать, он ушёл.
+? Чувствуя усталость, она легла. | Feeling tired, she went to bed. | She feeling tired, went to bed. | Felt tired, she went to bed.
+theory: Третья форма: «сделанный»
+Пассивный смысл: Built in 1900, the house is still strong. Построенный в 1900 году, дом всё ещё крепок.
+> Written in 1813, it's still popular. | Написанная в 1813 году, она до сих пор популярна.
+? Сделанные вручную, эти сумки дороги. | Made by hand, these bags are expensive. | Making by hand, these bags are expensive. | Make by hand, these bags are expensive.
+theory: Короткое определение
+The man who is sitting there → the man sitting there. The car which was stolen → the car stolen yesterday.
+> Who's the girl talking to Tom? | Кто та девушка, что говорит с Томом?
+> The paintings stolen in May were found. | Картины, украденные в мае, нашли.
+? Люди, ждущие снаружи: | the people waiting outside | the people waited outside | the people are waiting outside
+words:
+exhausted from | измученный чем-то | 😩 | exhausted from work | измученный работой
+abandoned | заброшенный | 🏚️ | an abandoned house | заброшенный дом
+stare at | уставиться на | 👀 | He stared at the screen. | Он уставился на экран.
+lean | прислониться | 🧍 | She leaned against the wall. | Она прислонилась к стене.
+hurriedly | поспешно | 🏃 | He hurriedly left. | Он поспешно ушёл.
+surrounded by | окружённый | 🌲 | a house surrounded by trees | дом, окружённый деревьями
+puzzled | озадаченный | 🤨 | She looked puzzled. | Она выглядела озадаченной.
+path through the woods | тропа через лес | 🌳 | Follow the path through the woods. | Иди по тропе через лес.
+dialog: Анна пишет рассказ для конкурса, Даниэль его редактирует.
+Daniel: Your first line is too long. | Первая строчка слишком длинная.
+Anna: How about this? 'Walking through the woods, she heard a voice.' | Может, так? «Идя через лес, она услышала голос».
+~ How about this? 'Walked through the woods, she heard a voice.' / How about this? 'She walking through the woods, heard a voice.'
+Daniel: Much better. And then? | Намного лучше. А потом?
+Anna: 'Frightened by the sound, she ran to an abandoned house.' | «Испуганная звуком, она побежала к заброшенному дому».
+~ 'Frightening by the sound, she ran to an abandoned house.' / 'Frighten by the sound, she ran to an abandoned house.'
+Daniel: And who's living there? | И кто там живёт?
+Anna: A man writing a story about a girl in the woods! | Мужчина, который пишет рассказ о девушке в лесу!
+~ A man wrote a story about a girl in the woods! / A man is writing a story about a girl in the woods!
+Daniel: Brilliant. Send it! | Блестяще. Отправляй!
+fill:
+___ down the street, I saw an old friend. | Walking | Walked, Walk | Идя по улице, я увидел старого друга.
+___ in Italy, the shoes were expensive. | Made | Making, Make | Сделанные в Италии, туфли были дорогими.
+Not ___ the answer, he said nothing. | knowing | known, know | Не зная ответа, он промолчал.
+The man ___ next to Anna is my boss. | sitting | sat, sits | Мужчина, сидящий рядом с Анной, мой начальник.
+The bridge ___ last year has already cracked. | built | building, build | Мост, построенный в прошлом году, уже треснул.
+___ by the noise, the baby started crying. | Woken | Waking, Woke | Разбуженный шумом, малыш заплакал.
+fix:
+Feel tired, she went to bed early. | Feel | Feeling tired, she went to bed early. | Нужна форма с -ing.
+The people lived next door are noisy. | lived | The people living next door are noisy. | «Живущие»: форма с -ing.
+read: Последний маяк
+Standing alone on a rock in the North Sea, the lighthouse had been empty for forty years. Built in 1860, it had survived a hundred storms, two wars and the invention of the satellite. Nobody wanted it. Then Helen, exhausted from twenty years of office work, saw a photograph taken by a passing sailor and bought it without telling anyone. Arriving in November, she found broken windows, rusted stairs and a seal sleeping in the kitchen. Having no electricity, she went to bed when it got dark and got up when it got light. Slowly, working with her own hands, she repaired the place. Visitors now come from all over the world, hoping to escape their phones. Asked whether she ever feels lonely, Helen points to the window. 'Surrounded by all this?' she says. 'I felt much lonelier in the office.' The seal still has the kitchen.
+? Почему маяк никому не был нужен? | Его заменили спутники, он пустовал | Он рухнул | Он был слишком дорогим
+? Чем Хелен занималась раньше? | Работала в офисе | Была моряком | Фотографировала
+? Кто до сих пор живёт на кухне? | Тюлень | Туристы | Моряк
+write: Опишите место, которое произвело на вас впечатление. Используйте причастия. 120–150 слов.
+- Есть фраза, начинающаяся с глагола на -ing
+- Есть фраза, начинающаяся с третьей формы
+- Есть короткое определение: the man sitting…
+> Hidden behind a busy street in Istanbul, there is a small bookshop that most tourists never see. Walking past it one evening, I noticed a light coming from the window. Opening the door, I found an old man reading to a cat. The shelves, covered in dust, reached the ceiling. Not knowing Turkish, I just smiled, and he pointed at a chair. I stayed for two hours, looking at maps drawn centuries ago. Bought for almost nothing, one of them is now on my wall. Every time I look at it, I remember that quiet room and the cat sleeping on the dictionaries. Places like that can't be found in guidebooks. You have to get lost first.
+
+# 15 | Although it's true | Хотя это и правда
+can: Связывать мысли: противопоставлять, объяснять цель и причину
+theory: Although, despite, however
+Although + предложение: Although it rained… Despite или in spite of + существительное или -ing: Despite the rain… However начинает новое предложение с запятой.
+> Although it was late, we stayed. | Хотя было поздно, мы остались.
+> Despite being ill, she came. | Несмотря на болезнь, она пришла.
+? Despite ___, they won. | being tired | they were tired | of tired
+theory: Цель: to, so that, in case
+To + глагол, если человек тот же. So that + can или could, если разный. In case: «на случай если».
+> I'll write it down so that I don't forget. | Запишу, чтобы не забыть.
+> Take an umbrella in case it rains. | Возьми зонт на случай дождя.
+? Говори громче, чтобы все слышали. | Speak up so that everyone can hear. | Speak up for everyone hear. | Speak up in case everyone hears.
+theory: Причина и следствие
+Because + предложение, because of или due to + существительное. Следствие: so, therefore, as a result.
+> The match was cancelled due to snow. | Матч отменили из-за снега.
+> He overslept. As a result, he was late. | Он проспал. В результате опоздал.
+? Мы остались дома ___ дождя. | because of | because | although
+words:
+in case | на случай если | ☂️ | Take it in case you need it. | Возьми на случай, если понадобится.
+so that | чтобы | 🎯 | Hurry so that we don't miss it. | Поспеши, чтобы мы успели.
+despite | несмотря на | 💪 | Despite the cold, we swam. | Несмотря на холод, мы купались.
+due to | из-за | ❄️ | closed due to snow | закрыто из-за снега
+however | однако | ↩️ | However, he was wrong. | Однако он был неправ.
+as a result | в результате | ➡️ | As a result, prices rose. | В результате цены выросли.
+whereas | тогда как | ⚖️ | I'm tall, whereas he's short. | Я высокий, тогда как он низкий.
+advantage | преимущество | ➕ | a big advantage | большое преимущество
+disadvantage | недостаток | ➖ | the main disadvantage | главный недостаток
+dialog: Анна и Прия спорят, стоит ли работать из дома.
+Priya: Working from home is great, although it can be lonely. | Работать из дома здорово, хотя бывает одиноко.
+Anna: I agree. Despite the freedom, I miss people. | Согласна. Несмотря на свободу, мне не хватает людей.
+~ I agree. Despite I have freedom, I miss people. / I agree. Although the freedom, I miss people.
+Priya: I save two hours a day because of it. | Я экономлю два часа в день благодаря этому.
+Anna: True. However, I work two hours more! | Верно. Однако работаю на два часа больше!
+~ True. Although, I work two hours more! / True. Despite, I work two hours more!
+Priya: You should turn off your laptop at six so that you can rest. | Выключай ноутбук в шесть, чтобы отдохнуть.
+Anna: I keep it on in case my boss calls. | Я держу его включённым на случай, если позвонит начальник.
+~ I keep it on so that my boss calls. / I keep it on in case of my boss calls.
+Priya: That's exactly the problem! | В этом-то и проблема!
+fill:
+___ he's rich, he isn't happy. | Although | Despite, However | Хотя он богат, он несчастлив.
+___ the traffic, we arrived on time. | Despite | Although, Even | Несмотря на пробки, мы приехали вовремя.
+I'll give you my number in ___ you get lost. | case | order, that | Дам тебе номер на случай, если заблудишься.
+She spoke slowly ___ that everyone could understand. | so | such, in | Она говорила медленно, чтобы все поняли.
+The flight was delayed ___ to fog. | due | because, despite | Рейс задержали из-за тумана.
+It was expensive. ___, we bought it. | However | Although, Despite | Это было дорого. Однако мы купили.
+fix:
+Despite of the rain, we went out. | of | Despite the rain, we went out. | Despite без of.
+Although he was tired, but he kept working. | but | Although he was tired, he kept working. | Although и but вместе не ставят.
+read: Четыре дня в неделю
+When a small software company decided to try a four-day week, its owner expected chaos. Despite his doubts, he agreed to a six-month experiment: the same salary, but no Fridays. At first things went badly. Meetings ran late, customers complained, and, as a result, some people worked on Fridays in secret. However, the team soon changed its habits. Meetings were cut to fifteen minutes so that nobody could waste time, and phones stayed in a drawer in case they became a distraction. Although employees spent 20 per cent less time in the office, sales rose by a third. Fewer people were ill, whereas before, someone had been off sick almost every week. The experiment ended two years ago. Due to its success, nobody has gone back. The owner, who used to work on Sundays, has even learned to surf. There is one disadvantage, he admits: Thursdays are now terrible.
+? Что изменилось в зарплате? | Ничего | Она выросла | Она упала
+? Почему телефоны лежали в ящике? | Чтобы не отвлекали | Их запретил закон | Они были сломаны
+? Какой недостаток назвал владелец? | Тяжёлые четверги | Падение продаж | Больные сотрудники
+write: Эссе «за и против»: стоит ли переходить на удалённую работу или учёбу. 150 слов.
+- Четыре абзаца: вступление, за, против, вывод
+- Есть although, despite, however
+- Есть as a result или therefore
+> More and more people study online. Is it better than a traditional classroom? / On the one hand, online learning saves time and money. You can study anywhere, and lessons can be repeated as often as you like. As a result, people who live far from big cities get the same chances as everyone else. / On the other hand, despite these advantages, many students feel lonely. Although they can talk to classmates on screen, it isn't the same as having lunch together. Moreover, it's hard to concentrate at home due to noise and social media. / To sum up, I believe that a mixture is best. Online lessons are useful for lectures, whereas real classrooms are better for discussion. However, whichever we choose, success depends on the student.
+
+# 16 | A lovely old Italian bag | Слова по порядку
+can: Описывать вещи и людей точно: порядок прилагательных, сложные слова
+theory: Порядок прилагательных
+Мнение, размер, возраст, форма, цвет, страна, материал: a lovely small old round brown Italian leather bag. Больше трёх подряд не ставят.
+> a beautiful old wooden table | красивый старый деревянный стол
+> a small black Italian car | маленькая чёрная итальянская машина
+? Как правильно? | a nice new red dress | a red new nice dress | a new red nice dress
+theory: Сложные прилагательные
+Через дефис: well-known (известный), blue-eyed (голубоглазый), five-minute (пятиминутный, без -s!), hand-made (ручной работы).
+> a ten-year-old boy | десятилетний мальчик
+> a good-looking man | красивый мужчина
+? Трёхчасовой фильм: | a three-hour film | a three-hours film | a three hour's film
+theory: Сильные прилагательные
+Very не ставят с «сильными» словами: не very freezing, а absolutely freezing. Cold → freezing, big → huge, tired → exhausted, bad → awful.
+> It's absolutely freezing! | Жуткий холод!
+? Выберите верное: | absolutely huge | very huge | a bit huge
+words:
+good-looking | привлекательный | 😎 | a good-looking couple | красивая пара
+left-handed | левша | ✍️ | She's left-handed. | Она левша.
+hand-made | ручной работы | 🧶 | hand-made jewellery | украшения ручной работы
+round | круглый | ⚪ | a round table | круглый стол
+wooden | деревянный | 🪵 | a wooden box | деревянная коробка
+huge | огромный | 🐘 | a huge mistake | огромная ошибка
+tiny | крошечный | 🐜 | a tiny flat | крошечная квартира
+filthy | очень грязный | 🐷 | The car is filthy. | Машина ужасно грязная.
+hilarious | уморительный | 🤣 | a hilarious video | уморительное видео
+furious | в ярости | 😡 | He was furious. | Он был в ярости.
+dialog: У Аниной мамы украли сумку, и она описывает её полиции. Анна переводит.
+Assistant: Can you describe the bag? | Опишите сумку.
+Anna: It's a lovely old Italian leather bag. | Это красивая старая итальянская кожаная сумка.
+~ It's a leather Italian old lovely bag. / It's an Italian lovely leather old bag.
+Assistant: What colour is it? | Какого цвета?
+Anna: Dark brown, with a long hand-made belt. | Тёмно-коричневая, с длинным ремнём ручной работы.
+Assistant: Did you see the thief? | Вора видели?
+Anna: Yes. A twenty-year-old man with short curly hair. | Да. Двадцатилетний парень с короткими кудрявыми волосами.
+~ Yes. A twenty-years-old man with curly short hair. / Yes. A man twenty year with hair short curly.
+Assistant: Is your mother all right? | Ваша мама в порядке?
+Anna: She's absolutely furious! | Она в полной ярости!
+~ She's very furious! / She's a bit furious!
+fill:
+She bought a ___ coat. | beautiful long black | black long beautiful, long black beautiful | Она купила красивое длинное чёрное пальто.
+He has a ___ son. | six-year-old | six-years-old, six year olds | У него шестилетний сын.
+The water was ___ freezing. | absolutely | very, a bit | Вода была просто ледяная.
+It's a ___ walk to the station. | ten-minute | ten-minutes, ten minute's | До вокзала десять минут пешком.
+I was ___ tired after the trip. | very | absolutely, totally exhausted | После поездки я очень устал.
+We sat at a ___ table. | big round wooden | wooden round big, round wooden big | Мы сидели за большим круглым деревянным столом.
+fix:
+It was a three-days trip. | three-days | It was a three-day trip. | В сложном прилагательном нет -s.
+The film was very hilarious. | very | The film was absolutely hilarious. | С сильными словами нужно absolutely.
+read: Аукцион
+The auction began with a small old wooden box that nobody wanted. It was filthy, and one corner was broken. 'Five pounds?' said the auctioneer. Silence. A seventy-year-old woman in a bright green coat raised her hand. Nobody else did. She took the box home, cleaned it and, being curious, pressed a tiny brass button on its side. A secret drawer slid open. Inside was a beautiful long silver necklace and a handwritten note: 'To my darling Rose, if you ever forgive me. 1916.' The woman was absolutely astonished. Rose had been her grandmother's name. It took her a ten-minute phone call and a two-hour train journey to find the truth: the box had belonged to a soldier her grandmother had loved and never spoken about again. She was offered a huge amount of money for the necklace. She wore it to the next auction instead.
+? За сколько продали коробку? | За пять фунтов | За огромную сумму | Её не продали
+? Кому принадлежала коробка? | Солдату, которого любила бабушка | Аукционисту | Незнакомке
+? Что женщина сделала с ожерельем? | Надела на следующий аукцион | Продала | Вернула
+write: Опишите вещь, которая вам дорога, и её историю. 120–150 слов.
+- Есть два-три прилагательных подряд в верном порядке
+- Есть сложное прилагательное через дефис
+- Есть сильное прилагательное с absolutely
+> My most precious possession is a small round silver watch. It isn't worth a fortune, and it's an hour slow, but I've worn it every day for ten years. My grandfather, a good-looking left-handed engineer, was given it after a thirty-year career at the same factory. When he gave it to me, I was an absolutely hopeless student who was late for everything. 'Now you have no excuse,' he said. The leather strap is worn, and there's a tiny scratch on the glass from the day I fell off my bike. My friends think I should buy a brand-new one. But whenever I hear its quiet ticking, I remember a warm, smoke-filled kitchen and a hilarious old man who never hurried anywhere.
+
+# 17 | It could have been done | Пассив с модальными
+can: Говорить, что должно быть сделано, могло быть сделано и делается прямо сейчас
+theory: Must be done
+Модальный глагол + be + третья форма: It must be done. Это нужно сделать. Can be seen, should be told, will be opened.
+> This door must be locked. | Эта дверь должна быть заперта.
+> It can be fixed. | Это можно починить.
+? Это нужно закончить сегодня. | It must be finished today. | It must finish today. | It must been finished today.
+theory: Is being done, has been done
+Прямо сейчас: is being + третья форма. Уже сделано: has been + третья форма.
+> The road is being repaired. | Дорогу ремонтируют.
+> Your order has been sent. | Ваш заказ отправлен.
+? Дом сейчас строят. | The house is being built. | The house is building. | The house is been built.
+theory: Should have been done
+О прошлом: модальный + have been + третья форма. It should have been done yesterday. Это надо было сделать вчера.
+> He could have been killed. | Он мог погибнуть.
+> We should have been told. | Нам должны были сказать.
+? Письмо надо было отправить вчера. | The letter should have been sent yesterday. | The letter should be sent yesterday. | The letter should have sent yesterday.
+words:
+ceremony | церемония | 🎓 | a wedding ceremony | свадебная церемония
+deliver flowers | доставить цветы | 💐 | The flowers were delivered. | Цветы доставили.
+postpone | перенести на потом | ⏭️ | The match was postponed. | Матч перенесли.
+confirm a booking | подтвердить бронь | ✅ | We confirmed the booking. | Мы подтвердили бронь.
+caterer | поставщик еды на праздник | 🍽️ | The caterer has cancelled. | Кейтеринг отменился.
+invitation | приглашение | 💌 | The invitations have been sent. | Приглашения разосланы.
+ruin | испортить | 💥 | The rain ruined the party. | Дождь испортил праздник.
+repair | чинить, ремонт | 🔧 | It's being repaired. | Это ремонтируют.
+dialog: За неделю до свадьбы. Анна и Том проверяют список дел.
+Anna: Have the invitations been sent? | Приглашения разосланы?
+~ Have the invitations sent? / Are the invitations been sent?
+Tom: Yes. And the cake is being made right now. | Да. И торт как раз делают.
+Anna: What about the flowers? They should have been ordered last week! | А цветы? Их надо было заказать на прошлой неделе!
+~ What about the flowers? They should be ordered last week! / What about the flowers? They should have ordered last week!
+Tom: They were. But the café roof is being repaired. | Заказали. Но крышу кафе ремонтируют.
+Anna: What? Can it be finished by Saturday? | Что? Можно закончить к субботе?
+~ What? Can it finish by Saturday? / What? Can it been finished by Saturday?
+Tom: I've been told it will. If not, we'll get married under an umbrella! | Мне сказали, что да. Если нет, поженимся под зонтом!
+fill:
+The work must ___ finished by Friday. | be | been, being | Работу надо закончить к пятнице.
+My car is ___ repaired at the moment. | being | been, be | Мою машину сейчас ремонтируют.
+The thief has ___ arrested. | been | being, be | Вора арестовали.
+You should have ___ told about it. | been | be, being | Тебе должны были об этом сказать.
+The castle can ___ seen from here. | be | is, being | Отсюда виден замок.
+The museum was ___ built when I was born. | being | been, be | Музей как раз строили, когда я родился.
+fix:
+The house is building at the moment. | building | The house is being built at the moment. | Дом не строит, его строят: being built.
+The email should been sent yesterday. | been | The email should have been sent yesterday. | Нужно should have been sent.
+read: Мост, который забыли открыть
+The bridge had been designed by a famous architect, and it should have been finished in 2015. By 2019, however, it was still being built. Money had been lost, plans had been changed, and one of the managers had been arrested. When the last stone was finally put in place, everyone was so tired that nobody remembered to open it. For eight months it stood there, perfectly ready. Cars were still being sent the long way round. It might never have been noticed at all if a twelve-year-old boy hadn't cycled across it one morning. He posted a video: 'Can it be used? Because I've just used it.' By lunchtime it had been watched by a million people. The bridge was opened the next day. The boy had been promised that it would be named after him. It wasn't, of course. But a small sign can be seen on the left side, and nobody knows who put it there: 'Max was first.'
+? Почему мост не открывали восемь месяцев? | Про него забыли | Он был не достроен | Он был опасен
+? Кто первым переехал мост? | Мальчик на велосипеде | Архитектор | Менеджер
+? Что написано на табличке? | «Макс был первым» | Имя архитектора | «Открыто»
+write: Напишите жалобу: что было сделано плохо, что надо было сделать и чего вы ждёте. 120–150 слов.
+- Есть should have been + третья форма
+- Есть has been или was + третья форма
+- Есть must или should be + третья форма
+> Dear Sir or Madam, I am writing to complain about a sofa that was delivered to my flat last Friday. First of all, it should have been delivered two weeks earlier. I was not informed about the delay. When the sofa finally arrived, one of the legs was broken and the fabric had been badly damaged. I was told by your driver that it could be repaired on the spot, but nothing has been done since then. I have called three times and my calls have not been answered. In my opinion, the sofa must be replaced immediately, and the delivery cost should be refunded. If the problem has not been solved by Friday, I will have to contact a lawyer. Yours faithfully, A. Petrova
+
+# 18 | Unbelievable! | Слово из слова
+can: Понимать и строить новые слова с помощью приставок и суффиксов
+theory: Приставки «не»
+Un- (unhappy), in- (incorrect), im- перед p и m (impossible), il- перед l (illegal), ir- перед r (irregular), dis- (disagree), mis- «неправильно» (misunderstand).
+> It's impossible to explain. | Это невозможно объяснить.
+> You misunderstood me. | Ты меня неправильно понял.
+? Нечестный: | dishonest | unhonest | inhonest
+theory: Существительные
+От глаголов: -ment (agreement), -tion (decision, invention), -ance (appearance). От прилагательных: -ness (kindness), -ity (possibility), -ence (patience). Люди: -er, -or, -ist.
+> Thank you for your patience. | Спасибо за терпение.
+> We reached an agreement. | Мы пришли к соглашению.
+? Happy → | happiness | happity | happiment
+theory: Прилагательные и наречия
+-ful (полезный useful), -less «без» (useless), -able «можно» (readable), -ous (dangerous), -al (national). И наречие на -ly: carefully.
+> The water is drinkable. | Воду можно пить.
+> He drives dangerously. | Он опасно водит.
+? «Без дома»: | homeless | homeful | unhome
+words:
+unbelievable | невероятный | 😲 | It's unbelievable! | Это невероятно!
+misunderstand | неправильно понять | 🤷 | You misunderstood me. | Ты не так меня понял.
+disappear | исчезать | 🫥 | My keys disappeared. | Мои ключи исчезли.
+irresponsible | безответственный | 🙄 | irresponsible behaviour | безответственное поведение
+homeless | бездомный | 🏚️ | a home for homeless cats | приют для бездомных кошек
+possibility of | возможность чего-то | 🎲 | the possibility of failure | вероятность провала
+breathless | запыхавшийся | 😮‍💨 | He was breathless. | Он запыхался.
+unforgettable | незабываемый | 🌅 | an unforgettable day | незабываемый день
+happiness | счастье | 😊 | Money can't buy happiness. | Счастье не купишь.
+dialog: День свадьбы. Анна и мама за минуту до выхода.
+Mum: You look unbelievable! | Ты выглядишь невероятно!
+Anna: I'm so nervous, I'm breathless. | Я так волнуюсь, дышать нечем.
+~ I'm so nervous, I'm unbreath. / I'm so nervous, I'm breathful.
+Mum: Is Tom here? | Том здесь?
+Anna: He's disappeared! It's so irresponsible! | Он исчез! Это так безответственно!
+~ He's misappeared! It's so unresponsible! / He's unappeared! It's so disresponsible!
+Tom: I'm here! It was a misunderstanding. I was at the wrong café! | Я здесь! Недоразумение. Я был не в том кафе!
+Anna: Impossible! There's only one café! | Невозможно! Кафе только одно!
+~ Unpossible! There's only one café! / Dispossible! There's only one café!
+Tom: I know. I was lost in happiness. | Знаю. Я потерялся от счастья.
+fill:
+It's ___ to park here. You'll get a fine. | illegal | unlegal, dislegal | Парковаться здесь незаконно. Получишь штраф.
+Thank you for your ___. | kindness | kindly, kindment | Спасибо за вашу доброту.
+This knife is completely ___. It doesn't cut. | useless | useful, unuse | Этот нож совершенно бесполезен. Не режет.
+I think you ___ me. I said Tuesday. | misunderstood | ununderstood, disunderstood | Кажется, ты меня не понял. Я сказал «вторник».
+The ___ of the telephone changed the world. | invention | inventing, inventment | Изобретение телефона изменило мир.
+He's so ___! He always tells the truth. | honest | honesty, dishonest | Он такой честный! Всегда говорит правду.
+fix:
+She's a very unpatient person. | unpatient | She's a very impatient person. | Перед p приставка im-.
+His happyness was obvious to everyone. | happyness | His happiness was obvious to everyone. | Y меняется на i: happiness.
+read: Свадьба, которую не испортил дождь
+It was, everyone agreed, an unforgettable wedding. The weather forecast had promised sunshine, so the rain was a complete surprise. The café roof, whose repair had been carelessly done, started leaking during the ceremony. Tom had disappeared twenty minutes before it began, having misread the address on his own invitation. The caterer's arrival was delayed, and the photographer's camera turned out to be useless without its battery. Any one of these disasters could have been unbearable. But something unexpected happened. Guests opened umbrellas indoors. Anna's mother, fearless as ever, cooked pancakes for sixty people in the tiny kitchen. A neighbour whose patience everybody had underestimated brought his whole orchestra. And when Tom, breathless and wet, finally ran in, Anna laughed so hard that she could hardly say 'I do'. 'Perfection is boring,' her father said later, in careful English that he had practised for a year. 'Happiness is when nothing works and nobody minds.'
+? Почему Том опоздал? | Неправильно прочитал адрес | Проспал | Испугался
+? Кто готовил еду? | Мама Анны | Кейтеринг | Сосед
+? Что сказал отец Анны о счастье? | Это когда всё ломается, но всем всё равно хорошо | Это когда всё идеально | Его не бывает
+write: Расскажите о дне, когда всё пошло не по плану. 120–150 слов.
+- Минимум пять слов с приставками или суффиксами
+- Разные прошедшие времена
+- Вывод в конце
+> My first day at work was an unforgettable disaster. I left home with great confidence and absolutely no knowledge of the bus timetable, which turned out to be a mistake. The bus disappeared round the corner as I reached the stop. Breathless, I ran all the way, only to realise I'd misread the address. When I finally arrived, the receptionist's politeness was almost unbearable. My boss, a fearless woman with little patience, looked at her watch. 'Punctuality is a useful quality,' she said. I apologised for my carelessness and explained the misunderstanding. To my astonishment, she burst out laughing. On her first day, she admitted, she'd gone to the wrong city. It was the beginning of a wonderful friendship, and I've never been irresponsible about buses since.

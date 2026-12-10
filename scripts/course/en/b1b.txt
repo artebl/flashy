@@ -1,0 +1,351 @@
+# Английский B1, юниты 13–18: добор грамматики уровня Intermediate. Тексты свои.
+= B1
+
+# 13 | The sun, a star, people | Артикли без ошибок
+can: Уверенно ставить a, the или ничего
+theory: A: один из многих
+A или an ставим, когда предмет упомянут впервые, когда говорим о профессии или «в»: twice a day.
+> I'm reading a great novel. | Я читаю отличный роман.
+> She's an architect. | Она архитектор.
+? Он врач. | He's a doctor. | He's doctor. | He's the doctor.
+theory: The: тот самый
+The ставим, когда понятно, о чём речь, когда предмет один (the sun, the internet), с превосходной степенью, с морями, реками и странами во множественном числе (the Black Sea, the USA).
+> The sun is a star. | Солнце это звезда.
+> We sailed across the Black Sea. | Мы переплыли Чёрное море.
+? Как правильно? | the Thames | Thames | a Thames
+theory: Когда артикль не нужен
+Вообще обо всех (people, music), города и большинство стран, приёмы пищи, школа и работа как занятие: at school, go to bed, at work, next week, by bus.
+> Women live longer than men. | Женщины живут дольше мужчин.
+> He's still at school. | Он ещё учится в школе.
+? Я люблю музыку. | I love music. | I love the music. | I love a music.
+words:
+novel | роман | 📕 | I'm reading a novel. | Я читаю роман.
+the internet | интернет | 🌐 | I found it on the internet. | Я нашёл это в интернете.
+the universe | вселенная | 🌌 | Are we alone in the universe? | Мы одни во вселенной?
+society | общество | 👥 | Society is changing. | Общество меняется.
+nature | природа | 🌿 | I love nature. | Я люблю природу.
+space | космос | 🚀 | the first man in space | первый человек в космосе
+the environment | окружающая среда | 🌍 | It's good for the environment. | Это полезно для природы.
+by coincidence | по совпадению | 🎲 | We met by coincidence. | Мы встретились случайно.
+dialog: Анна читает Тому вслух своё сочинение, а он проверяет артикли.
+Anna: 'I am a Russian and I live in London.' | «Я русская, и живу в Лондоне».
+Tom: Good. What's next? | Хорошо. Что дальше?
+Anna: 'I work as a nurse in the biggest hospital in the city.' | «Я работаю медсестрой в самой большой больнице города».
+~ 'I work as nurse in a biggest hospital in the city.' / 'I work as the nurse in biggest hospital in the city.'
+Tom: Perfect. And in your free time? | Отлично. А в свободное время?
+Anna: 'I love music and I play the piano.' | «Я люблю музыку и играю на пианино».
+~ 'I love the music and I play piano a.' / 'I love a music and I play a piano.'
+Tom: And the last line? | А последняя строчка?
+Anna: 'I've met the man of my dreams.' | «Я встретила мужчину своей мечты».
+fill:
+He's ___ engineer. | an | the, a | Он инженер.
+___ Moon goes round the Earth. | The | A, An | Луна вращается вокруг Земли.
+He goes to ___ by bus. | work | the work, a work | Он ездит на работу на автобусе.
+I go to the gym three times ___ week. | a | the, per the | Я хожу в зал три раза в неделю.
+They live in ___ Netherlands. | the | a, an | Они живут в Нидерландах.
+It's ___ most beautiful place I know. | the | a, an | Это самое красивое место, которое я знаю.
+fix:
+The life is beautiful. | The | Life is beautiful. | О жизни вообще: без артикля.
+She's teacher at my school. | teacher | She's a teacher at my school. | С профессией нужен a.
+read: Один день без the
+A journalist once tried to live for a day without using the word 'the'. At breakfast it was easy: 'I'd like eggs and tea, please.' At work it was more difficult. 'Can you open window?' he asked, and his colleagues thought he was ill. At lunch he wanted to say 'the best sandwich in the world', but he couldn't. 'This sandwich is better than all other sandwiches,' he said. In the evening his wife asked, 'Do you love me?' 'You're love of my life,' he answered. She corrected him, and the experiment was over. English speakers use 'the' about once in every sixteen words. You don't notice it until it's gone.
+ru: Один журналист попробовал прожить день без слова the. За завтраком было легко: «Мне яйца и чай, пожалуйста». На работе сложнее. «Можешь открыть окно?» спросил он без артикля, и коллеги решили, что он заболел. За обедом он хотел сказать «лучший сэндвич в мире», но не мог. «Этот сэндвич лучше всех остальных», сказал он. Вечером жена спросила: «Ты меня любишь?» «Ты любовь моей жизни», ответил он. Она его поправила, и эксперимент закончился. Носители говорят the примерно раз в шестнадцать слов. Вы не замечаете его, пока оно не исчезнет.
+? Что подумали коллеги? | Что он болен | Что он шутит | Что он иностранец
+? Кто закончил эксперимент? | Жена | Начальник | Сам журналист
+? Как часто звучит the? | Примерно раз в 16 слов | В каждом слове | Раз в минуту
+write: Расскажите о своём городе и работе или учёбе. Следите за артиклями. 80–100 слов.
+- Профессия и впервые упомянутое с a или an
+- Единственное и уже известное с the
+- Общие понятия без артикля: music, people, school
+> I live in Samara, a big city on the Volga. It's one of the most beautiful cities in the country. I'm a student and I go to university by bus. The bus is always full, but I don't mind, because I read a book or listen to music. People here are friendly. In the summer everybody goes to the beach. The beach is the best place in the city.
+
+# 14 | Make me laugh | Заставь, разреши, помоги
+can: Говорить, кто кому разрешает, велит и помогает, и не путать to и -ing
+theory: Make и let
+Make (заставить) и let (разрешить) требуют глагол без to: My parents made me study. They let me go out. А allow и force с to: They allowed me to go.
+> My boss made me work late. | Начальник заставил меня работать допоздна.
+> Let me help you. | Позволь мне помочь.
+? Фильм заставил меня плакать. | The film made me cry. | The film made me to cry. | The film made me crying.
+theory: Ask, tell, want someone to do
+Попросить, велеть, хотеть, чтобы кто-то сделал: глагол + человек + to. I want you to listen. Я хочу, чтобы ты послушал.
+> I want you to come. | Я хочу, чтобы ты пришёл.
+> She told me to wait. | Она велела мне подождать.
+? Я хочу, чтобы он позвонил. | I want him to call. | I want that he calls. | I want he calls.
+theory: Меняется смысл
+Try to do стараться, try doing попробовать. Remember to do не забыть, remember doing помнить, как делал. Stop to do остановиться, чтобы, stop doing перестать.
+> Remember to lock the door. | Не забудь запереть дверь.
+> I remember locking the door. | Я помню, что запер дверь.
+? Я бросил курить. | I stopped smoking. | I stopped to smoke. | I stopped smoke.
+words:
+let someone do | разрешать | 👐 | Let me think. | Дай подумать.
+make someone do | заставлять | 👉 | Don't make me laugh. | Не смеши меня.
+allow to | разрешать | ✅ | They allow us to smoke outside. | Нам разрешают курить на улице.
+force to | принуждать | 💪 | Nobody forced you to come. | Никто не заставлял тебя приходить.
+get someone to | уговорить | 🗣️ | I got him to agree. | Я уговорил его.
+expect | ожидать | 🤔 | I didn't expect to win. | Я не ожидал выиграть.
+refuse to | отказываться | 🙅 | He refused to answer. | Он отказался отвечать.
+can't help doing | не мочь удержаться | 😆 | I can't help laughing. | Не могу не смеяться.
+dialog: Анна и Том вспоминают, какими строгими были их родители.
+Tom: My dad made me get up at six, even on Sundays! | Папа заставлял меня вставать в шесть даже по воскресеньям!
+Anna: My parents were easy-going. They let me stay up late. | Мои были спокойные. Они разрешали мне не спать допоздна.
+~ My parents were easy-going. They let me to stay up late. / My parents were easy-going. They let me staying up late.
+Tom: Lucky you! Did they make you do the housework? | Везёт! А по дому заставляли помогать?
+Anna: Yes. Mum wanted me to cook on Saturdays. | Да. Мама хотела, чтобы я готовила по субботам.
+~ Yes. Mum wanted that I cook on Saturdays. / Yes. Mum wanted me cooking on Saturdays.
+Tom: And did you? | И ты готовила?
+Anna: Once. Then they stopped asking! | Один раз. Потом они перестали просить!
+~ Once. Then they stopped to ask! / Once. Then they stopped ask!
+fill:
+The teacher made us ___ it again. | write | to write, writing | Учитель заставил нас написать это снова.
+My parents don't allow me ___ out late. | to stay | stay, staying | Родители не разрешают мне гулять допоздна.
+I want you ___ me the truth. | to tell | tell, telling | Я хочу, чтобы ты сказал мне правду.
+Remember ___ some bread on your way home. | to buy | buying, buy | Не забудь купить хлеба по пути домой.
+I'll never forget ___ the ocean for the first time. | seeing | to see, see | Никогда не забуду, как впервые увидел океан.
+Let him ___. | go | to go, going | Отпусти его.
+fix:
+My mum let me to have a dog. | to | My mum let me have a dog. | После let глагол без to.
+I want that you help me. | that | I want you to help me. | По-английски: want + человек + to.
+read: Правила дома
+When Sofia turned sixteen, her parents wrote a list of rules. They made her come home by nine, and they didn't let her use her phone at dinner. Sofia thought it was unfair, so she wrote her own list. 'I want Mum to stop checking emails at the weekend. I expect Dad to cook once a week. Nobody is allowed to shout before breakfast.' To her surprise, her parents agreed. At first Dad's dinners made everybody cry, because he used too much chilli. But he kept trying, and now he's the best cook in the family. The list is still on the fridge. The only rule that everybody breaks is the one about phones.
+ru: Когда Софии исполнилось шестнадцать, родители написали список правил. Они велели ей приходить домой к девяти и не разрешали телефон за ужином. София решила, что это нечестно, и написала свой список. «Я хочу, чтобы мама перестала проверять почту по выходным. Я жду, что папа будет готовить раз в неделю. Никому нельзя кричать до завтрака». К её удивлению, родители согласились. Сначала от папиных ужинов все плакали, потому что он клал слишком много перца. Но он не сдавался, и теперь он лучший повар в семье. Список всё ещё висит на холодильнике. Единственное правило, которое нарушают все, касается телефонов.
+? Почему все плакали за ужином? | Еда была слишком острой | Было грустно | Все ссорились
+? Какое правило нарушают все? | Про телефоны | Про крик | Про девять часов
+? Что просила София у мамы? | Не проверять почту по выходным | Готовить | Не кричать
+write: Расскажите о правилах в вашем детстве: что разрешали, что заставляли делать. 80–100 слов.
+- Есть make и let без to
+- Есть allow или want с to
+- Есть ваше мнение
+> When I was a child, my parents were quite strict. They made me do my homework before dinner and they didn't let me watch TV after nine. My mum wanted me to play the piano, but I hated practising. My dad allowed me to have a dog, and I had to walk it every morning. I remember complaining a lot. Now I think they were right, because they taught me to be responsible.
+
+# 15 | Be able to | Я смогу
+can: Говорить о способностях и возможностях в любом времени
+theory: Can, could, be able to
+У can только два времени: can и could. Для остальных берём be able to: will be able to, have been able to, to be able to.
+> I'll be able to help you tomorrow. | Я смогу помочь тебе завтра.
+> I've never been able to swim. | Я никогда не умел плавать.
+? Я хотел бы уметь петь. | I'd like to be able to sing. | I'd like to can sing. | I'd like can sing.
+theory: Could или was able to
+Could: умел вообще. Was able to или managed to: смог один раз, в конкретном случае.
+> I could read at four. | Я умел читать в четыре.
+> We were able to escape. | Нам удалось спастись.
+? Двери не открывались, но он смог выбраться. | he was able to get out | he could get out | he can get out
+theory: Вежливые просьбы
+От простого к вежливому: Can you…? Could you…? Do you think you could…? Would you mind + -ing…?
+> Could you tell me the time? | Не подскажете время?
+> Would you mind opening the window? | Вы не против открыть окно?
+? Would you mind ___ me? | helping | help | to help
+words:
+ability | способность | 💪 | the ability to learn | способность учиться
+skill | навык | 🛠️ | a useful skill | полезный навык
+talent | талант | 🌟 | a talent for music | талант к музыке
+fluent | свободно говорящий | 🗣️ | She's fluent in French. | Она свободно говорит по-французски.
+bilingual | двуязычный | 🌐 | a bilingual family | двуязычная семья
+practice | практика | 🔁 | It takes practice. | Нужна практика.
+improve | улучшать | 📈 | I want to improve my English. | Я хочу улучшить свой английский.
+give a speech | произнести речь | 🎤 | I have to give a speech. | Мне нужно произнести речь.
+dialog: Том учит речь на русском для будущей свадьбы. Анна помогает.
+Tom: I'd like to be able to speak to your parents in Russian. | Я хотел бы уметь говорить с твоими родителями по-русски.
+Anna: You will be able to, if you practise. | Сможешь, если будешь заниматься.
+~ You will can, if you practise. / You will able to, if you practise.
+Tom: I've never been able to say 'zdravstvuyte'! | Я никогда не мог выговорить «здравствуйте»!
+Anna: You've just said it! | Только что выговорил!
+Tom: Would you mind checking my speech? | Ты не против проверить мою речь?
+Anna: Not at all. Could you read it slowly? | Совсем нет. Можешь прочитать медленно?
+~ Not at all. Could you to read it slowly? / Not at all. Do you mind read it slowly?
+Tom: I can read it only slowly! | Я только медленно и могу!
+fill:
+One day we'll ___ able to live on Mars. | be | can, are | Когда-нибудь мы сможем жить на Марсе.
+I haven't been able ___ sleep all week. | to | for, of | Я всю неделю не мог спать.
+She ___ play the violin when she was five. | could | can, is able | Она умела играть на скрипке в пять лет.
+Luckily, we ___ able to find a taxi. | were | could, are | К счастью, нам удалось найти такси.
+Would you mind ___ a photo of us? | taking | take, to take | Вы не могли бы нас сфотографировать?
+I'd love to be ___ to fly. | able | can, could | Я бы хотел уметь летать.
+fix:
+I will can come tomorrow. | can | I will be able to come tomorrow. | Will и can вместе не ставят.
+Would you mind to close the door? | to | Would you mind closing the door? | После mind нужен глагол с -ing.
+read: Полиглот
+By the age of thirty, Timur was able to speak eleven languages. People think he has a special talent, but he says anyone could do the same. 'At school I couldn't learn a single English word,' he remembers. 'Then I met an Italian girl, and I wanted to be able to talk to her.' In six months he could have a simple conversation. In a year he was able to make jokes. His method is simple: thirty minutes every day, lots of listening, and no fear of mistakes. 'You won't be able to learn a language in a week,' he says, 'but you'll be able to order a coffee.' And the Italian girl? They've been married for ten years, and their children are bilingual.
+ru: К тридцати годам Тимур говорил на одиннадцати языках. Люди думают, что у него особый талант, но он говорит, что это под силу любому. «В школе я не мог выучить ни одного английского слова, вспоминает он. Потом я встретил итальянку и захотел с ней разговаривать». Через полгода он мог поддержать простой разговор. Через год научился шутить. Его метод прост: полчаса каждый день, много слушать и не бояться ошибок. «За неделю вы язык не выучите, говорит он, но кофе заказать сможете». А итальянка? Они женаты десять лет, и их дети двуязычные.
+? Почему Тимур начал учить итальянский? | Из-за девушки | Для работы | Его заставили в школе
+? Сколько времени в день он занимается? | 30 минут | Час | Весь день
+? Что он говорит о таланте? | Любой может так же | Без таланта нельзя | У него особый дар
+write: Расскажите, что вы умели в детстве, что умеете сейчас и что хотите уметь. 80–100 слов.
+- Есть could о прошлом
+- Есть will be able to или would like to be able to
+- Есть I've never been able to
+> When I was six, I could swim and ride a bike, but I couldn't read. At school I was able to learn some English, but I've never been able to speak without mistakes. Now I can write emails and watch films with subtitles. I'd like to be able to watch them without subtitles. If I practise every day, I'll be able to travel alone next summer.
+
+# 16 | All or nothing | Всё или ничего
+can: Точно говорить о количестве: все, каждый, оба, ни один, слишком мало
+theory: All, every, each
+All + множественное число: all children. Every и each + единственное: every child. All без of обо всех вообще, all (of) the о конкретных.
+> Every room has a view. | В каждом номере есть вид.
+> All animals need water. | Всем животным нужна вода.
+? Каждый студент получил книгу. | Every student got a book. | Every students got a book. | All student got a book.
+theory: Everything или all
+«Всё» как отдельное слово: everything. Everything is ready. Всё готово. А не «All is ready».
+> Everything was expensive. | Всё было дорого.
+> The whole family came. | Пришла вся семья.
+? Всё изменилось. | Everything has changed. | All has changed. | Every has changed.
+theory: No, none, any
+No + слово: There's no time. None отдельно: Is there any milk? None. Any в утверждении значит «любой»: Come any day.
+> There are no tickets. | Билетов нет.
+> You can come any time. | Приходи в любое время.
+? Есть сахар? «Нет, совсем»: | No, none. | No, no. | No, any.
+words:
+whole | весь, целый | 🥧 | I ate the whole cake. | Я съел весь торт.
+each | каждый (по отдельности) | 1️⃣ | Each child got a present. | Каждый ребёнок получил подарок.
+everything | всё | 🌍 | Everything is ready. | Всё готово.
+everywhere | везде | 🗺️ | I looked everywhere. | Я искал везде.
+the majority | большинство | 📊 | the majority of people | большинство людей
+average | средний | ➗ | the average age | средний возраст
+survey | опрос | 📋 | We did a survey. | Мы провели опрос.
+per cent | процент | 💯 | ninety per cent of people | девяносто процентов людей
+dialog: Том и Анна считают гостей на свадьбу.
+Tom: All my cousins want to come. | Все мои двоюродные хотят приехать.
+Anna: How many is that? | Это сколько?
+Tom: Twelve. And each of them has a partner. | Двенадцать. И у каждого пара.
+Anna: There's no room for everybody! | На всех места нет!
+~ There's none room for everybody! / There isn't no room for everybody!
+Tom: We can have the whole café. | Можно занять всё кафе.
+Anna: OK, but neither of us can cook for fifty people! | Ладно, но ни один из нас не сможет готовить на пятьдесят человек!
+~ OK, but none us can cook for fifty people! / OK, but both of us can't cook for fifty people!
+Tom: Everything will be fine. My mum's a chef! | Всё будет хорошо. У меня мама повар!
+fill:
+___ is ready for the party. | Everything | All, Every | Всё готово к вечеринке.
+Every ___ has a phone these days. | child | children, childs | Сейчас у каждого ребёнка есть телефон.
+There are ___ eggs in the fridge. | no | none, any | В холодильнике нет яиц.
+I slept the ___ day. | whole | all, every | Я проспал весь день.
+You can sit ___ you like. | anywhere | everywhere, nowhere | Садись где хочешь.
+___ of the answers is correct. They're all wrong. | None | All, Any | Ни один из ответов не верен.
+fix:
+All is very expensive here. | All | Everything is very expensive here. | «Всё» отдельным словом: everything.
+I haven't got none money. | none | I haven't got any money. | Двух отрицаний в английском не бывает.
+read: Опрос о счастье
+A team of scientists asked ten thousand people in twenty countries one question: 'What makes you happy?' Every person could give only one answer. The majority, sixty-two per cent, said 'family and friends'. About a quarter chose health. Hardly anyone chose money, although almost everybody mentioned it when they talked about problems. Each country had its own surprises. In one, nearly half of the people said 'food'. In another, none of the older people said 'youth', but most of the young ones did. The scientists' favourite answer came from a four-year-old boy whose mother took part in the survey. 'Everything,' he said.
+ru: Учёные задали десяти тысячам людей в двадцати странах один вопрос: «Что делает вас счастливыми?» Каждый мог дать только один ответ. Большинство, шестьдесят два процента, сказали «семья и друзья». Около четверти выбрали здоровье. Деньги не выбрал почти никто, хотя почти все вспоминали о них, говоря о проблемах. Каждая страна чем-то удивила. В одной почти половина людей ответила «еда». В другой никто из пожилых не назвал «молодость», зато её назвало большинство молодых. Любимый ответ учёных дал четырёхлетний мальчик, чья мама участвовала в опросе. «Всё», сказал он.
+? Что выбрало большинство? | Семью и друзей | Здоровье | Деньги
+? Кто называл молодость? | Молодые | Пожилые | Никто
+? Что сказал мальчик? | «Всё» | «Мама» | «Ничего»
+write: Проведите опрос среди знакомых или придумайте его и опишите результаты. 80–100 слов.
+- Есть every или each
+- Есть the majority, half или per cent
+- Есть none или hardly anyone
+> I asked ten of my friends what they do on Sundays. Half of them stay at home and watch series. Most of the others go for a walk. Two people do sport, and both of them run. None of my friends works at the weekend, and hardly anyone cooks. Everything depends on the weather. The whole group said the same thing: Sundays are too short!
+
+# 17 | Will, going to or -ing? | Всё о будущем
+can: Выбирать нужное будущее время: план, встреча, предсказание, решение
+theory: Четыре способа
+Решаю прямо сейчас: I'll. План: I'm going to. Договорённость с датой: I'm meeting. Расписание: The train leaves at six.
+> I'll get the door! | Я открою!
+> The train leaves at six. | Поезд отходит в шесть.
+? Телефон звонит. «Я отвечу!»: | I'll answer it! | I'm going to answer it! | I answer it!
+theory: Предсказания
+Видно по признакам: going to (Look at those clouds! It's going to rain). Просто думаю: will (I think she'll win).
+> Look out! You're going to fall! | Осторожно! Ты сейчас упадёшь!
+> I think it'll be fine. | Думаю, всё будет хорошо.
+? Смотри, какие тучи! | It's going to rain. | It rains. | It's raining tomorrow.
+theory: После when, if, as soon as
+В части с when, if, until, as soon as будущего времени нет, там настоящее: I'll call you when I arrive.
+> I'll call you when I get home. | Позвоню, когда приду домой.
+> We won't start until he comes. | Не начнём, пока он не придёт.
+? Я скажу ему, когда увижу. | I'll tell him when I see him. | I'll tell him when I'll see him. | I tell him when I will see him.
+words:
+arrange | договориться, организовать | 📅 | We arranged to meet at six. | Мы договорились встретиться в шесть.
+appointment | запись (к врачу) | 🗓️ | I have an appointment at ten. | У меня запись на десять.
+schedule | график | ⏱️ | a busy schedule | плотный график
+prediction | предсказание | 🔮 | a wrong prediction | неверное предсказание
+definitely will | точно (будет) | ✔️ | It definitely will rain. | Дождь точно будет.
+by next year | к следующему году | ⏭️ | It'll be ready by next year. | К следующему году будет готово.
+be about to | вот-вот | ⏳ | The film is about to start. | Фильм вот-вот начнётся.
+intend to | намереваться | 🎯 | I intend to win. | Я намерен победить.
+dialog: Анна планирует приезд родителей из Москвы.
+Anna: Mum, what time does your plane land? | Мама, во сколько приземляется самолёт?
+~ Mum, what time will your plane landing? / Mum, what time is your plane going land?
+Mum: At five. Are you meeting us? | В пять. Ты нас встретишь?
+Anna: Yes, we're meeting you at the airport. Tom's driving. | Да, встречаем в аэропорту. Том за рулём.
+Mum: Wonderful! What are we going to do on Saturday? | Чудесно! Что мы будем делать в субботу?
+Anna: We're going to see the café. I'll text you when you land. | Посмотрим кафе. Напишу тебе, когда приземлитесь.
+~ We're going to see the café. I'll text you when you'll land. / We will going to see the café. I text you when you will land.
+Mum: Oh no, the taxi's here! We're going to be late! | Ой, такси приехало! Мы опоздаем!
+Anna: Don't worry. I'm sure you won't miss it. | Не волнуйся. Уверена, вы успеете.
+~ Don't worry. I'm sure you aren't missing it. / Don't worry. I'm sure you don't will miss it.
+fill:
+I'm thirsty. I think I ___ have some water. | 'll | 'm, going to | Хочу пить. Пожалуй, выпью воды.
+We ___ getting married on 5th June. | are | will, going | Мы женимся пятого июня.
+The bus ___ at 7.15 every day. | leaves | is going to leave, will leaving | Автобус отходит в 7:15 каждый день.
+Look at him! He's ___ to fall! | going | will, about of | Смотри на него! Он сейчас упадёт!
+I'll call you as soon as I ___. | arrive | will arrive, am going to arrive | Позвоню, как только приеду.
+I'm sure she ___ love it. | will | is, going to | Уверен, ей понравится.
+fix:
+I'll help you when I will finish. | will | I'll help you when I finish. | После when настоящее время.
+I go to meet Tom tomorrow at six. | go | I'm meeting Tom tomorrow at six. | Договорённость: Present Continuous.
+read: Предсказания, которые не сбылись
+In 1900 an American magazine asked scientists what life would be like in a hundred years. 'Nobody will use the letters C, X and Q,' one wrote. 'Strawberries will be as big as apples,' said another. Some were right: 'People will see pictures from China in seconds.' Others weren't: 'There will be no mosquitoes.' Today experts are still making predictions. They say that cars are going to drive themselves, and that we'll talk to our fridges. Maybe. But when you read predictions, remember the old story about a company boss. People say that in 1943 he said, 'The world will only need five computers.' Nobody knows if it's true, but we all know how many there are now. The future will surprise us. That's the only prediction that always comes true.
+ru: В 1900 году американский журнал спросил учёных, какой будет жизнь через сто лет. «Никто не будет пользоваться буквами C, X и Q», написал один. «Клубника будет размером с яблоко», сказал другой. Кое в чём они были правы: «Люди увидят картинки из Китая за секунды». Кое в чём нет: «Комаров не будет». Сегодня эксперты тоже делают предсказания. Говорят, что машины будут ездить сами, а мы будем разговаривать с холодильником. Может быть. Но читая прогнозы, вспомните старую историю о директоре компании. Рассказывают, что в 1943 году он сказал: «Миру понадобится всего пять компьютеров». Неизвестно, правда ли это, но все знают, сколько их сейчас. Будущее нас удивит. Это единственный прогноз, который всегда сбывается.
+? Какое предсказание сбылось? | Картинки из Китая за секунды | Клубника как яблоко | Исчезновение комаров
+? Что, по легенде, сказал директор в 1943 году? | Что миру хватит пяти компьютеров | Что компьютеры завоюют мир | Что машины поедут сами
+? Какой прогноз всегда верен? | Будущее нас удивит | Будет хуже | Ничего не изменится
+write: Напишите о планах на год: что уже решено, что договорено, что вы предсказываете. 80–100 слов.
+- Есть going to, will и Present Continuous
+- Есть фраза с when или as soon as и настоящим временем
+- Есть I think или I'm sure
+> Next year is going to be busy! In January I'm starting a new course, and I'm going to study every evening. In March my sister is getting married, so we're flying to Sochi. The plane leaves very early, but I don't mind. When I finish my course, I'll look for a new job. I think it'll be difficult, but I'm sure I'll find something. As soon as I get my first salary, I'll buy a bike.
+
+# 18 | Could you tell me…? | Не подскажете?
+can: Спрашивать вежливо и пересказывать просьбы
+theory: Вежливый вопрос
+После Could you tell me, Do you know порядок слов обычный, do и did исчезают: Where is the bank? → Could you tell me where the bank is?
+> Do you know where he lives? | Вы не знаете, где он живёт?
+> Could you tell me what time it is? | Не подскажете, который час?
+? Do you know where ___? | the station is | is the station | does the station
+theory: If или whether
+Если в вопросе нет вопросительного слова, вставляем if или whether: Is it open? → Do you know if it's open?
+> Do you know if it's open? | Вы не знаете, открыто ли?
+> I wonder whether she'll come. | Интересно, придёт ли она.
+? Не знаете, он приехал? | Do you know if he's arrived? | Do you know has he arrived? | Do you know is he arrived?
+theory: Пересказ просьбы
+Просьбы и приказы: ask / tell + человек + to. 'Please wait.' → She asked me to wait. 'Don't run!' → He told us not to run.
+> She asked me to help. | Она попросила меня помочь.
+> He told us not to worry. | Он сказал нам не волноваться.
+? «Не опаздывай!» Он сказал мне: | He told me not to be late. | He told me don't be late. | He said me not be late.
+words:
+wonder | интересоваться, гадать | 🤔 | I wonder why. | Интересно, почему.
+information | информация | ℹ️ | some useful information | полезная информация
+available | доступный, в наличии | ✅ | Is this room available? | Этот номер свободен?
+request | просьба | 🙏 | I have a request. | У меня просьба.
+instructions | инструкции | 📄 | Follow the instructions. | Следуйте инструкциям.
+lost property | бюро находок | 🧳 | Try lost property. | Обратитесь в бюро находок.
+report (verb) | сообщить | 📣 | I want to report a theft. | Я хочу сообщить о краже.
+urgent | срочный | 🚨 | It's urgent! | Это срочно!
+dialog: В аэропорту потеряли чемодан Аниной мамы. Анна говорит с сотрудником.
+Anna: Excuse me, could you tell me where lost property is? | Извините, не подскажете, где бюро находок?
+~ Excuse me, could you tell me where is lost property? / Excuse me, could you tell me where does lost property?
+Assistant: It's here. What's the problem? | Это здесь. Что случилось?
+Anna: My mum's suitcase hasn't arrived. Do you know if it's still in Moscow? | Мамин чемодан не прилетел. Вы не знаете, он ещё в Москве?
+~ My mum's suitcase hasn't arrived. Do you know is it still in Moscow? / My mum's suitcase hasn't arrived. Do you know that it's still in Moscow?
+Assistant: I'll check. Can you tell me what it looks like? | Я проверю. Как он выглядит?
+Anna: It's green. The airline told us to come here. | Он зелёный. Авиакомпания велела нам прийти сюда.
+~ It's green. The airline said us to come here. / It's green. The airline told us come here.
+Assistant: Good news. It'll be here in an hour. | Хорошие новости. Он будет здесь через час.
+fill:
+Do you know where ___? | he works | does he work, works he | Вы не знаете, где он работает?
+Could you tell me ___ the shop is open? | if | that, what | Не подскажете, открыт ли магазин?
+She asked me ___ the window. | to close | close, closing | Она попросила меня закрыть окно.
+He told us ___ touch anything. | not to | don't, to not | Он велел нам ничего не трогать.
+I wonder what time ___. | it starts | does it start, starts it | Интересно, во сколько начало.
+Can you tell me how much ___? | it costs | does it cost, costs it | Не скажете, сколько это стоит?
+fix:
+Do you know where does she live? | does | Do you know where she lives? | В вежливом вопросе does не нужен.
+He asked me help him. | help | He asked me to help him. | Ask кого-то + to.
+read: Самый вежливый человек в Лондоне
+A Russian student in London had a problem: he was too direct. 'Where's the toilet?' he asked, and people looked surprised. His teacher told him to use longer questions. The next day he stopped a man in the street. 'Excuse me, I'm terribly sorry to bother you, but I was wondering if you could possibly tell me where the nearest toilet is.' The man listened carefully, looked at his watch and smiled. 'I'd be delighted to,' he said, 'but may I ask whether it's urgent?' 'It was,' answered the student, 'when I started the sentence.'
+ru: У русского студента в Лондоне была проблема: он говорил слишком прямо. «Где туалет?» спрашивал он, и люди удивлялись. Учитель велел ему задавать вопросы подлиннее. На следующий день он остановил на улице мужчину. «Простите, мне ужасно неловко вас беспокоить, но не могли бы вы подсказать, где находится ближайший туалет?» Мужчина внимательно выслушал, посмотрел на часы и улыбнулся. «С огромным удовольствием, сказал он, но позвольте спросить, это срочно?» «Было, ответил студент, когда я начинал фразу».
+? В чём была проблема студента? | Он говорил слишком прямо | Он не знал слов | Он опаздывал
+? Что посоветовал учитель? | Задавать вопросы подлиннее | Говорить громче | Носить карту
+? В чём шутка? | Вежливая фраза заняла слишком много времени | Мужчина не понял | Туалет был закрыт
+write: Напишите вежливое письмо в отель: задайте четыре вопроса и попросите о помощи. 80–100 слов.
+- Вопросы через Could you tell me или I was wondering if
+- После них обычный порядок слов
+- Начало Dear Sir or Madam, конец Yours faithfully
+> Dear Sir or Madam, I am planning to stay at your hotel in July. Could you tell me how much a double room costs? I would also like to know if breakfast is included. Do you know whether there is a bus from the airport? Finally, I was wondering what time we can check in. My mother is elderly, so could you please give us a room on the ground floor? I look forward to hearing from you. Yours faithfully, Anna Petrova

@@ -1,0 +1,350 @@
+# Английский A1, юниты 13–18: добор грамматики уровня Elementary. Тексты свои.
+= A1
+
+# 13 | There was a garden | Там был сад
+can: Рассказать, что было в доме, в городе, в отеле раньше
+theory: There was и there were
+There is и there are в прошлом: there was (один предмет) и there were (несколько). There was a park here. Здесь был парк.
+> There was a bank here. | Здесь был банк.
+> There were two beds in the room. | В комнате было две кровати.
+? Как сказать «Там было много людей»? | There were a lot of people. | There was a lot of people. | There are a lot of people.
+theory: Вопрос и отрицание
+Was и were выходят вперёд: Was there a lift? Were there any shops? Отрицание: there wasn't, there weren't.
+> Was there a swimming pool? | Там был бассейн?
+> There weren't any towels. | Полотенец не было.
+? Как спросить «Там были магазины?» | Were there any shops? | Was there any shops? | There were any shops?
+theory: Some и any в прошлом
+Правило то же, что в настоящем: some в утверждении, any в вопросе и отрицании.
+> There was some milk in the fridge. | В холодильнике было молоко.
+> There wasn't any bread. | Хлеба не было.
+? There weren't ___ chairs. | any | some | a
+words:
+ghost | призрак | 👻 | There was a ghost in the house. | В доме был призрак.
+noise at night | шум ночью | 🌙 | I heard a noise at night. | Ночью я слышал шум.
+owner | владелец | 🗝️ | The owner was an old man. | Владельцем был старик.
+key card | ключ-карта | 💳 | There was a key card on the desk. | На столе была ключ-карта.
+heating | отопление | 🔥 | There wasn't any heating. | Отопления не было.
+comfortable bed | удобная кровать | 🛏️ | There was a comfortable bed. | Там была удобная кровать.
+empty room | пустая комната | 🚪 | It was an empty room. | Это была пустая комната.
+suddenly | вдруг | ⚡ | Suddenly, there was a noise. | Вдруг раздался шум.
+dialog: Миа вернулась из старого отеля в замке и рассказывает Анне о поездке.
+Anna: How was the hotel? | Как отель?
+Mia: It was strange. There was a lovely garden, but there wasn't any heating! | Странный. Там был чудесный сад, но не было отопления!
+Anna: Were there any other guests? | А другие гости были?
+~ There were any other guests? / Was there any other guests?
+Mia: No, there weren't. Only an old man, the owner. | Нет. Только старик, владелец.
+Anna: Was there a restaurant? | Там был ресторан?
+~ There was a restaurant? / Were there a restaurant?
+Mia: Yes, there was. And there were candles everywhere. | Да. И повсюду были свечи.
+Anna: I think there was a ghost too! | Думаю, там был ещё и призрак!
+~ I think there were a ghost too! / I think there is was a ghost!
+fill:
+There ___ a big tree in the garden. | was | were, are | В саду было большое дерево.
+There ___ three people in the lift. | were | was, is | В лифте было три человека.
+___ there a TV in your room? | Was | Were, Did | В твоём номере был телевизор?
+There wasn't ___ coffee. | any | some, a | Кофе не было.
+Were there ___ good cafés? | any | a, some of | Там были хорошие кафе?
+There were ___ nice pictures on the wall. | some | any, a | На стене были красивые картины.
+fix:
+There was two chairs. | was | There were two chairs. | Два стула: нужно were.
+Did there a lift? | Did | Was there a lift? | С there вопрос строят через was и were.
+read: Ночь в замке
+Last October Mia stayed in an old castle in Scotland. There were ten rooms, but there weren't any other guests. Her room was big and cold. There was a comfortable bed, but there wasn't any heating. At midnight there was a noise behind the door. Mia was scared. She opened the door slowly. There was a small black cat! It was hungry. Mia gave it some milk, and they slept in the same bed.
+ru: В прошлом октябре Миа жила в старом замке в Шотландии. Там было десять комнат, но других гостей не было. Её комната была большой и холодной. Там была удобная кровать, но не было отопления. В полночь за дверью раздался шум. Миа испугалась. Она медленно открыла дверь. Там была маленькая чёрная кошка! Она была голодная. Миа дала ей молока, и они спали в одной кровати.
+? Что было за дверью? | Кошка | Призрак | Хозяин
+? Почему в комнате было холодно? | Не было отопления | Было открыто окно | Шёл снег
+? Сколько было других гостей? | Ни одного | Десять | Двое
+write: Опишите место, где вы отдыхали: что там было и чего не было. 4–5 предложений.
+- Есть there was и there were
+- Есть хотя бы одно отрицание с wasn't или weren't
+- Есть прилагательные: big, old, beautiful
+> Last summer I stayed in a small hotel near the sea. There was a swimming pool and there were two cafés. There wasn't a lift, but my room was on the first floor. There were some beautiful trees in the garden. It was great!
+
+# 14 | Do you like him? | Он тебе нравится?
+can: Говорить о людях и занятиях, которые нравятся и не нравятся
+theory: Меня, тебя, его: me, you, him
+После глагола и предлога нужны другие местоимения: I → me, he → him, she → her, we → us, they → them. It и you не меняются.
+> I love her. | Я её люблю.
+> Come with us! | Пойдём с нами!
+? Я знаю его. | I know him. | I know he. | I know his.
+theory: Like + -ing
+После like, love, enjoy, don't mind и hate ставим глагол с -ing: I like swimming. Мне нравится плавать.
+> I love cooking. | Обожаю готовить.
+> He hates getting up early. | Он ненавидит рано вставать.
+? Как сказать «Мне нравится читать»? | I like reading. | I like read. | I liking read.
+theory: Why? Because…
+Спрашиваем Why? (почему), отвечаем Because… (потому что). After because порядок слов обычный.
+> Why do you like him? Because he's funny. | Почему он тебе нравится? Потому что он смешной.
+? Why are you here? | Because I like dancing. | Why I like dancing. | For I like dancing.
+words:
+me | меня, мне | 🙋 | Call me tonight. | Позвони мне вечером.
+him | его, ему | 👦 | I know him. | Я его знаю.
+us | нас, нам | 👨‍👩‍👧 | Come with us. | Пойдём с нами.
+them | их, им | 👥 | I like them. | Они мне нравятся.
+because | потому что | 💡 | I'm happy because it's Friday. | Я рад, потому что пятница.
+why | почему | ❓ | Why are you sad? | Почему ты грустишь?
+everybody | все | 🙌 | Everybody likes him. | Он всем нравится.
+hobby | хобби | 🎨 | My hobby is painting. | Моё хобби рисование.
+dialog: Анна и Миа обсуждают нового одногруппника.
+Mia: Look, that's Marco. Do you know him? | Смотри, это Марко. Ты его знаешь?
+Anna: Yes, I know him. He's in my class. | Да, я его знаю. Он в моей группе.
+~ Yes, I know he. He's in my class. / Yes, I know his. He's in my class.
+Mia: Do you like him? | Он тебе нравится?
+Anna: Yes, because he's really funny. | Да, потому что он очень смешной.
+~ Yes, why he's really funny. / Yes, I like he is funny.
+Mia: He's having a party. He invited us! | У него вечеринка. Он нас пригласил!
+Anna: Great! I love dancing! | Отлично! Обожаю танцевать!
+~ Great! I love dance! / Great! I loving dance!
+fill:
+I don't know ___. | them | they, their | Я их не знаю.
+She loves ___. She has three dogs. | dogs | dog, the dogs is | Она любит собак. У неё три собаки.
+Do you like ___? | dancing | dance, dances | Тебе нравится танцевать?
+Can you help ___? | me | I, my | Можешь мне помочь?
+I hate ___ up early. | getting | get, gets | Ненавижу рано вставать.
+He's happy ___ he's on holiday. | because | why, so that | Он рад, потому что он в отпуске.
+fix:
+I love she. | she | I love her. | После глагола нужно her.
+He likes cook Italian food. | cook | He likes cooking Italian food. | После like ставим -ing.
+read: Что нравится Лео
+Leo likes London, but he doesn't like the weather. He loves cooking, because his grandmother taught him. On Saturdays his friends come to his flat and he makes pizza for them. Mia always helps him. He hates washing the dishes, so Tom does it. After dinner they play chess. Leo always wins, and Tom doesn't like it!
+ru: Лео нравится Лондон, но не нравится погода. Он обожает готовить, потому что его научила бабушка. По субботам друзья приходят к нему, и он делает для них пиццу. Миа всегда ему помогает. Он ненавидит мыть посуду, поэтому это делает Том. После ужина они играют в шахматы. Лео всегда выигрывает, и Тому это не нравится!
+? Кто научил Лео готовить? | Бабушка | Миа | Том
+? Что делает Том? | Моет посуду | Готовит пиццу | Выигрывает в шахматы
+? Что Лео не нравится в Лондоне? | Погода | Еда | Люди
+write: Напишите о трёх занятиях, которые любите, и об одном, которое ненавидите. Объясните почему.
+- После like, love, hate стоит глагол с -ing
+- Есть because
+- Есть хотя бы одно местоимение: him, her, them, it
+> I love reading because it's relaxing. I like playing football with my friends. I see them every Sunday. I enjoy cooking too. I hate cleaning my room because it's boring!
+
+# 15 | How much is it? | Сколько это стоит?
+can: Заказать еду, спросить цену и количество
+theory: How much и how many
+How many спрашивает о том, что считают штуками: How many apples? How much о том, что штуками не считают: How much water? И ещё how much спрашивает цену.
+> How many eggs do we need? | Сколько нам нужно яиц?
+> How much sugar do you want? | Сколько тебе сахара?
+? ___ milk is there? | How much | How many | How
+theory: A lot of, a little, not much
+Много: a lot of. Немного: a few (штуками), a little (не штуками). Мало: not many, not much.
+> I drink a lot of water. | Я пью много воды.
+> There isn't much time. | Времени немного.
+? I've got ___ friends here. | a few | a little | much
+theory: Would like: вежливое «хочу»
+I'd like значит «я бы хотел». Это вежливее, чем I want. Вопрос: Would you like…? Хотите…?
+> I'd like a coffee, please. | Я бы хотел кофе, пожалуйста.
+> Would you like some cake? | Хотите торта?
+? Как вежливо попросить чай? | I'd like some tea, please. | I want tea! | I like tea, please.
+words:
+order | заказывать | 📋 | Can I order, please? | Можно сделать заказ?
+starter | закуска | 🥟 | Soup is my starter. | На закуску у меня суп.
+still or sparkling | без газа или с газом | 💧 | Still or sparkling water? | Вода без газа или с газом?
+anything else | что-нибудь ещё | ➕ | Anything else? | Что-нибудь ещё?
+pound | фунт | 💷 | It's ten pounds. | Это стоит десять фунтов.
+change (money) | сдача | 🪙 | Here's your change. | Вот ваша сдача.
+medium | средний | 📏 | A medium coffee, please. | Средний кофе, пожалуйста.
+to take away | с собой | 🥡 | A tea to take away. | Чай с собой.
+dialog: Анна обедает в кафе рядом со школой. Том за соседним столом, он помогает.
+Assistant: Hello! What would you like? | Здравствуйте! Что вы хотели бы?
+Anna: I'd like a chicken sandwich, please. | Мне сэндвич с курицей, пожалуйста.
+~ I'm like a chicken sandwich, please. / I like a chicken sandwich, please.
+Assistant: Would you like anything to drink? | Хотите что-нибудь выпить?
+Anna: Yes, some water, please. | Да, воды, пожалуйста.
+~ Yes, a water many, please. / Yes, I like.
+Assistant: Still or sparkling? | Без газа или с газом?
+Anna: Still, please. How much is it? | Без газа. Сколько с меня?
+~ Still, please. How many is it? / Still, please. How much are it?
+Assistant: It's eight pounds fifty. | Восемь фунтов пятьдесят.
+fill:
+How ___ people are there? | many | much, a lot | Сколько там людей?
+How ___ is this T-shirt? | much | many, cost | Сколько стоит эта футболка?
+I'd ___ a salad, please. | like | want, likes | Я бы хотел салат.
+There's a ___ milk in the fridge. | little | few, many | В холодильнике немного молока.
+We need a ___ eggs. | few | little, much | Нам нужно несколько яиц.
+___ you like some juice? | Would | Do, Are | Хотите сока?
+fix:
+How many money have you got? | many | How much money have you got? | Деньги по-английски штуками не считают.
+I would like to some tea. | to | I would like some tea. | Перед предметом to не нужно.
+read: Обед за десять фунтов
+Tom and Leo are in a small café. Tom has only ten pounds. He'd like the fish, but it's twelve pounds. The soup is four pounds and a sandwich is five pounds. 'Soup and a sandwich, please,' Tom says. Leo would like pasta and a lot of cheese. 'How much cheese?' asks the waiter. 'A lot!' says Leo. The bill is twenty pounds. 'Leo,' Tom says, 'have you got any money?' Leo's wallet is at home.
+ru: Том и Лео в маленьком кафе. У Тома всего десять фунтов. Он хотел бы рыбу, но она стоит двенадцать. Суп стоит четыре фунта, а сэндвич пять. «Суп и сэндвич, пожалуйста», говорит Том. Лео хочет пасту и много сыра. «Сколько сыра?» спрашивает официант. «Много!» говорит Лео. Счёт двадцать фунтов. «Лео, говорит Том, у тебя есть деньги?» Кошелёк Лео дома.
+? Почему Том не взял рыбу? | Она слишком дорогая | Её нет | Он её не любит
+? Сколько стоят суп и сэндвич вместе? | Девять фунтов | Десять фунтов | Двадцать фунтов
+? Где кошелёк Лео? | Дома | В кафе | У Тома
+write: Напишите диалог в кафе: закажите еду и напиток, спросите цену. 6 реплик.
+- Есть I'd like или Can I have
+- Есть please
+- Есть How much is it?
+> Hello, can I help you? / Yes, I'd like a pizza and some juice, please. / Orange or apple juice? / Apple juice, please. How much is it? / It's eleven pounds. / Here you are. Thank you!
+
+# 16 | When's your birthday? | Когда у тебя день рождения?
+can: Называть даты, дни рождения и договариваться о встрече
+theory: Даты
+Дату читают порядковым числом: 5th May произносят the fifth of May. Пишут короче: 5 May или 5th May.
+> My birthday is on the third of June. | Мой день рождения третьего июня.
+> It's the twenty-first of March. | Сегодня двадцать первое марта.
+? Как прочитать «2 April»? | the second of April | two April | the two of April
+theory: In, on, at: повторяем
+At: точное время (at six). On: день и дата (on Monday, on 5th May). In: месяц, год, время года (in May, in 2020, in summer).
+> I was born in 1995. | Я родился в 1995 году.
+> The party is on 7th July. | Вечеринка седьмого июля.
+? My exam is ___ 10th June. | on | in | at
+theory: Годы
+Годы до 2000 читают парами: 1985 nineteen eighty-five. С 2000 до 2009: two thousand and five. Дальше снова парами: 2024 twenty twenty-four.
+> Nineteen ninety. | Тысяча девятьсот девяностый.
+> Twenty twenty-five. | Две тысячи двадцать пятый.
+? Как прочитать 1999? | nineteen ninety-nine | one nine nine nine | nineteen hundred nine
+words:
+be born | родиться | 👶 | Where were you born? | Где ты родился?
+celebrate | праздновать | 🥳 | We celebrate at home. | Мы празднуем дома.
+present | подарок | 🎁 | I have a present for you. | У меня для тебя подарок.
+Christmas | Рождество | 🎄 | Christmas is in December. | Рождество в декабре.
+New Year | Новый год | 🎆 | Happy New Year! | С Новым годом!
+calendar | календарь | 📆 | Look at the calendar. | Посмотри на календарь.
+make a cake | испечь торт | 🎂 | Let's make a cake. | Давай испечём торт.
+congratulations | поздравляю | 🎉 | Congratulations! | Поздравляю!
+surprise | сюрприз | 🎊 | It's a surprise! | Это сюрприз!
+dialog: Лео и Анна готовят сюрприз для Мии.
+Leo: When's Mia's birthday? | Когда у Мии день рождения?
+Anna: It's on the twelfth of May. | Двенадцатого мая.
+~ It's in the twelfth of May. / It's on the twelve May.
+Leo: That's on Friday! We can have a party. | Это же в пятницу! Можно устроить вечеринку.
+Anna: Great! What time? | Отлично! Во сколько?
+~ Great! What o'clock? / Great! When time?
+Leo: At seven, at my flat. | В семь, у меня дома.
+Anna: OK. Don't tell Mia. It's a surprise! | Хорошо. Не говори Мии. Это сюрприз!
+~ OK. Don't say Mia. It's a surprise! / OK. Not tell Mia. It's a surprise!
+fill:
+My birthday is ___ March. | in | on, at | Мой день рождения в марте.
+We met ___ 2019. | in | on, at | Мы познакомились в 2019 году.
+The lesson is ___ Tuesday. | on | in, at | Урок во вторник.
+The film starts ___ half past eight. | at | in, on | Фильм начинается в половине девятого.
+Today is the ___ of July. | first | one, once | Сегодня первое июля.
+Where ___ you born? | were | was, did | Где ты родился?
+fix:
+I born in April. | born | I was born in April. | Говорят was born: «был рождён».
+The party is in Friday. | in | The party is on Friday. | С днями недели нужен on.
+read: Сюрприз для Мии
+Mia's birthday is on 12th May. Her friends wanted to make a surprise for her. Leo made a big cake and Anna bought flowers. At seven o'clock everybody was in Leo's flat. They turned off the light and waited. At eight Mia wasn't there. At nine they called her. 'Where are you?' asked Anna. 'In Madrid,' said Mia. 'I'm with my family. It's my birthday!'
+ru: День рождения Мии двенадцатого мая. Друзья хотели сделать ей сюрприз. Лео испёк большой торт, а Анна купила цветы. В семь часов все были у Лео. Они выключили свет и ждали. В восемь Мии не было. В девять ей позвонили. «Ты где?» спросила Анна. «В Мадриде, сказала Миа. Я с семьёй. У меня же день рождения!»
+? Где была Миа? | В Мадриде | У Лео | Дома в Лондоне
+? Что купила Анна? | Цветы | Торт | Подарок
+? Когда друзья позвонили Мии? | В девять | В семь | В восемь
+write: Пригласите друга на день рождения: назовите дату, время и место. 4–5 предложений.
+- Дата с on, время с at
+- Есть место
+- Есть вопрос к другу
+> Hi Leo! My birthday is on the fifth of June. I'm having a party at my flat. It starts at six o'clock. There's pizza and a big cake. Can you come? Love, Anna
+
+# 17 | She sings beautifully | Она красиво поёт
+can: Описать, как люди что-то делают, чего хотят и что им нужно
+theory: Как? Наречия на -ly
+Прилагательное отвечает «какой», наречие отвечает «как». Обычно добавляют -ly: slow → slowly, easy → easily. Исключения: good → well, fast → fast, hard → hard.
+> She speaks slowly. | Она говорит медленно.
+> He cooks well. | Он хорошо готовит.
+? Он хорошо водит. | He drives well. | He drives good. | He drives goodly.
+theory: Want to, need to, would like to
+После want, need и would like глагол идёт с to: I want to go. Я хочу пойти.
+> I want to learn English. | Я хочу выучить английский.
+> You need to sleep. | Тебе нужно поспать.
+? Как сказать «Мне нужно идти»? | I need to go. | I need go. | I need going.
+theory: Где нужен the
+A говорят о предмете впервые, the уже об известном: I have a dog. The dog is black. Без артикля говорят обо всех сразу: I like dogs.
+> I bought a book. The book is great. | Я купил книгу. Книга отличная.
+> I love music. | Я люблю музыку.
+? У меня есть машина. Машина старая. | I have a car. The car is old. | I have the car. A car is old. | I have car. Car is old.
+words:
+loudly | громко | 📢 | He speaks loudly. | Он говорит громко.
+well-known | известный | 🌟 | a well-known song | известная песня
+accent | акцент | 🗣️ | You have a nice accent. | У тебя приятный акцент.
+competition | конкурс | 🏆 | She won the competition. | Она выиграла конкурс.
+practise | тренироваться | 🔁 | Practise every day. | Занимайся каждый день.
+need to | нужно (сделать) | ❗ | I need to go now. | Мне нужно идти.
+want to | хотеть (сделать) | 💭 | I want to dance. | Я хочу танцевать.
+learn to | учиться (делать) | 📚 | I'm learning to drive. | Я учусь водить.
+dialog: Миа хочет спеть на школьном концерте, но боится.
+Tom: Mia, you sing beautifully! | Миа, ты прекрасно поёшь!
+Mia: Thank you, but I'm scared. | Спасибо, но мне страшно.
+Anna: You need to practise every day. | Тебе нужно заниматься каждый день.
+~ You need practise every day. / You need practising every day.
+Mia: I want to, but I work hard and I'm tired. | Я хочу, но я много работаю и устаю.
+Anna: Come to my flat. We can sing quietly! | Приходи ко мне. Будем петь тихо!
+~ Come to my flat. We can sing quiet! / Come to my flat. We can to sing quietly!
+Mia: My neighbours hear everything. I sing very loudly! | Мои соседи всё слышат. Я пою очень громко!
+fill:
+She speaks English ___. | well | good, goodly | Она хорошо говорит по-английски.
+Please drive ___. | carefully | careful, care | Веди осторожно, пожалуйста.
+I want ___ a new language. | to learn | learn, learning | Я хочу выучить новый язык.
+He runs very ___. | fast | fastly, faster | Он бегает очень быстро.
+I saw a cat. ___ cat was white. | The | A, An | Я увидел кошку. Кошка была белая.
+Would you like ___ tea? | to have | have, having | Не хочешь выпить чаю?
+fix:
+He plays the guitar very good. | good | He plays the guitar very well. | Как играет? Нужно наречие well.
+I need buy some milk. | buy | I need to buy some milk. | После need нужен to.
+read: Большой концерт
+Mia wanted to sing in the school concert. She practised every evening, very quietly, because her neighbours were old. On the day of the concert she was nervous. She walked slowly onto the stage and started to sing. First she sang quietly, then loudly and beautifully. At the end everybody stood up. Two old people in the first row clapped very hard. They were her neighbours! 'We heard you every evening,' they said. 'We needed to see you!'
+ru: Миа хотела спеть на школьном концерте. Каждый вечер она занималась, очень тихо, потому что соседи у неё пожилые. В день концерта она волновалась. Она медленно вышла на сцену и запела. Сначала тихо, потом громко и красиво. В конце все встали. Два пожилых человека в первом ряду хлопали изо всех сил. Это были её соседи! «Мы слышали вас каждый вечер, сказали они. Нам нужно было вас увидеть!»
+? Почему Миа пела тихо дома? | Из-за соседей | Из-за болезни | Она боялась Тома
+? Кто сидел в первом ряду? | Соседи | Родители | Учителя
+? Как она пела в конце? | Громко и красиво | Тихо | Плохо
+write: Напишите, что вы делаете хорошо, что плохо и чему хотите научиться. 4–5 предложений.
+- Есть наречия: well, badly, slowly, fast
+- Есть want to или need to
+- Порядок слов: сначала глагол, потом «как»
+> I cook very well. I make fantastic pasta. I swim badly and I run slowly. I want to learn to drive. I need to find a good teacher!
+
+# 18 | A life story | История жизни
+can: Рассказать о жизни человека и расспросить о прошлом
+theory: Вопросы о прошлом
+Вопросительное слово + did + кто + глагол в первой форме: Where did you live? When did he die?
+> Where did she live? | Где она жила?
+> What did you do yesterday? | Что ты делал вчера?
+? Как спросить «Когда он начал?» | When did he start? | When he started? | When did he started?
+theory: Когда вопрос о том, кто
+Если спрашиваем, кто сделал, did не нужен: Who wrote this book? Кто написал эту книгу?
+> Who painted this picture? | Кто нарисовал эту картину?
+> Who called you? | Кто тебе звонил?
+? Как спросить «Кто приехал?» | Who came? | Who did come? | Who did came?
+theory: Слова рассказа
+First (сначала), then (потом), after that (после этого), later (позже), in the end (в конце концов). In 1990, at the age of five, two years later.
+> First he studied, then he worked. | Сначала он учился, потом работал.
+> Two years later they got married. | Два года спустя они поженились.
+? Как сказать «через год» о прошлом? | a year later | after year one | in a year ago
+words:
+childhood | детство | 🧸 | She had a happy childhood. | У неё было счастливое детство.
+at the age of | в возрасте | 🎂 | At the age of ten he moved. | В десять лет он переехал.
+become famous | стать знаменитым | 🌟 | He became famous in 2001. | Он стал знаменитым в 2001 году.
+fall in love | влюбиться | 😍 | They fell in love. | Они полюбили друг друга.
+have a baby | родить ребёнка | 👶 | They had a baby in May. | В мае у них родился ребёнок.
+later | позже | ⏳ | Two years later he came back. | Два года спустя он вернулся.
+in the end | в конце концов | 🏁 | In the end, she said yes. | В конце концов она согласилась.
+life | жизнь | 🌱 | He had a long life. | У него была долгая жизнь.
+dialog: Том показывает Анне фотографию своей бабушки.
+Anna: She's beautiful! Who took this photo? | Какая красивая! Кто сделал это фото?
+~ She's beautiful! Who did take this photo? / She's beautiful! Who take this photo?
+Tom: My grandfather. They met on a train. | Мой дедушка. Они познакомились в поезде.
+Anna: Where did they meet? In England? | Где они познакомились? В Англии?
+~ Where they met? In England? / Where did they met? In England?
+Tom: No, in Italy. She was a nurse. Two years later they got married. | Нет, в Италии. Она была медсестрой. Через два года они поженились.
+Anna: What a lovely story! | Какая чудесная история!
+Tom: Yes. They were together for sixty years. | Да. Они прожили вместе шестьдесят лет.
+fill:
+Where ___ you go to school? | did | were, was | Где ты учился в школе?
+Who ___ the door? | opened | did open, open | Кто открыл дверь?
+When did they ___ married? | get | got, getting | Когда они поженились?
+___ the age of six she started school. | At | In, On | В шесть лет она пошла в школу.
+Ten years ___ he became a doctor. | later | after, ago of | Десять лет спустя он стал врачом.
+Why ___ he leave? | did | was, does | Почему он ушёл?
+fix:
+When did he died? | died | When did he die? | После did глагол в первой форме.
+Who did write Hamlet? | did | Who wrote Hamlet? | Когда спрашиваем «кто», did не нужен.
+read: Девочка и рояль
+Elena was born in a small village in 1950. Her family was poor, but there was an old piano at her school. At the age of seven she started to play it. First her teacher taught her, then she learned alone. At sixteen she went to the capital and studied music. In 1975 she played in Paris and became famous. Forty years later she went back to the village. The old piano was still there. Elena bought the school ten new pianos, but she kept the old one.
+ru: Елена родилась в маленькой деревне в 1950 году. Её семья была бедной, но в школе стоял старый рояль. В семь лет она начала на нём играть. Сначала её учила учительница, потом она училась сама. В шестнадцать она поехала в столицу и изучала музыку. В 1975 году она играла в Париже и стала знаменитой. Сорок лет спустя она вернулась в деревню. Старый рояль всё ещё стоял там. Елена купила школе десять новых, а старый оставила себе.
+? Когда Елена начала играть? | В семь лет | В шестнадцать лет | В 1975 году
+? Где она стала знаменитой? | В Париже | В деревне | В столице
+? Что она оставила себе? | Старый рояль | Школу | Новый рояль
+write: Напишите короткую биографию члена семьи или известного человека. 6–7 предложений.
+- Есть was born, got married или became
+- Есть годы и возраст
+- Есть слова first, then, later
+> My grandfather was born in Kazan in 1948. He had three brothers. At the age of eighteen he moved to Moscow. First he worked in a factory, then he studied at university. He met my grandmother in 1972. A year later they got married. In the end they came back to Kazan.

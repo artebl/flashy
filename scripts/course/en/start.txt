@@ -41,6 +41,45 @@ hat | hut | шляпа | хижина
 walk | work | гулять | работать
 light | right | свет | правильный
 heart | hard | сердце | тяжёлый
+# 1 | Reading | Буквы и чтение
+can: Прочитать незнакомое английское слово и назвать его по буквам
+theory: Алфавит
+В алфавите 26 букв, и у каждой есть имя: A «эй», B «би», C «си», D «ди», E «и», F «эф», G «джи», H «эйч», I «ай», J «джей», K «кей», L «эл», M «эм», N «эн», O «оу», P «пи», Q «кью», R «а», S «эс», T «ти», U «ю», V «ви», W «дабл-ю», X «экс», Y «уай», Z «зэд». Имя буквы нужно, чтобы назвать слово по буквам: T-O-M.
+> How do you spell it? | Как это пишется?
+> T, O, M. | Т, О, М.
+? Как называется буква I? | «ай» | «и» | «эй»
+theory: Короткое и «своё имя»
+Если слог закрыт согласной, гласная короткая: cat, pen, sit, hot, cup. Если в конце стоит немая e, гласная читается как её имя: cake «кейк», five «файв», home «хоум», cute «кьют».
+> cat, cake | кошка, торт
+> sit, site | сидеть, сайт
+? Как читается make? | мейк | мак | маке
+theory: Две буквы, один звук
+Sh «ш»: shop. Ch «ч»: chair. Th: язык между зубов: thank. Ph «ф»: phone. Ck «к»: black. Ng «н» в нос: sing. Wh «у»: what. Kn «н»: know. Wr «р»: write.
+> shop, chair, phone | магазин, стул, телефон
+> know, write | знать, писать
+? Какая буква молчит в know? | k | n | w
+theory: Гласные парами
+Ee и ea обычно «и»: see, tea. Oo «у»: food. Ai и ay «эй»: rain, day. Ou «ау»: house. Oa «оу»: coat. Igh «ай»: night. Есть исключения, поэтому новое слово сразу слушайте.
+> see, tea | видеть, чай
+> day, rain | день, дождь
+? Как читается night? | найт | нигхт | нит
+theory: Ударение
+В каждом слове один слог звучит сильнее: TEA-cher, ho-TEL, com-PU-ter. Остальные гласные становятся слабыми, похожими на короткое «э». Не выделяйте все слоги одинаково.
+> teacher, hotel, computer | учитель, отель, компьютер
+? Где ударение в hotel? | На второй слог | На первый слог | На оба
+words:
+letter | буква; письмо | 🔤 | A is a letter. | A это буква.
+alphabet | алфавит | 🔠 | the English alphabet | английский алфавит
+vowel | гласная | 🅰️ | A is a vowel. | A гласная.
+consonant | согласная | 🅱️ | B is a consonant. | B согласная.
+sound | звук | 🔊 | This sound is long. | Этот звук долгий.
+syllable | слог | ✂️ | two syllables | два слога
+stress | ударение | ❗ | The stress is on the first syllable. | Ударение на первый слог.
+sentence | предложение | 📝 | Read the sentence. | Прочитайте предложение.
+fill:
+How do you ___ your name? | spell | say letter, write out | Как пишется ваше имя?
+A is a ___. | vowel | consonant, sound long | A это гласная.
+«Sh» in «shop» is one ___. | sound | letter, vowel | «Sh» в слове «shop» это один звук.
 verbs:
 be | was / were | been | быть
 become | became | become | становиться
@@ -103,3 +142,52 @@ wake | woke | woken | просыпаться
 wear | wore | worn | носить (одежду)
 win | won | won | выигрывать
 write | wrote | written | писать
+beat | beat | beaten | побеждать, бить
+bite | bit | bitten | кусать
+bleed | bled | bled | кровоточить
+blow | blew | blown | дуть
+burn | burnt | burnt | гореть
+deal | dealt | dealt | иметь дело
+dig | dug | dug | копать
+draw | drew | drawn | рисовать
+dream | dreamt | dreamt | мечтать, видеть сны
+feed | fed | fed | кормить
+fight | fought | fought | драться
+forgive | forgave | forgiven | прощать
+freeze | froze | frozen | замерзать
+grow | grew | grown | расти
+hang | hung | hung | висеть, вешать
+hide | hid | hidden | прятать
+hit | hit | hit | ударять
+hold | held | held | держать
+hurt | hurt | hurt | причинять боль
+kneel | knelt | knelt | стоять на коленях
+lay | laid | laid | класть
+lead | led | led | вести
+learn | learnt | learnt | учить
+let | let | let | позволять
+lie | lay | lain | лежать
+light | lit | lit | зажигать
+mean | meant | meant | значить
+rise | rose | risen | подниматься
+seek | sought | sought | искать
+set | set | set | устанавливать
+sew | sewed | sewn | шить
+shake | shook | shaken | трясти
+shine | shone | shone | сиять
+shoot | shot | shot | стрелять
+show | showed | shown | показывать
+shrink | shrank | shrunk | сжиматься
+shut | shut | shut | закрывать
+sink | sank | sunk | тонуть
+smell | smelt | smelt | пахнуть
+spread | spread | spread | распространять
+stick | stuck | stuck | приклеивать
+swear | swore | sworn | клясться
+sweep | swept | swept | мести
+tear | tore | torn | рвать
+weep | wept | wept | плакать
+wind | wound | wound | заводить, виться
+withdraw | withdrew | withdrawn | отзывать
+undergo | underwent | undergone | подвергаться
+overcome | overcame | overcome | преодолевать

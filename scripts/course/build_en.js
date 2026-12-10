@@ -18,6 +18,9 @@
  *   read: заголовок, затем текст, «ru: перевод» и вопросы «? вопрос | верный | неверный | неверный»
  *   pairs:     слово | похожее слово | перевод | перевод   (только старт)
  *   verbs:     go | went | gone | идти                    (только старт)
+ *   write: письменное задание, «- пункт самопроверки», «> образец»
+ * Файл a1b.txt и подобные продолжают уровень: первая строка «= A1» без остальных полей.
+ * Наборы слов по темам лежат в words-a1.txt и подобных, формат описан в первой строке файла.
  * Все тексты курса написаны для flashy; учебники задают только порядок тем.
  */
 const fs = require('fs');
@@ -25,7 +28,7 @@ const path = require('path');
 
 const DIR = path.join(__dirname, 'en');
 const OUT = path.join(__dirname, '..', '..', 'public', 'course', 'en.json');
-const FILES = ['start.txt', 'a1.txt', 'a2.txt', 'b1.txt', 'b2.txt', 'c1.txt'];
+const FILES = ['start.txt', ...['a1', 'a2', 'b1', 'b2', 'c1'].flatMap((k) => [`${k}.txt`, `${k}b.txt`])];
 const split = (s) => s.split('|').map((x) => x.trim());
 const errors = [];
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
@@ -41,6 +44,8 @@ for (const file of FILES) {
     if (!line || line.startsWith('#') && !/^# \d/.test(line)) return;
     if (line.startsWith('= ')) {
       const [code, title, ru, sub] = split(line.slice(2));
+      level = course.levels.find((x) => x.code === code);
+      if (level) return;
       level = { code, title, ru, sub, units: [] };
       course.levels.push(level);
       return;
@@ -52,7 +57,7 @@ for (const file of FILES) {
       sec = null;
       return;
     }
-    const head = line.match(/^(can|theory|words|dialog|fill|fix|read|pairs|verbs|ru):\s*(.*)$/);
+    const head = line.match(/^(can|theory|words|dialog|fill|fix|read|write|pairs|verbs|ru):\s*(.*)$/);
     if (head && !(sec === 'read' && head[1] !== 'ru' && head[1] !== 'theory' && false)) {
       const [, k, rest] = head;
       if (k === 'can') { unit.can = rest; return; }
@@ -61,6 +66,13 @@ for (const file of FILES) {
       if (k === 'theory') { card = { t: rest, text: '', ex: [], q: null }; unit.theory.push(card); }
       if (k === 'dialog') unit.dialog = { scene: rest, lines: [] };
       if (k === 'read') unit.read = { title: rest, text: '', ru: '', qs: [] };
+      if (k === 'write') unit.write = { task: rest, check: [], model: '' };
+      return;
+    }
+    if (sec === 'write') {
+      if (line.startsWith('- ')) unit.write.check.push(line.slice(2));
+      else if (line.startsWith('> ')) unit.write.model = line.slice(2);
+      else fail(where, 'письмо: лишняя строка');
       return;
     }
     if (sec === 'theory') {
@@ -75,7 +87,9 @@ for (const file of FILES) {
     if (sec === 'words') {
       const [en, ru, img, ex, exRu] = split(line);
       if (!en || !ru || !ex || !exRu) fail(where, 'слово: не хватает полей');
-      unit.words.push({ en, ru, img: img || '', ex, exRu });
+      // Пояснение в скобках нужно только автору: «cold (illness)» в курсе просто cold.
+      const own = /b\.txt$/.test(file) ? en.replace(/ \([^)]*\)/g, '') : en;
+      unit.words.push({ en: own, ru, img: img || '', ex, exRu });
       return;
     }
     if (sec === 'dialog') {
@@ -117,6 +131,36 @@ for (const file of FILES) {
   });
 }
 
+// Наборы слов по темам: дописываются в конец слов юнита (ключи прежних слов не меняются), повторы пропускаем.
+const wkey = (w) => `${w.en.toLowerCase()}|${w.ru.toLowerCase()}`;
+const bare = (s) => s.toLowerCase().replace(/^(to|an?|the) /, '');
+const known = new Set(course.levels.flatMap((L) => L.units.flatMap((u) => u.words.flatMap((w) => [wkey(w), ...w.en.split(' / ').map(bare)]))));
+let dup = 0;
+for (const L of course.levels) {
+  const file = `words-${L.code.toLowerCase()}.txt`;
+  if (!fs.existsSync(path.join(DIR, file))) continue;
+  let unit = null, set = '';
+  fs.readFileSync(path.join(DIR, file), 'utf8').split('\n').forEach((raw, i) => {
+    const line = raw.trim(), where = `${file}:${i + 1}`;
+    if (!line || line.startsWith('#')) return;
+    if (line.startsWith('@ ')) {
+      const [n, name] = split(line.slice(2));
+      unit = L.units.find((u) => u.n === Number(n)); set = name;
+      if (!unit || !set) fail(where, 'набор: нет юнита или названия');
+      return;
+    }
+    const [en0, ru, x = '', exRu = ''] = split(line);
+    if (!en0 || !ru || /[а-яё]/i.test(en0) || !/[а-яё]/i.test(ru)) { fail(where, 'набор: не хватает полей'); return; }
+    const en = en0.replace(/ \([^)]*\)/g, '');
+    const w = { en, ru, img: '', ex: '', exRu, set };
+    if (/[a-z]/i.test(x)) w.ex = x; else w.img = x;
+    // Слово с пояснением в скобках это другое значение (cold (illness)), остальные повторы не нужны.
+    if (known.has(wkey(w)) || (en === en0 && known.has(bare(en)))) { dup++; return; }
+    known.add(wkey(w)); known.add(bare(en));
+    unit.words.push(w);
+  });
+}
+
 // Записи из учебников (scripts/course/en_book_audio.py): шаг «Аудио из учебника» в юните.
 const BOOK = path.join(__dirname, 'en-book.json');
 if (fs.existsSync(BOOK)) {
@@ -136,11 +180,13 @@ for (const L of course.levels) for (const u of L.units) {
     if (!u.dialog || u.dialog.lines.length < 4) fail(where, 'нет диалога');
     if (!u.dialog.lines.some((l) => l.alt)) fail(where, 'в диалоге нет точек выбора');
     if (u.fill.length < 4) fail(where, 'мало заданий fill');
-    if (!u.read || !u.read.ru || u.read.qs.length < 1) fail(where, 'нет чтения');
+    if (!u.read || (!u.read.ru && !/^[BC]\d$/.test(L.code)) || u.read.qs.length < 1) fail(where, 'нет чтения');
+    if (u.write && (!u.write.model || !u.write.check.length)) fail(where, 'письмо без образца');
   }
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 fs.writeFileSync(OUT, JSON.stringify(course));
 const units = course.levels.reduce((a, L) => a + L.units.length, 0);
 const words = course.levels.reduce((a, L) => a + L.units.reduce((b, u) => b + u.words.length, 0), 0);
+console.log(`повторов в наборах пропущено: ${dup}`);
 console.log(`en.json: ${course.levels.length} уровня, ${units} юнитов, ${words} слов, ${course.verbs.length} глаголов, ${(fs.statSync(OUT).size / 1024).toFixed(0)} КБ`);

@@ -1,0 +1,350 @@
+# Английский A2, юниты 13–18: добор грамматики уровня Pre-intermediate. Тексты свои.
+= A2
+
+# 13 | A few minutes | Немного и несколько
+can: Говорить о количестве: сколько, мало, достаточно, совсем нет
+theory: A few и a little
+A few ставят со словами, которые можно посчитать: a few minutes. A little с теми, что не считают: a little time. Оба значат «немного, но есть».
+> I have a few questions. | У меня несколько вопросов.
+> We have a little money. | У нас есть немного денег.
+? Can I have ___ sugar? | a little | a few | many
+theory: Few и little без a
+Без a смысл другой: мало, почти нет. Few people know. Мало кто знает. There's little hope. Надежды мало.
+> Few people came. | Пришло мало людей.
+> We have little time. | У нас мало времени.
+? Что грустнее? | I have few friends. | I have a few friends. | I have some friends.
+theory: None, all, most
+All все, most большинство, some некоторые, none никто или ничто. С of нужен the или местоимение: most people, но most of the people here.
+> Most people like music. | Большинство людей любит музыку.
+> None of my friends smoke. | Никто из моих друзей не курит.
+? Большинство студентов в нашей группе: | most of the students in our class | most of students in our class | the most students in our class
+words:
+plenty of | предостаточно | 🧺 | We have plenty of time. | У нас полно времени.
+hardly any | почти нет | 🫙 | There's hardly any milk. | Молока почти нет.
+most | большинство | 📊 | Most people agree. | Большинство согласны.
+none | никто, ничего | 🚫 | None of us knew. | Никто из нас не знал.
+half | половина | 🌗 | Half of the cake is gone. | Половины торта уже нет.
+a couple of | пара | 👫 | a couple of days | пара дней
+several | несколько | 🔢 | I called several times. | Я звонил несколько раз.
+quarter | четверть | 🕒 | a quarter of the class | четверть класса
+dialog: Анна и Лео готовят ужин на восемь человек.
+Leo: How much rice have we got? | Сколько у нас риса?
+Anna: Only a little. We need more. | Совсем немного. Нужно ещё.
+~ Only a few. We need more. / Only little few. We need more.
+Leo: And tomatoes? | А помидоров?
+Anna: There are a few, but there isn't any cheese. | Несколько есть, но сыра нет совсем.
+~ There are a little, but there isn't any cheese. / There is a few, but there isn't some cheese.
+Leo: Most of our friends don't eat meat. | Большинство наших друзей не ест мяса.
+Anna: Don't worry. None of them eat much! | Не переживай. Никто из них много не ест!
+~ Don't worry. All of them don't eat many! / Don't worry. None of they eat much!
+fill:
+I've got a ___ minutes before the train. | few | little, lot | До поезда у меня несколько минут.
+Add a ___ salt. | little | few, many | Добавь немного соли.
+___ of the students passed. All of them failed. | None | Most, Half | Никто из студентов не сдал. Все провалились.
+There's ___ any coffee left. | hardly | hard, few | Кофе почти не осталось.
+___ people like chocolate. | Most | Most of, The most | Большинство людей любит шоколад.
+We've got ___ of time. | plenty | many, few | У нас полно времени.
+fix:
+I have a little friends in Rome. | little | I have a few friends in Rome. | Друзей можно посчитать: a few.
+Most of people live in cities. | of | Most people live in cities. | Most of нужно только перед the, my, them.
+read: Кухня на восьмерых
+Leo invited a few friends to dinner. 'Four people,' he said to Anna. But Leo talks to everybody, and in the end eight people said yes. At six o'clock there was hardly any food in the kitchen: a little rice, a couple of onions and half a chicken. Most of the shops were closed. Anna had an idea. She sent a message to all the guests: 'Please bring some food from your country.' They all brought something. There was plenty of food, and none of the guests knew there was a problem.
+ru: Лео пригласил на ужин нескольких друзей. «Четырёх», сказал он Анне. Но Лео разговаривает со всеми, и в итоге согласились восемь человек. В шесть часов на кухне почти не было еды: немного риса, пара луковиц и полкурицы. Большинство магазинов закрылось. У Анны появилась идея. Она написала всем гостям: «Принесите, пожалуйста, еду своей страны». Все что-то принесли. Еды было полно, и никто из гостей не узнал о проблеме.
+? Сколько гостей пришло? | Восемь | Четыре | Двое
+? Что придумала Анна? | Попросить гостей принести еду | Пойти в ресторан | Отменить ужин
+? Узнали ли гости о проблеме? | Нет, никто | Да, все | Только некоторые
+write: Опишите свой холодильник или комнату: чего много, чего мало, чего совсем нет. 5 предложений.
+- Есть a few и a little
+- Есть plenty of или a lot of
+- Есть hardly any или none
+> In my fridge there's plenty of milk because I love it. There are a few eggs and a little cheese. There's hardly any meat, because most of my family are vegetarian. There are a couple of apples. There are some sweets too, but none of them are mine!
+
+# 14 | So do I! | И я тоже!
+can: Соглашаться, находить общее и различия с собеседником
+theory: И я тоже: so do I
+Чтобы сказать «я тоже», повторяем вспомогательный глагол: I like tea. So do I. I'm tired. So am I. I went there. So did I.
+> I love jazz. So do I. | Я люблю джаз. Я тоже.
+> I was late. So was I. | Я опоздал. Я тоже.
+? I can swim. «Я тоже»: | So can I. | So do I. | So I can too.
+theory: И я не: neither do I
+В отрицании вместо so ставим neither: I don't smoke. Neither do I.
+> I don't like fish. Neither do I. | Я не люблю рыбу. Я тоже.
+> I haven't been there. Neither have I. | Я там не был. Я тоже.
+? I'm not hungry. «Я тоже»: | Neither am I. | So am I. | Neither do I.
+theory: Both, either, neither
+Both оба, either любой из двух, neither ни один из двух: Both films are good. Neither film is good.
+> Both my parents work. | Оба моих родителя работают.
+> Neither of us knew. | Никто из нас двоих не знал.
+? «Обе мои сестры»: | both my sisters | all my two sisters | neither my sisters
+words:
+both | оба | 👬 | Both answers are right. | Оба ответа верны.
+neither | ни тот, ни другой | 🙅 | Neither of them came. | Ни один из них не пришёл.
+either | любой из двух | ↔️ | Either day is fine. | Подойдёт любой из двух дней.
+similar | похожий | 🪞 | Our bags are similar. | Наши сумки похожи.
+identical | одинаковый | 👯 | identical twins | однояйцевые близнецы
+coincidence | совпадение | 🎲 | What a coincidence! | Какое совпадение!
+taste (in music) | вкус (в музыке) | 🎵 | We have the same taste in music. | У нас один вкус в музыке.
+as well | тоже | ➕ | I like it as well. | Мне тоже нравится.
+dialog: Анна знакомится с Прией в очереди за билетами.
+Priya: I'm so cold! | Я так замёрзла!
+Anna: So am I. I've been here for an hour. | Я тоже. Я здесь уже час.
+~ So do I. I've been here for an hour. / Neither am I. I've been here for an hour.
+Priya: I love this band. | Обожаю эту группу.
+Anna: So do I! I have all their songs. | Я тоже! У меня все их песни.
+~ So am I! I have all their songs. / So love I! I have all their songs.
+Priya: I don't like their new album, though. | Хотя новый альбом мне не нравится.
+Anna: Neither do I. | Мне тоже.
+~ So do I. / Neither I do.
+Priya: We have the same taste in music! | У нас один вкус в музыке!
+fill:
+I'm a student. So ___ I. | am | do, is | Я студент. Я тоже.
+I don't eat meat. Neither ___ I. | do | am, don't | Я не ем мяса. Я тоже.
+I saw that film. So ___ I. | did | do, was | Я видел этот фильм. Я тоже.
+___ of my brothers are tall. | Both | Neither, All two | Оба моих брата высокие.
+I haven't got a car. Neither ___ I. | have | do, am | У меня нет машины. У меня тоже.
+___ of the two hotels was good. | Neither | Both, So | Ни один из двух отелей не был хорошим.
+fix:
+I like cats. So am I. | am | I like cats. So do I. | В первой фразе like, значит нужен do.
+I don't smoke. So do I. | So | I don't smoke. Neither do I. | В отрицании нужно neither.
+read: Две Анны
+In the language school there are two Annas. Both of them are from Russia, and both have long dark hair. One day they sat next to each other. 'I'm from Kazan,' said one. 'So am I!' said the other. 'My mother is a nurse.' 'So is mine!' 'I don't like coffee.' 'Neither do I!' They laughed. Then they looked at an old photo in the first Anna's phone. There were two babies in it. 'I have a cousin, but I've never met her,' Anna said slowly. 'Neither have I,' said the other Anna. 'What's your surname?'
+ru: В языковой школе две Анны. Обе из России, и у обеих длинные тёмные волосы. Однажды они сели рядом. «Я из Казани», сказала одна. «И я!» сказала другая. «Моя мама медсестра». «И моя!» «Я не люблю кофе». «И я!» Они засмеялись. Потом посмотрели старое фото в телефоне первой Анны. На нём два младенца. «У меня есть двоюродная сестра, но я её никогда не видела», медленно сказала Анна. «И я свою, сказала другая Анна. А какая у тебя фамилия?»
+? Что общего у двух Анн? | Обе из Казани | Обе медсёстры | Обе любят кофе
+? Кто на фотографии? | Два младенца | Две мамы | Одна Анна
+? Кем, похоже, приходятся друг другу Анны? | Двоюродными сёстрами | Учителем и ученицей | Соседками
+write: Сравните себя с другом: что у вас общего, а что разное. 5–6 предложений.
+- Есть both и neither
+- Есть so do I или so does he
+- Есть одно отличие с but
+> My friend Leo and I have a lot in common. We both love football and neither of us likes fish. I live with my parents and so does he. I can't cook and neither can he! But Leo is very tall, and I'm short.
+
+# 15 | The man who called | Человек, который звонил
+can: Объяснять, о ком и о чём идёт речь, даже если не знаешь слова
+theory: Who, which, where
+Чтобы уточнить, о ком или о чём речь: who для людей, which для вещей, where для мест. Вместо who и which часто говорят that.
+> She's the woman who lives next door. | Это женщина, которая живёт по соседству.
+> It's a machine which makes coffee. | Это машина, которая варит кофе.
+? A place ___ you buy bread. | where | which | who
+theory: Как объяснить слово
+Забыли слово? Опишите: It's somebody who… (человек, который), it's something which… (вещь, которая), it's somewhere where… (место, где).
+> It's somebody who repairs cars. | Это тот, кто чинит машины.
+> It's something which you use to open bottles. | Это вещь, которой открывают бутылки.
+? Врач: | It's somebody who helps ill people. | It's something who helps ill people. | It's somewhere which helps ill people.
+theory: It's like…, kind of, the opposite of
+Ещё способы: It's like (похоже на), it's a kind of (вид чего-то), it's the opposite of (противоположность).
+> It's a kind of fruit. | Это вид фруктов.
+> It's the opposite of cheap. | Это противоположность слову «дешёвый».
+? «Яблоко» можно объяснить: | It's a kind of fruit. | It's the opposite of fruit. | It's somebody like fruit.
+words:
+kind of | вид, тип | 🗂️ | It's a kind of bread. | Это вид хлеба.
+the opposite | противоположность | 🔄 | What's the opposite of old? | Какое слово противоположно слову old?
+somebody | кто-то | 👤 | Somebody called you. | Тебе кто-то звонил.
+something | что-то | 📦 | I bought something for you. | Я кое-что тебе купил.
+somewhere | где-то | 🌐 | It's somewhere here. | Это где-то здесь.
+mean (verb) | значить | 💬 | What does it mean? | Что это значит?
+explain | объяснять | 🧑‍🏫 | Can you explain it? | Можешь объяснить?
+tin opener | консервный нож | 🥫 | Where's the tin opener? | Где консервный нож?
+dialog: Анна в магазине не может вспомнить слово «консервный нож».
+Assistant: Can I help you? | Вам помочь?
+Anna: Yes, I need a thing which opens tins. | Да, мне нужна вещь, которая открывает банки.
+~ Yes, I need a thing who opens tins. / Yes, I need a thing where opens tins.
+Assistant: Oh, a tin opener! | А, консервный нож!
+Anna: Yes! And I need somebody who can repair my phone. | Да! И мне нужен кто-нибудь, кто починит мой телефон.
+~ Yes! And I need somebody which can repair my phone. / Yes! And I need somebody can repair my phone.
+Assistant: There's a shop on the corner where they repair phones. | На углу есть магазин, где чинят телефоны.
+Anna: Great. Thank you! | Отлично. Спасибо!
+fill:
+A chef is a person ___ cooks. | who | which, where | Повар это человек, который готовит.
+It's a place ___ you can swim. | where | who, which | Это место, где можно плавать.
+This is the bus ___ goes to the centre. | which | who, where | Это автобус, который идёт в центр.
+It's a ___ of drink. | kind | like, mean | Это такой напиток.
+What's the ___ of 'easy'? | opposite | different, kind | Какое слово противоположно слову easy?
+I know ___ who can help. | somebody | something, somewhere | Я знаю того, кто может помочь.
+fix:
+That's the girl which won the prize. | which | That's the girl who won the prize. | О людях говорят who.
+It's a shop who sells shoes. | who | It's a shop which sells shoes. | О вещах и местах говорят which или that.
+read: Слово, которое все забыли
+It's a game which Anna's class plays every Friday. One student thinks of a word, and the others ask questions. 'Is it somebody who works in a hospital?' 'No.' 'Is it something which you eat?' 'No, but it's in the kitchen.' 'Is it a thing that opens bottles?' 'It's like that, but it opens tins.' Everybody knew the thing, but nobody knew the word. Then Tom, who is British, laughed. 'I'm a teacher,' he said, 'and I've forgotten it too!'
+ru: В эту игру группа Анны играет каждую пятницу. Один студент загадывает слово, а остальные задают вопросы. «Это кто-то, кто работает в больнице?» «Нет». «Это то, что едят?» «Нет, но оно на кухне». «Это вещь, которой открывают бутылки?» «Похоже, но она открывает банки». Все знали эту вещь, но никто не знал слова. Тогда Том, а он британец, засмеялся. «Я учитель, сказал он, и я тоже его забыл!»
+? Какое слово загадали? | Консервный нож | Бутылка | Больница
+? Кто тоже забыл слово? | Том | Анна | Никто
+? Когда играют в эту игру? | По пятницам | Каждый день | В больнице
+write: Объясните по-английски три предмета или профессии, не называя их. Дайте угадать читателю.
+- Есть who, which и where
+- Есть It's a kind of или It's like
+- Слова не названы
+> It's a person who works at night and helps people. He wears a white coat. / It's something which you use when it rains. It's a kind of small roof! / It's a place where you can borrow books, but you mustn't speak loudly.
+
+# 16 | Who wrote it? | Кто это написал?
+can: Задавать любые вопросы: кто сделал, что случилось, о чём, с кем
+theory: Вопрос к подлежащему
+Когда спрашиваем, кто или что сделал действие, вспомогательный глагол не нужен: Who lives here? What happened?
+> Who lives here? | Кто здесь живёт?
+> What happened? | Что случилось?
+? Кто сломал стул? | Who broke the chair? | Who did break the chair? | Who did broke the chair?
+theory: Вопрос к дополнению
+Когда спрашиваем, кого или что, do, does, did нужны: Who did you see? Кого ты видел?
+> Who did you invite? | Кого ты пригласил?
+> What does he want? | Чего он хочет?
+? Кого она любит? | Who does she love? | Who loves she? | Who she loves?
+theory: Предлог уходит в конец
+О чём, с кем, откуда: предлог остаётся в конце вопроса. What are you talking about? Who did you go with?
+> What are you listening to? | Что ты слушаешь?
+> Who did you go with? | С кем ты ходил?
+? О чём ты думаешь? | What are you thinking about? | About what you are thinking? | What about you think?
+words:
+happen to | случиться с | ❗ | What happened to you? | Что с тобой случилось?
+belong to | принадлежать | 🔑 | Who does it belong to? | Кому это принадлежит?
+wait for | ждать | ⏳ | Who are you waiting for? | Кого ты ждёшь?
+talk about | говорить о | 💬 | What are you talking about? | О чём вы говорите?
+quiz | викторина | 🧠 | Let's do a quiz. | Давай сыграем в викторину.
+paint a picture | написать картину | 🖼️ | Who painted this picture? | Кто написал эту картину?
+century (time) | век | 🏛️ | in the 20th century | в двадцатом веке
+score | счёт (в игре) | 🔢 | What's the score? | Какой счёт?
+dialog: Викторина в пабе. Том ведущий, Анна и Лео команда.
+Tom: Question one. Who painted the Mona Lisa? | Вопрос первый. Кто написал «Мону Лизу»?
+Leo: Leonardo, of course! | Леонардо, конечно!
+Tom: Right. Question two. What did Bell invent? | Верно. Вопрос второй. Что изобрёл Белл?
+Anna: The telephone! Who asked this easy question? | Телефон! Кто задал такой лёгкий вопрос?
+~ The telephone! Who did ask this easy question? / The telephone! Who did asked this easy question?
+Tom: I did! What's the score? | Я! Какой счёт?
+Anna: Two–nil. Who are we playing against? | Два ноль. Против кого мы играем?
+~ Two–nil. Against who are playing we? / Two–nil. Who we are playing against?
+Leo: Against nobody. We're the only team! | Ни против кого. Мы единственная команда!
+fill:
+Who ___ in this house? | lives | does live, live | Кто живёт в этом доме?
+Who ___ you meet yesterday? | did | were, do | С кем ты вчера встречался?
+What ___ after the party? | happened | did happen, happen | Что случилось после вечеринки?
+What are you looking ___? | for | about, with | Что ты ищешь?
+Who does this bag belong ___? | to | at, for | Кому принадлежит эта сумка?
+Who ___ you the truth? | told | did tell, did told | Кто сказал тебе правду?
+fix:
+Who did invent the radio? | did | Who invented the radio? | Спрашиваем «кто», did не нужен.
+What you are talking about? | you | What are you talking about? | В вопросе are стоит перед you.
+read: Странная викторина
+Every Thursday there's a quiz in the pub near the school. Last week only one team came: Anna and Leo. 'Who won the World Cup in 1966?' asked Tom. 'England,' said Leo. 'Which country has the most people?' 'India,' said Anna. They answered nineteen questions. The last one was difficult: 'Who wrote these questions?' Anna and Leo looked at each other. They didn't know. 'My grandmother did!' said Tom. 'She writes them every week.' So they lost a point, but they still won the quiz.
+ru: Каждый четверг в пабе рядом со школой викторина. На прошлой неделе пришла только одна команда: Анна и Лео. «Кто выиграл чемпионат мира в 1966 году?» спросил Том. «Англия», сказал Лео. «В какой стране больше всего людей?» «В Индии», сказала Анна. Они ответили на девятнадцать вопросов. Последний был трудным: «Кто написал эти вопросы?» Анна и Лео переглянулись. Они не знали. «Моя бабушка! сказал Том. Она пишет их каждую неделю». Так они потеряли очко, но всё равно выиграли.
+? Кто написал вопросы? | Бабушка Тома | Том | Лео
+? Почему Анна и Лео выиграли? | Команда была одна | Они ответили на всё | Том помог
+? Когда проходит викторина? | По четвергам | По пятницам | Каждый день
+write: Придумайте викторину из пяти вопросов: два с did и три без did. Дайте ответы.
+- В вопросах «кто сделал» нет did
+- В вопросах «что он сделал» есть did
+- Есть вопрос с предлогом в конце
+> Who wrote War and Peace? Leo Tolstoy. What did Edison invent? The light bulb. Which country won the World Cup in 2018? France. When did Gagarin go into space? In 1961. Who sang Yesterday? The Beatles.
+
+# 17 | Turn it off! | Выключи это!
+can: Понимать и говорить фразовыми глаголами
+theory: Что такое фразовый глагол
+Глагол + короткое слово получают новый смысл: get up вставать, look after заботиться, give up бросить. Смысл приходится запоминать.
+> I get up at seven. | Я встаю в семь.
+> He gave up smoking. | Он бросил курить.
+? «Look after» значит: | заботиться | смотреть вслед | искать
+theory: Куда ставить предмет
+Многие фразовые глаголы можно разделить: turn off the TV или turn the TV off. Но с it, them, me только внутри: turn it off.
+> Turn it off! | Выключи его!
+> Pick them up, please. | Подними их, пожалуйста.
+? Как сказать «Примерь их»? | Try them on. | Try on them. | Try on to them.
+theory: Неразделимые
+Look for, look after, get on with не делятся: I'm looking for my keys. I'm looking for them.
+> I'm looking for it. | Я это ищу.
+> She looks after him. | Она о нём заботится.
+? Я ищу их. | I'm looking for them. | I'm looking them for. | I look them for.
+words:
+turn up the music | сделать музыку громче | 🔊 | Turn up the music! | Сделай музыку громче!
+turn down the TV | сделать телевизор тише | 🔉 | Can you turn down the TV? | Можешь сделать телевизор тише?
+write down | записать | 📝 | Write it down. | Запиши это.
+look up (a word) | посмотреть (в словаре) | 📖 | Look it up in a dictionary. | Посмотри в словаре.
+give back | вернуть | 🔙 | Give it back! | Верни!
+throw away (rubbish) | выбросить (мусор) | 🗑️ | Don't throw it away. | Не выбрасывай.
+come in | войти | 🚪 | Come in! | Входи!
+sit down | сесть | 🪑 | Sit down, please. | Садитесь, пожалуйста.
+stand up | встать | 🧍 | Please stand up. | Встаньте, пожалуйста.
+dialog: Анна пришла домой, а сосед Сэм включил музыку на полную.
+Anna: Sam! The music is too loud! Turn it down! | Сэм! Музыка слишком громкая! Сделай потише!
+~ Sam! The music is too loud! Turn down it! / Sam! The music is too loud! Turn it up!
+Sam: Sorry! I'm looking for my keys. | Прости! Я ищу ключи.
+Anna: With music? Where did you put them? | С музыкой? Куда ты их положил?
+Sam: I don't know. I took off my jacket and threw it somewhere. | Не знаю. Снял куртку и куда-то бросил.
+Anna: Your clothes are on the floor. Pick them up! | Твоя одежда на полу. Подними её!
+~ Your clothes are on the floor. Pick up them! / Your clothes are on the floor. Pick it up them!
+Sam: Found them! They were in the fridge. | Нашёл! Они были в холодильнике.
+fill:
+This is my book. Please give it ___. | back | up, off | Это моя книга. Верни, пожалуйста.
+It's hot. Take ___ your coat. | off | on, up | Жарко. Сними пальто.
+I don't know this word. I'll look it ___. | up | for, after | Не знаю этого слова. Посмотрю в словаре.
+Who looks ___ your dog? | after | for, up | Кто присматривает за твоей собакой?
+Can you turn ___ the radio? I can't hear it. | up | down, off | Сделай радио громче. Мне не слышно.
+Come ___ and sit down! | in | out, off | Входи и садись!
+fix:
+It's cold, put on it. | on | It's cold, put it on. | Местоимение it ставят в середину.
+I'm looking my phone for. | for | I'm looking for my phone. | Look for не делится.
+read: Записка на холодильнике
+Dear Sam, I'm going away for three days. Please look after the cat. Her name is Duchess and she wakes up at six. Don't turn off the kitchen light: she's afraid of the dark. If she runs away, don't look for her. She always comes back when she's hungry. Throw away the old fish and pick up her toys. Write down everything she eats! And please, turn the music down at night. Duchess doesn't like it, and neither do I. Anna
+ru: Дорогой Сэм! Я уезжаю на три дня. Пожалуйста, присмотри за кошкой. Её зовут Герцогиня, и она просыпается в шесть. Не выключай свет на кухне: она боится темноты. Если она убежит, не ищи её. Она всегда возвращается, когда проголодается. Выбрось старую рыбу и собери её игрушки. Записывай всё, что она ест! И, пожалуйста, делай музыку тише по ночам. Герцогине она не нравится, и мне тоже. Анна
+? Чего боится кошка? | Темноты | Музыки | Сэма
+? Что делать, если кошка убежит? | Ничего, она вернётся | Искать её | Позвонить Анне
+? Что нужно записывать? | Что ест кошка | Когда она спит | Куда она бежит
+write: Оставьте записку другу, который поживёт у вас: что включить, выключить, за кем присмотреть. 5–6 предложений.
+- Есть минимум четыре фразовых глагола
+- Местоимение стоит в середине: turn it off
+- Есть please
+> Hi Leo! Please look after my plants. Take off your shoes when you come in. If you use the heating, turn it off at night. Don't throw away the newspapers, I need them. Write down any phone messages. Thanks!
+
+# 18 | The smartest choice | Самый умный выбор
+can: Сравнивать во всех деталях и выбирать лучшее
+theory: Сравнение наречий
+Наречия на -ly сравнивают с more: more slowly. Короткие и исключения: faster, harder, better, worse.
+> Speak more slowly, please. | Говорите медленнее, пожалуйста.
+> She drives better than me. | Она водит лучше меня.
+? Он работает усерднее меня. | He works harder than me. | He works more hard than me. | He works hardlier than me.
+theory: Much, a bit, a lot
+Насколько больше? Much и a lot значат «намного», a bit «немного»: much bigger, a bit cheaper.
+> It's much cheaper here. | Здесь намного дешевле.
+> He's a bit taller. | Он чуть выше.
+? «Намного лучше»: | much better | very better | more better
+theory: Самый из всех: the… I've ever
+Превосходная степень часто идёт с ever: It's the best film I've ever seen. Лучший фильм из всех, что я видел.
+> It's the worst hotel I've ever stayed in. | Это худший отель, где я жил.
+? Самая вкусная пицца в моей жизни: | the best pizza I've ever eaten | the better pizza I've ever eaten | the best pizza I never ate
+words:
+choice | выбор | 🤷 | a good choice | хороший выбор
+compare | сравнивать | ⚖️ | Compare the prices. | Сравни цены.
+practical | практичный | 🧰 | This bag is more practical. | Эта сумка практичнее.
+healthy | полезный, здоровый | 🥦 | Fruit is healthier than cake. | Фрукты полезнее торта.
+stylish | стильный | 💃 | a stylish jacket | стильная куртка
+feature | функция | ⚙️ | It has more features. | У него больше функций.
+quality | качество | 💎 | The quality is better. | Качество лучше.
+reasonable | разумный (о цене) | 💷 | a reasonable price | разумная цена
+dialog: Анна выбирает новый телефон. Мама на видеосвязи.
+Mum: Which phone is better? | Какой телефон лучше?
+Anna: The black one is much faster. | Чёрный намного быстрее.
+~ The black one is much fast. / The black one is very faster.
+Mum: And the white one? | А белый?
+Anna: It's a bit slower, but it takes the best photos. | Немного медленнее, но снимает лучше всех.
+~ It's a bit slow than, but it takes the better photos. / It's bit more slow, but it takes the goodest photos.
+Mum: And which is the cheapest? | А какой самый дешёвый?
+Anna: My old one! It's the best phone I've ever had. | Мой старый! Это лучший телефон, который у меня был.
+~ My old one! It's the better phone I've ever had. / My old one! It's the best phone I ever have.
+Mum: Then keep it! | Тогда оставь его!
+fill:
+Can you speak more ___? | slowly | slow, slower | Можете говорить медленнее?
+This hotel is ___ better. | much | very, more | Этот отель намного лучше.
+It's the funniest film I've ___ seen. | ever | never, yet | Это самый смешной фильм из всех, что я видел.
+She sings better ___ me. | than | then, as | Она поёт лучше меня.
+He works ___ than his brother. | harder | hardly, more hard | Он работает усерднее брата.
+It's the ___ day of my life! | happiest | happier, most happy | Это самый счастливый день в моей жизни!
+fix:
+This car is more faster. | more | This car is faster. | Faster уже сравнительная форма.
+It's the most cheap shop in town. | cheap | It's the cheapest shop in town. | У короткого слова окончание -est.
+read: Три телефона
+Anna wanted a new phone, so she compared three. The first was the most stylish, but it was also the most expensive. The second had more features and a much better camera, but it was heavier than a book. The third was a bit slower and a lot cheaper. She thought about it for two weeks. Then she dropped her old phone in the bath. She took it out quickly and turned it on. It worked better than before! 'It's the cleanest phone I've ever had,' she said. She saved four hundred pounds.
+ru: Анна хотела новый телефон и сравнила три. Первый был самым стильным, но и самым дорогим. У второго было больше функций и намного лучше камера, но он был тяжелее книги. Третий был немного медленнее и гораздо дешевле. Она думала две недели. А потом уронила старый телефон в ванну. Быстро достала его и включила. Он заработал лучше прежнего! «Это самый чистый телефон, который у меня был», сказала она. И сэкономила четыреста фунтов.
+? Какой телефон купила Анна? | Никакой | Самый дешёвый | Самый стильный
+? Чем плох второй телефон? | Он тяжёлый | Он медленный | У него плохая камера
+? Что случилось со старым телефоном? | Упал в ванну | Потерялся | Сломался навсегда
+write: Сравните два города, телефона или фильма и скажите, что лучше. 6 предложений.
+- Есть much или a bit
+- Есть the best… I've ever
+- Есть than и as… as
+> I've lived in Kazan and Moscow. Moscow is much bigger and noisier than Kazan. Kazan is a bit cheaper, and the people speak more slowly. The food in Kazan is as good as in Moscow. But Moscow has the best museums I've ever visited. I prefer Kazan because it's calmer.

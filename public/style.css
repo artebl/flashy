@@ -2330,6 +2330,11 @@ html.dark .ex-crit summary { color: var(--z-plum-t); }
 .en-read { background: var(--z-card); border: 2px solid var(--z-line); border-radius: var(--z-r-l); padding: 16px 18px; }
 .en-read h2 { margin: 0 0 10px; font-size: 1.2rem; }
 .en-read-t { font-size: 1.15rem; line-height: 1.65; margin: 14px 0 0; }
+.en-write h2 { margin: 0; line-height: 1.35; }
+.en-write-list { margin: 12px 0 0; padding-left: 1.1em; color: var(--z-ink-2); line-height: 1.5; }
+.en-write-in { display: block; margin-top: 14px; font-size: 1.1rem; font-weight: 500; line-height: 1.55; min-height: 200px; resize: vertical; }
+.en-write-model { margin-top: 12px; }
+.en-write-model .en-read-t { margin: 0; font-size: 1.05rem; }
 .en-read-ru { color: var(--z-ink-2); line-height: 1.55; margin: 10px 0 0; padding-top: 10px; border-top: 2px dashed var(--z-line); }
 
 /* звуки */
