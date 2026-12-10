@@ -11,6 +11,7 @@ const path = require('node:path');
 
 const SRC = { hist: { file: 'exam-hist.js', max: 42, n: 21 }, soc: { file: 'exam-soc.js', max: 58, n: 25 } };
 const LET = 'АБВГДЕЖЗ';
+const IMAGES = require('./ege/images.json');
 
 for (const [key, cfg] of Object.entries(SRC)) {
   const D = require(path.join(__dirname, 'ege', cfg.file));
@@ -19,6 +20,8 @@ for (const [key, cfg] of Object.entries(SRC)) {
   const checkTask = (t, where) => {
     const w = `${where}, задание ${t.n}`;
     if (!t.pts) errors.push(`${w}: нет баллов`);
+    for (const id of [t.img, ...(t.imgs || [])].filter(Boolean)) if (!IMAGES[id]) errors.push(`${w}: нет изображения ${id}`);
+    if (t.img && !t.alt) errors.push(`${w}: нет описания изображения`);
     if (t.kind === 'open') {
       if (!t.answer || !(t.checks || []).length) errors.push(`${w}: нет эталона или критериев`);
       const sum = (t.checks || []).reduce((s, c) => s + c.p, 0);
@@ -62,7 +65,10 @@ for (const [key, cfg] of Object.entries(SRC)) {
   const ids = new Set();
   for (const t of bank) { if (ids.has(t.id)) errors.push(`банк: повтор id ${t.id}`); ids.add(t.id); }
   const bank1 = (D.bank1 || []).map((t, i) => { checkTask(t, `банк1 №${i}`); return { ...t, id: `b${t.n}-${i}` }; });
-  const out = { format: D.format, howto: D.howto, minutes: D.minutes, n: cfg.n, max: cfg.max, p2names: D.p2names, variants, bank1, part2: bank };
+  // адреса изображений лежат один раз, задания ссылаются на них по имени
+  const used = [...variants.flatMap((v) => v.tasks), ...bank1, ...bank].flatMap((t) => [t.img, ...(t.imgs || [])]).filter(Boolean);
+  const images = Object.fromEntries([...new Set(used)].sort().map((id) => [id, { src: IMAGES[id].src, w: IMAGES[id].w, h: IMAGES[id].h, page: IMAGES[id].page, ...(IMAGES[id].name ? { name: IMAGES[id].name } : {}) }]));
+  const out = { format: D.format, howto: D.howto, minutes: D.minutes, n: cfg.n, max: cfg.max, p2names: D.p2names, variants, bank1, part2: bank, ...(used.length ? { images } : {}) };
   if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
   const file = path.join(__dirname, '..', '..', 'public', 'course', `ege-exam-${key}.json`);
   fs.writeFileSync(file, JSON.stringify(out));
