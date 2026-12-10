@@ -13,7 +13,7 @@ import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural
 import { loadHanziWriter, HZ_GRID } from './hanzi.js';
 import { ic, confetti, mascot, dragon } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
-import { unitBtn, openLevels, scrollToLevel, nextLevelBtn, pinUnits } from './nav.js';
+import { unitPath, openLevels, scrollToLevel, nextLevelBtn } from './nav.js';
 import { playDeck, deckModes } from './cards.js';
 import { dragSheet } from './swipe.js';
 import { nyCount } from './newyear.js';
@@ -1946,17 +1946,22 @@ export async function renderPath(app, route) {
       <a class="cz-rail-link" href="#/course/league">${ic('trophy')}<span><b>Недельная лига</b><small>Сравните свой опыт с другими</small></span>${ic('next')}</a></div><div class="cz-col">`;
     html += `<h2 class="cz-section-title en-level"><span class="en-lv c${LEVEL - 1}">HSK ${LEVEL}</span>${HSK_NAME[LEVEL]}</h2><p class="eg-block-sub">${HSK_SUB[LEVEL]}</p>`;
     const startNodes = C.nodes.filter((x) => x.lesson === 0);
+    const units = unitPath();
     const sections = [{ n: 0, title: 'Старт', lessons: startNodes.length ? [0] : [] }, ...C.sections];
     for (const sec of sections) {
       if (!sec.lessons.length) continue;
-      if (sec.n) html += `<h2 class="cz-section-title">Раздел ${sec.n}. ${esc(sec.title)}</h2>`;
+      if (sec.n) html += `<h2 class="cz-section-title cz-part">Раздел ${sec.n}. ${esc(sec.title)}</h2>`;
       for (const n of sec.lessons) {
         const L = C.lessons[n - 1];
         const ln = C.nodes.filter((x) => x.lesson === n);
         const done = ln.filter((x) => p.done[x.id]).length;
-        html += `<section class="cz-unit-block"><div class="cz-unit ${unitColor(n)}" id="u${n}">${unitBtn(`${n ? `Урок ${n}. ${L.ru}` : 'Звуки и тоны'}. Выбрать уровень HSK`, `<span class="cz-unit-k">HSK ${LEVEL} · ${n ? `урок ${n}` : 'старт'} · ${done}/${ln.length}${ic('down', 'cz-unit-caret')}</span>
-            <span class="cz-unit-t">${n ? esc(L.ru) : 'Звуки и тоны'}</span><span class="cz-unit-zh">${n ? esc(L.title) : '声调 · pīnyīn'}</span>`)}
-          ${n ? `<a class="cz-guide" href="#/course/guide/${n}" title="Справочник урока" aria-label="Справочник урока ${n}">${ic('book')}</a>` : ''}</div><div class="cz-path">`;
+        const name = n ? L.ru : 'Звуки и тоны';
+        html += `<section class="cz-unit-block">${units.start({
+          color: unitColor(n), title: name, what: `${n ? `Урок ${n}. ` : ''}${name}. Выбрать уровень HSK`,
+          guide: n ? `#/course/guide/${n}` : '', guideWhat: `Справочник урока ${n}`,
+          inner: `<span class="cz-unit-k">HSK ${LEVEL} · ${n ? `урок ${n}` : 'старт'} · ${done}/${ln.length}${ic('down', 'cz-unit-caret')}</span>
+            <span class="cz-unit-t">${esc(name)}</span><span class="cz-unit-zh">${n ? esc(L.title) : '声调 · pīnyīn'}</span>`,
+        })}<div class="cz-path">`;
         // Шаги, подарок в середине урока и маскоты-иллюстрации по сторонам дорожки.
         const items = ln.map((nd) => ({ nd }));
         if (ln.length >= 4) items.splice(Math.ceil(ln.length / 2) + 1, 0, { chest: `c${n}`, after: ln[Math.ceil(ln.length / 2)] });
@@ -1996,8 +2001,7 @@ export async function renderPath(app, route) {
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     $$('[data-chest]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openChest(b); }));
-    $$('[data-levels]', app).forEach((b) => (b.onclick = pickLevel));
-    pinUnits(app);
+    units.pin(app, pickLevel);
     const nb = $('[data-to-level]', app);
     if (nb) nb.onclick = () => openLevel(nb.dataset.toLevel);
     const curEl = current && document.getElementById('n-' + current.id);

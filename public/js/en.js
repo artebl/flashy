@@ -18,7 +18,7 @@
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
-import { unitBtn, openLevels, scrollToLevel, pathView, nextLevelBtn, pinUnits } from './nav.js';
+import { unitPath, nodeTint, openLevels, scrollToLevel, pathView, nextLevelBtn } from './nav.js';
 import { playDeck, deckModes } from './cards.js';
 import { nyCount } from './newyear.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, micSession, wireBank, fillBar } from './fx.js';
@@ -1183,14 +1183,18 @@ export async function renderPath(app, route) {
         <div class="cz-goal-sub">${lvDone} из ${lvNodes.length} шагов уровня ${esc(VL.code)}</div></div>
       <a class="cz-rail-link" href="#/course/league">${ic('trophy')}<span><b>Недельная лига</b><small>Сравните свой опыт с другими</small></span>${ic('next')}</a></div><div class="cz-col">`;
     html += `<h2 class="cz-section-title en-level"><span class="en-lv ${LEVEL_COLOR[vk]}">${esc(VL.code)}</span>${esc(VL.ru)}</h2><p class="eg-block-sub">${esc(VL.sub)}</p>`;
+    const units = unitPath();
     for (const L of C.levels.filter((x) => x.key === vk || (vk === 'a1' && x.key === 's'))) {
       const groups = L.units.map((u) => ({ u, nodes: C.nodes.filter((x) => x.unit === u.key) }));
       const tail = C.nodes.filter((x) => x.level === L.key && !x.unit);
       for (const { u, nodes } of groups) {
         const done = nodes.filter((x) => p.done[x.id]).length;
-        html += `<section class="cz-unit-block"><div class="cz-unit ${unitColor(L, u)}" id="u-${u.key}">${unitBtn(`${L.key === 's' ? 'Старт' : `${L.code}, юнит ${u.n}`}. ${u.ru}. Выбрать уровень английского`, `<span class="cz-unit-k">${L.key === 's' ? 'Старт' : `${L.code} · юнит ${u.n}`} · ${done}/${nodes.length}${ic('down', 'cz-unit-caret')}</span>
-          <span class="cz-unit-t">${esc(u.ru)}</span>`)}
-          <a class="cz-guide" href="#/en/guide/${u.key}" title="Справочник юнита" aria-label="Справочник: ${esc(u.ru)}">${ic('book')}</a></div><div class="cz-path">`;
+        html += `<section class="cz-unit-block">${units.start({
+          color: unitColor(L, u), title: u.ru, what: `${L.key === 's' ? 'Старт' : `${L.code}, юнит ${u.n}`}. ${u.ru}. Выбрать уровень английского`,
+          guide: `#/en/guide/${u.key}`, guideWhat: `Справочник: ${u.ru}`,
+          inner: `<span class="cz-unit-k">${L.key === 's' ? 'Старт' : `${L.code} · юнит ${u.n}`} · ${done}/${nodes.length}${ic('down', 'cz-unit-caret')}</span>
+          <span class="cz-unit-t">${esc(u.ru)}</span>`,
+        })}<div class="cz-path">`;
         nodes.forEach((nd, i) => {
           const off = Math.round(Math.sin((i * Math.PI) / 2.6) * 56);
           const isDone = !!p.done[nd.id], isCur = current && nd.id === current.id, locked = !isDone && !isCur && nd.index > lastIdx;
@@ -1204,9 +1208,14 @@ export async function renderPath(app, route) {
       }
       for (const nd of tail) {
         const isCur = current && nd.id === current.id;
-        html += `<section class="cz-unit-block"><div class="cz-unit c5">${unitBtn(`${nd.title}. Выбрать уровень английского`, `<span class="cz-unit-k">Финиш уровня ${esc(L.code)}${ic('down', 'cz-unit-caret')}</span><span class="cz-unit-t">${esc(nd.title)}</span>`)}</div>
+        // Финиш янтарный; после янтарного или персикового юнита голубой, чтобы смена была видна.
+        const last = groups.length ? unitColor(L, groups[groups.length - 1].u) : '', tint = ['c1', 'c4', 'c5'].includes(last) ? 'c0' : 'c5';
+        html += `<section class="cz-unit-block">${units.start({
+          color: tint, title: nd.title, what: `${nd.title}. Выбрать уровень английского`,
+          inner: `<span class="cz-unit-k">Финиш уровня ${esc(L.code)}${ic('down', 'cz-unit-caret')}</span><span class="cz-unit-t">${esc(nd.title)}</span>`,
+        })}
           <div class="cz-path"><div class="cz-node-wrap" style="--off:0px">${isCur ? '<div class="cz-start">Начать</div>' : ''}
-          <button class="cz-node exam c5${p.done[nd.id] ? ' done' : ''}${isCur ? ' cur' : ''}${!p.done[nd.id] && !isCur && nd.index > lastIdx ? ' lock' : ''}" data-node="${nd.id}" id="n-${nd.id}" aria-label="${esc(nd.title)}">${ic('trophy')}</button>
+          <button class="cz-node exam ${tint}${p.done[nd.id] ? ' done' : ''}${isCur ? ' cur' : ''}${!p.done[nd.id] && !isCur && nd.index > lastIdx ? ' lock' : ''}" data-node="${nd.id}" id="n-${nd.id}" aria-label="${esc(nd.title)}">${ic('trophy')}</button>
           ${p.best[nd.id] ? `<div class="eg-best">${p.best[nd.id]}%</div>` : ''}</div></div></section>`;
       }
     }
@@ -1214,8 +1223,7 @@ export async function renderPath(app, route) {
     html += `<p class="cz-foot-note">Порядок тем идёт за учебниками English File уровней Elementary, Pre-intermediate и Intermediate. Тексты, диалоги и задания курса написаны для flashy, озвучка: записи из учебников, остальное синтезом речи.</p></div></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
-    $$('[data-levels]', app).forEach((b) => (b.onclick = pickLevel));
-    pinUnits(app);
+    units.pin(app, pickLevel);
     const curEl = current && document.getElementById('n-' + current.id);
     if (curEl && 'IntersectionObserver' in window) {
       const jump = document.createElement('button');
@@ -1263,7 +1271,7 @@ export async function renderPath(app, route) {
     const old = $('.cz-pop-node', app);
     if (old) { const same = old.dataset.id === id; old.remove(); if (same) return; }
     const pop = document.createElement('div');
-    pop.className = `cz-pop-node ${nd.u ? unitColor(nd.u.level, nd.u) : 'c5'}`;
+    pop.className = `cz-pop-node ${nodeTint(id)}`;
     pop.dataset.id = id;
     const what = nd.kind === 'words' ? nd.words.map((w) => w.en).join(', ') : nd.kind === 'theory' ? nd.u.theory.map((c) => c.t).join(' · ') : NODE_WHAT[nd.kind];
     const xp = nd.kind === 'exam' ? 30 : 10;
