@@ -20,7 +20,8 @@ CAST = {'Anna': 'bf_emma', 'Tom': 'bm_fable', 'Mia': 'bf_isabella', 'Leo': 'bm_l
         'Tourist': 'am_adam', 'Marco': 'am_puck', 'Guest': 'am_eric', 'Daniel': 'am_liam'}
 # Слова, которые пишутся одинаково, а читаются по-разному: так они звучат в значении из курса.
 SOUNDS = {'close': 'klˈəʊz', 'use': 'jˈuːz', 'permit': 'pəmˈɪt', 'record': 'ɹɪkˈɔːd', 'content': 'kəntˈɛnt', 'tear': 'tˈeə',
-          'rebel': 'ɹɪbˈɛl', 'graduate': 'ɡɹˈadʒuːeɪt', 'live': 'lˈɪv'}
+          'rebel': 'ɹɪbˈɛl', 'graduate': 'ɡɹˈadʒuːeɪt', 'live': 'lˈɪv', 'excuse': 'ɪkskjˈuːs', 'separate': 'sˈɛpəɹeɪt',
+          'convict': 'kənvˈɪkt', 'transfer': 'tɹansfˈɜː', 'misuse': 'mɪsjˈuːz', 'overuse': 'ˌəʊvəjˈuːz', 'insult': 'ɪnsˈʌlt', 'upgrade': 'ʌpɡɹˈeɪd'}
 sys.path.insert(0, HERE)
 from en_clip_match import targets  # noqa: E402
 from en_tts_inworld import ordered, spoken  # noqa: E402
