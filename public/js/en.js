@@ -1093,8 +1093,8 @@ function goalScreen(p) {
 }
 
 /* ================================================================ страницы */
-const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
-  <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div>`;
+const skeleton = () => `<div class="cz-page has-rail" aria-busy="true"><div class="cz-rail"><div class="cz-skel hello"></div></div><div class="cz-col"><div class="cz-skel bar"></div>
+  <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div></div>`;
 const LEVEL_COLOR = { s: 'c5', a1: 'c0', a2: 'c1', b1: 'c3', b2: 'c2', c1: 'c4' };
 const unitColor = (L, u) => (L.key === 's' ? 'c5' : `c${(['a1', 'a2', 'b1', 'b2', 'c1'].indexOf(L.key) * 2 + (u.n - 1) % 2) % 5}`);
 const dueCard = (n) => `<a class="cz-due" href="#/en/train/due"><span class="cz-due-ic">${ic('repeat')}</span>
@@ -1172,15 +1172,16 @@ export async function renderPath(app, route) {
       : !current && whole ? `Уровень ${VL.code} пройден! Можно повторить его или идти дальше.`
       : !current ? 'Курс пройден! Well done! Повторяйте слова и проходите тесты уровней ещё раз.'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title}${current.u ? ` · ${current.u.ru}` : ''}. Let's go?`;
-    let html = `<div class="cz-page en-page">
-      <div class="cz-hello">${mascot('bird', todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
+    let html = `<div class="cz-page en-page has-rail">
+      <div class="cz-rail"><div class="cz-hello">${mascot('bird', todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/en/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
       ${due ? dueCard(due) : ''}
       ${nyCount()}
       <div class="cz-goal${todayXp >= goalOf(p) ? ' met' : ''}"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, goalOf(p))} / ${goalOf(p)} XP</span></div>
         <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / goalOf(p)) * 100)}%"></span></div>
-        <div class="cz-goal-sub">${lvDone} из ${lvNodes.length} шагов уровня ${esc(VL.code)}</div></div>`;
+        <div class="cz-goal-sub">${lvDone} из ${lvNodes.length} шагов уровня ${esc(VL.code)}</div></div>
+      <a class="cz-rail-link" href="#/course/league">${ic('trophy')}<span><b>Недельная лига</b><small>Сравните свой опыт с другими</small></span>${ic('next')}</a></div><div class="cz-col">`;
     html += `<h2 class="cz-section-title en-level"><span class="en-lv ${LEVEL_COLOR[vk]}">${esc(VL.code)}</span>${esc(VL.ru)}</h2><p class="eg-block-sub">${esc(VL.sub)}</p>`;
     for (const L of C.levels.filter((x) => x.key === vk || (vk === 'a1' && x.key === 's'))) {
       const groups = L.units.map((u) => ({ u, nodes: C.nodes.filter((x) => x.unit === u.key) }));
@@ -1210,7 +1211,7 @@ export async function renderPath(app, route) {
       }
     }
     if (nextL) html += nextLevelBtn(nextL.key, `${nextL.code} ${nextL.ru}`);
-    html += `<p class="cz-foot-note">Порядок тем идёт за учебниками English File уровней Elementary, Pre-intermediate и Intermediate. Тексты, диалоги и задания курса написаны для flashy, озвучка: записи из учебников, остальное синтезом речи.</p></div>`;
+    html += `<p class="cz-foot-note">Порядок тем идёт за учебниками English File уровней Elementary, Pre-intermediate и Intermediate. Тексты, диалоги и задания курса написаны для flashy, озвучка: записи из учебников, остальное синтезом речи.</p></div></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     $$('[data-levels]', app).forEach((b) => (b.onclick = pickLevel));

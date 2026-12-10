@@ -5,7 +5,7 @@
  * Поэтому после любой правки в public/ номер и сумму ниже обновляет `node scripts/shell.js`, за этим следит тест.
  * Данные (/api/) берутся из сети, а без неё из кэша.
  */
-const SHELL = 'flashy-shell-v52'; // сумма файлов: 3bd2677ea78e
+const SHELL = 'flashy-shell-v56'; // сумма файлов: 0316162725c2
 const HANZI = 'flashy-hanzi'; // порядок черт иероглифов (hanzi-writer-data с jsDelivr) не меняется — кэшируем навсегда
 const API = 'flashy-api';
 const AUDIO_CACHE = 'flashy-course-audio'; // клипы озвучки курса: имя файла — хэш текста, содержимое не меняется

@@ -1378,7 +1378,7 @@ export async function hanzi(app, route, id) {
     const cs = getComputedStyle(document.documentElement);
     const v = (n) => cs.getPropertyValue(n).trim();
     const dark = document.documentElement.classList.contains('dark');
-    return { ink: v('--ink'), accent: v('--accent'), outline: dark ? '#3b4642' : '#d3d9d4' };
+    return { ink: v('--ink'), accent: v('--accent-ink'), outline: dark ? '#3B4A55' : '#DEDAD2' };
   }
 
   /** Слово с отмеченным текущим иероглифом; при письме по памяти текущий и следующие скрыты. */

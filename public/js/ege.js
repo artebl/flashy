@@ -800,8 +800,8 @@ function goalScreen(K, p) {
 }
 
 /* ================================================================ страницы */
-const skeleton = () => `<div class="cz-page" aria-busy="true"><div class="cz-skel bar"></div><div class="cz-skel hello"></div>
-  <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div>`;
+const skeleton = () => `<div class="cz-page has-rail" aria-busy="true"><div class="cz-rail"><div class="cz-skel hello"></div></div><div class="cz-col"><div class="cz-skel bar"></div>
+  <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div></div>`;
 const colorOf = (n) => `c${n % 5}`;
 const dueCard = (key, n) => `<a class="cz-due" href="#/ege/${key}/train/due"><span class="cz-due-ic">${ic('repeat')}</span>
   <span class="cz-due-t"><b>Пора повторить</b><span>${plural(n, 'факт', 'факта', 'фактов')} ждут повторения</span></span><span class="cz-due-go cz-btn small">Повторить</span><span class="cz-due-arr">${ic('next')}</span></a>`;
@@ -870,15 +870,16 @@ export async function renderPath(app, route, key) {
       : !current && whole ? 'Блок пройден! Можно повторить его или идти дальше.'
       : !current ? 'Курс пройден! Повторяйте факты в разделе справочника и решайте пробник ещё раз.'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title}. Поехали?`;
-    let html = `<div class="cz-page eg-page">
-      <div class="cz-hello">${mascot(K.who, todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
+    let html = `<div class="cz-page eg-page has-rail">
+      <div class="cz-rail"><div class="cz-hello">${mascot(K.who, todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/ege/${key}/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
       ${due ? dueCard(key, due) : ''}
       ${nyCount()}
       <div class="cz-goal${todayXp >= goalOf(p) ? ' met' : ''}"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, goalOf(p))} / ${goalOf(p)} XP</span></div>
         <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / goalOf(p)) * 100)}%"></span></div>
-        <div class="cz-goal-sub">${lvDone} из ${lvNodes.length} шагов блока</div></div>`;
+        <div class="cz-goal-sub">${lvDone} из ${lvNodes.length} шагов блока</div></div>
+      <a class="cz-rail-link" href="#/course/league">${ic('trophy')}<span><b>Недельная лига</b><small>Сравните свой опыт с другими</small></span>${ic('next')}</a></div><div class="cz-col">`;
     for (const b of VB === main[0] ? C.blocks.filter((x) => x.intro || x === VB) : [VB]) {
       html += `<h2 class="cz-section-title">${b.intro ? '' : `Блок ${b.n}. `}${esc(b.title)}</h2>${b.sub ? `<p class="eg-block-sub">${esc(b.sub)}</p>` : ''}`;
       const groups = b.units.map((u) => ({ u, nodes: C.nodes.filter((x) => x.block === b.n && x.unit === u.n) }));
@@ -908,7 +909,7 @@ export async function renderPath(app, route, key) {
       <div class="cz-path"><div class="cz-node-wrap" style="--off:0px">${current && current.id === 'final' ? '<div class="cz-start">Начать</div>' : ''}
       <button class="cz-node exam c5${p.done.final ? ' done' : ''}${current && current.id === 'final' ? ' cur' : ''}" data-node="final" id="n-final" aria-label="${esc(fin.title)}">${ic('trophy')}</button>
       ${p.best.final ? `<div class="eg-best">${p.best.final}%</div>` : ''}</div></div></section>`;
-    html += `<p class="cz-foot-note">${esc(C.note || '')}</p></div>`;
+    html += `<p class="cz-foot-note">${esc(C.note || '')}</p></div></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     $$('[data-levels]', app).forEach((b) => (b.onclick = pickBlock));

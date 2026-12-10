@@ -18,7 +18,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <!-- Тема: светлая, тёмная или как в системе. Ставится до отрисовки, чтобы не мигало. -->
-  <meta name="theme-color" content="#FFFBE9">
+  <meta name="theme-color" content="#FFFEFA">
   <script>
     (function () {
       var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -28,7 +28,7 @@
         var dark = t === 'dark' || (t !== 'light' && !!(mq && mq.matches));
         document.documentElement.classList.toggle('dark', dark);
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', dark ? '#0D1B14' : '#FFFBE9');
+        if (m) m.setAttribute('content', dark ? '#141C22' : '#FFFEFA');
       }
       window.__applyTheme = apply;
       apply();
@@ -57,6 +57,8 @@
       // Урок и карточки идут во весь экран: шапку прячем сразу, чтобы она не мелькала.
       if (/^\/(course\/(play|cards|practice|tones|review|mock)|en\/(play|cards|train)|ege\/\w+\/(play|cards|train))\b/.test(path)) document.documentElement.classList.add('boot-full');
       else if (course) document.documentElement.classList.add('boot-path');
+      // На компьютере слева стоит меню: место под него держим с первого кадра. Где меню нет, решает sideOf в nav.js.
+      if (!document.documentElement.classList.contains('boot-full') && !/^\/(login|register|level|create|review|sets\/[\w-]+\/.)/.test(path)) document.documentElement.classList.add('side');
     })();
   </script>
   <!-- iPhone: «Поделиться → На экран „Домой“» открывает Flashy во весь экран, без панелей Safari -->
@@ -88,7 +90,7 @@
       if (ios && safari && !app && !hidden) document.getElementById('install-hint').hidden = false;
     })();
   </script>
-  <main id="app"><div class="cz-page" aria-busy="true" data-boot><div class="cz-skel bar"></div><div class="cz-skel hello"></div><div class="cz-skel unit"></div><div class="cz-skel node"></div><div class="cz-skel node"></div><div class="cz-skel node"></div></div></main>
+  <main id="app"><div class="cz-page has-rail" aria-busy="true" data-boot><div class="cz-rail"><div class="cz-skel hello"></div></div><div class="cz-col"><div class="cz-skel bar"></div><div class="cz-skel unit"></div><div class="cz-skel node"></div><div class="cz-skel node"></div><div class="cz-skel node"></div></div></div></main>
   <div id="toasts"></div>
   <script type="module" src="/js/main.js"></script>
 </body>
