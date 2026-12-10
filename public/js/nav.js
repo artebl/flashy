@@ -221,6 +221,35 @@ export function openLevels({ title, items, onPick }) {
   const cur = $('.lv-row.on', v);
   if (cur) cur.scrollIntoView({ block: 'nearest' });
 }
+/**
+ * Плашки уроков: все одной высоты, а та, на которую целиком наехала следующая, прячется, чтобы её край не выглядывал.
+ */
+export function pinUnits(root) {
+  const col = $('.cz-col', root), plates = col ? $$('.cz-unit-block > .cz-unit', col) : [];
+  if (plates.length < 2) return;
+  let asked = 0;
+  const cover = () => {
+    asked = 0;
+    const pin = parseFloat(getComputedStyle(plates[0]).top) || 0;
+    let next = Infinity;
+    for (let i = plates.length - 1; i >= 0; i--) {
+      const y = plates[i].getBoundingClientRect().top;
+      plates[i].classList.toggle('under', next <= pin + 0.5);
+      next = y;
+    }
+  };
+  const later = () => { if (!asked) asked = requestAnimationFrame(cover); };
+  const size = () => {
+    if (!col.isConnected) { window.removeEventListener('scroll', later); window.removeEventListener('resize', size); return; }
+    col.style.removeProperty('--unit-h');
+    col.style.setProperty('--unit-h', `${Math.ceil(Math.max(...plates.map((x) => x.offsetHeight)))}px`);
+    cover();
+  };
+  window.addEventListener('scroll', later, { passive: true });
+  window.addEventListener('resize', size);
+  size();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+}
 /** Куда прокрутить путь после выбора: текущий шаг уровня, иначе первый непройденный, иначе первый. */
 export function scrollToLevel(nodes, p, current) {
   const nd = nodes.find((n) => current && n.id === current.id) || nodes.find((n) => !p.done[n.id]) || nodes[0];

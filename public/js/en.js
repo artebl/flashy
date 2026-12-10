@@ -18,7 +18,7 @@
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
-import { unitBtn, openLevels, scrollToLevel, pathView, nextLevelBtn } from './nav.js';
+import { unitBtn, openLevels, scrollToLevel, pathView, nextLevelBtn, pinUnits } from './nav.js';
 import { playDeck, deckModes } from './cards.js';
 import { nyCount } from './newyear.js';
 import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, micSession, wireBank, fillBar } from './fx.js';
@@ -1095,7 +1095,7 @@ function goalScreen(p) {
 /* ================================================================ страницы */
 const skeleton = () => `<div class="cz-page has-rail" aria-busy="true"><div class="cz-rail"><div class="cz-skel hello"></div></div><div class="cz-col"><div class="cz-skel bar"></div>
   <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div></div>`;
-const LEVEL_COLOR = { s: 'c5', a1: 'c0', a2: 'c1', b1: 'c3', b2: 'c2', c1: 'c4' };
+const LEVEL_COLOR = { s: 'c5', a1: 'c0', a2: 'c2', b1: 'c4', b2: 'c1', c1: 'c3' };
 const unitColor = (L, u) => (L.key === 's' ? 'c5' : `c${(['a1', 'a2', 'b1', 'b2', 'c1'].indexOf(L.key) * 2 + (u.n - 1) % 2) % 5}`);
 const dueCard = (n) => `<a class="cz-due" href="#/en/train/due"><span class="cz-due-ic">${ic('repeat')}</span>
   <span class="cz-due-t"><b>Пора повторить</b><small>${plural(n, 'слово ждёт', 'слова ждут', 'слов ждут')} повторения</small></span><span class="cz-due-go">Повторить</span><span class="cz-due-arr">${ic('next')}</span></a>`;
@@ -1215,6 +1215,7 @@ export async function renderPath(app, route) {
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     $$('[data-levels]', app).forEach((b) => (b.onclick = pickLevel));
+    pinUnits(app);
     const curEl = current && document.getElementById('n-' + current.id);
     if (curEl && 'IntersectionObserver' in window) {
       const jump = document.createElement('button');

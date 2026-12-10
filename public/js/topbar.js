@@ -25,9 +25,9 @@ export function flag(kind, cls = '') {
       <circle cx="15.5" cy="4.5" r="1.3" fill="#FFD23F"/><circle cx="18" cy="7.8" r="1.3" fill="#FFD23F"/><circle cx="18" cy="11.8" r="1.3" fill="#FFD23F"/><circle cx="15.5" cy="15" r="1.3" fill="#FFD23F"/>`,
     gb: `<rect width="36" height="27" fill="#2453A6"/><path d="M0 0l36 27M36 0L0 27" stroke="#fff" stroke-width="5.5"/><path d="M0 0l36 27M36 0L0 27" stroke="#E5384F" stroke-width="2"/>
       <path d="M18 0v27M0 13.5h36" stroke="#fff" stroke-width="8"/><path d="M18 0v27M0 13.5h36" stroke="#E5384F" stroke-width="4.5"/>`,
-    hist: `<rect width="36" height="27" fill="#FF8A3D"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21h16M11.5 18h13M18 5l8 4H10z"/><path d="M13 9.5V18M18 9.5V18M23 9.5V18"/></g>`,
-    soc: `<rect width="36" height="27" fill="#1E86CC"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v17M13 22h10M10 8h16"/><path d="M10 8l-3.5 7h7zM26 8l-3.5 7h7z"/></g>`,
-    cards: `<rect width="36" height="27" fill="#3A9A1E"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><rect x="10" y="8" width="13" height="13" rx="2.5"/><path d="M14 5h10a2.5 2.5 0 0 1 2.5 2.5V17"/></g>`,
+    hist: `<rect width="36" height="27" fill="#D72101"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21h16M11.5 18h13M18 5l8 4H10z"/><path d="M13 9.5V18M18 9.5V18M23 9.5V18"/></g>`,
+    soc: `<rect width="36" height="27" fill="#0078BD"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v17M13 22h10M10 8h16"/><path d="M10 8l-3.5 7h7zM26 8l-3.5 7h7z"/></g>`,
+    cards: `<rect width="36" height="27" fill="#FFB948"/><g fill="none" stroke="#452800" stroke-width="2.2" stroke-linejoin="round"><rect x="10" y="8" width="13" height="13" rx="2.5"/><path d="M14 5h10a2.5 2.5 0 0 1 2.5 2.5V17"/></g>`,
     none: '<rect width="36" height="27" fill="#DEDAD2"/><path d="M18 8v11M12.5 13.5h11" stroke="#6C6962" stroke-width="2.4" stroke-linecap="round"/>',
   }[kind] || '';
   return `<svg class="flag ${cls}" viewBox="0 0 36 27" aria-hidden="true" focusable="false"><clipPath id="fc-${kind}"><rect width="36" height="27" rx="6"/></clipPath><g clip-path="url(#fc-${kind})">${body}</g></svg>`;

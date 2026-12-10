@@ -14,7 +14,7 @@
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
 import { ic, confetti, mascot } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
-import { unitBtn, openLevels, scrollToLevel, pathView, nextLevelBtn } from './nav.js';
+import { unitBtn, openLevels, scrollToLevel, pathView, nextLevelBtn, pinUnits } from './nav.js';
 import { nyCount } from './newyear.js';
 import { playDeck, deckModes } from './cards.js';
 import { dragSheet } from './swipe.js';
@@ -913,6 +913,7 @@ export async function renderPath(app, route, key) {
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     $$('[data-levels]', app).forEach((b) => (b.onclick = pickBlock));
+    pinUnits(app);
     const curEl = current && document.getElementById('n-' + current.id);
     if (curEl && 'IntersectionObserver' in window) {
       const jump = document.createElement('button');
