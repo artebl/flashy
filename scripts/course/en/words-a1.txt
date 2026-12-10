@@ -585,3 +585,91 @@ drove | ехал за рулём | She drove to work. | Она поехала н
 told | рассказал | Leo told me. | Лео мне рассказал.
 sent | отправил | I sent an email. | Я отправил письмо.
 wore | носил | She wore a red hat. | На ней была красная шляпа.
+
+@ 13 | Меры и дом
+metre | метр | 📏
+kilometre | километр | 🛣️
+mile | миля | 🏁
+kilo | килограмм | ⚖️
+litre | литр | 🧴
+half | половина | 🌗
+pair | пара | 👟
+ceiling | потолок | 🏠
+stairs | лестница | 🪜
+balcony | балкон | 🌇
+shelf | полка | 🗄️
+statue | статуя | 🗽
+square | площадь | 🏛️
+ghost | привидение | 👻
+@ 14 | Музыка
+song | песня | 🎵
+drums | барабаны | 🥁
+pianist | пианист | 🎹
+choir | хор | 🎶
+headphones on | в наушниках | 🎧
+dance | танцевать | 💃
+loud music | громкая музыка | 📢
+@ 14 | Фразы с like и love
+hate | ненавидеть | 😠
+don't mind | не иметь ничего против | 🤷
+go for a walk | идти гулять | 🚶
+go hiking | ходить в походы | 🥾
+go shopping | ходить по магазинам | 🛍️
+have fun | веселиться | 🎉
+at weekends | по выходным | 📅
+@ 15 | На рынке и в магазине
+carrot | морковь | 🥕
+pepper | перец | 🌶️
+mushroom | гриб | 🍄
+onion | лук | 🧅
+peas | горох | 🫛
+melon | дыня | 🍈
+mango | манго | 🥭
+nuts | орехи | 🥜
+bank card | банковская карта | 💳
+cheap | дешёвый | 🪙
+expensive | дорогой | 💎
+purse | кошелёк (женский) | 👛
+basket | корзина | 🧺
+spend money | тратить деньги | 💸
+snack | перекус | 🍿
+@ 16 | Даты и праздники
+third | третий | 3️⃣
+fourth | четвёртый | 4️⃣
+fifth | пятый | 5️⃣
+eleventh | одиннадцатый | 🕚
+twelfth | двенадцатый | 🕛
+twentieth | двадцатый | the twentieth of May | двадцатое мая
+twenty-first | двадцать первый | the twenty-first of June | двадцать первое июня
+thirtieth | тридцатый | the thirtieth of April | тридцатое апреля
+Thanksgiving | День благодарения | 🦃
+Easter | Пасха | 🥚
+invite | приглашать | 💌
+candle | свеча | 🕯️
+blow out | задуть | 🌬️
+guest | гость | 🙋
+fireworks | фейерверк | 🎆
+@ 17 | Как именно
+quietly | тихо | 🤫
+loudly | громко | 📣
+slowly | медленно | 🐢
+quickly | быстро | 🐇
+carefully | осторожно | 🚧
+normally | обычно | 🕰️
+together | вместе | 👫
+@ 17 | Хочу сделать
+take a photo | сфотографировать | 📸
+have a sandwich | съесть бутерброд | 🥪
+turn left | повернуть налево | ⬅️
+turn right | повернуть направо | ➡️
+go straight on | идти прямо | ⬆️
+leave home | выйти из дома | 🚪
+get up early | встать рано | 🌅
+@ 18 | Что мы делали
+arrived late | пришёл поздно | We arrived late. | Мы приехали поздно.
+checked in | заселился | We checked in at two. | Мы заселились в два.
+rented a car | взял машину напрокат | They rented a car. | Они взяли машину напрокат.
+packed a suitcase | собрал чемодан | I packed a suitcase. | Я собрал чемодан.
+painted a picture | нарисовал картину | She painted a picture. | Она нарисовала картину.
+laughed | смеялся | We laughed all night. | Мы смеялись всю ночь.
+relaxed | отдыхал | He relaxed on the beach. | Он отдыхал на пляже.

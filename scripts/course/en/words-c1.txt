@@ -569,3 +569,116 @@ pave the way for | проложить путь | It paved the way for change.
 come into effect | вступить в силу | The law comes into effect in May.
 go ahead | начинать, действовать | Go ahead, I'm listening.
 up and running | работающий | The site is up and running.
+
+@ 13 | Общество и власть
+impose | навязывать, вводить | They imposed a tax.
+enforce | обеспечивать соблюдение | enforce the law
+abolish | отменить (закон) | Slavery was abolished.
+tourism tax | туристический налог | The city introduced a tourism tax.
+declining population | убывающее население | a declining population
+overcrowding | перенаселённость | overcrowding in prisons
+housing | жильё | affordable housing
+the go-ahead | разрешение, добро | They gave us the go-ahead.
+@ 13 | Решать и призывать
+raise awareness of | привлекать внимание к | raise awareness of the problem
+crack down on | взяться за, бороться с | The police cracked down on crime.
+in two minds about | в нерешительности | I'm in two minds about it.
+undecided | не решивший | I'm still undecided.
+disapproval | неодобрение | a look of disapproval
+obligation | обязательство | a moral obligation
+for the foreseeable future | на ближайшее будущее | We'll stay for the foreseeable future.
+come up with | придумать | She came up with a plan.
+@ 14 | Преступление и тайна
+plead guilty | признать вину | He pleaded guilty.
+found guilty | признан виновным | She was found guilty.
+prosecute | преследовать по суду | He was prosecuted for fraud.
+imprisonment | тюремное заключение | life imprisonment
+stalker | преследователь | She was followed by a stalker.
+sneak into | прокрасться в | They sneaked into the house.
+outbreak | вспышка (болезни) | an outbreak of flu
+inaccessible | недоступный | an inaccessible beach
+@ 14 | Архив и прошлое
+heritage | наследие | cultural heritage
+indigenous | коренной | indigenous culture
+landowner | землевладелец | a rich landowner
+eternity | вечность | It took an eternity.
+notable for | примечательный чем-то | The town is notable for its castle.
+upkeep | содержание (дома) | the upkeep of the castle
+previous day | накануне | It happened the previous day.
+lesser-known | малоизвестный | a lesser-known writer
+@ 15 | Ирония и упрёки
+not suffer fools gladly | не терпеть глупцов | She doesn't suffer fools gladly.
+take no prisoners | действовать без жалости | He takes no prisoners.
+rub someone up the wrong way | раздражать кого-то | He rubs me up the wrong way.
+do the donkey work | делать черновую работу | I always do the donkey work.
+slip your mind | вылететь из головы | It completely slipped my mind.
+get on a bit | стареть | My dad is getting on a bit.
+hard of hearing | плохо слышащий | My gran is hard of hearing.
+go down the drain | пойти прахом | All that work went down the drain.
+@ 15 | Какой он
+introverted | замкнутый | a quiet, introverted man
+hostile | враждебный | a hostile reply
+offensive | оскорбительный | an offensive joke
+truthful | правдивый | a truthful answer
+vulnerable | уязвимый | I felt vulnerable.
+engrossed in | поглощённый чем-то | engrossed in a book
+conscientious | добросовестный | a conscientious student
+eclectic | разношёрстный | an eclectic taste in music
+@ 16 | Здоровье и покой
+mindfulness | осознанность | She practises mindfulness.
+stress-free | без стресса | a stress-free life
+aches and pains | болячки | He complains about his aches and pains.
+prescribed medication | выписанные лекарства | take your prescribed medication
+get back into shape | вернуть форму | I must get back into shape.
+nutritional | питательный | nutritional value
+vitamin-rich | богатый витаминами | vitamin-rich food
+wear off | пройти, ослабнуть | The pain wore off.
+@ 16 | Как это делается
+effortlessly | без усилий | She dances effortlessly.
+repeatedly | неоднократно | I repeatedly asked him.
+thoroughly | тщательно | thoroughly cleaned
+realistically | реалистично | Realistically, we can't win.
+individually | по отдельности | They were tested individually.
+falsely | ложно | falsely accused
+publicly | публично | He publicly apologised.
+poorly | плохо | a poorly paid job
+@ 17 | Карьера и деньги
+work your way up | пробиться наверх | She worked her way up.
+get down to work | взяться за работу | Let's get down to work.
+work against the clock | работать наперегонки со временем | We're working against the clock.
+steady job | постоянная работа | a steady job
+out of a job | без работы | I'm out of a job.
+resign from | уйти с должности | He resigned from the board.
+take out a loan | взять кредит | We took out a loan.
+pay out | выплатить | The insurance paid out.
+intern | стажёр | She's an intern.
+@ 17 | Разговорные обороты
+as easy as pie | проще простого | It was as easy as pie.
+go to town | разойтись, не жалеть сил | She went to town on the cake.
+go easy on | полегче с | Go easy on the salt.
+get at | намекать | What are you getting at?
+get your hands on | заполучить | Where can I get my hands on it?
+rip off | обдирать | They ripped us off.
+all in one piece | целый и невредимый | We arrived all in one piece.
+have a frog in your throat | охрипнуть | Sorry, I've a frog in my throat.
+keep on track | не сбиваться с пути | Let's keep on track.
+@ 18 | Язык эссе
+integral to | неотъемлемый для | Trust is integral to friendship.
+vital role | важнейшая роль | play a vital role
+strong influence | сильное влияние | have a strong influence on
+cause for concern | повод для беспокойства | It's a cause for concern.
+apparent | очевидный | It soon became apparent.
+clear understanding | чёткое понимание | a clear understanding of the issue
+central to | ключевой для | It's central to my argument.
+inferior | худший, уступающий | inferior quality
+inaccuracy | неточность | full of inaccuracies
+@ 18 | Образование и будущее
+aspiration | стремление | her aspirations for the future
+careers advice | консультация по профессии | get careers advice
+take a gap year | взять год перерыва | I took a gap year.
+social skills | навыки общения | good social skills
+break the glass ceiling | пробить стеклянный потолок | She broke the glass ceiling.
+deprivation | лишения, нужда | social deprivation
+unfairness | несправедливость | the unfairness of the system
+credibility | доверие, авторитет | He lost all credibility.
+emulate | подражать, равняться на | She tried to emulate her hero.

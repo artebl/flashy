@@ -500,3 +500,113 @@ pull someone's leg | разыгрывать | Are you pulling my leg?
 hit the nail on the head | попасть в точку | You hit the nail on the head.
 let the cat out of the bag | проболтаться | Who let the cat out of the bag?
 call it a day | закончить на сегодня | Let's call it a day.
+
+@ 13 | Подробности о человеке
+well-balanced | уравновешенный | a well-balanced person
+adventurous | любящий приключения | an adventurous traveller
+cautious | осторожный | a cautious driver
+keen | увлечённый | a keen photographer
+generosity | щедрость | Thank you for your generosity.
+friendliness | дружелюбие | I was struck by their friendliness.
+self-esteem | самооценка | low self-esteem
+identify with | узнавать себя в ком-то | I identify with the hero.
+@ 13 | Искусство
+minor character | второстепенный персонаж | a minor character in the book
+predictable plot | предсказуемый сюжет | a film with a predictable plot
+opening chapter | первая глава | The opening chapter is brilliant.
+debut album | дебютный альбом | her debut album
+massive hit | огромный хит | It became a massive hit.
+illustration | иллюстрация | a stunning illustration
+inspiration | вдохновение | Where do you find inspiration?
+release | выпускать (песню, фильм) | They released a new track.
+@ 14 | Жесты
+shake your head | покачать головой | She shook her head.
+nod | кивать | He nodded.
+bite your lip | закусить губу | She bit her lip.
+blush | краснеть | He always blushes.
+avoid eye contact | избегать взгляда | He avoided eye contact.
+rub your eyes | тереть глаза | The child rubbed his eyes.
+give someone a hug | обнять кого-то | Give me a hug!
+lick | лизать | The dog licked my hand.
+@ 14 | Тишина и темнота
+darkness | темнота | in complete darkness
+mysterious | загадочный | a mysterious stranger
+stormy | штормовой | a stormy night
+hut | хижина | 🛖
+bench | скамейка | We sat on a bench.
+gather | собираться | People gathered outside.
+endless | бесконечный | an endless road
+peaceful | мирный, спокойный | a peaceful village
+@ 15 | Доводы
+as long as | при условии что | As long as you're happy.
+assuming | если предположить | Assuming you're right, what next?
+even if | даже если | I'll go even if it rains.
+more or less | более или менее | It's more or less finished.
+in turn | в свою очередь | This, in turn, causes stress.
+beneficial | полезный, благотворный | beneficial for health
+importance | важность | the importance of sleep
+in the light of | в свете чего-то | in the light of new facts
+@ 15 | Природа и мы
+carbon emissions | выбросы углерода | reduce carbon emissions
+ecologically safe | экологически безопасный | an ecologically safe product
+environmental | экологический | environmental problems
+do without | обойтись без | I can't do without coffee.
+short-term | краткосрочный | a short-term solution
+scientifically proven | научно доказанный | It's scientifically proven.
+seasonal | сезонный | seasonal vegetables
+inner-city | в центре города | an inner-city school
+@ 16 | Вещи и их вид
+portable charger | внешний аккумулятор | 🔋
+virtual-reality headset | шлем виртуальной реальности | a virtual-reality headset
+wireless | беспроводной | wireless headphones
+loose-fitting | свободный (об одежде) | loose-fitting trousers
+high-heeled | на высоком каблуке | high-heeled shoes
+long-sleeved | с длинным рукавом | a long-sleeved shirt
+sticker | наклейка | a sticker on my laptop
+belongings | личные вещи | Don't leave your belongings.
+@ 16 | Оценка
+conventional | традиционный, обычный | a conventional wedding
+abstract | абстрактный | abstract art
+dramatic | резкий, драматичный | a dramatic change
+suitable | подходящий | a suitable candidate
+valuable | ценный | a valuable ring
+diverse | разнообразный | a diverse city
+thoughtless | необдуманный | a thoughtless remark
+enjoyable | приятный | an enjoyable evening
+@ 17 | Праздник и люди
+refreshments | напитки и закуски | Refreshments were served.
+last-minute | в последнюю минуту | a last-minute change
+grown-up | взрослый | Be a grown-up!
+make an arrest | произвести арест | The police made an arrest.
+make a promise | дать обещание | I made a promise.
+give a talk | выступить с докладом | She gave a talk on art.
+badly behaved | невоспитанный | badly behaved children
+welcoming | гостеприимный | a welcoming host
+@ 17 | В процессе
+in progress | идёт, в процессе | The meeting is in progress.
+follow up | довести до конца, проверить | I'll follow up on that.
+award | награда | 🏅
+collect | собирать | She collects stamps.
+confirmation | подтверждение | an email confirmation
+sign up | записаться | I signed up for a course.
+registration | регистрация | Registration is free.
+venue | место проведения | a concert venue
+@ 18 | Слова с суффиксами
+patience | терпение | You need patience.
+satisfaction | удовлетворение | job satisfaction
+confession | признание | a full confession
+definition | определение | the definition of success
+enjoyment | удовольствие | I read for enjoyment.
+tiredness | усталость | signs of tiredness
+emotional | эмоциональный | an emotional speech
+definitely | определённо | Definitely not!
+@ 18 | Идиомы и выражения
+put your mind to | всерьёз взяться | You can do it if you put your mind to it.
+have an eye for | иметь чутьё на | She has an eye for detail.
+sail through | легко сдать | He sailed through the exam.
+fall out with | поссориться с | I fell out with my sister.
+see the best in | видеть лучшее в | She sees the best in people.
+come up | возникнуть | Something has come up.
+speak out | высказаться открыто | He spoke out against war.
+in actual fact | на самом-то деле | In actual fact, I was wrong.
+appeal to | нравиться, привлекать | The idea appeals to me.

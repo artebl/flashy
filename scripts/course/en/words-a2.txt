@@ -422,3 +422,104 @@ road sign | дорожный знак | 🛑
 speed limit | ограничение скорости | The speed limit is sixty. | Ограничение скорости шестьдесят.
 roundabout | круговое движение | Turn left at the roundabout. | На кольце поверните налево.
 motorway | шоссе | 🛣️
+
+@ 13 | Кухня и количество
+herbs | травы, зелень | 🌿
+spices | специи | 🧂
+cooker | плита | 🍳
+microwave | микроволновка | 📻
+dessert | десерт | 🍮
+fruit salad | фруктовый салат | 🥗
+hamburger | гамбургер | 🍔
+a lettuce | салат-латук | 🥬
+plenty of | много, вполне достаточно | There's plenty of time. | Времени полно.
+hardly any | почти нет | There's hardly any milk. | Молока почти нет.
+not much | немного | There's not much time. | Времени немного.
+at least | по крайней мере | at least two hours | по крайней мере два часа
+about | около, примерно | about ten people | около десяти человек
+a couple of | пара | a couple of days | пара дней
+@ 14 | Что между нами общего
+in common | общего | We have a lot in common. | У нас много общего.
+teenager | подросток | 🧑
+partner | партнёр | 👥
+miserable | несчастный | 😢
+lucky | везучий | 🍀
+unlucky | невезучий | 🐈‍⬛
+shy | застенчивый | 🫣
+skinny | худой | 🦴
+@ 14 | Черты лица
+beard | борода | 🧔
+moustache | усы | 🥸
+blonde | светловолосая | 👱‍♀️
+curly hair | кудрявые волосы | 👩‍🦱
+straight hair | прямые волосы | 💇
+average height | средний рост | 📏
+glasses on | в очках | 👓
+@ 15 | Люди и занятия
+accountant | бухгалтер | 🧮
+guide | экскурсовод | 🧭
+goalkeeper | вратарь | 🧤
+winner | победитель | 🏆
+runner | бегун | 🏃
+swimmer | пловец | 🏊
+performer | артист | 🎭
+pharmacist | аптекарь | 💊
+@ 15 | Места, где…
+cathedral | собор | ⛪
+chapel | часовня | 🛐
+opera house | оперный театр | 🎼
+nursery | детский сад | 🧸
+pharmacy | аптека | ⚕️
+synagogue | синагога | 🕍
+cable car | канатная дорога | 🚡
+@ 16 | Кто изобрёл и создал
+novelist | романист | 📖
+painter | художник | 🎨
+film director | режиссёр | 🎬
+poet | поэт | 📜
+poetry | поэзия | 🪶
+scientist | учёный | 🔬
+gallery | галерея | 🖼️
+discover | открыть, обнаружить | 🔭
+@ 16 | Глагол с предлогом
+look at | смотреть на | 👀
+wait for | ждать кого-то | ⏳
+listen to | слушать | 👂
+think about | думать о | 💭
+laugh at | смеяться над | 😂
+depend on | зависеть от | 🔗
+belong to | принадлежать | 🏷️
+@ 17 | Ещё фразовые глаголы
+put on | надевать | 🧥
+take off | снимать (одежду) | 🧦
+pick up | поднять, забрать | 🤲
+throw away | выбросить | 🗑️
+give back | вернуть, отдать назад | ↩️
+drop off | подвезти, высадить | 🚗
+clean up | убрать, прибрать | 🧹
+fill in | заполнить | 📝
+@ 17 | За компьютером
+delete a file | удалить файл | ❌
+upload photos | загрузить фото | ⬆️
+share a link | поделиться ссылкой | 🔗
+do a search | искать в сети | 🔍
+earphones | наушники-вкладыши | 🎧
+have a virus | подхватить вирус (о компьютере) | 🦠
+icon | значок | 🖥️
+@ 18 | Не хороший, а плохой
+impolite | невежливый | 😤
+impossible | невозможный | 🙅
+incorrect | неверный | ✖️
+invisible | невидимый | 🫥
+unfair | несправедливый | ⚖️
+unhealthy | вредный для здоровья | 🍟
+untidy | неопрятный | 🧺
+unfriendly | недружелюбный | 😒
+@ 18 | Сравним животных
+donkey | осёл | 🫏
+worm | червяк | 🪱
+panda | панда | 🐼
+shark | акула | 🦈
+rat | крыса | 🐀
+mosquito | комар | 🦟
+bee | пчела | 🐝
