@@ -41,33 +41,49 @@ export function nyCount() {
 }
 
 /* ---------------------------------------------------------------- снег */
-let cv = null, raf = 0, flakes = [], last = 0;
+let cv = null, raf = 0, flakes = [], last = 0, W = 0, H = 0;
 const quiet = () => document.hidden || document.body.matches('.cz-playing, .study-mode') || !!document.querySelector('.atl-view, .tb-pick');
+const flake = () => ({ x: Math.random() * W, y: Math.random() * H, r: 1.6 + Math.random() * 2.6, v: 12 + Math.random() * 22, a: Math.random() * 6.28, w: 0.4 + Math.random() * 0.7 });
+/**
+ * Холст по размеру экрана. Safari при обновлении и прокрутке шлёт resize на каждом кадре (высота окна меняется),
+ * поэтому смотрим на сам холст, а летящие снежинки оставляем на месте: новые добавляем, только если не хватает.
+ */
 function size() {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h || (w === W && h === H)) return;
+  if (W) for (const f of flakes) f.x *= w / W;
+  W = w; H = h;
   const dpr = Math.min(2, devicePixelRatio || 1);
-  cv.width = innerWidth * dpr;
-  cv.height = innerHeight * dpr;
+  cv.width = W * dpr;
+  cv.height = H * dpr;
   cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
-  const n = Math.max(14, Math.min(44, Math.round((innerWidth * innerHeight) / 24000)));
-  flakes = Array.from({ length: n }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1.6 + Math.random() * 2.6, v: 12 + Math.random() * 22, a: Math.random() * 6.28, w: 0.4 + Math.random() * 0.7 }));
+  const n = Math.max(14, Math.min(44, Math.round((W * H) / 24000)));
+  flakes.length = Math.min(flakes.length, n);
+  while (flakes.length < n) flakes.push(flake());
+  if (!quiet()) draw();
 }
 function frame(t) {
   raf = requestAnimationFrame(frame);
   if (t - last < 33) return; // 30 кадров в секунду снегу хватает
-  const dt = Math.min(0.1, (t - last) / 1000);
+  const dt = Math.min(0.05, (t - last) / 1000); // после подвисания снег не догоняет упущенное
   last = t;
   const hide = quiet();
   cv.style.opacity = hide ? '0' : '1';
   if (hide) return;
+  for (const f of flakes) {
+    f.y += f.v * dt;
+    f.a += f.w * dt;
+    if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; }
+  }
+  draw();
+}
+function draw() {
   const g = cv.getContext('2d');
-  g.clearRect(0, 0, innerWidth, innerHeight);
+  g.clearRect(0, 0, W, H);
   const col = document.documentElement.classList.contains('dark') ? 'rgba(255,255,255,.45)' : '#CDE5F6';
   g.fillStyle = col;
   g.strokeStyle = col;
   for (const f of flakes) {
-    f.y += f.v * dt;
-    f.a += f.w * dt;
-    if (f.y > innerHeight + 8) { f.y = -8; f.x = Math.random() * innerWidth; }
     const x = f.x + Math.sin(f.a) * 14;
     g.beginPath();
     if (f.r > 3.2) { // крупные: снежинки из трёх палочек
@@ -85,6 +101,7 @@ function startSnow() {
   document.body.prepend(cv);
   size();
   addEventListener('resize', size);
+  last = performance.now();
   raf = requestAnimationFrame(frame);
 }
 function stopSnow() {
@@ -93,4 +110,6 @@ function stopSnow() {
   removeEventListener('resize', size);
   cv.parentNode.removeChild(cv);
   cv = null;
+  flakes = [];
+  W = H = 0;
 }

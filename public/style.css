@@ -3017,7 +3017,7 @@ body:has(.cz-foot) #toasts { bottom: auto; top: calc(64px + env(safe-area-inset-
 /* =====================================================================
  * Новогоднее оформление (класс ny на html, см. js/newyear.js)
  * ===================================================================== */
-.ny-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; transition: opacity .3s; }
+.ny-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s; }
 .ny-lights, .ny-hat { display: none; }
 .ny .ny-hat { display: block; }
 .ny .ny-lights { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 25px; pointer-events: none; overflow: hidden; }
