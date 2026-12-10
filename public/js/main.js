@@ -2,7 +2,8 @@ import { api, state, esc, $, currentRoute, go, toast, editState, setOffline, flu
 import { ic } from './bao.js';
 import * as TB from './topbar.js';
 import { initNewYear } from './newyear.js';
-import { initSwipe, takeSlide, drawBar } from './nav.js';
+import { initAcc } from './acc.js';
+import { initSwipe, takeSlide, drawBar, keepPage, forgetPages, cover } from './nav.js';
 
 /* Страницы грузятся по требованию: китайскому уроку не нужен код ЕГЭ, а списку карточек код урока. */
 const lazy = (load) => new Proxy({}, { get: (_, name) => async (...args) => (await load())[name](...args) });
@@ -19,17 +20,19 @@ const logoMark = $('.logo-mark');
 if (logoMark) logoMark.innerHTML = '<img src="/icon.svg" width="34" height="34" alt="">';
 document.querySelectorAll('[data-ic]').forEach((el) => (el.innerHTML = ic(el.dataset.ic)));
 /** Режим по адресу: курс, карточки или нейтральные страницы (главная, вход, настройки). */
-const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') || path === '/en' || path.startsWith('/en/') || path.startsWith('/level') || (path === '/cards' && TB.currentCourse()) ? 'course'
+const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') || path === '/en' || path.startsWith('/en/') || path.startsWith('/level') || (/^\/cards(\/|$)/.test(path) && TB.currentCourse()) ? 'course'
   : path === '/' || /^\/(login|register|settings)/.test(path) ? '' : 'cards');
 let cleanup = null;
 initSwipe();
 initNewYear();
+initAcc();
 
 const ROUTES = [
   [/^\/$/, () => { location.replace(TB.homeTarget()); }],
   [/^\/level\/(en|hsk|hist|soc)$/, (g, r, m) => PL.renderLevel(g, r, m[1])],
   [/^\/level\/(en|hsk)\/test$/, (g, r, m) => PL.renderTest(g, r, m[1])],
   [/^\/cards$/, (g, r) => P.renderCardsHub(g, r)],
+  [/^\/cards\/(en|hsk|hist|soc)$/, (g, r, m) => D.renderReady(g, r, m[1])],
   [/^\/login$/, (g, r) => P.renderAuth(g, r, 'login')],
   [/^\/register$/, (g, r) => P.renderAuth(g, r, 'register')],
   [/^\/library$/, (g, r) => P.renderLibrary(g, r)],
@@ -95,6 +98,7 @@ const ROUTES = [
  * свой номер; запись innerHTML в устаревшую обёртку прерывает рендер исключением.
  */
 let renderGen = 0;
+let shown = ''; // адрес страницы, которая сейчас на экране
 let updateReady = false;
 function guardedApp() {
   const gen = renderGen;
@@ -134,8 +138,11 @@ async function router() {
   app.classList.remove('page-in', 'page-in-up', 'page-in-next', 'page-in-prev');
   const slide = takeSlide();
   const slow = setTimeout(() => { if (gen === renderGen && !app.firstElementChild?.matches('.cz-page, .cz-play, .cz-skel')) app.innerHTML = '<div class="loading">Загрузка…</div>'; }, 180);
+  keepPage(shown);
+  shown = r.path;
   if (!boot) app.innerHTML = '';
   window.scrollTo(0, 0);
+  const covered = cover(r.path, slide);
   const g = guardedApp();
   try {
     if (!found) { g.innerHTML = '<div class="center-box"><h2>Страница не найдена</h2><a class="btn" href="#/">На главную</a></div>'; return; }
@@ -143,7 +150,7 @@ async function router() {
     if (/^\/sets\/c-/.test(r.path)) await import('./decks.js'); // слова курсов отвечают вместо сервера
     const lesson = /^\/course\/(play|review|cards|tones|practice)/.test(r.path) || /^\/ege\/\w+\/(play|train|cards)\//.test(r.path) || /^\/en\/(play|train|cards)\//.test(r.path);
     document.body.classList.toggle('cz-opening', lesson);
-    if (!boot) app.classList.add(lesson ? 'page-in-up' : slide ? `page-in-${slide}` : 'page-in');
+    if (!boot && !covered) app.classList.add(lesson ? 'page-in-up' : slide ? `page-in-${slide}` : 'page-in');
     setTimeout(() => { if (gen === renderGen) app.classList.remove('page-in', 'page-in-up', 'page-in-next', 'page-in-prev'); }, 700);
     cleanup = await found[1](g, r, r.path.match(found[0]));
     if (typeof cleanup !== 'function') cleanup = null;
@@ -176,11 +183,13 @@ async function onHashChange() {
 
 const drawNav = () => TB.draw();
 
-document.addEventListener('auth-changed', () => { remember(); drawNav(); });
+document.addEventListener('auth-changed', () => { forgetPages(); remember(); drawNav(); });
 // Высота шапки меняется на телефоне (две строки): липкие заголовки страниц встают сразу под ней.
 const navEl = $('.nav');
 const syncNavH = () => document.documentElement.style.setProperty('--nav-h', navEl.offsetHeight + 'px');
-if ('ResizeObserver' in window) new ResizeObserver(syncNavH).observe(navEl);
+// border-box: в приложении отступ под «чёлку» приходит позже первого кадра, и это поле шапки, а не её содержимое.
+if ('ResizeObserver' in window) new ResizeObserver(syncNavH).observe(navEl, { box: 'border-box' });
+for (const ev of ['resize', 'orientationchange', 'pageshow']) window.addEventListener(ev, syncNavH);
 syncNavH();
 window.addEventListener('hashchange', onHashChange);
 window.addEventListener('unhandledrejection', (e) => {

@@ -1157,6 +1157,7 @@ export async function renderPath(app, route) {
   const levelOf = (n) => (n.level === 's' ? 'a1' : n.level);
   const view = pathView('en', C.nodes, levelOf);
   if (C.byId.has(qv(route, 'at'))) view.set(levelOf(C.byId.get(qv(route, 'at'))));
+  let aimed = ''; // к какому шагу уже прокрутили: ответ сервера перерисует путь, но с места не сдвинет
   const draw = () => {
     const whole = nextNode(C, p), vk = view.now(p, whole);
     const VL = C.levels.find((L) => L.key === vk), lvNodes = view.list(vk), nextL = C.levels[C.levels.indexOf(VL) + 1];
@@ -1239,7 +1240,7 @@ export async function renderPath(app, route) {
     if (nb) nb.onclick = () => openLevel(nb.dataset.toLevel);
     const target = qv(route, 'at') || (current && current.id);
     const el = target && document.getElementById('n-' + target);
-    if (el && (qv(route, 'at') || lvDone)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+    if (el && aimed !== target && (qv(route, 'at') || lvDone)) { aimed = target; requestAnimationFrame(() => el.scrollIntoView({ block: 'center' })); }
   };
   /** Показать на пути другой уровень. Путь начинается с выбранного, пройденное остаётся. */
   function openLevel(k) {
@@ -1416,7 +1417,22 @@ export const deckSource = {
     const rows = [now, ...past].map((u) => ({ href: `#/sets/c-en-${u.key}`, badge: u.level.code, color: LEVEL_COLOR[u.level.key], title: `${u.n}. ${u.ru}`, sub: plural(u.words.length, ...this.noun), done: known(u.words), total: u.words.length }));
     if (again) rows.unshift({ href: '#/sets/c-en-again', badge: ic('replay'), color: 'c4', title: 'Ещё учу', sub: plural(again, 'слово отложено', 'слова отложены', 'слов отложено') });
     if (all.length) rows.unshift({ href: '#/sets/c-en-all', badge: ic('layers'), color: 'c1', title: 'Все пройденные слова', sub: plural(all.length, ...this.noun), done: known(all), total: all.length });
-    return { title: 'Слова курса', all: '#/en/words', allName: 'Все разделы', rows };
+    return { title: 'Слова курса', all: '#/cards/en', allName: 'Все наборы', rows };
+  },
+  /** Готовые наборы по всему курсу: уровни, внутри юниты. */
+  async ready() {
+    const C = await loadCourse(), p = load(), cur = nextNode(C, p);
+    const known = (ws) => ws.filter((w) => p.cards[w.id] > 0).length;
+    const all = deckWords(C, p, 'all'), again = againWords(C, p).length;
+    const top = [];
+    if (again) top.push({ href: '#/sets/c-en-again', badge: ic('replay'), color: 'c4', title: 'Ещё учу', sub: plural(again, 'слово отложено', 'слова отложены', 'слов отложено') });
+    if (all.length) top.push({ href: '#/sets/c-en-all', badge: ic('layers'), color: 'c1', title: 'Все пройденные слова', sub: plural(all.length, ...this.noun), done: known(all), total: all.length });
+    const groups = C.levels.map((L) => ({ L, units: L.units.filter((u) => u.words.length) })).filter((g) => g.units.length).map(({ L, units }) => ({
+      badge: L.code, color: LEVEL_COLOR[L.key], title: L.ru, open: !!cur && cur.level === L.key,
+      sub: `${plural(units.length, 'набор', 'набора', 'наборов')}, ${plural(units.reduce((n, u) => n + u.words.length, 0), ...this.noun)}`,
+      rows: units.map((u) => ({ href: `#/sets/c-en-${u.key}`, badge: u.n, color: LEVEL_COLOR[L.key], title: u.ru, sub: plural(u.words.length, ...this.noun), done: known(u.words), total: u.words.length })),
+    }));
+    return { top, groups };
   },
   mark(items) {
     const p = load();

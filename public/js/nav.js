@@ -67,7 +67,7 @@ export function drawBar(path) {
   const setId = (path.match(/^\/sets\/(\d+)$/) || [])[1];
   const modes = setId ? setModes(setId) : HUB_MODES;
   const list = side === 'course' ? SECTIONS[id] || [['/courses', 'path', 'Курсы']] : modes;
-  const on = MORE.some((x) => x[0] === path) ? '' : side === 'course' ? activeOf(list, path) : setId ? '' : path === HUB ? HUB : '';
+  const on = MORE.some((x) => x[0] === path) ? '' : side === 'course' ? activeOf(list, path) : setId ? '' : path === HUB || path.startsWith(`${HUB}/`) ? HUB : '';
   const icons = `<div class="bb-set">${list.map(([href, icon, name, full], i) => `<a href="#${href}" class="${href === on ? 'on' : ''}" style="--i:${i}"${href === on ? ' aria-current="page"' : ''}${full ? ` aria-label="${full}"` : ''}><span class="bb-ic">${ic(icon)}</span><span>${name}</span></a>`).join('')}</div>`;
   const c = COURSES.find((x) => x.id === id);
   const big = side === 'course'
@@ -99,6 +99,9 @@ function remember(path) {
   if (seqAt() >= 0) trail = [];
   else if (at >= 0) trail.length = at;
   trail = trail.filter((h) => sideOf(bare(h)));
+  // Фильтры одного набора (всё, даты, личности) для «назад» одна страница.
+  const whole = (p) => (p.match(/^\/sets\/c-\w+-\d+(?=-|$)/) || [p])[0];
+  if (trail.length && whole(bare(trail[trail.length - 1])) === whole(path)) trail.pop();
   trail.push(location.hash);
   if (trail.length > 20) trail.shift();
   try { sessionStorage.setItem(TRAIL, JSON.stringify(trail)); } catch { /* приватный режим */ }
@@ -107,33 +110,112 @@ function remember(path) {
 function parentOf(path) {
   const m = path.match(/^(\/sets\/[^/]+)\/./) || path.match(/^(\/ege\/\w+\/(?:atlas|exam))\/./) || path.match(/^(\/level\/\w+)\/./);
   if (m) return m[1];
-  if (/^\/(sets|folders|classes|users|library|search|create|import|review|join)(\/|$)/.test(path)) return HUB;
+  const deck = path.match(/^\/sets\/c-(en|hsk|hist|soc)-/);
+  if (deck) return `${HUB}/${deck[1]}`;
+  if (/^\/(cards|sets|folders|classes|users|library|search|create|import|review|join)(\/|$)/.test(path)) return HUB;
   if (/^\/level\//.test(path)) return '/courses';
   const c = path.match(/^\/ege\/(?:hist|soc)(?=\/)/) || path.match(/^\/(?:course|en)(?=\/)/);
   if (c) return c[0];
   const home = COURSES.find((x) => x.id === currentCourse());
   return home ? home.href.slice(1) : '/courses';
 }
-function backLink() {
+export function backLink() {
   const to = trail.length > 1 && bare(trail[trail.length - 1]) === here ? trail[trail.length - 2].slice(1) : parentOf(here);
   return bare(to) === here ? '' : to;
+}
+
+/* ---------------------------------------------------------------- листы: соседняя страница рядом с пальцем */
+/*
+ * Уходя со страницы, роутер отдаёт её разметку сюда. Когда к ней возвращаются свайпом или нажатием на раздел,
+ * она сразу едет на экран листом поверх пустого места и стоит, пока под ней не соберётся настоящая страница.
+ * Если страницу ещё не открывали, вместо неё силуэт.
+ */
+const KEPT = 8;
+const kept = new Map(); // адрес → { box, y }
+let sheet = null; // лист, который сейчас закрывает страницу: { el, path, y }
+/** На широком экране слева меню и свайпов нет: листы не нужны. */
+const wide = () => innerWidth >= 1080;
+const bones = () => `<div class="cz-page" aria-hidden="true"><div class="cz-skel bar"></div>${'<div class="cz-skel row"></div>'.repeat(7)}</div>`;
+/** Роутер закрывает страницу path. */
+export function keepPage(path) {
+  const root = app();
+  if (!path || wide() || !sideOf(path) || !root.firstElementChild || root.querySelector(':scope > .loading, :scope > [aria-busy="true"], :scope > .center-box')) return;
+  const box = document.createElement('main'), y = scrollY; // место запоминаем, пока страница не опустела
+  box.append(...root.childNodes);
+  box.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  box.querySelectorAll('.cz-pop-node').forEach((el) => el.remove());
+  for (const el of box.children) { el.classList.remove('swiping'); Object.assign(el.style, { transform: '', transition: '', animation: '' }); }
+  kept.delete(path);
+  kept.set(path, { box, y });
+  if (kept.size > KEPT) kept.delete(kept.keys().next().value);
+}
+/** Вошёл другой человек: старые страницы показывать нельзя. */
+export function forgetPages() { kept.clear(); }
+function openSheet(path) {
+  const k = kept.get(path);
+  const el = document.createElement('div');
+  el.className = `sw-sheet${k ? ' snap' : ''}`;
+  el.setAttribute('aria-hidden', 'true');
+  el.inert = true;
+  el.style.paddingTop = `${app().offsetTop}px`;
+  let box = k && k.box;
+  if (!box) { box = document.createElement('main'); box.innerHTML = bones(); }
+  el.append(box);
+  document.body.append(el);
+  if (k) el.scrollTop = k.y;
+  return { el, path, y: k ? k.y : null };
+}
+const dropSheet = (s) => { s.el.remove(); if (sheet === s) { sheet = null; document.documentElement.classList.remove('sw-held'); } };
+/** Роутер открывает страницу path. Возвращает true, если её пока показывает лист: тогда въезд не нужен. */
+export function cover(path, dir) {
+  if (sheet && sheet.path !== path) dropSheet(sheet);
+  let from = 0;
+  if (!sheet) {
+    if (!dir || wide() || !kept.has(path)) return false;
+    sheet = openSheet(path);
+    if (!still()) { sheet.el.classList.add(`in-${dir}`); from = performance.now() + 200; }
+  }
+  const s = sheet, root = app();
+  document.documentElement.classList.add('sw-held');
+  const done = () => {
+    if (sheet !== s) return;
+    watch.disconnect();
+    // Страница при открытии могла прокрутить себя сама: ставим её туда, где она стояла.
+    const aim = () => { if (s.y !== null) window.scrollTo(0, s.y); };
+    aim();
+    requestAnimationFrame(() => {
+      if (sheet !== s) return;
+      aim();
+      const end = () => { if (sheet === s) { dropSheet(s); if (s.y === null) root.classList.add('page-in'); } };
+      const wait = from - performance.now();
+      if (wait > 0) setTimeout(end, wait); else end();
+    });
+  };
+  const watch = new MutationObserver(() => { const f = root.firstElementChild; if (f && !f.matches('.loading, [aria-busy="true"]')) done(); });
+  watch.observe(root, { childList: true });
+  setTimeout(() => { if (sheet === s) { watch.disconnect(); dropSheet(s); } }, 4000);
+  return true;
 }
 
 /* ---------------------------------------------------------------- свайп: разделы и «назад» */
 /*
  * Вправо — назад с любой страницы, из урока и из окна поверх страницы. Между разделами курса листает в обе стороны.
- * У самого края в Safari «назад» делает сам телефон, а в установленном приложении край тоже наш.
+ * Страница идёт ровно за пальцем, рядом с ней едет соседняя. У самого края в Safari «назад» делает сам телефон,
+ * а в установленном приложении край тоже наш.
  */
-const EDGE = 24;
-const LEFT_EDGE = navigator.standalone === true || /FlashyApp/.test(navigator.userAgent) ? 0 : EDGE;
+const APP = navigator.standalone === true || /FlashyApp/.test(navigator.userAgent);
+const EDGE = APP ? 0 : 24;
 const OVER = '.atl-view:not(.out), .tb-pick:not(.out), .cz-why-bg:not(.out), .modal-backdrop:not(.out)';
-let g = null, swallowUntil = 0;
+const EASE = 'cubic-bezier(.22, .9, .3, 1)';
+let g = null, flying = false, swallowUntil = 0;
 const app = () => $('#app');
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Жест начался там, где палец нужен для другого: поле ввода, лента, карта. */
+/** Жест начался там, где палец нужен для другого: поле, в которое печатают, ползунок, лента, карта. */
 function taken(el) {
-  if (el.closest('input, textarea, select, [contenteditable], [data-noswipe]')) return true;
+  if (el.closest('[data-noswipe], input[type="range"], [contenteditable="true"]')) return true;
+  const field = el.closest('input, textarea, select');
+  if (field && field === document.activeElement) return true;
   for (let n = el; n && n !== document.body; n = n.parentElement) {
     const cs = getComputedStyle(n);
     if (cs.touchAction === 'none' && !n.matches('.cz-play.cards')) return true;
@@ -141,7 +223,7 @@ function taken(el) {
   }
   return false;
 }
-/** Что сдвинется под пальцем и куда ведёт каждая сторона: { parts, prev, next }, стороны — функции. */
+/** Что сдвинется под пальцем и куда ведёт каждая сторона: { parts, prev, next, at }, стороны — функции, at — адреса. */
 function plan(target) {
   const over = [...document.querySelectorAll(OVER)].pop();
   if (over) {
@@ -151,57 +233,79 @@ function plan(target) {
     const closed = () => !over.isConnected || over.matches('.out') || (over.matches('.cz-why-bg') && !over.matches('.open'));
     return over.firstElementChild ? { parts: [over.matches('.atl-view, .tb-pick') ? over : over.firstElementChild], prev: () => x.click(), closed } : null;
   }
-  if (document.querySelector('.tb-menu-wrap:not(.out)') || !app().contains(target)) return null;
+  // Короткая страница не достаёт до низа экрана: пустое место под ней тоже листает.
+  const empty = target === document.body || target === document.documentElement;
+  if (document.querySelector('.tb-menu-wrap:not(.out)') || sheet || !(empty || app().contains(target))) return null;
   const to = (link, dir) => link && (() => { slide = dir; location.hash = `#${link}`; });
   const i = seqAt(), list = seq(), parts = [...app().children];
-  if (i >= 0) return { parts, prev: to(list[i - 1], 'prev'), next: to(list[i + 1], 'next'), tabs: true };
+  if (!parts.length) return null;
+  if (i >= 0) return { parts, prev: to(list[i - 1], 'prev'), next: to(list[i + 1], 'next'), at: { prev: list[i - 1], next: list[i + 1] }, tabs: true };
   const quit = $('[data-quit]', app());
   if (quit) return { parts, prev: () => { slide = 'prev'; quit.click(); }, ask: true };
   const link = backLink();
-  return link ? { parts, prev: to(link, 'prev') } : null;
+  return link ? { parts, prev: to(link, 'prev'), at: { prev: bare(link) } } : null;
 }
 /** Роутер спрашивает, с какой стороны въезжает новая страница: next, prev или пусто. */
 let slide = '';
 export function takeSlide() { const s = slide; slide = ''; return s; }
 
 const each = (s, style) => s.parts.forEach((p) => Object.assign(p.style, style));
+const shift = (x) => `translate3d(${x}px, 0, 0)`;
+/** Положение соседнего листа, когда страница сдвинута на x. */
+const beside = (dir, x) => shift(x + (dir === 'next' ? innerWidth : -innerWidth));
 function down(e) {
   if (e.pointerType === 'mouse') return;
   if (!e.isPrimary) { cancel(); return; }
-  if (g || e.clientX > innerWidth - EDGE) return;
+  if (g || flying || e.clientX > innerWidth - EDGE) return;
   // Колода карточек занята своим смахиванием: назад от её левого края.
   const deck = e.clientX < DECK_EDGE && e.target.closest('.cz-play.cards, .fc-swipe');
-  if (!deck && (e.clientX < LEFT_EDGE || taken(e.target))) return;
+  if (!deck && (e.clientX < EDGE || taken(e.target))) return;
   const p = plan(e.target);
-  if (p) g = { ...p, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, lock: false, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
+  if (p) g = { ...p, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, lock: false, track: [], sheets: {} };
+}
+/** Скорость пальца за последние 100 мс, пикселей в миллисекунду. */
+function speed(s, now) {
+  const t = s.track.filter((p) => now - p[0] < 100);
+  if (t.length < 2) return 0;
+  const a = t[0], b = t[t.length - 1];
+  return b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;
 }
 function move(e) {
   if (!g || e.pointerId !== g.id) return;
   const dx = e.clientX - g.x, dy = e.clientY - g.y;
   if (!g.lock) {
-    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { g = null; return; }
-    if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    if (dx < 0 && !g.tabs) { g = null; return; }
+    const ax = Math.abs(dx), ay = Math.abs(dy);
+    if (ay > 10 && ay > ax * 1.1) { g = null; return; }
+    if (ax < 8 || ax < ay) return;
+    if (dx < 0 && !g.tabs) { if (ax > 16) g = null; return; }
     g.lock = true;
     g.x = e.clientX; // страница трогается с места без рывка
     g.parts.forEach((p) => p.classList.add('swiping'));
-    each(g, { transition: 'none', animation: 'none' });
+    each(g, { transition: 'none', animation: 'none', willChange: 'transform' });
   }
-  const dt = e.timeStamp - g.lastT;
-  if (dt > 0) { g.v = 0.6 * ((e.clientX - g.lastX) / dt) + 0.4 * g.v; g.lastX = e.clientX; g.lastT = e.timeStamp; }
+  g.track.push([e.timeStamp, e.clientX]);
+  if (g.track.length > 24) g.track.shift();
   g.dx = e.clientX - g.x;
   if (!g.tabs && g.dx < 0) g.dx = 0;
-  const free = g.dx < 0 ? g.next : g.prev;
+  const dir = g.dx < 0 ? 'next' : 'prev';
   // Дальше листать некуда: страница тянется туго, как резинка.
-  each(g, { transform: `translateX(${free ? g.dx : Math.sign(g.dx) * 60 * (1 - Math.exp(-Math.abs(g.dx) / 160))}px)` });
+  const x = g[dir] ? g.dx : Math.sign(g.dx) * 60 * (1 - Math.exp(-Math.abs(g.dx) / 160));
+  if (g.dx && g.at && g.at[dir] && !wide()) {
+    if (!g.sheets[dir]) g.sheets[dir] = openSheet(g.at[dir]);
+  }
+  for (const d in g.sheets) g.sheets[d].el.style.transform = beside(d, x);
+  each(g, { transform: shift(x) });
 }
 function settle(s) {
-  each(s, { transition: still() ? 'none' : 'transform .22s cubic-bezier(.2, 1.3, .4, 1)', transform: '' });
+  const how = still() ? 'none' : `transform .24s ${EASE}`;
+  each(s, { transition: how, transform: '' });
+  for (const d in s.sheets) Object.assign(s.sheets[d].el.style, { transition: how, transform: beside(d, 0) });
   setTimeout(() => {
+    for (const d in s.sheets) dropSheet(s.sheets[d]);
     if (g && g.lock) return; // страницу уже снова ведут
     s.parts.forEach((p) => p.classList.remove('swiping'));
-    each(s, { transition: '', animation: '' });
-  }, 230);
+    each(s, { transition: '', animation: '', willChange: '' });
+  }, 250);
 }
 function cancel() {
   if (!g) return;
@@ -214,27 +318,36 @@ function up(e) {
   const s = g;
   if (!s.lock) { g = null; return; }
   swallowUntil = performance.now() + 350;
-  const dir = s.dx < 0 ? 'next' : 'prev', act = s[dir];
-  const flick = Math.abs(s.v) > 0.35 && Math.sign(s.v) === Math.sign(s.dx) && Math.abs(s.dx) > 24 && e.timeStamp - s.lastT < 80;
-  if (!act || !(flick || Math.abs(s.dx) > innerWidth * 0.28)) { cancel(); return; }
+  const W = innerWidth, v = speed(s, e.timeStamp), dir = s.dx < 0 ? 'next' : 'prev', act = s[dir];
+  // Считаем, куда страница доехала бы сама: короткого взмаха хватает, а остановиться и вернуть её можно.
+  const way = s.dx + v * 220, far = s.ask ? W * 0.3 : Math.min(W * 0.22, 100);
+  if (!act || Math.sign(way) !== Math.sign(s.dx) || Math.abs(s.dx) < 14 || Math.abs(way) < far) { cancel(); return; }
   g = null;
   haptic('tap');
   const leave = () => {
+    flying = false;
     const was = location.hash;
+    if (s.sheets[dir]) sheet = s.sheets[dir];
     act();
     // Остались на месте (передумали выходить): страница возвращается.
     setTimeout(() => {
       if (s.closed ? s.closed() : location.hash !== was) return;
       slide = '';
+      sheet = null;
       settle(s);
     }, 120);
   };
+  for (const d in s.sheets) if (d !== dir) { dropSheet(s.sheets[d]); delete s.sheets[d]; }
+  const side = s.sheets[dir];
   // Урок может спросить, точно ли выйти: страница ждёт ответа там, где её отпустили.
-  if (s.ask || still()) { leave(); return; }
-  // Быстро махнули: страница уходит с той же скоростью.
-  const ms = Math.round(Math.max(90, Math.min(160, (innerWidth - Math.abs(s.dx)) / Math.max(2, Math.abs(s.v)))));
-  each(s, { transition: `transform ${ms}ms cubic-bezier(.3, .5, .6, 1)`, transform: `translateX(${dir === 'next' ? '-100vw' : '100vw'})` });
-  setTimeout(leave, ms - 10);
+  if (s.ask || still()) { if (side) side.el.style.transform = 'none'; leave(); return; }
+  // Быстро махнули: страница доезжает с той же скоростью.
+  const ms = Math.round(Math.max(120, Math.min(230, (W - Math.abs(s.dx)) / Math.max(1.5, Math.abs(v) * 0.9))));
+  const how = `transform ${ms}ms ${EASE}`;
+  each(s, { transition: how, transform: shift(dir === 'next' ? -W : W) });
+  if (side) Object.assign(side.el.style, { transition: how, transform: 'translate3d(0, 0, 0)' });
+  flying = true;
+  setTimeout(leave, ms);
 }
 export function initSwipe() {
   document.addEventListener('pointerdown', down);

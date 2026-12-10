@@ -857,6 +857,7 @@ export async function renderPath(app, route, key) {
   const blockOf = (n) => (n.kind === 'final' ? lastBlock : Math.max(n.block, main[0].n));
   const view = pathView(`ege-${key}`, C.nodes, blockOf);
   if (C.byId.has(qv(route, 'at'))) view.set(blockOf(C.byId.get(qv(route, 'at'))));
+  let aimed = ''; // к какому шагу уже прокрутили: ответ сервера перерисует путь, но с места не сдвинет
   const draw = () => {
     const whole = nextNode(C, p), vk = view.now(p, whole);
     const VB = main.find((b) => String(b.n) === vk), lvNodes = view.list(vk), nextB = main[main.indexOf(VB) + 1];
@@ -938,7 +939,7 @@ export async function renderPath(app, route, key) {
     if (nb) nb.onclick = () => openBlock(nb.dataset.toLevel);
     const target = qv(route, 'at') || (current && current.id);
     const el = target && document.getElementById('n-' + target);
-    if (el && (qv(route, 'at') || lvDone)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+    if (el && aimed !== target && (qv(route, 'at') || lvDone)) { aimed = target; requestAnimationFrame(() => el.scrollIntoView({ block: 'center' })); }
   };
   /** Показать на пути другой блок. */
   function openBlock(k) {
@@ -980,11 +981,15 @@ export async function renderPath(app, route, key) {
 /** Слова и термины курса, которые можно учить карточками. Суждения и вопросы сюда не подходят. */
 const isCard = (it) => SRS_KINDS.has(it.kind);
 const seen = (p, it) => !!(p.srs[it.id] || p.cards[it.id]);
+const wholeName = (k, name) => `${k === 'culture' ? 'Вся' : 'Все'} ${name.toLowerCase()}`;
+const KIND_ICON = { dates: 'clock', persons: 'user', terms: 'book', culture: 'image' };
 const FILTERS = [['dates', 'Даты'], ['persons', 'Личности'], ['terms', 'Понятия'], ['culture', 'Культура']];
 /** Набор: 3 — весь блок, 3-dates — даты блока, all — всё пройденное, again — «Ещё учу». */
 function deckOf(C, p, scope) {
   if (scope === 'again') return { title: 'Ещё учу', items: C.items.filter((it) => isCard(it) && p.cards[it.id] < 0) };
   if (scope === 'all') return { title: 'Всё пройденное', items: C.items.filter((it) => isCard(it) && seen(p, it)) };
+  const whole = FILTERS.find(([k]) => k === scope);
+  if (whole) return { title: wholeName(...whole), items: C.items.filter((it) => isCard(it) && it.kind === KIND_OF[scope]) };
   const m = scope.match(/^(\d+)(?:-(dates|persons|terms|culture))?$/);
   const b = m && C.blocks.find((x) => x.n === Number(m[1]));
   if (!b) return null;
@@ -1049,7 +1054,22 @@ export const deckSource = (key) => ({
     const again = deckOf(C, p, 'again').items.length, all = deckOf(C, p, 'all').items;
     if (again) rows.unshift({ href: `#/sets/c-${key}-again`, badge: ic('replay'), color: 'c4', title: 'Ещё учу', sub: plural(again, 'карточка отложена', 'карточки отложены', 'карточек отложено') });
     if (all.length) rows.unshift({ href: `#/sets/c-${key}-all`, badge: ic('layers'), color: 'c1', title: 'Всё пройденное', sub: plural(all.length, ...this.noun), done: known(all), total: all.length });
-    return { title: key === 'hist' ? 'История ЕГЭ' : 'Обществознание ЕГЭ', all: `#/ege/${key}/ref`, allName: 'Все разделы', rows };
+    return { title: key === 'hist' ? 'История ЕГЭ' : 'Обществознание ЕГЭ', all: `#/cards/${key}`, allName: 'Все наборы', rows };
+  },
+  /** Готовые наборы по всему курсу: даты, личности и прочее целиком, потом блоки. */
+  async ready() {
+    const C = await loadCourse(key), p = load(key);
+    const cards = C.items.filter(isCard), known = (its) => its.filter((it) => p.cards[it.id] > 0).length;
+    const row = (scope, badge, color, title, its) => ({ href: `#/sets/c-${key}-${scope}`, badge, color, title, sub: plural(its.length, ...this.noun), done: known(its), total: its.length });
+    const again = deckOf(C, p, 'again').items, all = deckOf(C, p, 'all').items;
+    const top = [];
+    if (again.length) top.push({ ...row('again', ic('replay'), 'c4', 'Ещё учу', again), done: 0, total: 0 });
+    if (all.length) top.push(row('all', ic('layers'), 'c1', 'Всё пройденное', all));
+    const kinds = FILTERS.map(([k, name], i) => [k, name, i, cards.filter((it) => it.kind === KIND_OF[k])]).filter((x) => x[3].length);
+    const parts = [];
+    if (kinds.length > 1) parts.push({ title: 'По видам', rows: kinds.map(([k, name, i, its]) => row(k, ic(KIND_ICON[k]), colorOf(i), wholeName(k, name), its)) });
+    parts.push({ title: key === 'hist' ? 'По периодам' : 'По темам', rows: C.blocks.map((b) => [b, cards.filter((it) => it.block === b.n)]).filter((x) => x[1].length).map(([b, its]) => row(b.n, b.intro ? ic('cap') : b.n, colorOf(b.n), b.title, its)) });
+    return { top, parts };
   },
   mark(items) {
     const p = load(key), C = CACHE[key];

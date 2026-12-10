@@ -1011,9 +1011,9 @@ export async function review(app, route, id) {
   let data = await load();
   let queue, idx, flipped, done, stats;
 
-  const back = id ? `#/sets/${id}` : '#/';
+  const back = id ? `#/sets/${id}` : '#/cards';
   const head = (title) => `<div class="study-head">
-    <a class="btn ghost sh-back" href="${back}">${ic('back')}<span>${data.set ? esc(data.set.title) : 'На главную'}</span></a>
+    <a class="btn ghost sh-back" href="${back}">${ic('back')}<span>${data.set ? esc(data.set.title) : 'К карточкам'}</span></a>
     <div class="study-title">${title}</div>
     <div class="row">${id ? '<button class="btn ghost" data-opt aria-label="Параметры">' + ic('gear') + ' Параметры</button>' : ''}</div></div>`;
 
@@ -1120,10 +1120,10 @@ export async function review(app, route, id) {
     app.innerHTML = `${head('Повторение')}<div class="center-box">
       <h2>Сессия завершена</h2>
       <p>Оценок: <b>${done}</b> · снова ${stats[1]} · трудно ${stats[2]} · хорошо ${stats[3]} · легко ${stats[4]}</p>
-      <p class="muted">${next ? `В ближайшие сутки ещё ${termsWord(next)}.` : 'Следующие повторы будут в ближайшие дни, они появятся на главной.'}</p>
+      <p class="muted">${next ? `В ближайшие сутки ещё ${termsWord(next)}.` : 'Следующие повторы будут в ближайшие дни, они появятся в карточках.'}</p>
       <div class="row center wrap">
         ${fresh && fresh.cards.length ? `<button class="btn primary" data-more>Продолжить (${fresh.cards.length})</button>` : ''}
-        <a class="btn" href="${back}">${id ? 'К набору' : 'На главную'}</a></div></div>`;
+        <a class="btn" href="${back}">${id ? 'К набору' : 'К карточкам'}</a></div></div>`;
     const more = $('[data-more]', app);
     if (more) more.onclick = () => { data = fresh; reset(); draw(); };
     bindOpt();

@@ -1924,6 +1924,7 @@ export async function renderPath(app, route) {
     if (!Object.keys(p.done).length && !p.from) return go('#/level/hsk');
   }
   srsInit(p);
+  let aimed = ''; // к какому шагу уже прокрутили: ответ сервера перерисует путь, но с места не сдвинет
   const draw = () => {
     const current = nextNode(p);
     const due = srsDue(p).length;
@@ -2023,7 +2024,7 @@ export async function renderPath(app, route) {
     if (p.frozeNote) { const n = p.frozeNote; delete p.frozeNote; save(p); setTimeout(() => openFreeze(p, n), 400); }
     const target = route.query.at || (current && current.id);
     const el = target && document.getElementById('n-' + target);
-    if (el && (route.query.at || doneCount || p.from)) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+    if (el && aimed !== target && (route.query.at || doneCount || p.from)) { aimed = target; requestAnimationFrame(() => el.scrollIntoView({ block: 'center' })); }
   };
 
   function pickLevel() {
@@ -2223,7 +2224,26 @@ export const deckSource = {
     const again = againWords(C, p).length, all = deckOf(C, p, 'all').words;
     if (again) rows.unshift({ href: '#/sets/c-hsk-again', badge: ic('replay'), color: 'c4', title: 'Ещё учу', sub: plural(again, 'слово отложено', 'слова отложены', 'слов отложено') });
     if (all.length) rows.unshift({ href: '#/sets/c-hsk-all', badge: ic('layers'), color: 'c1', title: 'Все пройденные слова', sub: plural(all.length, ...this.noun), done: known(all), total: all.length });
-    return { title: `Слова HSK ${LEVEL}`, all: '#/course/words', allName: 'Все разделы', rows };
+    return { title: `Слова HSK ${LEVEL}`, all: '#/cards/hsk', allName: 'Все наборы', rows };
+  },
+  /** Готовые наборы уровня: разделы, внутри уроки. Уровень HSK у курса и карточек один. */
+  async ready() {
+    const C = await loadCourse(), p = load();
+    srsInit(p);
+    const cur = nextNode(p), now = Math.max(1, (cur && cur.lesson) || 1);
+    const known = (ws) => ws.filter((w) => p.cards[w.hz] > 0).length;
+    const again = againWords(C, p).length, all = deckOf(C, p, 'all').words;
+    const top = [];
+    if (again) top.push({ href: '#/sets/c-hsk-again', badge: ic('replay'), color: 'c4', title: 'Ещё учу', sub: plural(again, 'слово отложено', 'слова отложены', 'слов отложено') });
+    if (all.length) top.push({ href: '#/sets/c-hsk-all', badge: ic('layers'), color: 'c1', title: 'Все пройденные слова', sub: plural(all.length, ...this.noun), done: known(all), total: all.length });
+    const groups = C.sections.map((s) => {
+      const whole = deckOf(C, p, `s${s.n}`).words, color = `c${(s.n - 1) % 5}`;
+      return { badge: s.n, color, title: s.title, open: s.lessons.includes(now),
+        sub: `${s.lessons.length > 1 ? `Уроки ${s.lessons[0]}–${s.lessons[s.lessons.length - 1]}` : `Урок ${s.lessons[0]}`}, ${plural(whole.length, ...this.noun)}`,
+        rows: [...s.lessons.map((n) => { const ws = lessonWords(C, n); return { href: `#/sets/c-hsk-l${n}`, badge: n, color: unitColor(n), title: C.lessons[n - 1].ru, sub: plural(ws.length, ...this.noun), done: known(ws), total: ws.length }; }),
+          { href: `#/sets/c-hsk-s${s.n}`, badge: ic('layers'), color, title: 'Все слова раздела', sub: plural(whole.length, ...this.noun), done: known(whole), total: whole.length }] };
+    });
+    return { top, groups, levels: HSK_LEVELS.map((lv) => ({ key: lv, name: `HSK ${lv}`, on: lv === LEVEL })), setLevel: setHskLevel };
   },
   mark(items) {
     const p = load();
