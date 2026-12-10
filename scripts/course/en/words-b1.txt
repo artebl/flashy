@@ -466,3 +466,123 @@ grow out of | вырасти из | He's grown out of his shoes.
 show around | показать (место) | I'll show you around.
 carry on | продолжать | Carry on, please.
 find out about | узнать о | How did you find out about it?
+
+@ 13 | Страны, природа и the
+the Highlands | Шотландское нагорье | We walked in the Highlands.
+the Olympics | Олимпийские игры | She won a medal at the Olympics.
+the underground | метро | Let's take the underground.
+the environment | окружающая среда | We must protect the environment.
+satellite | спутник | 🛰️
+jungle | джунгли | 🌴
+habitat | среда обитания | a natural habitat
+creature | живое существо | a strange creature
+@ 13 | Без артикля
+at first | сначала | At first I was nervous.
+at once | сразу | Come here at once!
+in fact | на самом деле | In fact, he's right.
+in general | в общем | In general, I agree.
+in detail | подробно | Explain it in detail.
+in future | впредь | In future, please knock.
+on board | на борту | Welcome on board!
+on display | выставлено напоказ | The paintings are on display.
+@ 14 | Школа и правила
+persuade | убеждать | He persuaded me to stay.
+permit | разрешать (официально) | Smoking isn't permitted.
+tempt | соблазнять | Don't tempt me!
+encourage | поощрять, подбадривать | My parents encouraged me.
+advise | советовать | She advised me to wait.
+warn | предупреждать | I warned him.
+remind | напоминать | Remind me to call her.
+primary school | начальная школа | She's at primary school.
+secondary school | средняя школа | secondary school students
+private school | частная школа | a private school in London
+pupil | школьник | 🎒
+break time | перемена | See you at break time.
+twelfth grade | двенадцатый класс | He's in twelfth grade.
+blackboard | классная доска | Look at the blackboard.
+rebellious | бунтарский | a rebellious teenager
+expelled | исключён из школы | He was expelled.
+@ 15 | Люди, которые умеют
+climber | альпинист | 🧗
+surfer | сёрфер | 🏄
+sailor | моряк | ⚓
+comedian | комик | 🤡
+entertainer | артист эстрады | 🎤
+professional | профессионал | She's a real professional.
+trainer | тренер (в зале) | a personal trainer
+@ 15 | Справиться
+manage | справиться, суметь | I managed to open it.
+try your best | очень постараться | Just try your best.
+do well | хорошо справиться | She did well in the test.
+do badly | плохо справиться | I did badly.
+catch up | догнать | I need to catch up.
+miss out | упустить | Don't miss out!
+qualification | квалификация | What qualifications do you have?
+@ 16 | Количество и доля
+enormous | громадный | an enormous crowd
+crowd | толпа | 👥
+number of | количество | a large number of people
+less | меньше | less sugar
+a third of | треть | a third of the class
+amount | количество (неисчисляемого) | a small amount of money
+whatever | что угодно | Take whatever you like.
+@ 16 | Что на улице
+green space | зелёная зона | The city has many green spaces.
+apartment building | многоквартирный дом | a tall apartment building
+street light | уличный фонарь | 🏮
+modern architecture | современная архитектура | I love modern architecture.
+historic building | историческое здание | a historic building
+open space | открытое пространство | children need open spaces
+suburb | пригород | We live in a suburb.
+@ 17 | Что нас ждёт
+in advance | заранее | Book in advance.
+at present | в настоящее время | At present, I'm busy.
+at long last | наконец-то | At long last, spring!
+aim | цель | My aim is to pass.
+develop | развивать | develop a new app
+reach | достигать | We reached the top.
+renewable | возобновляемый | renewable energy
+e-scooter | электросамокат | 🛴
+@ 17 | Погода и стихия
+tornado | торнадо | 🌪️
+storm | буря | ⛈️
+freeze | замерзать | The lake froze.
+burn | гореть | The fire burned all night.
+blow | дуть | The wind is blowing.
+flow | течь | The river flows south.
+steam | пар | ♨️
+@ 18 | В аэропорту и в пути
+departure gate | выход на посадку | Go to the departure gate.
+boarding | посадка | Boarding starts at six.
+baggage hall | зал выдачи багажа | Meet me in the baggage hall.
+security check | досмотр | We passed the security check.
+captain | капитан | 👨‍✈️
+unpack | распаковать вещи | I haven't unpacked yet.
+sail | плыть под парусом | ⛵
+@ 18 | Неприятности
+pickpocket | карманник | Beware of pickpockets.
+burglary | кража со взломом | They reported a burglary.
+vandal | вандал | Vandals broke the window.
+shoplifter | магазинный вор | The shoplifter ran away.
+hacking | взлом (компьютера) | He was arrested for hacking.
+refund | возврат денег | I'd like a refund.
+handle | разбираться с чем-то | I can handle it.
+unexpected | неожиданный | an unexpected visitor
+@ 9 | У врача и дома
+sore throat | больное горло | I have a sore throat.
+stomach ache | боль в животе | He has a stomach ache.
+earache | боль в ухе | She's got earache.
+fever | жар | 🤒
+injure | поранить | He injured his knee.
+toe | палец ноги | 🦶
+chest | грудь | a pain in my chest
+unwell | нездоровый | I feel unwell.
+@ 6 | Фильмы и книги
+crime drama | детективный сериал | I watch crime dramas.
+period drama | костюмная драма | a British period drama
+action thriller | боевик | an action thriller
+graphic novel | графический роман | a graphic novel about space
+critic | критик | Critics loved it.
+spectacular | захватывающий, эффектный | a spectacular show
+entertaining | увлекательный | an entertaining book
+musical | мюзикл | a famous musical
