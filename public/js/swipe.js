@@ -3,6 +3,8 @@
  * Пока палец на экране, карточка стоит ровно под ним, без сглаживания. Отпустили: дальше ведёт физика,
  * с той скоростью, с какой шёл палец. Карточку, которая ещё пружинит, можно поймать и повести дальше.
  */
+/** Полоска у левого края экрана: свайп отсюда не двигает карточку, а возвращает назад (nav.js). */
+export const DECK_EDGE = 30;
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Пружина: ведёт точку из from в to с начальной скоростью v (пикселей в миллисекунду). */
@@ -78,9 +80,9 @@ export function swipeable(host, o) {
   };
   // Safari иначе тянет страницу, обновляет её или листает историю посреди смахивания.
   host.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-  host.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (e.cancelable && (t.clientX < 30 || t.clientX > innerWidth - 30) && !e.target.closest('button, a')) e.preventDefault(); }, { passive: false });
+  host.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (e.cancelable && (t.clientX < DECK_EDGE || t.clientX > innerWidth - 30) && !e.target.closest('button, a')) e.preventDefault(); }, { passive: false });
   host.addEventListener('pointerdown', (e) => {
-    if (id !== null || !e.isPrimary || e.button > 0 || !o.ready(e)) return;
+    if (id !== null || !e.isPrimary || e.button > 0 || (e.pointerType !== 'mouse' && e.clientX < DECK_EDGE) || !o.ready(e)) return;
     id = e.pointerId;
     x0 = e.clientX; y0 = lastY = e.clientY;
     track = [[e.timeStamp, x0, y0]];
