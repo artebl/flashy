@@ -7,6 +7,7 @@ import { esc, $, $$ } from './core.js';
 import { ic } from './bao.js';
 import { sfx, haptic } from './fx.js';
 import { COURSES, currentCourse, flag } from './topbar.js';
+import { DECK_EDGE } from './swipe.js';
 
 /* ---------------------------------------------------------------- нижняя полоса */
 const ege = (key) => [
@@ -43,12 +44,12 @@ let barSide = '', here = '/';
 /** Роутер: перерисовать полосу под новую страницу. */
 export function drawBar(path) {
   here = path;
+  remember(path);
   const side = sideOf(path);
   const id = currentCourse();
   let bar = $('#botbar');
   document.body.classList.toggle('has-bar', !!side);
   document.documentElement.classList.toggle('side', !!side); // на компьютере полоса становится меню слева
-  document.body.classList.toggle('can-swipe', seqAt() >= 0);
   if (!side) { if (bar) bar.hidden = true; return; }
   if (!bar) {
     bar = document.createElement('nav');
@@ -83,8 +84,49 @@ export function drawBar(path) {
 const seq = () => { const list = SECTIONS[currentCourse()]; return list ? [...list.map((x) => x[0]), HUB] : []; };
 const seqAt = () => seq().indexOf(here);
 
-/* ---------------------------------------------------------------- свайп между разделами */
-const EDGE = 24; // у края экрана телефон сам листает назад
+/* ---------------------------------------------------------------- куда ведёт «назад» */
+/*
+ * След до текущей страницы: раздел, набор внутри него и так далее. Вернулись на страницу из следа, хвост отрезаем,
+ * а уроки, режимы и вход в следе не остаются: иначе «назад» после урока открывало бы этот же урок.
+ */
+const TRAIL = 'flashy-trail';
+let trail = [];
+try { trail = JSON.parse(sessionStorage.getItem(TRAIL)) || []; } catch { /* приватный режим */ }
+const bare = (hash) => hash.replace(/^#/, '').split('?')[0];
+function remember(path) {
+  if (path === '/') return;
+  const at = trail.findIndex((h) => bare(h) === path);
+  if (seqAt() >= 0) trail = [];
+  else if (at >= 0) trail.length = at;
+  trail = trail.filter((h) => sideOf(bare(h)));
+  trail.push(location.hash);
+  if (trail.length > 20) trail.shift();
+  try { sessionStorage.setItem(TRAIL, JSON.stringify(trail)); } catch { /* приватный режим */ }
+}
+/** Страница уровнем выше: для тех, кто открыл приложение сразу на внутренней странице. */
+function parentOf(path) {
+  const m = path.match(/^(\/sets\/[^/]+)\/./) || path.match(/^(\/ege\/\w+\/(?:atlas|exam))\/./) || path.match(/^(\/level\/\w+)\/./);
+  if (m) return m[1];
+  if (/^\/(sets|folders|classes|users|library|search|create|import|review|join)(\/|$)/.test(path)) return HUB;
+  if (/^\/level\//.test(path)) return '/courses';
+  const c = path.match(/^\/ege\/(?:hist|soc)(?=\/)/) || path.match(/^\/(?:course|en)(?=\/)/);
+  if (c) return c[0];
+  const home = COURSES.find((x) => x.id === currentCourse());
+  return home ? home.href.slice(1) : '/courses';
+}
+function backLink() {
+  const to = trail.length > 1 && bare(trail[trail.length - 1]) === here ? trail[trail.length - 2].slice(1) : parentOf(here);
+  return bare(to) === here ? '' : to;
+}
+
+/* ---------------------------------------------------------------- свайп: разделы и «назад» */
+/*
+ * Вправо — назад с любой страницы, из урока и из окна поверх страницы. Между разделами курса листает в обе стороны.
+ * У самого края в Safari «назад» делает сам телефон, а в установленном приложении край тоже наш.
+ */
+const EDGE = 24;
+const LEFT_EDGE = navigator.standalone === true || /FlashyApp/.test(navigator.userAgent) ? 0 : EDGE;
+const OVER = '.atl-view:not(.out), .tb-pick:not(.out), .cz-why-bg:not(.out), .modal-backdrop:not(.out)';
 let g = null, swallowUntil = 0;
 const app = () => $('#app');
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -94,27 +136,44 @@ function taken(el) {
   if (el.closest('input, textarea, select, [contenteditable], [data-noswipe]')) return true;
   for (let n = el; n && n !== document.body; n = n.parentElement) {
     const cs = getComputedStyle(n);
-    if (cs.touchAction === 'none') return true;
+    if (cs.touchAction === 'none' && !n.matches('.cz-play.cards')) return true;
     if (/auto|scroll/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 1) return true;
   }
   return false;
 }
-function neighbours() {
-  const list = seq(), i = seqAt(), page = $('.cz-page, .fc-page', app());
-  return i < 0 || !page ? null : { page, prev: list[i - 1], next: list[i + 1] };
+/** Что сдвинется под пальцем и куда ведёт каждая сторона: { parts, prev, next }, стороны — функции. */
+function plan(target) {
+  const over = [...document.querySelectorAll(OVER)].pop();
+  if (over) {
+    // Окно, куда печатают, случайный свайп не закрывает.
+    if (!over.contains(target) || over.querySelector('textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="time"])')) return null;
+    const x = over.querySelector('[data-x], [data-close], [data-why-ok], .modal-x') || over;
+    const closed = () => !over.isConnected || over.matches('.out') || (over.matches('.cz-why-bg') && !over.matches('.open'));
+    return over.firstElementChild ? { parts: [over.matches('.atl-view, .tb-pick') ? over : over.firstElementChild], prev: () => x.click(), closed } : null;
+  }
+  if (document.querySelector('.tb-menu-wrap:not(.out)') || !app().contains(target)) return null;
+  const to = (link, dir) => link && (() => { slide = dir; location.hash = `#${link}`; });
+  const i = seqAt(), list = seq(), parts = [...app().children];
+  if (i >= 0) return { parts, prev: to(list[i - 1], 'prev'), next: to(list[i + 1], 'next'), tabs: true };
+  const quit = $('[data-quit]', app());
+  if (quit) return { parts, prev: () => { slide = 'prev'; quit.click(); }, ask: true };
+  const link = backLink();
+  return link ? { parts, prev: to(link, 'prev') } : null;
 }
 /** Роутер спрашивает, с какой стороны въезжает новая страница: next, prev или пусто. */
 let slide = '';
 export function takeSlide() { const s = slide; slide = ''; return s; }
 
+const each = (s, style) => s.parts.forEach((p) => Object.assign(p.style, style));
 function down(e) {
   if (e.pointerType === 'mouse') return;
   if (!e.isPrimary) { cancel(); return; }
-  if (g || e.clientX < EDGE || e.clientX > innerWidth - EDGE) return;
-  if (document.querySelector('.modal-backdrop, .tb-pick:not(.out), .tb-menu-wrap:not(.out)')) return;
-  const nb = neighbours();
-  if (!nb || !nb.page.contains(e.target) || taken(e.target)) return;
-  g = { ...nb, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, lock: false, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
+  if (g || e.clientX > innerWidth - EDGE) return;
+  // Колода карточек занята своим смахиванием: назад от её левого края.
+  const deck = e.clientX < DECK_EDGE && e.target.closest('.cz-play.cards, .fc-swipe');
+  if (!deck && (e.clientX < LEFT_EDGE || taken(e.target))) return;
+  const p = plan(e.target);
+  if (p) g = { ...p, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, lock: false, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
 }
 function move(e) {
   if (!g || e.pointerId !== g.id) return;
@@ -122,55 +181,68 @@ function move(e) {
   if (!g.lock) {
     if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { g = null; return; }
     if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (dx < 0 && !g.tabs) { g = null; return; }
     g.lock = true;
     g.x = e.clientX; // страница трогается с места без рывка
-    g.page.classList.add('swiping');
-    g.page.style.transition = 'none';
+    g.parts.forEach((p) => p.classList.add('swiping'));
+    each(g, { transition: 'none', animation: 'none' });
   }
   const dt = e.timeStamp - g.lastT;
   if (dt > 0) { g.v = 0.6 * ((e.clientX - g.lastX) / dt) + 0.4 * g.v; g.lastX = e.clientX; g.lastT = e.timeStamp; }
   g.dx = e.clientX - g.x;
+  if (!g.tabs && g.dx < 0) g.dx = 0;
   const free = g.dx < 0 ? g.next : g.prev;
   // Дальше листать некуда: страница тянется туго, как резинка.
-  g.page.style.transform = `translateX(${free ? g.dx : Math.sign(g.dx) * 60 * (1 - Math.exp(-Math.abs(g.dx) / 160))}px)`;
+  each(g, { transform: `translateX(${free ? g.dx : Math.sign(g.dx) * 60 * (1 - Math.exp(-Math.abs(g.dx) / 160))}px)` });
 }
-function back(s) {
-  s.page.style.transition = still() ? 'none' : 'transform .22s cubic-bezier(.2, 1.3, .4, 1)';
-  s.page.style.transform = '';
-  setTimeout(() => { s.page.classList.remove('swiping'); s.page.style.transition = ''; }, 230);
+function settle(s) {
+  each(s, { transition: still() ? 'none' : 'transform .22s cubic-bezier(.2, 1.3, .4, 1)', transform: '' });
+  setTimeout(() => {
+    if (g && g.lock) return; // страницу уже снова ведут
+    s.parts.forEach((p) => p.classList.remove('swiping'));
+    each(s, { transition: '', animation: '' });
+  }, 230);
 }
 function cancel() {
   if (!g) return;
   const s = g;
   g = null;
-  if (s.lock) back(s);
+  if (s.lock) settle(s);
 }
 function up(e) {
   if (!g || e.pointerId !== g.id) return;
   const s = g;
   if (!s.lock) { g = null; return; }
   swallowUntil = performance.now() + 350;
-  const dir = s.dx < 0 ? 'next' : 'prev', link = s[dir];
+  const dir = s.dx < 0 ? 'next' : 'prev', act = s[dir];
   const flick = Math.abs(s.v) > 0.35 && Math.sign(s.v) === Math.sign(s.dx) && Math.abs(s.dx) > 24 && e.timeStamp - s.lastT < 80;
-  if (!link || !(flick || Math.abs(s.dx) > innerWidth * 0.28)) { cancel(); return; }
+  if (!act || !(flick || Math.abs(s.dx) > innerWidth * 0.28)) { cancel(); return; }
   g = null;
   haptic('tap');
-  const leave = () => { slide = dir; location.hash = `#${link}`; };
-  if (still()) { leave(); return; }
+  const leave = () => {
+    const was = location.hash;
+    act();
+    // Остались на месте (передумали выходить): страница возвращается.
+    setTimeout(() => {
+      if (s.closed ? s.closed() : location.hash !== was) return;
+      slide = '';
+      settle(s);
+    }, 120);
+  };
+  // Урок может спросить, точно ли выйти: страница ждёт ответа там, где её отпустили.
+  if (s.ask || still()) { leave(); return; }
   // Быстро махнули: страница уходит с той же скоростью.
   const ms = Math.round(Math.max(90, Math.min(160, (innerWidth - Math.abs(s.dx)) / Math.max(2, Math.abs(s.v)))));
-  s.page.style.transition = `transform ${ms}ms cubic-bezier(.3, .5, .6, 1)`;
-  s.page.style.transform = `translateX(${dir === 'next' ? '-100vw' : '100vw'})`;
+  each(s, { transition: `transform ${ms}ms cubic-bezier(.3, .5, .6, 1)`, transform: `translateX(${dir === 'next' ? '-100vw' : '100vw'})` });
   setTimeout(leave, ms - 10);
 }
 export function initSwipe() {
-  const root = app();
-  root.addEventListener('pointerdown', down);
+  document.addEventListener('pointerdown', down);
   window.addEventListener('pointermove', move, { passive: true });
   window.addEventListener('pointerup', up);
   window.addEventListener('pointercancel', cancel);
   // Палец, который листал страницу, не нажимает на то, что под ним оказалось.
-  root.addEventListener('click', (e) => { if (performance.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('click', (e) => { if (e.isTrusted && performance.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); } }, true);
 }
 
 /* ---------------------------------------------------------------- выбор уровня */

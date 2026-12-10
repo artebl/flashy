@@ -2948,9 +2948,9 @@ body.cz-dragging * { cursor: grabbing !important; }
   .cz-bar span { transition: none; }
 }
 
-/* ---- свайп между разделами курса */
-.can-swipe main { touch-action: pan-y pinch-zoom; }
-.swiping .cz-jump { display: none; }
+/* ---- свайп между разделами курса и назад */
+main, .tb-pick, .tb-pick-list, .cz-why-bg, .cz-why-bg > *, .modal-backdrop, .modal { touch-action: pan-y pinch-zoom; }
+.swiping .cz-jump, .swiping .pl-foot, .swiping .fc-save-bar { visibility: hidden; }
 @keyframes page-in-next { from { opacity: 0; transform: translateX(14%); } }
 @keyframes page-in-prev { from { opacity: 0; transform: translateX(-14%); } }
 #app.page-in-next > * { animation: page-in-next .2s var(--z-out) both; }
