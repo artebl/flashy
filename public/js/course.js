@@ -13,7 +13,7 @@ import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural
 import { loadHanziWriter, HZ_GRID } from './hanzi.js';
 import { ic, confetti, mascot, dragon } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
-import { unitBtn, openLevels, scrollToLevel, nextLevelBtn } from './nav.js';
+import { unitBtn, openLevels, scrollToLevel, nextLevelBtn, pinUnits } from './nav.js';
 import { playDeck, deckModes } from './cards.js';
 import { dragSheet } from './swipe.js';
 import { nyCount } from './newyear.js';
@@ -87,7 +87,7 @@ const isHan = (ch) => /[㐀-鿿]/.test(ch);
 const hanOf = (s) => [...s].filter(isHan);
 /** Делит пиньинь слова на слоги, чтобы узнать чтение каждого иероглифа. */
 function syllables(py) {
-  return py.toLowerCase().replace(/['’]/g, ' ').split(/\s+/).flatMap((p) => p.match(/[^aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]*[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng|n(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|r(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]))?/g) || []);
+  return py.toLowerCase().replace(/['’]/g, ' ').split(/\s+/).flatMap((p) => p.match(/[^aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]*[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|n(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|r(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]))?/g) || []);
 }
 
 function prepare(c) {
@@ -1779,11 +1779,11 @@ function openFreeze(p, note = 0) {
 
 /* ================================================================ недельные лиги */
 const LEAGUES = [
-  ['Бамбуковая', '竹', '#58CE35', '#23700F', '#E3F8DA'],
-  ['Фарфоровая', '瓷', '#49B8FF', '#0B67A8', '#DFF3FF'],
-  ['Нефритовая', '玉', '#2ED3C4', '#0A6E66', '#DDF8F5'],
-  ['Золотая', '金', '#FFC72B', '#855800', '#FFF3CF'],
-  ['Драконья', '龙', '#FF6460', '#B8211F', '#FFE4E1'],
+  ['Бамбуковая', '竹', '#B0E0FF', '#006299', '#E8F6FF'],
+  ['Фарфоровая', '瓷', '#00ABFE', '#006299', '#E1F3FF'],
+  ['Нефритовая', '玉', '#F9BC7E', '#8A4B0E', '#FDEBD8'],
+  ['Золотая', '金', '#FFB948', '#855000', '#FFF1DA'],
+  ['Драконья', '龙', '#D72101', '#BC1C00', '#FFE5DE'],
 ];
 /** Значок лиги: щит с иероглифом. */
 function leagueBadge(t, cls = '', locked = false) {
@@ -1797,7 +1797,7 @@ function leagueBadge(t, cls = '', locked = false) {
     : `<text x="32" y="47" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" stroke="${d}" stroke-width="5" paint-order="stroke" font-family="PingFang SC, Noto Sans SC, sans-serif">${zh}</text>`}
   </svg>`;
 }
-const avaColor = (name) => ['#23770F', '#0F72B8', '#A65400', '#B83269', '#0A746C', '#B8302C'][[...name].reduce((a, ch) => a + ch.codePointAt(0), 0) % 6];
+const avaColor = (name) => ['#006299', '#0070B0', '#855000', '#BC1C00', '#003D61', '#8A4B0E'][[...name].reduce((a, ch) => a + ch.codePointAt(0), 0) % 6];
 function leftText(ms) {
   const h = Math.max(0, Math.floor(ms / 3600000)), d = Math.floor(h / 24);
   return d >= 1 ? `${plural(d, 'день', 'дня', 'дней')} ${h % 24} ч` : `${plural(h, 'час', 'часа', 'часов')}`;
@@ -1907,11 +1907,10 @@ function chestSvg(open) {
 const VIGNETTES = [['panda', 'happy'], ['dragon', 'think'], ['panda', 'star'], ['dragon', 'cheer'], ['panda', 'cheer'], ['dragon', 'star']];
 const vignette = ([who, mood]) => `<div class="cz-vig-in">${mascot(who, mood, 'cz-vig-m')}</div>`;
 
+const HSK_NAME = { 1: 'Первые шаги', 2: 'Повседневная жизнь', 3: 'Уверенная основа', 4: 'Свободная речь' };
 const HSK_SUB = { 1: 'Знакомство, семья, время, покупки', 2: 'Поездки, спорт, учёба, здоровье', 3: 'Переезд, работа, погода, праздники', 4: 'Работа, климат, искусство, перемены' };
 /** Пройденные шаги другого уровня: из сохранённого прогресса, без загрузки курса. */
 function storedDone(lv) { try { return JSON.parse(localStorage.getItem(`flashy-course-hsk${lv}`)).done || {}; } catch { return {}; } }
-/** Переключатель уровня HSK над путём курса. */
-const levelBar = () => `<nav class="cz-levels" aria-label="Уровень HSK">${HSK_LEVELS.map((n) => `<a href="#/course?level=${n}" class="${n === LEVEL ? 'on' : ''}"${n === LEVEL ? ' aria-current="page"' : ''}>HSK ${n}</a>`).join('')}</nav>`;
 
 export async function renderPath(app, route) {
   const lq = route.query && (typeof route.query.get === 'function' ? route.query.get('level') : route.query.level);
@@ -1930,11 +1929,11 @@ export async function renderPath(app, route) {
     const due = srsDue(p).length;
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
-    const hello = !doneCount && p.from ? `Привет! Начинаем с урока ${p.from}. Уроки выше открыты, к ним можно вернуться.`
+    const hello = !doneCount && p.from ? `Привет! Начинаем с урока ${p.from}. Другой уровень можно выбрать по нажатию на плашку урока.`
       : !doneCount ? (C.nodes[0] && C.nodes[0].kind === 'theory' && !C.nodes[0].lesson ? 'Привет! Начнём с тонов: это пять минут.' : `Привет! Начнём HSK ${LEVEL} с первого урока.`)
       : !current ? 'Курс пройден! Повторяйте слова в режиме «Слова».'
         : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title.toLowerCase()}. Поехали?`;
-    let html = `<div class="cz-page has-rail">${levelBar()}
+    let html = `<div class="cz-page has-rail">
       <div class="cz-rail"><div class="cz-hello">${mascot('panda', todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
         <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
         ${current ? `<a class="cz-btn" href="#/course/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
@@ -1943,13 +1942,14 @@ export async function renderPath(app, route) {
       <div class="cz-goal${todayXp >= goalOf(p) ? ' met' : ''}"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, goalOf(p))} / ${goalOf(p)} XP</span>
         <button class="cz-goal-edit" data-goal-edit aria-label="Изменить цель дня">${ic('pencil')}</button></div>
         <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / goalOf(p)) * 100)}%"></span></div>
-        <div class="cz-goal-sub">${doneCount} из ${C.nodes.length} шагов курса</div></div>
+        <div class="cz-goal-sub">${doneCount} из ${C.nodes.length} шагов уровня HSK ${LEVEL}</div></div>
       <a class="cz-rail-link" href="#/course/league">${ic('trophy')}<span><b>Недельная лига</b><small>Сравните свой опыт с другими</small></span>${ic('next')}</a></div><div class="cz-col">`;
+    html += `<h2 class="cz-section-title en-level"><span class="en-lv c${LEVEL - 1}">HSK ${LEVEL}</span>${HSK_NAME[LEVEL]}</h2><p class="eg-block-sub">${HSK_SUB[LEVEL]}</p>`;
     const startNodes = C.nodes.filter((x) => x.lesson === 0);
     const sections = [{ n: 0, title: 'Старт', lessons: startNodes.length ? [0] : [] }, ...C.sections];
     for (const sec of sections) {
       if (!sec.lessons.length) continue;
-      html += `<h2 class="cz-section-title">${sec.n ? `Раздел ${sec.n}. ` : ''}${esc(sec.title)}</h2>`;
+      if (sec.n) html += `<h2 class="cz-section-title">Раздел ${sec.n}. ${esc(sec.title)}</h2>`;
       for (const n of sec.lessons) {
         const L = C.lessons[n - 1];
         const ln = C.nodes.filter((x) => x.lesson === n);
@@ -1997,6 +1997,7 @@ export async function renderPath(app, route) {
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
     $$('[data-chest]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openChest(b); }));
     $$('[data-levels]', app).forEach((b) => (b.onclick = pickLevel));
+    pinUnits(app);
     const nb = $('[data-to-level]', app);
     if (nb) nb.onclick = () => openLevel(nb.dataset.toLevel);
     const curEl = current && document.getElementById('n-' + current.id);
@@ -2027,7 +2028,7 @@ export async function renderPath(app, route) {
       items: HSK_LEVELS.map((lv) => {
         const here = lv === LEVEL;
         const passed = here ? 0 : Object.keys(storedDone(lv)).length;
-        return { key: lv, badge: lv, color: `c${lv - 1}`, title: `HSK ${lv}`, sub: HSK_SUB[lv], cur: here,
+        return { key: lv, badge: lv, color: `c${lv - 1}`, title: `HSK ${lv}. ${HSK_NAME[lv]}`, sub: HSK_SUB[lv], cur: here,
           done: C.nodes.filter((x) => p.done[x.id]).length, total: here ? C.nodes.length : 0, note: passed ? `Пройдено ${plural(passed, 'шаг', 'шага', 'шагов')}` : '' };
       }),
       onPick: openLevel,

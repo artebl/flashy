@@ -147,7 +147,7 @@ const OUT = 'cubic-bezier(.16, 1, .3, 1)';
 const IN = 'cubic-bezier(.6, 0, .8, .4)';
 const SVGNS = 'http://www.w3.org/2000/svg';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const BOLT = { edge: '#B85600', fill: '#FFC72B', core: '#FFF3CF' };
+const BOLT = { edge: '#8A4B00', fill: '#FFB948', core: '#FFF1DA' };
 
 function layer(cls) {
   const el = document.createElement('div');
@@ -258,12 +258,12 @@ export function comboStrike({ target, button, shakeEl, n }) {
 function lanternSvg() {
   return `<svg class="fx-lantern-svg" viewBox="0 0 120 150" aria-hidden="true">
     <path d="M60 0 V14" stroke="#7A1C1A" stroke-width="3.5"/>
-    <rect x="38" y="12" width="44" height="12" rx="4" fill="#FFC72B" stroke="#7A1C1A" stroke-width="3.2"/>
-    <path d="M14 76 C14 40 36 24 60 24 C84 24 106 40 106 76 C106 112 84 128 60 128 C36 128 14 112 14 76 Z" fill="#FF5A55" stroke="#7A1C1A" stroke-width="3.4"/>
-    <path d="M42 28 C30 46 30 106 42 124 M78 28 C90 46 90 106 78 124 M60 24 V128" fill="none" stroke="#C93A36" stroke-width="3"/>
-    <path d="M24 56 C30 40 44 32 56 31" fill="none" stroke="#FF9C98" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-    <rect x="38" y="126" width="44" height="12" rx="4" fill="#FFC72B" stroke="#7A1C1A" stroke-width="3.2"/>
-    <path d="M52 138 L50 150 M60 138 V150 M68 138 L70 150" stroke="#FFC72B" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="38" y="12" width="44" height="12" rx="4" fill="#FFB948" stroke="#7A1C1A" stroke-width="3.2"/>
+    <path d="M14 76 C14 40 36 24 60 24 C84 24 106 40 106 76 C106 112 84 128 60 128 C36 128 14 112 14 76 Z" fill="#D72101" stroke="#7A1C1A" stroke-width="3.4"/>
+    <path d="M42 28 C30 46 30 106 42 124 M78 28 C90 46 90 106 78 124 M60 24 V128" fill="none" stroke="#9C1600" stroke-width="3"/>
+    <path d="M24 56 C30 40 44 32 56 31" fill="none" stroke="#F0785F" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    <rect x="38" y="126" width="44" height="12" rx="4" fill="#FFB948" stroke="#7A1C1A" stroke-width="3.2"/>
+    <path d="M52 138 L50 150 M60 138 V150 M68 138 L70 150" stroke="#FFB948" stroke-width="3.5" stroke-linecap="round"/>
   </svg>`;
 }
 
@@ -320,7 +320,7 @@ export function flyBy({ who = 'dragon', bonus = 2, host } = {}) {
       el.append(svg);
       for (let i = 0; i < 14; i++) {
         const a = (i / 14) * Math.PI * 2, d = rnd(60, 110), s = rnd(6, 11);
-        const q = svgEl('rect', { x: -s / 2, y: -s / 2, width: s, height: s, rx: 2, fill: i % 3 ? '#FFC72B' : '#FF5A55' });
+        const q = svgEl('rect', { x: -s / 2, y: -s / 2, width: s, height: s, rx: 2, fill: i % 3 ? '#FFB948' : '#D72101' });
         const g = svgEl('g', { transform: `translate(${r.left + r.width / 2} ${r.top + r.height / 2})` });
         g.append(q); svg.append(g);
         q.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) rotate(${rnd(90, 300)}deg)`, opacity: 0 }], { duration: 520, easing: OUT, fill: 'forwards' });
@@ -394,7 +394,7 @@ export function lessonIntro({ who = 'dragon', title = 'Урок пройден!'
         { duration: 500, easing: OUT, fill: 'both' });
       raysEl.animate([{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], { duration: 380, easing: 'ease-out' });
       const mr = m.getBoundingClientRect(), cx = mr.left + mr.width / 2, cy = mr.top + mr.height * 0.55;
-      const colors = perfect ? ['#FFFFFF', '#FFF3CF', '#FFE08A'] : ['#FFFFFF', '#FFD25C', '#FFF4C2'];
+      const colors = perfect ? ['#FFFFFF', '#FFF1DA', '#FFD999'] : ['#FFFFFF', '#FFB948', '#B0E0FF'];
       for (let i = 0; i < 16; i++) {
         const s = document.createElement('i');
         s.className = `fx-spark${i % 3 === 0 ? ' dot' : ''}`;
@@ -547,44 +547,177 @@ export function flyTile(from, to, look, done, { hide = true } = {}) {
   fly.onfinish = end; fly.oncancel = end;
 }
 /**
- * Банк слов: нажатие отправляет плитку в строку ответа, в банке остаётся пустое место нужного размера;
- * нажатие в ответе возвращает её, а соседние плитки плавно сдвигаются (FLIP). onChange получает ключи по порядку.
+ * Банк слов. Нажатие отправляет плитку в конец строки ответа (в банке остаётся пустое место её размера), нажатие
+ * в ответе возвращает. Плитку можно и перетащить: из банка в любое место строки, внутри строки на другое место,
+ * из строки обратно в банк. Соседние плитки плавно расступаются (FLIP). onChange получает ключи по порядку.
  */
+const DRAG_HOLD = 160, DRAG_SLOP = 6; // удержание в миллисекундах; сдвиг в пикселях, после которого это уже не нажатие
 export function wireBank(host, { onPick, onChange }) {
-  const answer = host.querySelector('[data-answer]');
-  const keys = [];
-  const shiftOthers = (change) => {
-    const before = new Map([...answer.children].map((t) => [t, t.getBoundingClientRect()]));
+  const answer = host.querySelector('[data-answer]'), bank = host.querySelector('[data-bank]');
+  answer.dataset.noswipe = ''; bank.dataset.noswipe = '';
+  const tiles = () => [...answer.children].filter((t) => !t.classList.contains('gone'));
+  const inBank = (k) => bank.querySelector(`[data-k="${k}"]`);
+  let sent = '';
+  const emit = () => {
+    const keys = tiles().map((t) => t.dataset.a);
+    if (keys.join() !== sent) { sent = keys.join(); onChange(keys); }
+  };
+  const shiftOthers = (change, not) => {
+    const before = new Map(tiles().map((t) => [t, t.getBoundingClientRect()]));
     change();
     if (still()) return;
-    for (const t of answer.children) {
-      const f = before.get(t); if (!f) continue;
+    for (const t of tiles()) {
+      const f = before.get(t); if (!f || t === not) continue;
       const l = t.getBoundingClientRect(), x = f.left - l.left, y = f.top - l.top;
-      if (Math.abs(x) + Math.abs(y) > 1) t.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      if (Math.abs(x) + Math.abs(y) > 1) t.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.3,1)' });
     }
   };
-  host.querySelectorAll('[data-bank] [data-k]').forEach((b) => (b.onclick = () => {
-    if (b.classList.contains('used') || b.disabled) return;
-    haptic('tap');
+  const makeTile = (b) => {
     const t = document.createElement('button');
     t.type = 'button'; t.className = 'cz-tile'; t.dataset.a = b.dataset.k; t.innerHTML = b.innerHTML;
+    t.onclick = () => { if (!justDropped() && !t.disabled) back(t); };
+    t.onpointerdown = (e) => press(e, t);
+    return t;
+  };
+  // Нажатие: из банка в конец строки и обратно.
+  const pick = (b) => {
+    if (b.classList.contains('used') || b.disabled) return;
+    haptic('tap');
+    const t = makeTile(b);
     answer.append(t);
     flyTile(b, t, b);
     b.classList.add('used');
-    keys.push(b.dataset.k);
-    t.onclick = () => {
-      if (t.disabled) return;
-      haptic('tap');
-      keys.splice(keys.indexOf(t.dataset.a), 1);
-      const r = t.getBoundingClientRect(), look = t.cloneNode(true);
-      shiftOthers(() => answer.removeChild(t));
-      // Серое место в банке остаётся, пока плитка не долетит.
-      flyTile(r, b, look, () => b.classList.remove('used'), { hide: false });
-      onChange(keys.slice());
-    };
     if (onPick) onPick(b.dataset.k);
-    onChange(keys.slice());
-  }));
+    emit();
+  };
+  const back = (t) => {
+    haptic('tap');
+    const b = inBank(t.dataset.a), r = t.getBoundingClientRect(), look = t.cloneNode(true);
+    shiftOthers(() => answer.removeChild(t));
+    // Серое место в банке остаётся, пока плитка не долетит.
+    flyTile(r, b, look, () => b.classList.remove('used'), { hide: false });
+    emit();
+  };
+
+  // Перетаскивание: плитка-копия идёт за пальцем, в строке ответа её место держит пустая плитка (slot).
+  let d = null, droppedAt = 0;
+  const justDropped = () => performance.now() - droppedAt < 350;
+  function press(e, el) {
+    if (d || e.button || el.disabled || (el.dataset.k && el.classList.contains('used'))) return;
+    d = { el, id: e.pointerId, x: e.clientX, y: e.clientY, nx: e.clientX, ny: e.clientY, on: false, moved: false };
+    d.hold = setTimeout(lift, DRAG_HOLD);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', drop);
+    window.addEventListener('pointercancel', abort);
+  }
+  function lift() {
+    const { el } = d;
+    clearTimeout(d.hold);
+    if (el.disabled || !el.isConnected) return done();
+    const r = el.getBoundingClientRect(), g = el.cloneNode(true);
+    g.removeAttribute('data-k'); g.removeAttribute('data-a');
+    g.classList.add('fx-tile-drag');
+    g.setAttribute('aria-hidden', 'true'); g.tabIndex = -1;
+    Object.assign(g.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    document.body.append(g);
+    document.body.classList.add('cz-dragging');
+    d.on = true; d.ghost = g; d.rect = r;
+    d.fromBank = !!el.dataset.k;
+    d.slot = d.fromBank ? makeTile(el) : el;
+    d.home = d.fromBank ? null : tiles().indexOf(el);
+    d.slot.classList.add('slot');
+    if (d.fromBank) { el.classList.add('used'); d.slot.classList.add('gone'); answer.append(d.slot); }
+    requestAnimationFrame(() => g.classList.add('lift'));
+    haptic('tap');
+    follow();
+  }
+  function move(e) {
+    if (!d || e.pointerId !== d.id) return;
+    d.nx = e.clientX; d.ny = e.clientY;
+    if (Math.hypot(d.nx - d.x, d.ny - d.y) > DRAG_SLOP) { d.moved = true; if (!d.on) lift(); }
+    if (d && d.on) { e.preventDefault(); follow(); }
+  }
+  /** Плитка под пальцем; в строке ответа освобождаем то место, над которым она сейчас. */
+  function follow() {
+    const { ghost, slot, rect } = d, dx = d.nx - d.x, dy = d.ny - d.y;
+    ghost.style.translate = `${dx}px ${dy}px`;
+    if (!d.moved) return;
+    const a = answer.getBoundingClientRect(), cx = rect.left + rect.width / 2 + dx, cy = rect.top + rect.height / 2 + dy;
+    const over = cy > a.top - 28 && cy < a.bottom + 22 && cx > a.left - 30 && cx < a.right + 30;
+    if (!over) {
+      if (!slot.classList.contains('gone')) shiftOthers(() => slot.classList.add('gone'), slot);
+      return;
+    }
+    // Место по разметке, а не по нарисованному положению: плитки ещё едут, и по ним место бы дрожало.
+    const px = cx - a.left - answer.clientLeft, py = cy - a.top - answer.clientTop;
+    const others = tiles().filter((t) => t !== slot);
+    let before = null;
+    for (const t of others) {
+      const top = t.offsetTop - 4, bottom = t.offsetTop + t.offsetHeight + 4;
+      if (py > bottom) continue;
+      if (py < top || px < t.offsetLeft + t.offsetWidth / 2) { before = t; break; }
+    }
+    const now = slot.classList.contains('gone') ? undefined : others[others.indexOf(nextTile(slot))] || null;
+    if (now === before) return;
+    shiftOthers(() => { slot.classList.remove('gone'); answer.insertBefore(slot, before); }, slot);
+    haptic('tap');
+  }
+  const nextTile = (t) => { let n = t.nextElementSibling; while (n && n.classList.contains('gone')) n = n.nextElementSibling; return n; };
+  function done() {
+    if (d) clearTimeout(d.hold);
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', drop);
+    window.removeEventListener('pointercancel', abort);
+    document.body.classList.remove('cz-dragging');
+    d = null;
+  }
+  /** Плитка-копия долетает до места и исчезает. */
+  function settle(ghost, to, then) {
+    const end = () => { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); then(); };
+    const f = ghost.getBoundingClientRect(), t = to.getBoundingClientRect(), [x = 0, y = 0] = (ghost.style.translate || '0px 0px').split(' ').map(parseFloat);
+    ghost.classList.remove('lift');
+    if (still() || !ghost.animate || !t.width) return end();
+    const a = ghost.animate([{ translate: `${x}px ${y}px` }, { translate: `${x + t.left + t.width / 2 - f.left - f.width / 2}px ${y + t.top + t.height / 2 - f.top - f.height / 2}px` }], { duration: 180, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' });
+    a.onfinish = end; a.oncancel = end;
+  }
+  function drop(e) {
+    if (!d || (e && e.pointerId !== d.id)) return;
+    const { on, moved, ghost, slot, el, fromBank } = d;
+    if (!on) return done();
+    droppedAt = performance.now();
+    const k = slot.dataset.a, b = inBank(k);
+    // Подержали и отпустили на месте — это нажатие.
+    if (!moved) {
+      ghost.parentNode.removeChild(ghost);
+      slot.classList.remove('slot');
+      if (fromBank) { answer.removeChild(slot); el.classList.remove('used'); done(); if (host.isConnected) pick(el); } else { done(); back(el); }
+      return;
+    }
+    const placed = !slot.classList.contains('gone') && host.isConnected;
+    done();
+    if (placed) {
+      settle(ghost, slot, () => slot.classList.remove('slot'));
+      if (fromBank && onPick) onPick(k);
+    } else {
+      if (slot.parentNode) slot.parentNode.removeChild(slot);
+      settle(ghost, b, () => b.classList.remove('used'));
+    }
+    emit();
+  }
+  /** Жест отобрала система: всё возвращается как было. */
+  function abort(e) {
+    if (!d || e.pointerId !== d.id) return;
+    const { on, ghost, slot, el, fromBank, home } = d;
+    if (on) {
+      ghost.parentNode.removeChild(ghost);
+      if (fromBank) { answer.removeChild(slot); el.classList.remove('used'); } else { slot.classList.remove('slot', 'gone'); answer.insertBefore(slot, tiles().filter((t) => t !== slot)[home] || null); }
+    }
+    done();
+  }
+  bank.querySelectorAll('[data-k]').forEach((b) => {
+    b.onclick = () => { if (!justDropped()) pick(b); };
+    b.onpointerdown = (e) => press(e, b);
+  });
 }
 /** Полоса прогресса: заполняется плавно, при росте по ней пробегает блик; серия от 3 верных красит её в хурму. */
 export function fillBar(bar, pct, combo = 0) {
