@@ -2898,15 +2898,15 @@ body.atl-lock { overflow: hidden; }
 /* =====================================================================
  * Анимации урока: полёт плиток, полоса прогресса, говорящий персонаж, плашка ответа.
  * ===================================================================== */
-.cz-tile.fx-tile-fly { position: fixed; z-index: 80; pointer-events: none; will-change: transform; animation: none; transition: none; display: inline-flex; align-items: center; justify-content: center;
-  box-sizing: border-box; box-shadow: 0 6px 0 var(--z-line-2), 0 12px 20px rgba(20, 28, 34, .18); }
+.cz-answer .cz-tile, .cz-bank .cz-tile { animation: none; }
+.cz-tile.flying { position: relative; z-index: 5; will-change: transform; }
 .cz-tile.used { transition: background-color .15s, border-color .15s; }
 /* перетаскивание слов */
-.cz-answer { position: relative; }
+.cz-answer, .cz-bank { position: relative; }
 .cz-answer .cz-tile, .cz-bank .cz-tile { touch-action: none; }
 @media (hover: hover) and (pointer: fine) { .cz-answer .cz-tile:not(:disabled), .cz-bank .cz-tile:not(:disabled) { cursor: grab; } }
 .cz-tile.fx-tile-drag { position: fixed; z-index: 90; margin: 0; pointer-events: none; animation: none; will-change: translate; transform: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
-  transition: scale .12s var(--z-out), box-shadow .12s var(--z-out); }
+  transition: scale .18s cubic-bezier(.3, .3, .1, 1), box-shadow .18s ease, border-color .18s ease; }
 .cz-tile.fx-tile-drag.lift { scale: 1.06; border-color: var(--z-sel); box-shadow: 0 5px 0 var(--z-sel-d), 0 14px 24px rgba(20, 28, 34, .22); }
 .cz-tile.slot { background: var(--z-sel-s); border: 2px dashed var(--z-sel); color: transparent; box-shadow: none; animation: none; transition: none; transform: none; }
 .cz-tile.slot rt { color: transparent; }
