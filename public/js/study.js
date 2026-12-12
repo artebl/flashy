@@ -1432,7 +1432,7 @@ export async function hanzi(app, route, id) {
       <div class="q-card hz-card">
         <div class="hz-steps">${it.stages.map((s, i) => `<span class="hz-step${i === it.si ? ' active' : i < it.si ? ' done' : ''}">${it.stages.length > 1 ? `${i + 1}. ` : ''}${HZ_LABEL[s]}</span>`).join('')}</div>
         <div class="hz-reps" role="group" aria-label="Сколько раз написать правильно"><span>Написать правильно</span>${HZ_REPS.map((n) => `<button type="button" data-reps="${n}" class="${n === opt.reps ? 'on' : ''}" aria-pressed="${n === opt.reps}">${n}×</button>`).join('')}</div>
-        <div class="hz-word"><span>${wordHtml(it, stage === 'free')}</span><button class="icon" data-say title="Произнести">${ic('speaker')}</button></div>
+        <div class="hz-word"><span>${wordHtml(it, stage === 'free')}</span>${pyHtml(it.c, it.c[side])}<button class="icon" data-say title="Произнести">${ic('speaker')}</button></div>
         <div class="hz-meaning">${rich(it.c[other].trim().replace(/\s*\n+\s*/g, ' · '))}</div>
         <p class="hz-info muted" data-info>Загрузка…</p>
         <div class="hz-box" style="width:${size}px;height:${size}px">${HZ_GRID}<div class="hz-target"></div></div>
@@ -1473,7 +1473,7 @@ export async function hanzi(app, route, id) {
     if (stage === 'watch') {
       let paused = false, step = -1;
       const pauseBtn = $('[data-pause]', app);
-      const setPaused = (p) => { paused = p; pauseBtn.innerHTML = p ? ic('play') + ' Дальше' : ic('pause') + ' Пауза'; };
+      const setPaused = (p) => { paused = p; pauseBtn.innerHTML = p ? ic('play') + ' Продолжить' : ic('pause') + ' Пауза'; };
       const loop = () => { step = -1; setPaused(false); w.loopCharacterAnimation(); };
       loop();
       $('[data-replay]', app).onclick = loop;
