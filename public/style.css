@@ -3286,6 +3286,7 @@ html.dark { --i-green: #00ABFE; --i-blue: #B0E0FF; --i-orange: #F9BC7E; --i-pink
 .hz-pop h2 { display: flex; gap: 10px; justify-content: center; align-items: baseline; flex-wrap: wrap; margin: 0 28px 4px; }
 .hz-pop h2 small, .q-py { color: var(--z-sky-t); font-weight: 700; }
 .hz-pop .hz-box { width: 260px; height: 260px; margin: 8px auto; }
+.hz-pop .hz-mode { margin: 0 auto 8px; }
 .hz-tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .hz-tabs button, .hz-reps button { min-width: 44px; min-height: 44px; border-radius: 12px; border: 2px solid var(--z-line); background: none; color: var(--z-ink); font: inherit; font-weight: 700; cursor: pointer; }
 .hz-tabs button { font-size: 1.5rem; }
