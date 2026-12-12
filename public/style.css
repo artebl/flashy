@@ -3295,6 +3295,8 @@ html.dark { --i-green: #00ABFE; --i-blue: #B0E0FF; --i-orange: #F9BC7E; --i-pink
 .q-word { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
 .q-prompt .q-py { font-size: 1.35rem; }
 .mc-opt .q-py { margin-left: 8px; }
+.hz-word { flex-wrap: wrap; column-gap: 12px; }
+.hz-word .q-py { font-size: 1.35rem; }
 /* главная карточка на странице «Карточки» */
 .fc-now { display: grid; gap: 8px; padding: 18px; margin-bottom: 16px; border-radius: var(--z-r-m); background: var(--z-card); border: 2px solid var(--z-line); box-shadow: 0 3px 0 var(--z-line); color: var(--z-ink); }
 .fc-now b { font-size: 1.25rem; line-height: 1.3; }
