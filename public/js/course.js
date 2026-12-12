@@ -17,7 +17,7 @@ import { unitPath, openLevels, scrollToLevel, nextLevelBtn } from './nav.js';
 import { playDeck, deckModes } from './cards.js';
 import { dragSheet } from './swipe.js';
 import { nyCount } from './newyear.js';
-import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, loadSfx, glideTo, landBounce, wireBank, fillBar } from './fx.js';
+import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, playVoice, stopVoice, loadSfx, glideTo, landBounce, wireBank, fillBar } from './fx.js';
 
 /* Уровни HSK: у каждого свой файл курса (/course/hskN.json), своя озвучка и свой прогресс. */
 export const HSK_LEVELS = [1, 2, 3, 4];
@@ -284,14 +284,11 @@ function push(p, answers = 0) {
 
 /* ================================================================ звук */
 /*
- * Всё звучание курса идёт через один AudioContext: он «разблокируется» первым касанием
- * (iOS и Safari иначе молча не играют звук, запущенный не из обработчика нажатия),
- * а клипы скачиваются заранее целиком, без Range-запросов, и декодируются в память.
+ * Голос играет через общий <audio> (playVoice в fx.js), клипы скачиваются заранее.
  * Озвучка — заранее подготовленные клипы (public/course/audio): реплики диалогов, слова и скороговорки —
  * записи дикторов из аудио к учебникам (scripts/course/book_audio.py), остальное — нейросетевой голос (scripts/course/zh_tts_qwen.py).
  * Нет клипа — говорит лучший китайский голос браузера.
  */
-const ac = audioCtx;
 
 /** Звук и вибрация ответа: верно, ошибка, серия, конец урока. Сами эффекты в fx.js. */
 function beep(kind) {
@@ -304,27 +301,24 @@ let AUDIO = {};
 const MALE_ROLES = new Set(['李文', '陈天中', '刘明', '杨同乐', '刘小明', '胡医生']);
 /** Мужские роли текущего уровня: общие + из файла курса (поле males). */
 let MALES = MALE_ROLES;
-const bufs = new Map(); // id → Promise<{ buf, url }>
+const clips = new Map(); // id → Promise: запись скачивается заранее
+const ready = new Map(); // id → blob-адрес скачанной записи
 function clipFor(text, who) {
   const first = who && MALES.has(who) ? 'm' : 'f';
   return AUDIO[`${first}|${text}`] || AUDIO[`${first === 'm' ? 'f' : 'm'}|${text}`];
 }
 function loadClip(id) {
-  if (!bufs.has(id)) {
+  if (!clips.has(id)) {
     const pr = fetch(`/course/audio/${id}.mp3`)
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
-      .then((ab) => {
-        const url = URL.createObjectURL(new Blob([ab.slice(0)], { type: 'audio/mpeg' }));
-        return new Promise((res, rej) => ac().decodeAudioData(ab, (buf) => res({ buf, url }), rej));
-      });
-    pr.catch(() => bufs.delete(id));
-    bufs.set(id, pr);
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
+      .then((blob) => { ready.set(id, URL.createObjectURL(blob)); });
+    pr.catch(() => clips.delete(id));
+    clips.set(id, pr);
   }
-  return bufs.get(id);
+  return clips.get(id);
 }
 /** Скачать клипы заранее: озвучка в упражнении начинается без задержки. */
 function prefetch(texts) {
-  if (!ac()) return;
   for (const [t, who] of texts) { const id = clipFor(t.replace(/___/g, '').trim(), who); if (id) loadClip(id).catch(() => {}); }
 }
 
@@ -348,11 +342,14 @@ function sayTts(text, slow, onEnd) {
 let playing = null; // { stop() }
 let sayBtn = null; // кнопка, нажатая для следующего say(): она подсвечивается, пока звучит
 let sayToken = 0;
+let onBtn = null; // подсвеченная сейчас кнопка
 function stopSay() {
   sayToken++;
   if (playing) { try { playing.stop(); } catch { /* ignore */ } playing = null; }
   if (ttsSupported) speechSynthesis.cancel();
   $$('.cz-say.on').forEach((b) => b.classList.remove('on'));
+  if (onBtn) onBtn.classList.remove('on');
+  onBtn = null;
 }
 /** Произнести фразу: клип курса или, если его нет, голос браузера. btn — кнопка, которая «пульсирует», пока звучит. */
 function say(zh, slow, who, onEnd, btn) {
@@ -361,32 +358,13 @@ function say(zh, slow, who, onEnd, btn) {
   btn ||= sayBtn; sayBtn = null;
   const my = sayToken;
   const done = () => { if (my !== sayToken) return; playing = null; if (btn) btn.classList.remove('on'); if (onEnd) onEnd(); };
-  if (btn) btn.classList.add('on');
+  if (btn) { btn.classList.add('on'); onBtn = btn; }
   const id = clipFor(text, who);
-  if (!id || !ac()) { sayTts(text, slow, done); return; }
-  loadClip(id).then(({ buf, url }) => {
-    if (my !== sayToken) return;
-    const c = ac();
-    if (slow) {
-      // Медленно — через <audio>: он замедляет, не понижая голос.
-      const a = new Audio(url);
-      a.playbackRate = 0.7; a.preservesPitch = true; a.webkitPreservesPitch = true;
-      a.onended = done;
-      playing = { stop: () => { a.onended = null; a.pause(); } };
-      a.play().catch(() => playBuf(0.78));
-      return;
-    }
-    playBuf(1);
-    function playBuf(rate) {
-      if (c.state !== 'running') c.resume().catch(() => {});
-      const src = c.createBufferSource();
-      src.buffer = buf; src.playbackRate.value = rate;
-      src.connect(c.destination);
-      src.onended = done;
-      playing = { stop: () => { src.onended = null; src.stop(); } };
-      src.start();
-    }
-  }).catch(() => { if (my === sayToken) sayTts(text, slow, done); });
+  if (!id) { sayTts(text, slow, done); return; }
+  // Адрес берётся сразу, без ожидания: тогда звук запускается прямо из нажатия.
+  playing = { stop: stopVoice };
+  playVoice(ready.get(id) || `/course/audio/${id}.mp3`, { rate: slow ? 0.7 : 1, onEnd: done, onFail: () => { if (my === sayToken) sayTts(text, slow, done); } });
+  loadClip(id).catch(() => {});
 }
 
 /* ================================================================ генератор упражнений */

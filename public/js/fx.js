@@ -22,6 +22,41 @@ export function audioCtx() {
 function setSession(type) {
   try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch { /* старый Safari */ }
 }
+/*
+ * Голос (слова и реплики) играет через обычный <audio>, а не через AudioContext: на iPhone контекст
+ * после звонка или сворачивания приложения может остаться «прерванным», и тогда не звучит ничего.
+ * Элемент один на всё приложение: разрешённый первым касанием, он потом играет и без нажатия.
+ */
+let voice = null, voiceOff = null;
+const voiceEl = () => (voice ||= new Audio());
+export function stopVoice() { if (voiceOff) voiceOff(); voiceOff = null; }
+/** Сыграть запись; from и to вырезают кусок из общего файла. onFail вызывается, если звук не запустился. */
+export function playVoice(url, { from = 0, to = 0, rate = 1, onEnd, onFail } = {}) {
+  stopVoice();
+  const a = voiceEl();
+  let over = false, timer = 0;
+  const off = () => { over = true; clearInterval(timer); a.onended = a.onerror = a.onloadedmetadata = null; a.pause(); };
+  const end = (failed) => {
+    if (over) return;
+    off();
+    voiceOff = null;
+    const next = failed ? onFail || onEnd : onEnd;
+    if (next) next();
+  };
+  a.onended = () => end(false);
+  a.onerror = () => end(true);
+  a.muted = false;
+  a.src = url;
+  a.defaultPlaybackRate = a.playbackRate = rate;
+  a.preservesPitch = a.webkitPreservesPitch = true;
+  if (to) {
+    a.onloadedmetadata = () => { a.currentTime = from; };
+    timer = setInterval(() => { if (a.currentTime >= to) end(false); }, 30);
+  }
+  voiceOff = off;
+  a.play().catch(() => end(true));
+}
+
 /** Перед записью с микрофона сессию надо переключить, иначе iOS не даст записывать. */
 export function micSession(on) { setSession(on ? 'play-and-record' : 'playback'); }
 
@@ -29,6 +64,8 @@ if (typeof window !== 'undefined') {
   setSession('playback');
   const unlock = () => {
     setSession('playback');
+    const a = voiceEl();
+    if (!a.src) { a.muted = true; a.src = '/course/sfx/tap.mp3'; a.play().catch(() => {}); }
     const c = audioCtx();
     if (!c) return;
     if (c.state !== 'running') c.resume().catch(() => {});
