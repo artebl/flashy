@@ -28,7 +28,7 @@ export function hzColors() {
   return { ink: v('--ink'), accent: v('--accent-ink'), outline: dark ? '#3B4A55' : '#DEDAD2' };
 }
 
-/** Окно «как пишется»: порядок черт по одному иероглифу, между иероглифами слова можно переключаться. */
+/** Окно «как пишется»: порядок черт и письмо пальцем по чертам, по одному иероглифу. */
 export function showStrokes(word, { py = '', ru = '', say } = {}) {
   const chars = hanChars(word);
   let writer = null;
@@ -37,31 +37,60 @@ export function showStrokes(word, { py = '', ru = '', say } = {}) {
     ${chars.length > 1 ? `<div class="hz-tabs" role="group" aria-label="Иероглиф">${chars.map((c, i) => `<button type="button" data-c="${i}">${esc(c)}</button>`).join('')}</div>` : ''}
     <div class="hz-box">${HZ_GRID}<div class="hz-target"></div></div>
     <p class="muted" data-info aria-live="polite">Загрузка…</p>
-    <div class="row center wrap"><button type="button" class="btn" data-replay>${ic('replay')} Показать заново</button>
+    <button type="button" class="btn primary hz-mode" data-mode></button>
+    <div class="row center wrap hz-ctrl"><button type="button" class="btn" data-replay></button>
+      <button type="button" class="btn" data-blind hidden></button>
       <button type="button" class="btn" data-say>${ic('speaker')} Послушать</button></div></div>`, async (root) => {
     const info = $('[data-info]', root), target = $('.hz-target', root);
+    const modeBtn = $('[data-mode]', root), replayBtn = $('[data-replay]', root), blindBtn = $('[data-blind]', root);
     $('[data-say]', root).onclick = () => (say ? say() : speak(word, 'zh'));
     let HW;
     try { HW = await loadHanziWriter(); } catch (e) { info.textContent = e.message; return; }
-    const size = Math.max(200, Math.min(300, window.innerWidth - 96, window.innerHeight - 380));
+    const size = Math.max(200, Math.min(300, window.innerWidth - 96, window.innerHeight - 440));
     const box = $('.hz-box', root);
     box.style.width = box.style.height = `${size}px`;
     const col = hzColors();
+    let cur = 0, writing = false, blind = false;
+    const quiz = (w, total) => {
+      const ask = (n) => { info.textContent = `Напишите черту ${n} из ${total}`; };
+      let miss = 0;
+      ask(1);
+      w.quiz({
+        showHintAfterMisses: 2,
+        onMistake: () => { miss++; },
+        onCorrectStroke: (d) => { if (writer === w && d.strokeNum + 1 < total) ask(d.strokeNum + 2); },
+        onComplete: () => { if (writer === w) info.textContent = miss ? `Готово! Ошибок: ${miss}` : 'Отлично, без ошибок!'; },
+      });
+    };
     const show = (i) => {
-      writer?.pauseAnimation();
+      cur = i;
+      if (writer) { writer.cancelQuiz(); writer.pauseAnimation(); }
       target.textContent = '';
       $$('[data-c]', root).forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', String(k === i)); });
+      modeBtn.innerHTML = writing ? `${ic('play')} Смотреть порядок` : `${ic('pencil')} Написать самому`;
+      replayBtn.innerHTML = `${ic('replay')} ${writing ? 'Стереть' : 'Заново'}`;
+      blindBtn.hidden = !writing;
+      blindBtn.textContent = blind ? 'С контуром' : 'Без контура';
       info.textContent = 'Загрузка…';
       const w = HW.create(target, chars[i], {
         width: size, height: size, padding: 12, strokeColor: col.ink, outlineColor: col.outline,
+        drawingColor: col.accent, highlightColor: col.accent, drawingWidth: 22,
+        showCharacter: !writing, showOutline: !(writing && blind),
         strokeAnimationSpeed: 1, delayBetweenStrokes: 300, delayBetweenLoops: 1500,
-        onLoadCharDataSuccess: (d) => { if (writer !== w) return; info.textContent = `Черт: ${d.strokes.length}`; w.loopCharacterAnimation(); },
+        onLoadCharDataSuccess: (d) => {
+          if (writer !== w) return;
+          if (writing) return quiz(w, d.strokes.length);
+          info.textContent = `Черт: ${d.strokes.length}`;
+          w.loopCharacterAnimation();
+        },
         onLoadCharDataError: () => { if (writer === w) info.textContent = 'Не удалось загрузить порядок черт. Проверьте интернет.'; },
       });
       writer = w;
     };
     $$('[data-c]', root).forEach((b) => (b.onclick = () => show(Number(b.dataset.c))));
-    $('[data-replay]', root).onclick = () => writer?.loopCharacterAnimation();
+    modeBtn.onclick = () => { writing = !writing; show(cur); };
+    blindBtn.onclick = () => { blind = !blind; show(cur); };
+    replayBtn.onclick = () => (writing ? show(cur) : writer?.loopCharacterAnimation());
     show(0);
   });
 }
