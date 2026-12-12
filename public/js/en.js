@@ -21,7 +21,7 @@ import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { unitPath, nodeTint, openLevels, scrollToLevel, pathView, nextLevelBtn } from './nav.js';
 import { playDeck, deckModes } from './cards.js';
 import { nyCount } from './newyear.js';
-import { audioCtx, sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, micSession, wireBank, fillBar } from './fx.js';
+import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, micSession, playVoice, stopVoice, wireBank, fillBar } from './fx.js';
 
 const ID = 'en';
 const STORE = 'flashy-course-en';
@@ -208,26 +208,30 @@ function weakFirst(words, p) {
 }
 
 /* ================================================================ звук */
-const bufs = new Map();
+const clips = new Map(); // id → Promise: запись скачивается заранее
+const ready = new Map(); // id → blob-адрес скачанной записи
 function clipFor(text, who) {
   return AUDIO[`${who || 'n'}|${text}`] || AUDIO[`n|${text}`];
 }
 function loadClip(id) {
-  if (!bufs.has(id)) {
+  if (!clips.has(id)) {
     const pr = fetch(`/course/en-audio/${id}.mp3`)
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
-      .then((ab) => new Promise((res, rej) => audioCtx().decodeAudioData(ab, (buf) => res(buf), rej)));
-    pr.catch(() => bufs.delete(id));
-    bufs.set(id, pr);
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
+      .then((blob) => { ready.set(id, URL.createObjectURL(blob)); });
+    pr.catch(() => clips.delete(id));
+    clips.set(id, pr);
   }
-  return bufs.get(id);
+  return clips.get(id);
 }
 let playing = null;
 let sayToken = 0;
+let onBtn = null; // подсвеченная сейчас кнопка
 function stopSay() {
   sayToken++;
   if (playing) { try { playing.stop(); } catch { /* ignore */ } playing = null; }
   $$('.cz-say.on').forEach((b) => b.classList.remove('on'));
+  if (onBtn) onBtn.classList.remove('on');
+  onBtn = null;
 }
 /** Есть ли у текста запись из учебника (озвучка курса только из записей, без голоса браузера). */
 const hasClip = (text, who = null) => !!clipFor(String(text || '').replace(/___/g, '').trim(), who);
@@ -239,21 +243,12 @@ function say(text, { slow = false, who = null, onEnd = null, btn = null } = {}) 
   const my = sayToken;
   const done = () => { if (my !== sayToken) return; playing = null; if (btn) btn.classList.remove('on'); if (onEnd) onEnd(); };
   const [id, span] = String(clipFor(text, who) || '').split('@');
-  if (!id || !audioCtx()) { if (onEnd) setTimeout(done, 0); return; }
-  if (btn) btn.classList.add('on');
+  if (!id) { if (onEnd) setTimeout(done, 0); return; }
+  if (btn) { btn.classList.add('on'); onBtn = btn; }
   const [from, to] = span ? span.split('-').map(Number) : [0, 0];
-  loadClip(id).then((buf) => {
-    if (my !== sayToken) return;
-    const c = audioCtx();
-    if (c.state !== 'running') c.resume().catch(() => {});
-    const src = c.createBufferSource();
-    src.buffer = buf;
-    src.playbackRate.value = slow ? 0.8 : 1;
-    src.connect(c.destination);
-    src.onended = done;
-    playing = { stop: () => { src.onended = null; src.stop(); } };
-    if (span) src.start(0, from, Math.max(0.1, to - from)); else src.start();
-  }).catch(() => { if (my === sayToken) done(); });
+  playing = { stop: stopVoice };
+  playVoice(ready.get(id) || `/course/en-audio/${id}.mp3`, { from, to: span ? Math.max(from + 0.1, to) : 0, rate: slow ? 0.8 : 1, onEnd: done });
+  loadClip(id).catch(() => {});
 }
 /** Несколько записей подряд (формы неправильного глагола). */
 function sayChain(list) {
