@@ -6,7 +6,7 @@ import {
 import { deckModes } from './cards.js';
 import { swipeable, toss, slant, still } from './swipe.js';
 import { ic } from './bao.js';
-import { loadHanziWriter, HZ_GRID } from './hanzi.js';
+import { loadHanziWriter, HZ_GRID, hzColors } from './hanzi.js';
 
 /** Пример употребления на обороте карточки (в проверке ответов не участвует). */
 const exampleHtml = (c) => (c.example ? `<div class="fc-example">${rich(c.example)}</div>` : '');
@@ -19,6 +19,9 @@ function header(set, title, { starredOnly, right = '' } = {}) {
     <div class="study-title">${title}${starredOnly ? ' <span class="pill">избранные</span>' : ''}</div>
     <div class="row">${right}</div></div>`;
 }
+
+/** Пиньинь рядом с китайским текстом; у остальных слов пусто. */
+const pyHtml = (c, text) => (c.py && hanChars(text).length ? `<span class="q-py">${esc(c.py)}</span>` : '');
 
 function optionsDialog(title, fields, values, onSave) {
   const html = fields.map((f) => {
@@ -315,10 +318,10 @@ export async function learn(app, route, id) {
       const others = shuffle(cards.filter((x) => x.id !== c.id).map((x) => sides(x, opt.answerWith, set).answer))
         .filter((a, i, arr) => a.trim() && a !== s.answer && arr.indexOf(a) === i).slice(0, 3);
       const options = shuffle([s.answer, ...others]);
-      body = `<p class="q-label">Выберите правильный ответ</p><div class="mc-grid">${options.map((o, i) => `<button class="mc-opt" data-o="${i}"><span class="key">${i + 1}</span>${rich(o)}</button>`).join('')}</div>
+      body = `<p class="q-label">Выберите правильный ответ</p><div class="mc-grid">${options.map((o, i) => `<button class="mc-opt" data-o="${i}"><span class="key">${i + 1}</span>${rich(o)}${pyHtml(cards.find((x) => sides(x, opt.answerWith, set).answer === o) || {}, o)}</button>`).join('')}</div>
         <div class="row center"><button class="btn small ghost" data-dunno>Не знаю</button></div>`;
       app.innerHTML = `${header(set, 'Заучивание', { starredOnly, right: '<button class="btn ghost" data-opt aria-label="Параметры">' + ic('gear') + ' Параметры</button>' })}${progressBar()}
-        <div class="q-card"><div class="q-prompt">${s.image && opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div>
+        <div class="q-card"><div class="q-prompt">${s.image && opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="q-word"><div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div>${pyHtml(c, s.prompt)}</div>
           ${canSpeak(s.prompt) ? `<button class="icon" data-say aria-label="Послушать">${ic('speaker')}</button>` : ''}</div>${body}<div data-fb></div></div>`;
       $$('.mc-opt', app).forEach((b) => (b.onclick = () => answer(options[Number(b.dataset.o)] === s.answer, b, options.indexOf(s.answer))));
       $('[data-dunno]', app).onclick = () => answer(false, null, options.indexOf(s.answer));
@@ -328,7 +331,7 @@ export async function learn(app, route, id) {
         <button class="btn primary">Ответить</button></form>${charBar(s.answerLang)}
         <div class="row center"><button class="btn small ghost" data-dunno>Не знаю</button></div>`;
       app.innerHTML = `${header(set, 'Заучивание', { starredOnly, right: '<button class="btn ghost" data-opt aria-label="Параметры">' + ic('gear') + ' Параметры</button>' })}${progressBar()}
-        <div class="q-card"><div class="q-prompt">${s.image && opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div>
+        <div class="q-card"><div class="q-prompt">${s.image && opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="q-word"><div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div>${pyHtml(c, s.prompt)}</div>
           ${canSpeak(s.prompt) ? `<button class="icon" data-say aria-label="Послушать">${ic('speaker')}</button>` : ''}</div>${body}<div data-fb></div></div>`;
       const input = $('.answer-input', app);
       bindCharBar(app, input);
@@ -374,11 +377,11 @@ export async function learn(app, route, id) {
       queue.shift();
       if (!ok) queue.push(c); // повторить в конце раунда
       if (ok) {
-        fb.innerHTML = `<div class="fb ok">${extra.almost ? `Почти! Засчитано с опечаткой. Правильно: <b>${rich(s.answer)}</b>` : pick(['Отлично!', 'Верно!', 'Так держать!', 'Правильно!'])}</div>`;
+        fb.innerHTML = `<div class="fb ok">${extra.almost ? `Почти! Засчитано с опечаткой. Правильно: <b>${rich(s.answer)}</b> ${pyHtml(c, s.answer)}` : pick(['Отлично!', 'Верно!', 'Так держать!', 'Правильно!'])}</div>`;
         const t = setTimeout(ask, extra.almost ? 1800 : 800);
         fb.onclick = () => { clearTimeout(t); ask(); };
       } else {
-        fb.innerHTML = `<div class="fb bad">${extra.written ? `Ваш ответ: <s>${esc(extra.given || '—')}</s><br>` : ''}Правильный ответ: <b>${rich(s.answer)}</b></div>
+        fb.innerHTML = `<div class="fb bad">${extra.written ? `Ваш ответ: <s>${esc(extra.given || '—')}</s><br>` : ''}Правильный ответ: <b>${rich(s.answer)}</b> ${pyHtml(c, s.answer)}</div>
           <div class="row center">${extra.written ? '<button class="btn ghost" data-override>Я был прав</button>' : ''}<button class="btn primary" data-cont>Продолжить</button></div>`;
         const cont = $('[data-cont]', fb);
         cont.focus();
@@ -399,7 +402,7 @@ export async function learn(app, route, id) {
     const uniq = [...new Map(round.map((c) => [c.id, c])).values()];
     app.innerHTML = `${header(set, 'Заучивание', { starredOnly })}${progressBar()}<div class="center-box">
       <h2>Раунд ${roundNo} завершён</h2><p>Выучено ${mastered()} из ${cards.length}</p>
-      <div class="term-list compact left">${uniq.map((c) => `<div class="term-row"><div class="t-term"><span class="lvl ${lvl[c.id] >= 2 ? 'm' : 'l'}"></span>${rich(c.term)}</div><div class="t-def">${rich(c.definition)}</div></div>`).join('')}</div>
+      <div class="term-list compact left">${uniq.map((c) => `<div class="term-row"><div class="t-term"><span class="lvl ${lvl[c.id] >= 2 ? 'm' : 'l'}"></span>${rich(c.term)} ${pyHtml(c, c.term)}</div><div class="t-def">${rich(c.definition)}</div></div>`).join('')}</div>
       <button class="btn primary big" data-next>Продолжить</button></div>`;
     $('[data-next]', app).onclick = startRound;
     $('[data-next]', app).focus();
@@ -481,7 +484,7 @@ export async function write(app, route, id) {
     const c = queue[0];
     const s = sides(c, opt.answerWith, set);
     app.innerHTML = `${header(set, 'Письмо', { starredOnly, right: '<button class="btn ghost" data-opt aria-label="Параметры">' + ic('gear') + ' Параметры</button>' })}${bar()}
-      <div class="q-card"><div class="q-prompt">${opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div>${canSpeak(s.prompt) ? `<button class="icon" data-say aria-label="Послушать">${ic('speaker')}</button>` : ''}</div>
+      <div class="q-card"><div class="q-prompt">${opt.answerWith === 'term' ? img(s.image, 'q-img') : ''}<div class="q-word"><div class="${hanziSize(s.prompt)}">${rich(s.prompt)}</div>${pyHtml(c, s.prompt)}</div>${canSpeak(s.prompt) ? `<button class="icon" data-say aria-label="Послушать">${ic('speaker')}</button>` : ''}</div>
       <form class="write-form"><input class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введите ${opt.answerWith === 'definition' ? (local.active() ? 'перевод' : 'определение') : (local.active() && !set.pk ? 'слово' : 'термин')}">
         <button class="btn primary">Ответить</button></form>${charBar(s.answerLang)}
       <div class="row center"><button class="btn small ghost" data-dunno>Не знаю</button></div><div data-fb></div></div>`;
@@ -513,7 +516,7 @@ export async function write(app, route, id) {
 
   function showWrong(c, s, given) {
     const fb = $('[data-fb]', app);
-    fb.innerHTML = `<div class="fb bad">${given ? `Ваш ответ: <s>${esc(given)}</s><br>` : ''}Правильно: <b>${rich(s.answer)}</b></div>
+    fb.innerHTML = `<div class="fb bad">${given ? `Ваш ответ: <s>${esc(given)}</s><br>` : ''}Правильно: <b>${rich(s.answer)}</b> ${pyHtml(c, s.answer)}</div>
       <p class="q-label">Перепишите правильный ответ, чтобы продолжить</p>
       <form class="copy-form"><input class="answer-input" autocomplete="off" spellcheck="false"><button class="btn">OK</button></form>
       <div class="row center"><button class="btn ghost small" data-override>Я был прав</button></div>`;
@@ -1335,6 +1338,7 @@ export async function tutor(app, route, id) {
 
 const HZ_STAGES = { all: ['watch', 'trace', 'free'], practice: ['trace', 'free'], free: ['free'] };
 const HZ_LABEL = { watch: 'Смотрим', trace: 'Трафарет', free: 'Сами' };
+const HZ_REPS = [1, 3, 5, 10];
 /**
  * Прописи: как писать иероглиф. Для каждого иероглифа термина три этапа:
  * анимация порядка черт → обводка по трафарету → письмо по памяти с проверкой черт.
@@ -1352,7 +1356,7 @@ export async function hanzi(app, route, id) {
   }
   const other = side === 'term' ? 'definition' : 'term';
   const lang = (side === 'term' ? set.termLang : set.defLang) || 'zh';
-  const opt = { stages: 'all', hints: 3, shuffle: true, ...prefs('hanzi', {}) };
+  const opt = { stages: 'all', hints: 3, shuffle: true, reps: 1, ...prefs('hanzi', {}) };
   const HW = await loadHanziWriter();
 
   let queue, done, failedCards, total, writer = null, timer = null, onEnter = null;
@@ -1374,13 +1378,6 @@ export async function hanzi(app, route, id) {
     }
   }
 
-  function colors() {
-    const cs = getComputedStyle(document.documentElement);
-    const v = (n) => cs.getPropertyValue(n).trim();
-    const dark = document.documentElement.classList.contains('dark');
-    return { ink: v('--ink'), accent: v('--accent-ink'), outline: dark ? '#3B4A55' : '#DEDAD2' };
-  }
-
   /** Слово с отмеченным текущим иероглифом; при письме по памяти текущий и следующие скрыты. */
   function wordHtml(it, hide) {
     return [...plain(it.c[side])].map((ch) => {
@@ -1394,6 +1391,7 @@ export async function hanzi(app, route, id) {
 
   function advance() {
     const it = queue[0];
+    it.n = 0; // счётчик удачных написаний свой у каждого иероглифа
     if (it.si < it.stages.length - 1) it.si++;
     else if (it.ci < it.chars.length - 1) { it.ci++; it.si = 0; }
     else return finishCard();
@@ -1404,6 +1402,7 @@ export async function hanzi(app, route, id) {
     const it = queue.shift();
     saveProgress([{ cardId: it.c.id, correct: it.ok }]);
     if (it.ok) done++;
+    else if (opt.reps > 1) { failedCards.add(it.c.id); done++; } // уже написан нужное число раз, в очередь не возвращаем
     else {
       failedCards.add(it.c.id);
       // Повтор — через пару карточек, уже без анимации.
@@ -1420,7 +1419,7 @@ export async function hanzi(app, route, id) {
     const ch = it.chars[it.ci];
     const stage = it.stages[it.si];
     // Поле целиком помещается на экране телефона вместе с кнопками.
-    const size = Math.max(220, Math.min(400, window.innerWidth - 64, window.innerHeight - 430));
+    const size = Math.max(220, Math.min(400, window.innerWidth - 64, window.innerHeight - 480));
     const ctrl = {
       watch: `<button class="btn" data-replay title="Сначала">${ic('replay')} Заново</button><button class="btn" data-pause>${ic('pause')} Пауза</button>
         <button class="btn" data-step>По черте ${ic('next')}</button><button class="btn primary" data-next>Дальше</button>`,
@@ -1432,6 +1431,7 @@ export async function hanzi(app, route, id) {
       <p class="muted center-text">${done} из ${total}${it.chars.length > 1 ? ` · иероглиф ${it.ci + 1} из ${it.chars.length}` : ''}</p>
       <div class="q-card hz-card">
         <div class="hz-steps">${it.stages.map((s, i) => `<span class="hz-step${i === it.si ? ' active' : i < it.si ? ' done' : ''}">${it.stages.length > 1 ? `${i + 1}. ` : ''}${HZ_LABEL[s]}</span>`).join('')}</div>
+        <div class="hz-reps" role="group" aria-label="Сколько раз написать правильно"><span>Написать правильно</span>${HZ_REPS.map((n) => `<button type="button" data-reps="${n}" class="${n === opt.reps ? 'on' : ''}" aria-pressed="${n === opt.reps}">${n}×</button>`).join('')}</div>
         <div class="hz-word"><span>${wordHtml(it, stage === 'free')}</span><button class="icon" data-say title="Произнести">${ic('speaker')}</button></div>
         <div class="hz-meaning">${rich(it.c[other].trim().replace(/\s*\n+\s*/g, ' · '))}</div>
         <p class="hz-info muted" data-info>Загрузка…</p>
@@ -1443,9 +1443,11 @@ export async function hanzi(app, route, id) {
     const fb = $('[data-fb]', app);
     $('[data-say]', app).onclick = () => speak(plain(it.c[side]), lang);
     $('[data-opt]', app).onclick = openOptions;
+    $$('[data-reps]', app).forEach((b) => (b.onclick = () => { opt.reps = Number(b.dataset.reps); setPrefs('hanzi', opt); draw(); }));
+    const count = () => (stage === 'free' && opt.reps > 1 ? ` Получилось ${Math.min(it.n || 0, opt.reps)} из ${opt.reps}.` : '');
 
     let strokes = 0;
-    const col = colors();
+    const col = hzColors();
     const w = HW.create($('.hz-target', app), ch, {
       width: size, height: size, padding: 12, renderer: 'svg',
       showCharacter: stage === 'watch', showOutline: stage !== 'free',
@@ -1455,7 +1457,7 @@ export async function hanzi(app, route, id) {
       highlightOnComplete: true,
       onLoadCharDataSuccess: (d) => {
         strokes = d.strokes.length;
-        info({ watch: `${plural(strokes, 'черта', 'черты', 'черт')}: смотрите порядок`, trace: `${plural(strokes, 'черта', 'черты', 'черт')}: обведите по трафарету`, free: `${plural(strokes, 'черта', 'черты', 'черт')}: напишите по памяти` }[stage]);
+        info({ watch: `${plural(strokes, 'черта', 'черты', 'черт')}: смотрите порядок`, trace: `${plural(strokes, 'черта', 'черты', 'черт')}: обведите по трафарету`, free: `${plural(strokes, 'черта', 'черты', 'черт')}: напишите по памяти` }[stage] + (count() && '.' + count()));
       },
       onLoadCharDataError: () => {
         if (writer !== w) return;
@@ -1514,7 +1516,7 @@ export async function hanzi(app, route, id) {
       it.ok = false;
       $$('.hz-ctrl button', app).forEach((b) => (b.disabled = true));
       w.cancelQuiz();
-      w.animateCharacter({ onComplete: () => alive() && result(false, 'Вот как он пишется. Термин вернётся ещё раз.') });
+      w.animateCharacter({ onComplete: () => alive() && result(false, opt.reps > 1 ? 'Вот как он пишется. Попробуйте ещё раз.' : 'Вот как он пишется. Термин вернётся ещё раз.') });
     };
 
     function complete() {
@@ -1528,17 +1530,20 @@ export async function hanzi(app, route, id) {
       const limit = Math.max(1, Math.floor(strokes / 4));
       const ok = errors <= limit;
       if (!ok) it.ok = false;
-      result(ok, ok ? `Верно!${errors ? ` Ошибок: ${errors}.` : ''}` : `Ошибок: ${errors}. Термин вернётся ещё раз.`);
+      if (ok) it.n = (it.n || 0) + 1;
+      result(ok, ok ? `Верно!${errors ? ` Ошибок: ${errors}.` : ''}${count()}` : `Ошибок: ${errors}. ${opt.reps > 1 ? `Не засчитано.${count()}` : 'Термин вернётся ещё раз.'}`);
     }
 
     function result(ok, text) {
       fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">${text}</div>
-        <div class="row center">${ok ? '' : '<button class="btn" data-again>' + ic('play') + ' Посмотреть ещё раз</button>'}<button class="btn primary" data-go>Дальше</button></div>`;
+        <div class="row center">${ok ? '' : '<button class="btn" data-again>' + ic('play') + ' Посмотреть ещё раз</button>'}<button class="btn primary" data-go>${opt.reps > 1 && (it.n || 0) < opt.reps ? 'Ещё раз' : 'Дальше'}</button></div>`;
+      // Пока не набрано нужное число удачных раз, остаёмся на том же иероглифе.
+      const next = () => (opt.reps > 1 && (it.n || 0) < opt.reps ? draw() : advance());
       const again = $('[data-again]', fb);
       if (again) again.onclick = () => w.animateCharacter();
-      $('[data-go]', fb).onclick = advance;
-      onEnter = advance;
-      if (ok) timer = setTimeout(advance, 1200);
+      $('[data-go]', fb).onclick = next;
+      onEnter = next;
+      if (ok) timer = setTimeout(next, 1200);
     }
   }
 

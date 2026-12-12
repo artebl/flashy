@@ -5,6 +5,7 @@ import {
 import { ic, dragon } from './bao.js';
 import { flag } from './topbar.js';
 import { hubDecks } from './decks.js';
+import { deckRow } from './cards.js';
 
 /* ================================================================ общие */
 
@@ -70,37 +71,42 @@ function setRow(s) {
     <span class="fc-row-t"><b>${esc(s.title)}</b><small>${termsWord(s.termCount)}${s.visibility === 'private' ? ' · только мне' : s.visibility === 'unlisted' ? ' · по ссылке' : ''}</small></span>${ic('next', 'fc-row-go')}</a>`;
 }
 
-/** Карточки: создать набор нужного типа, свои наборы, повторение. Ничего лишнего. */
+/**
+ * Карточки: наверху то, что учить сейчас (одна главная кнопка), ниже повторение и все уроки.
+ * Всё редкое спрятано в «Другое».
+ */
 export async function renderCardsHub(app) {
   // Слова и термины курсов попадают сюда сами: учить их можно сразу, без создания набора.
-  const own = hubDecks((html) => { const box = $('[data-other-decks]', app); if (box) box.innerHTML = html; }).catch(() => '');
+  const own = hubDecks((html) => { const box = $('[data-other-decks]', app); if (box) box.innerHTML = html; }).catch(() => ({ first: null, others: '' }));
   const [home, lib, decks] = await Promise.all([state.user && api('/api/home').catch(() => null), state.user && api('/api/library').catch(() => null), own]);
   const due = home && home.review ? home.review.due : 0;
   const sets = lib ? lib.sets : [];
+  const rows = decks.first ? decks.first.rows : [];
+  const now = rows.find((r) => !/-(all|again)$/.test(r.href));
+  const repeat = rows.filter((r) => /-(all|again)$/.test(r.href)).reverse();
   const tile = (href, f, name, hint) => `<a class="fc-kind" href="${href}"><span class="fc-kind-f">${flag(f)}</span><span class="fc-kind-t"><b>${name}</b><small>${hint}</small></span></a>`;
-  const ready = [['en', 'gb', 'Английский', 'Слова от A1 до C1'], ['hsk', 'cn', 'Китайский', 'Слова HSK 1–4'], ['hist', 'hist', 'История', 'Даты, личности, понятия'], ['soc', 'soc', 'Общество', 'Понятия ЕГЭ']]
-    .map(([id, f, name, hint]) => tile(`#/cards/${id}`, f, name, hint)).join('');
-  const kinds = tile(state.user ? '#/create?kind=own' : `#/login?next=${encodeURIComponent('#/create?kind=own')}`, 'cards', KINDS[''].name, KINDS[''].hint)
-    + tile(`#/ege/${localStorage.getItem('flashy-last-course') === 'soc' ? 'soc' : 'hist'}/exam/build`, 'hist', 'Вариант ЕГЭ', 'Задания ФИПИ по номерам');
+  const ready = `<div class="fc-kinds">${[['en', 'gb', 'Английский', 'Слова от A1 до C1'], ['hsk', 'cn', 'Китайский', 'Слова HSK 1–4'], ['hist', 'hist', 'История', 'Даты, личности, понятия'], ['soc', 'soc', 'Общество', 'Понятия ЕГЭ']]
+    .map(([id, f, name, hint]) => tile(`#/cards/${id}`, f, name, hint)).join('')}</div>`;
   app.innerHTML = `<div class="fc-page">
     <h1 class="fc-title">Карточки</h1>
-    ${decks}
+    ${now ? `<a class="fc-now" href="${now.href}"><span class="fc-now-k">Сейчас вы учите</span><b>${esc(now.title)}</b>
+      <span class="cz-meter sm"><span style="width:${now.total ? (now.done / now.total) * 100 : 0}%"></span></span>
+      <small>Знаете ${now.done} из ${now.total}</small><span class="cz-btn">Учить</span></a>` : `<h2 class="fc-h">Выберите, что учить</h2>${ready}`}
     ${due ? `<a class="fc-due" href="#/review"><span class="fc-due-ic">${ic('repeat')}</span><span><b>Пора повторить</b><small>${termsWord(due)} ждут повторения</small></span><span class="cz-btn small">Повторить</span></a>` : ''}
     ${home && home.assignments && home.assignments.length ? `<h2 class="fc-h">Задания класса</h2><div class="fc-list">${home.assignments.map((a) => `<a class="fc-row" href="#/sets/${a.setId}/learn"><span class="fc-row-f">${ic('cap')}</span>
       <span class="fc-row-t"><b>${esc(a.setTitle)}</b><small>${esc(a.className)} · ${dueLabel(a.dueAt)} · ${a.mastered} из ${a.termCount}</small></span>${ic('next', 'fc-row-go')}</a>`).join('')}</div>` : ''}
-    <h2 class="fc-h">Готовые карточки</h2>
-    <div class="fc-kinds">${ready}</div>
-    <h2 class="fc-h">Мои наборы${sets.length > 8 ? '<a href="#/library">Все</a>' : ''}</h2>
-    ${!state.user ? `<div class="fc-empty">${dragon('idle', 'md')}<p><a href="#/login">Войдите</a>, чтобы создавать наборы и учить их на любом устройстве.</p></div>`
-      : sets.length ? `<div class="fc-list">${sets.slice(0, 8).map(setRow).join('')}</div>`
-        : `<div class="fc-empty">${dragon('think', 'md')}<p>Здесь появятся ваши наборы. Нажмите «Свои карточки» ниже и добавьте первые.</p></div>`}
-    <h2 class="fc-h">Новый набор</h2>
-    <div class="fc-kinds">${kinds}</div>
-    <nav class="fc-more" aria-label="Ещё">
-      <a href="#/import">${ic('download')}<span>Импорт из Quizlet</span></a>
-      <a href="#/search">${ic('eye')}<span>Найти набор</span></a>
-      ${state.user ? `<a href="#/library?tab=folders">${ic('folder')}<span>Папки и классы</span></a><a href="#/stats">${ic('chart')}<span>Статистика</span></a>` : ''}
-    </nav></div>`;
+    ${decks.first ? `<div class="fc-decks fc-main">${[...repeat, { href: decks.first.all, badge: ic('book'), color: 'c3', title: 'Все уроки', sub: 'Выбрать другой набор' }].map(deckRow).join('')}</div>` : ''}
+    ${sets.length ? `<h2 class="fc-h">Мои наборы${sets.length > 3 ? '<a href="#/library">Все</a>' : ''}</h2><div class="fc-list">${sets.slice(0, 3).map(setRow).join('')}</div>` : ''}
+    <details class="eg-acc fc-other"><summary><span class="eg-acc-t"><b>Другое</b><small>Другие курсы, поиск, импорт</small></span><span class="eg-acc-ar" aria-hidden="true">${ic('next')}</span></summary>
+      <div class="eg-acc-body">${decks.others}
+        ${now ? `<h2 class="fc-h">Карточки курсов</h2>${ready}` : ''}
+        ${state.user ? '' : '<p class="muted"><a href="#/login">Войдите</a>, чтобы создавать свои наборы и учить их на любом устройстве.</p>'}
+        <nav class="fc-more" aria-label="Ещё">
+          <a href="#/ege/${localStorage.getItem('flashy-last-course') === 'soc' ? 'soc' : 'hist'}/exam/build">${ic('flag')}<span>Вариант ЕГЭ</span></a>
+          <a href="#/import">${ic('download')}<span>Импорт из Quizlet</span></a>
+          <a href="#/search">${ic('eye')}<span>Найти набор</span></a>
+          ${state.user ? `<a href="#/library?tab=folders">${ic('folder')}<span>Папки и классы</span></a><a href="#/stats">${ic('chart')}<span>Статистика</span></a>` : ''}
+        </nav></div></details></div>`;
 }
 
 /* =============================================================== вход */

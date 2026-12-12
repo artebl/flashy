@@ -5,7 +5,8 @@
  * из курса, а ответы пишутся в его прогресс. Каждый курс отдаёт deckSource:
  *   deck(scope) → { title, words: [{ key, term, definition, example, py, mark }], cards, filters }, rows(), mark(), reset(), say(), can()
  */
-import { esc, $$, plural, local, currentRoute, state } from './core.js';
+import { esc, $$, plural, local, currentRoute, state, hanChars } from './core.js';
+import { showStrokes } from './hanzi.js';
 import { ic, dragon } from './bao.js';
 import { flag, myCourses, currentCourse, courseStats, COURSES } from './topbar.js';
 import { deckModes, deckRow } from './cards.js';
@@ -100,20 +101,24 @@ export async function renderDeck(app, route, id) {
   const c = COURSES.find((x) => x.id === at.course);
   const filters = d.filters ? `<div class="dk-filters">${d.filters.map(([to, name, count]) => `<a class="${to === id ? 'on' : ''}" href="#/sets/${to}"${to === id ? ' aria-current="page"' : ''}>${name} <small>${count}</small></a>`).join('')}</div>` : '';
   const word = (w, i) => `<div class="dk-word"><i class="dk-dot${w.mark > 0 ? ' m' : w.mark < 0 ? ' l' : ''}"${w.mark ? ` title="${w.mark > 0 ? 'Знаю' : 'Ещё учу'}"` : ''}></i>
-      <div class="dk-word-t"><b${at.course === 'hsk' ? ' class="cz-hz"' : ''}>${esc(w.term)}</b>${w.py ? `<small>${esc(w.py)}</small>` : ''}<span>${esc(w.definition)}</span></div>
+      ${hanChars(w.term).length ? `<button type="button" class="dk-word-t dk-open" data-w="${i}" aria-label="Как пишется ${esc(w.term)}">` : '<div class="dk-word-t">'}<b${at.course === 'hsk' ? ' class="cz-hz"' : ''}>${esc(w.term)}</b>${w.py ? `<small>${esc(w.py)}</small>` : ''}<span>${esc(w.definition)}</span>${hanChars(w.term).length ? '</button>' : '</div>'}
       ${src.say && src.can(w.term) ? `<button class="fc-ic" data-i="${i}" aria-label="Послушать: ${esc(w.term)}">${ic('speaker')}</button>` : ''}</div>`;
   const body = n ? `<a class="cz-btn fc-learn" href="${d.cards}">${ic('cards')} Карточки</a>
     ${deckModes(id, { skip: ['flashcards'], voice: !!src.say, hanzi: at.course === 'hsk', n })}
     ${known + learning ? `<div class="fc-prog"><div class="progress-bar"><span class="pb-m" style="flex:${known}"></span><span class="pb-l" style="flex:${learning}"></span><span class="pb-n" style="flex:${n - known - learning}"></span></div>
       <div class="fc-prog-k"><span><i class="dot m"></i>Знаю ${known}</span><span><i class="dot l"></i>Ещё учу ${learning}</span><span><i class="dot n"></i>Новые ${n - known - learning}</span></div></div>` : ''}
-    <h2 class="fc-h">${src.listTitle}</h2><div class="dk-list">${d.words.map(word).join('')}</div>`
+    <h2 class="fc-h">${src.listTitle}</h2>${d.words.some((w) => hanChars(w.term).length) ? '<p class="muted dk-hint">Нажмите на слово, чтобы увидеть, как оно пишется.</p>' : ''}<div class="dk-list">${d.words.map(word).join('')}</div>`
     : `<div class="fc-empty">${dragon('happy', 'md')}<p>${at.scope === 'again' ? 'В стопке «Ещё учу» пусто.' : 'Здесь появится всё из пройденных уроков.'}</p></div>`;
   app.innerHTML = `<div class="fc-page fc-set">
     <div class="fc-edit-top"><a class="fc-back" href="#${backLink() || `/cards/${at.course}`}" aria-label="Назад">${ic('back')}</a></div>
     <div class="fc-set-head"><span class="fc-set-f">${flag(c.flag)}</span><div><h1>${esc(d.title)}</h1><p>${plural(n, ...src.noun)}</p></div></div>
     ${filters}${body}</div>`;
   $$('[data-i]', app).forEach((b) => (b.onclick = () => src.say(d.words[b.dataset.i].term, false, b)));
-  return () => src.hush && src.hush();
+  $$('[data-w]', app).forEach((b) => (b.onclick = () => {
+    const w = d.words[b.dataset.w];
+    showStrokes(w.term, { py: w.py, ru: w.definition, say: src.say && src.can(w.term) ? () => src.say(w.term) : null });
+  }));
+  return () => { src.hush && src.hush(); document.querySelector('.hz-pop')?.closest('.modal-backdrop').remove(); };
 }
 
 /** С чего начать свой набор, если готовых мало: тип набора в редакторе. */
@@ -174,5 +179,5 @@ export async function hubDecks(late) {
   const first = SRC_LOAD[cur] ? await need(cur).then((src) => src.rows()).catch(() => null) : null;
   // Сначала страница покажется, потом, не мешая ей, подтянутся остальные курсы.
   setTimeout(fresh, 0);
-  return `${first ? `<h2 class="fc-h">${esc(first.title)}<a href="${first.all}">${first.allName}</a></h2><div class="fc-decks">${first.rows.map(deckRow).join('')}</div>` : ''}<div data-other-decks>${before}</div>`;
+  return { first, others: `<div data-other-decks>${before}</div>` };
 }
