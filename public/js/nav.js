@@ -71,7 +71,7 @@ export function drawBar(path) {
   const icons = `<div class="bb-set">${list.map(([href, icon, name, full], i) => `<a href="#${href}" class="${href === on ? 'on' : ''}" style="--i:${i}"${href === on ? ' aria-current="page"' : ''}${full ? ` aria-label="${full}"` : ''}><span class="bb-ic">${ic(icon)}</span><span>${name}</span></a>`).join('')}</div>`;
   const c = COURSES.find((x) => x.id === id);
   const big = side === 'course'
-    ? `<a class="bb-big" href="#${HUB}">${ic('cards')}<span>Карточки</span></a>`
+    ? `<a class="bb-big" href="#${cardsOf(id)}">${ic('cards')}<span>Карточки</span></a>`
     : `<a class="bb-big" href="${c ? c.href : '#/courses'}">${c ? flag(c.flag) : ic('path')}<span>${c ? 'Курс' : 'Курсы'}</span></a>`;
   bar.hidden = false;
   bar.innerHTML = `<div class="bb-in">${side === 'course' ? icons + big : big + icons}</div>
@@ -81,8 +81,12 @@ export function drawBar(path) {
   barSide = side;
 }
 /** Порядок экранов для свайпа: разделы курса, последними карточки. */
-const seq = () => { const list = SECTIONS[currentCourse()]; return list ? [...list.map((x) => x[0]), HUB] : []; };
-const seqAt = () => seq().indexOf(here);
+/** Карточки открытого предмета; нет предмета, тогда все наборы. */
+const cardsOf = (id) => (SECTIONS[id] ? `${HUB}/${id}` : HUB);
+const seq = () => { const id = currentCourse(), list = SECTIONS[id]; return list ? [...list.map((x) => x[0]), cardsOf(id)] : []; };
+/** Карточки предмета, открытые со страницы всех наборов: тогда свайп ведёт обратно к ней, а не в курс. */
+const fromHub = () => here.startsWith(`${HUB}/`) && trail.length > 1 && bare(trail[trail.length - 2]) === HUB;
+const seqAt = () => (fromHub() ? -1 : seq().indexOf(here));
 
 /* ---------------------------------------------------------------- куда ведёт «назад» */
 /*
@@ -96,7 +100,8 @@ const bare = (hash) => hash.replace(/^#/, '').split('?')[0];
 function remember(path) {
   if (path === '/') return;
   const at = trail.findIndex((h) => bare(h) === path);
-  if (seqAt() >= 0) trail = [];
+  const inHub = path.startsWith(`${HUB}/`) && trail.length && bare(trail[trail.length - 1]) === HUB;
+  if (seq().indexOf(path) >= 0 && !inHub) trail = [];
   else if (at >= 0) trail.length = at;
   trail = trail.filter((h) => sideOf(bare(h)));
   // Фильтры одного набора (всё, даты, личности) для «назад» одна страница.
@@ -349,8 +354,21 @@ function up(e) {
   flying = true;
   setTimeout(leave, ms);
 }
+/*
+ * iPhone, начав прокрутку, забирает палец себе (pointercancel), и страница отскакивает на место.
+ * Поэтому, пока палец идёт вбок, прокрутку отменяем: тогда свайп доходит до конца.
+ */
+function hold(e) {
+  if (!g || !e.cancelable || e.touches.length > 1) return;
+  if (!g.lock) {
+    const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y;
+    if (Math.abs(dx) <= Math.abs(dy) || (dx < 0 && !g.tabs)) return;
+  }
+  e.preventDefault();
+}
 export function initSwipe() {
   document.addEventListener('pointerdown', down);
+  document.addEventListener('touchmove', hold, { passive: false });
   window.addEventListener('pointermove', move, { passive: true });
   window.addEventListener('pointerup', up);
   window.addEventListener('pointercancel', cancel);
