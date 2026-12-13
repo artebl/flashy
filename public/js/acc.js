@@ -36,25 +36,13 @@ function turn(d, open) {
     d.open = open;
   };
 }
-/** Пока разделы двигаются, держит el на той же высоте экрана. */
-function hold(el) {
-  const y = el.getBoundingClientRect().top, until = performance.now() + MS + 60;
-  const root = document.documentElement;
-  root.style.overflowAnchor = 'none';
-  let stop = false;
-  const halt = () => { stop = true; };
-  // Человек сам повёл страницу: не спорим с пальцем.
-  window.addEventListener('touchmove', halt, { passive: true });
-  window.addEventListener('wheel', halt, { passive: true });
-  const step = () => {
-    const off = el.getBoundingClientRect().top - y;
-    if (!stop && Math.abs(off) >= 0.5) window.scrollBy(0, off);
-    if (!stop && el.isConnected && performance.now() < until) { requestAnimationFrame(step); return; }
-    root.style.overflowAnchor = '';
-    window.removeEventListener('touchmove', halt);
-    window.removeEventListener('wheel', halt);
-  };
-  return step;
+/** Сворачивает сразу, без движения. */
+function shutNow(d) {
+  const was = moving.get(d);
+  if (was) was.anim.cancel();
+  moving.delete(d);
+  d.classList.remove('folding');
+  d.open = false;
 }
 export function initAcc() {
   document.addEventListener('click', (e) => {
@@ -62,12 +50,18 @@ export function initAcc() {
     if (!d || d.tagName !== 'DETAILS' || e.defaultPrevented || e.target.closest('a, button, input')) return;
     e.preventDefault();
     const open = !isOpen(d);
-    let keep = null;
     if (open && d.matches('.eg-acc')) {
       const rest = $$('details.eg-acc', d.closest('#app') || document).filter((x) => x !== d && isOpen(x) && !x.contains(d) && !d.contains(x));
-      if (rest.length) { keep = hold(sum); rest.forEach((x) => turn(x, false)); }
+      // Разделы выше пальца сворачиваются сразу, одной поправкой прокрутки: если крутить страницу каждый кадр,
+      // на iPhone она дрожит. Разделы ниже сворачиваются плавно.
+      const above = rest.filter((x) => x.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING);
+      if (above.length) {
+        const y = sum.getBoundingClientRect().top;
+        above.forEach(shutNow);
+        window.scrollBy({ top: sum.getBoundingClientRect().top - y, behavior: 'instant' });
+      }
+      rest.filter((x) => !above.includes(x)).forEach((x) => turn(x, false));
     }
     turn(d, open);
-    if (keep) keep();
   });
 }

@@ -92,11 +92,34 @@ export async function openCards(id) {
   location.replace(d && d.words.length ? d.cards : '#/cards');
 }
 
+/* Последний открытый набор предмета: его предлагаем первым на странице карточек. */
+const LAST = 'flashy-last-deck-';
+function rememberDeck(course, id, title) {
+  try { localStorage.setItem(LAST + course, JSON.stringify({ id, title })); } catch { /* приватный режим */ }
+}
+/** «Продолжить»: прошлый набор и текущий урок. */
+async function goOn(src, course) {
+  const rows = await src.rows().then((r) => r.rows).catch(() => []);
+  const now = rows.find((r) => !/-(all|again)$/.test(r.href));
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem(LAST + course)); } catch { /* приватный режим */ }
+  const at = last && parse(last.id);
+  // Сменили уровень, и под тем же адресом теперь другие слова: такой набор не предлагаем.
+  const d = at && at.course === course && await src.deck(at.scope).catch(() => null);
+  const out = [];
+  if (d && d.title === last.title && d.words.length && !(now && now.href === `#/sets/${last.id}`)) {
+    out.push({ href: `#/sets/${last.id}`, badge: ic('replay'), color: 'c2', title: d.title, sub: 'Открывали в прошлый раз' });
+  }
+  if (now) out.push({ ...now, sub: `Урок сейчас, ${now.sub}` });
+  return out;
+}
+
 /** Страница раздела слов: все режимы сразу, ниже список слов. */
 export async function renderDeck(app, route, id) {
   const at = await parseReady(id), d = at && await at.src.deck(at.scope);
   if (!d) throw new Error('Набор не найден');
   const src = at.src, n = d.words.length;
+  if (n) rememberDeck(at.course, id, d.title);
   const known = d.words.filter((w) => w.mark > 0).length, learning = d.words.filter((w) => w.mark < 0).length;
   const c = COURSES.find((x) => x.id === at.course);
   const filters = d.filters ? `<div class="dk-filters">${d.filters.map(([to, name, count]) => `<a class="${to === id ? 'on' : ''}" href="#/sets/${to}"${to === id ? ' aria-current="page"' : ''}>${name} <small>${count}</small></a>`).join('')}</div>` : '';
@@ -132,6 +155,7 @@ export async function renderReady(app, route, course) {
   const src = await need(course);
   const draw = async () => {
     const r = await src.ready();
+    const next = await goOn(src, course);
     const list = (rows) => `<div class="fc-decks">${rows.map(deckRow).join('')}</div>`;
     const levels = r.levels ? `<div class="dk-filters" role="group" aria-label="Уровень">${r.levels.map((l) => `<button type="button" class="${l.on ? 'on' : ''}" data-level="${l.key}" aria-pressed="${l.on}">${l.name}</button>`).join('')}</div>` : '';
     const opened = r.groups && (r.groups.find((g) => g.open) || r.groups[0]);
@@ -141,6 +165,7 @@ export async function renderReady(app, route, course) {
     const parts = (r.parts || []).map((x) => `<h2 class="fc-h">${x.title}</h2>${list(x.rows)}`).join('');
     const own = `#/create?kind=${OWN[course]}`;
     app.innerHTML = `<div class="fc-page fc-ready">${head}${levels}
+      ${next.length ? `<h2 class="fc-h">Продолжить</h2>${list(next)}` : ''}
       ${r.top.length ? `<h2 class="fc-h">Моё</h2>${list(r.top)}` : ''}
       ${groups ? `<h2 class="fc-h">${course === 'hsk' ? 'По разделам' : 'По уровням'}</h2>${groups}` : ''}${parts}
       <a class="cz-btn ghost fc-own" href="${state.user ? own : `#/login?next=${encodeURIComponent(own)}`}">${ic('plus')} Создать свой набор</a></div>`;
