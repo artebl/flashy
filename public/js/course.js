@@ -18,6 +18,7 @@ import { playDeck, deckModes } from './cards.js';
 import { dragSheet } from './swipe.js';
 import { nyCount } from './newyear.js';
 import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, micSession, playVoice, stopVoice, loadSfx, glideTo, landBounce, wireBank, fillBar } from './fx.js';
+import { savedWords } from './dict.js';
 
 /* Уровни HSK: у каждого свой файл курса (/course/hskN.json), своя озвучка и свой прогресс. */
 export const HSK_LEVELS = [1, 2, 3, 4];
@@ -2131,6 +2132,7 @@ const portion = (list, known, n = 30) => [...shuffle(list.filter((w) => !known(w
 /** Набор слов: l3 — урок, s2 — раздел, all — всё пройденное, again — «Ещё учу». */
 function deckOf(C, p, scope) {
   const n = Number(scope.slice(1));
+  if (scope === 'saved') return { title: 'Мои слова из словаря', words: savedWords() };
   if (scope === 'again') return { title: 'Ещё учу', words: againWords(C, p) };
   if (scope === 'all') return { title: 'Все пройденные слова', words: uniqBy(C.allWords.filter((w) => !w.proper && seen(p, w)), (w) => w.hz) };
   if (scope[0] === 'l' && C.lessons[n - 1]) return { title: `Урок ${n}. ${C.lessons[n - 1].ru}`, words: lessonWords(C, n) };

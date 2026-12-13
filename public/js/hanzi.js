@@ -29,7 +29,7 @@ export function hzColors() {
 }
 
 /** Окно «как пишется»: порядок черт и письмо пальцем по чертам, по одному иероглифу. */
-export function showStrokes(word, { py = '', ru = '', say } = {}) {
+export function showStrokes(word, { py = '', ru = '', say, mute = false } = {}) {
   const chars = hanChars(word);
   let writer = null;
   modal(`<div class="hz-pop"><h2><span class="hz-pop-w">${esc(word)}</span>${py ? `<small>${esc(py)}</small>` : ''}</h2>
@@ -40,10 +40,10 @@ export function showStrokes(word, { py = '', ru = '', say } = {}) {
     <button type="button" class="btn primary hz-mode" data-mode></button>
     <div class="row center wrap hz-ctrl"><button type="button" class="btn" data-replay></button>
       <button type="button" class="btn" data-blind hidden></button>
-      <button type="button" class="btn" data-say>${ic('speaker')} Послушать</button></div></div>`, async (root) => {
+      ${mute ? '' : `<button type="button" class="btn" data-say>${ic('speaker')} Послушать</button>`}</div></div>`, async (root) => {
     const info = $('[data-info]', root), target = $('.hz-target', root);
     const modeBtn = $('[data-mode]', root), replayBtn = $('[data-replay]', root), blindBtn = $('[data-blind]', root);
-    $('[data-say]', root).onclick = () => (say ? say() : speak(word, 'zh'));
+    if (!mute) $('[data-say]', root).onclick = () => (say ? say() : speak(word, 'zh'));
     let HW;
     try { HW = await loadHanziWriter(); } catch (e) { info.textContent = e.message; return; }
     const size = Math.max(200, Math.min(300, window.innerWidth - 96, window.innerHeight - 440));

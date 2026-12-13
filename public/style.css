@@ -3306,3 +3306,26 @@ html.dark { --i-green: #00ABFE; --i-blue: #B0E0FF; --i-orange: #F9BC7E; --i-pink
 @media (hover: hover) and (pointer: fine) { .fc-now:hover { text-decoration: none; border-color: var(--z-line-2); } }
 .fc-main { margin-bottom: 12px; }
 .fc-other .eg-acc-body { padding: 0 14px 14px; }
+
+/* словарь */
+.dc-entry { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; margin-bottom: 14px; border: 2px solid var(--z-line); border-radius: var(--z-r-m); background: var(--z-card); color: var(--z-ink-2); font-weight: 600; }
+.dc-q { width: 100%; min-height: 50px; padding: 0 16px; font: inherit; font-size: 1.1rem; color: var(--z-ink); background: var(--z-card); border: 2px solid var(--z-line-2); border-radius: var(--z-r-m); }
+.dc-q:focus-visible { border-color: var(--z-hurma); }
+.dc-count { margin: 10px 2px; }
+.dc-out { display: grid; gap: 8px; }
+.dc-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 14px; border: 2px solid var(--z-line); border-radius: var(--z-r-m); background: var(--z-card); color: var(--z-ink); font: inherit; cursor: pointer; }
+.dc-row-t { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; overflow-wrap: anywhere; }
+.dc-row-t b { font-size: 1.5rem; }
+.dc-row-t small { color: var(--z-sky-t); font-weight: 700; font-size: 1rem; }
+.dc-row-t span { width: 100%; color: var(--z-ink-2); }
+.dc-row i { flex-shrink: 0; font-style: normal; font-size: .8rem; font-weight: 700; color: var(--z-ink-2); }
+.dc-train, .dc-next { justify-self: stretch; }
+.dc-word { text-align: center; }
+.dc-word h2 { font-size: 3rem; margin: 0 28px; }
+.dc-word .q-py { font-size: 1.3rem; margin: 0; }
+.dc-ru { font-size: 1.15rem; margin: 6px 0; }
+.dc-actions { display: grid; gap: 8px; margin: 12px 0; }
+.dc-word h3 { text-align: left; margin: 16px 0 6px; }
+.dc-ex { text-align: left; padding: 8px 0; border-top: 2px solid var(--z-line); }
+.dc-ex p { margin: 0; }
+.dc-ex mark { background: var(--z-gold-s); color: inherit; border-radius: 4px; }

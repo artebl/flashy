@@ -89,6 +89,7 @@ export async function renderCardsHub(app) {
     .map(([id, f, name, hint]) => tile(`#/cards/${id}`, f, name, hint)).join('')}</div>`;
   app.innerHTML = `<div class="fc-page">
     <h1 class="fc-title">Карточки</h1>
+    <a class="dc-entry" href="#/dict">${ic('eye')}<span>Найти слово в словаре</span></a>
     ${now ? `<a class="fc-now" href="${now.href}"><span class="fc-now-k">Сейчас вы учите</span><b>${esc(now.title)}</b>
       <span class="cz-meter sm"><span style="width:${now.total ? (now.done / now.total) * 100 : 0}%"></span></span>
       <small>Знаете ${now.done} из ${now.total}</small><span class="cz-btn">Учить</span></a>` : `<h2 class="fc-h">Выберите, что учить</h2>${ready}`}

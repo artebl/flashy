@@ -35,7 +35,7 @@ function sideOf(path) {
   if (/^\/(login|register|level)/.test(path) || path === '/') return '';
   if (/^\/course\/(play|practice|tones|review|mock|cards)/.test(path) || /^\/en\/(play|train|cards)\//.test(path) || /^\/ege\/\w+\/(play|train|cards)\//.test(path)) return '';
   if (path === '/review' || /^\/sets\/[\w-]+\/./.test(path) || path === '/create') return '';
-  return /^\/(cards|library|search|import|stats|users|folders|classes|join|sets)/.test(path) ? 'cards' : 'course';
+  return /^\/(cards|dict|library|search|import|stats|users|folders|classes|join|sets)/.test(path) ? 'cards' : 'course';
 }
 /** Раздел, которому принадлежит страница: сначала точное совпадение, потом самое длинное начало адреса. */
 const activeOf = (list, path) => (list.find((x) => x[0] === path) || list.filter((x) => path.startsWith(x[0] + '/')).sort((a, b) => b[0].length - a[0].length)[0] || [])[0];
