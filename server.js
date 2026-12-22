@@ -1405,7 +1405,6 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.gif': 'image/gif',
   '.webp': 'image/webp',
-  '.avif': 'image/avif',
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
   '.webm': 'audio/webm',
@@ -1442,7 +1441,7 @@ function serveStatic(req, res, pathname) {
     const ext = path.extname(file).toLowerCase();
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': ext === '.html' || pathname === '/sw.js' ? 'no-cache' : /^\/(art|fonts)\//.test(pathname) ? 'public, max-age=2592000' : 'public, max-age=300',
+      'Cache-Control': ext === '.html' || pathname === '/sw.js' ? 'no-cache' : 'public, max-age=300',
       ...SECURITY_HEADERS,
     });
     fs.createReadStream(file).pipe(res);

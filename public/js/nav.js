@@ -1,7 +1,7 @@
 /*
  * Навигация внизу экрана: одна полоса из двух половин. Открыт курс: слева маленькие иконки его разделов,
  * справа большая кнопка «Карточки». Открыты карточки: наоборот, слева большая кнопка «Курс», справа режимы
- * карточек. Здесь же свайп между разделами курса и выбор уровня по кнопке «Сменить».
+ * карточек. Здесь же свайп между разделами курса и выбор уровня по нажатию на плашку урока.
  */
 import { esc, $, $$ } from './core.js';
 import { ic } from './bao.js';
@@ -424,8 +424,76 @@ export function openLevels({ title, items, onPick }) {
   const cur = $('.lv-row.on', v);
   if (cur) cur.scrollIntoView({ block: 'nearest' });
 }
-/** Выбрали уровень: страница открывается сверху, текущий урок уровня стоит в карточке «Сегодня». */
-export const scrollToLevel = () => window.scrollTo(0, 0);
+/**
+ * Плашка урока на дорожке одна на всю страницу: она стоит под шапкой, а когда под неё уходит строка с названием
+ * следующего урока, сразу меняет цвет и надпись. start(u) отдаёт разметку начала урока: у первого это сама плашка,
+ * у остальных строка с названием. u: { color, title, what, inner, guide, guideWhat }.
+ */
+export function unitPath() {
+  const units = [];
+  const plate = (u) => `<div class="cz-unit ${u.color}">${unitBtn(u.what, u.inner)}${u.guide ? `<a class="cz-guide" href="${u.guide}" title="${esc(u.guideWhat)}" aria-label="${esc(u.guideWhat)}">${ic('book')}</a>` : ''}</div>`;
+  return {
+    start(u) {
+      units.push(u);
+      return units.length === 1 ? `<div class="cz-pin">${plate(u)}</div>` : `<h3 class="cz-unit-line"><span>${esc(u.title)}</span></h3>`;
+    },
+    /** Оживить плашку: root уже на экране, onLevels открывает выбор уровня. */
+    pin(root, onLevels) {
+      const pin = $('.cz-pin', root), lines = $$('.cz-unit-line', root);
+      if (!pin) return;
+      pin.onclick = (e) => { if (e.target.closest('[data-levels]')) onLevels(); };
+      let shown = 0, asked = 0, width = 0;
+      const show = (k) => {
+        if (k === shown) return;
+        shown = k;
+        const held = pin.contains(document.activeElement);
+        pin.innerHTML = plate(units[k]);
+        if (held) $('[data-levels]', pin).focus({ preventScroll: true });
+      };
+      const look = () => {
+        asked = 0;
+        if (!pin.isConnected) { off(); return; }
+        const edge = pin.getBoundingClientRect().bottom;
+        let k = 0;
+        for (const el of lines) {
+          const r = el.getBoundingClientRect();
+          if ((r.top + r.bottom) / 2 > edge) break;
+          k++;
+        }
+        show(k);
+      };
+      const later = () => { if (!asked) asked = requestAnimationFrame(look); };
+      // Высота по самой длинной надписи, чтобы дорожка не прыгала, когда надпись меняется.
+      const size = () => {
+        if (!pin.isConnected) { off(); return; }
+        const box = document.createElement('div');
+        box.className = 'cz-pin ghost';
+        box.style.width = `${pin.offsetWidth}px`;
+        box.inert = true;
+        box.innerHTML = units.map(plate).join('');
+        pin.after(box);
+        pin.style.setProperty('--unit-h', `${Math.ceil(Math.max(...[...box.children].map((x) => x.getBoundingClientRect().height)))}px`);
+        box.remove();
+        look();
+      };
+      // Панель Safari при прокрутке меняет только высоту окна, пересчёт нужен лишь при новой ширине.
+      const resized = () => { if (innerWidth !== width) { width = innerWidth; size(); } };
+      const off = () => { window.removeEventListener('scroll', later); window.removeEventListener('resize', resized); };
+      window.addEventListener('scroll', later, { passive: true });
+      window.addEventListener('resize', resized);
+      resized();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+    },
+  };
+}
+/** Куда прокрутить путь после выбора: текущий шаг уровня, иначе первый непройденный, иначе первый. */
+export function scrollToLevel(nodes, p, current) {
+  const nd = nodes.find((n) => current && n.id === current.id) || nodes.find((n) => !p.done[n.id]) || nodes[0];
+  const el = nd && document.getElementById('n-' + nd.id);
+  // Новый уровень открываем с начала страницы, начатый с места, где остановились.
+  if (!nodes.some((n) => p.done[n.id])) window.scrollTo(0, 0);
+  else if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+}
 
 /**
  * Какой уровень (или блок) показывает путь курса: на странице всегда только он один.

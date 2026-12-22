@@ -9,7 +9,7 @@
  * В браузере на Android — navigator.vibrate. В Safari на iPhone веб-вибрации нет; там работает
  * только системный «щелчок» переключателя <input switch> (iOS 18+), им и пользуемся.
  */
-import { luna } from './bao.js';
+import { mascot } from './bao.js';
 
 export const fxPrefs = { sound: true, haptics: true };
 
@@ -305,11 +305,11 @@ function lanternSvg() {
 }
 
 /** Перелёт маскота между заданиями после серии. bonus — сколько опыта набегает на фонарике. */
-export function flyBy({ bonus = 2, host } = {}) {
+export function flyBy({ who = 'dragon', bonus = 2, host } = {}) {
   return new Promise((resolve) => {
     const el = layer('fx-fly');
     if (host) { const r = host.getBoundingClientRect(); el.style.top = `${Math.max(0, r.top)}px`; }
-    el.innerHTML = `<div class="fx-fly-bg"></div><div class="fx-fly-m">${luna('cheer', 'fx-fly-mascot')}</div>
+    el.innerHTML = `<div class="fx-fly-bg"></div><div class="fx-fly-m">${mascot(who, 'cheer', 'fx-fly-mascot')}</div>
       <div class="fx-fly-l"><span class="fx-fly-string"></span>${lanternSvg()}<b>+0</b></div>`;
     const bg = el.querySelector('.fx-fly-bg'), m = el.querySelector('.fx-fly-m'), lan = el.querySelector('.fx-fly-l'), num = lan.querySelector('b');
     let done = false;
@@ -376,7 +376,7 @@ export function flyBy({ bonus = 2, host } = {}) {
  * Конец урока. Сначала крупный план в полосах скорости, затем фон стягивается в круг к target
  * (герой экрана итогов), а маскот переезжает в его рамку. После этого слой убирается.
  */
-export function lessonIntro({ title = 'Урок пройден!', perfect = false, target } = {}) {
+export function lessonIntro({ who = 'dragon', title = 'Урок пройден!', perfect = false, target } = {}) {
   return new Promise((resolve) => {
     const el = layer(`fx-intro${perfect ? ' perfect' : ''}`);
     const safe = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -389,7 +389,7 @@ export function lessonIntro({ title = 'Урок пройден!', perfect = fals
     }).join('');
     el.innerHTML = `<div class="fx-intro-bg"><svg class="fx-intro-rays" viewBox="-100 -100 200 200" aria-hidden="true">${rays}</svg></div>
       <div class="fx-intro-ring"></div><div class="fx-intro-glow"></div>
-      <div class="fx-intro-m">${luna('star', 'fx-intro-mascot')}</div>
+      <div class="fx-intro-m">${mascot(who, 'star', 'fx-intro-mascot')}</div>
       <div class="fx-intro-t">${letters}</div>`;
     const bg = el.querySelector('.fx-intro-bg'), raysEl = el.querySelector('.fx-intro-rays'), ring = el.querySelector('.fx-intro-ring'),
       glow = el.querySelector('.fx-intro-glow'), m = el.querySelector('.fx-intro-m'), t = el.querySelector('.fx-intro-t'), chars = [...el.querySelectorAll('.fx-ch')];
@@ -431,7 +431,7 @@ export function lessonIntro({ title = 'Урок пройден!', perfect = fals
         { duration: 500, easing: OUT, fill: 'both' });
       raysEl.animate([{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], { duration: 380, easing: 'ease-out' });
       const mr = m.getBoundingClientRect(), cx = mr.left + mr.width / 2, cy = mr.top + mr.height * 0.55;
-      const colors = perfect ? ['#FFFFFF', '#FFF1DA', '#FFD999'] : ['#FFFFFF', '#F6BE4A', '#FFF1DC'];
+      const colors = perfect ? ['#FFFFFF', '#FFF1DA', '#FFD999'] : ['#FFFFFF', '#FFB948', '#B0E0FF'];
       for (let i = 0; i < 16; i++) {
         const s = document.createElement('i');
         s.className = `fx-spark${i % 3 === 0 ? ' dot' : ''}`;

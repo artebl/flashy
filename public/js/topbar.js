@@ -86,14 +86,6 @@ let handlers = {};   // { onSettings, onFreeze } открытого курса
 let mode = '';       // course | cards | ''
 
 /** Страница курса сообщает панели о себе. info: { label, from, to, pct }. */
-/** Цвет шкафа по курсу: панели, главная, урок. На карточках и в настройках остаётся цвет последнего курса. */
-const BAR = { hsk: '#560A09', en: '#0B234F', hist: '#063526', soc: '#2B1244' };
-export function setLook() {
-  const id = currentCourse(), look = BAR[id] ? id : 'hsk';
-  document.documentElement.dataset.lx = look;
-  const m = $('meta[name="theme-color"]');
-  if (m) m.content = BAR[look];
-}
 export function setCourse(id, { onSettings, onFreeze, info } = {}) {
   if (info) writeJson(`flashy-cinfo-${id}`, { ...courseInfo(id), ...info });
   handlers = { onSettings, onFreeze };

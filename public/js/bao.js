@@ -2,11 +2,7 @@
  * Набор своих SVG-иконок в одной сетке 24×24: линия 2.25, скруглённые концы, цвет currentColor.
  * Маскоты лежат рядом, в mascots.js.
  */
-/** Лун, маскот сайта: готовые картинки из 3D-сцены (design/3d). mood: idle | think | happy | cheer | star | sad. */
-export function luna(mood = 'idle', cls = '') {
-  const face = mood === 'sad' ? 'oops' : /happy|cheer|star/.test(mood) ? 'happy' : 'calm';
-  return `<img class="bao luna ${mood} ${cls}" src="/art/1/luna-${face}.webp" width="360" height="360" alt="" decoding="async" draggable="false">`;
-}
+export { mascot, dragon } from './mascots.js';
 
 const I = {
   headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/>',
@@ -92,7 +88,7 @@ export function confetti(x = window.innerWidth / 2, y = window.innerHeight / 3, 
   document.body.append(cv);
   const g = cv.getContext('2d');
   g.scale(dpr, dpr);
-  const colors = ['#F6BE4A', '#3FBF82', '#FFF1DC', '#B3150F', '#E58A3C'];
+  const colors = ['#00ABFE', '#B0E0FF', '#FFB948', '#D72101', '#F9BC7E'];
   const parts = Array.from({ length: n }, () => {
     const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1, v = 7 + Math.random() * 9;
     return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.4,
