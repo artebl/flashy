@@ -17,7 +17,7 @@ const PL = lazy(() => import('./placement.js'));
 
 const app = $('#app');
 const logoMark = $('.logo-mark');
-if (logoMark) logoMark.innerHTML = '<img src="/icon.svg" width="34" height="34" alt="">';
+if (logoMark) logoMark.innerHTML = '<img src="/icon-96.png" width="34" height="34" alt="">';
 document.querySelectorAll('[data-ic]').forEach((el) => (el.innerHTML = ic(el.dataset.ic)));
 /** Режим по адресу: курс, карточки или нейтральные страницы (главная, вход, настройки). */
 const modeOf = (path) => (path.startsWith('/course') || path.startsWith('/ege') || path === '/en' || path.startsWith('/en/') || path.startsWith('/level') || (/^\/cards(\/|$)/.test(path) && TB.currentCourse()) ? 'course'
@@ -130,6 +130,7 @@ async function router() {
   const r = currentRoute();
   { const lc = /^\/course(\/|$)/.test(r.path) && r.path !== '/course/league' ? 'hsk' : /^\/en(\/|$)/.test(r.path) ? 'en' : (r.path.match(/^\/ege\/(hist|soc)/) || [])[1]; if (lc) { try { localStorage.setItem('flashy-last-course', lc); } catch { /* ignore */ } TB.addCourse(lc); } }
   const found = ROUTES.find(([re]) => re.test(r.path));
+  TB.setLook();
   TB.onRoute(modeOf(r.path));
   drawBar(r.path);
   document.body.classList.toggle('study-mode', /^\/sets\/(?:\d+|c-[a-z0-9-]+)\/(flashcards|learn|write|spell|test|match|gravity|review|diagram|tutor|hanzi)$/.test(r.path) || r.path === '/review');
@@ -221,6 +222,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       return;
     }
     fetch('/api/auth/me', { credentials: 'same-origin' }).catch(() => {});
+    // Курс и картинки этой страницы загрузились раньше воркера: берём их ещё раз, уже через него (из кэша браузера).
+    for (const r of performance.getEntriesByType('resource')) { const u = new URL(r.name); if (u.origin === location.origin && /^\/(art\/|course\/[\w-]+\.json)/.test(u.pathname)) fetch(u.pathname).catch(() => {}); }
     const m = location.hash.match(/^#\/sets\/(\d+)/);
     if (m) fetch(`/api/sets/${m[1]}`, { credentials: 'same-origin' }).catch(() => {});
   });

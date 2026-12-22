@@ -3,7 +3,7 @@
  * Курс после выбора начинается с нужного места: шаги ниже открыты, но не засчитаны.
  */
 import { esc, $, $$, go, shuffle } from './core.js';
-import { ic, mascot, confetti } from './bao.js';
+import { ic, luna, confetti } from './bao.js';
 import { sfx, haptic } from './fx.js';
 import { flag, addCourse } from './topbar.js';
 const placeEn = (k) => import('./en.js').then((m) => m.placeAt(k));
@@ -12,7 +12,7 @@ const placeEge = (course, k) => import('./ege.js').then((m) => m.placeAt(course,
 
 const LEVELS = {
   en: {
-    who: 'bird', flag: 'gb', title: 'Какой у вас уровень английского?', place: placeEn,
+    flag: 'gb', title: 'Какой у вас уровень английского?', place: placeEn,
     items: [
       ['s', 'A0', 'Начинаю с нуля', 'Знаю пару слов или ничего'],
       ['a1', 'A1', 'Знаю основы', 'Могу представиться и рассказать о себе простыми фразами'],
@@ -23,7 +23,7 @@ const LEVELS = {
     ],
   },
   hsk: {
-    who: 'panda', flag: 'cn', title: 'Какой у вас уровень китайского?', place: placeHsk,
+    flag: 'cn', title: 'Какой у вас уровень китайского?', place: placeHsk,
     items: [
       ['zero', '0', 'Начинаю с нуля', 'Никогда не учил китайский'],
       ['tones', 'Тоны', 'Знаю пиньинь и тоны', 'Читаю пиньинь и слышу четыре тона'],
@@ -35,7 +35,7 @@ const LEVELS = {
     ],
   },
   hist: {
-    who: 'raccoon', flag: 'hist', title: 'Как хорошо вы знаете историю?', place: (k) => placeEge('hist', k),
+    flag: 'hist', title: 'Как хорошо вы знаете историю?', place: (k) => placeEge('hist', k),
     items: [
       ['zero', '', 'Начинаю с нуля', 'Начнём с того, как устроен экзамен, и пойдём по эпохам'],
       ['school', '', 'Помню школьный курс', 'Даты и князей знаю, нужно систематизировать и тренировать задания'],
@@ -43,7 +43,7 @@ const LEVELS = {
     ],
   },
   soc: {
-    who: 'turtle', flag: 'soc', title: 'Как хорошо вы знаете обществознание?', place: (k) => placeEge('soc', k),
+    flag: 'soc', title: 'Как хорошо вы знаете обществознание?', place: (k) => placeEge('soc', k),
     items: [
       ['zero', '', 'Начинаю с нуля', 'Начнём с того, как устроен экзамен, и пойдём по разделам'],
       ['school', '', 'Помню школьный курс', 'Понятия знаю, нужно разобрать суждения и вторую часть'],
@@ -113,7 +113,7 @@ export function renderLevel(app, route, id) {
   const rec = route.query && route.query.get && route.query.get('rec');
   let chosen = rec || '';
   app.innerHTML = `<div class="cz-page pl-page">
-    <div class="pl-head">${mascot(L.who, 'happy', 'md')}<p class="cz-bubble-say">${esc(rec ? 'Готово! Я отметил уровень по тесту. Можно выбрать и другой.' : L.title)}</p></div>
+    <div class="pl-head">${luna('happy', 'md')}<p class="cz-bubble-say">${esc(rec ? 'Готово! Я отметил уровень по тесту. Можно выбрать и другой.' : L.title)}</p></div>
     <div class="pl-list" role="radiogroup" aria-label="${esc(L.title)}">
       ${L.items.map(([k, code, t, sub], i) => `<button type="button" class="pl-opt${k === chosen ? ' on' : ''}" role="radio" aria-checked="${k === chosen}" data-k="${k}" style="--i:${i}">
         ${bars(i, L.items.length)}<span class="pl-t"><b>${esc(t)}${code ? ` <span class="pl-code">${esc(code)}</span>` : ''}</b><small>${esc(sub)}</small></span>${k === rec ? '<span class="pl-rec">по тесту</span>' : ''}</button>`).join('')}
@@ -144,7 +144,7 @@ export function renderTest(app, route, id) {
     sfx('combo'); haptic('combo');
     if (passed) confetti();
     app.innerHTML = `<div class="cz-page pl-page pl-done">
-      <div class="pl-res">${mascot(L.who, passed ? 'cheer' : 'happy', 'xl')}
+      <div class="pl-res">${luna(passed ? 'cheer' : 'happy', 'xl')}
         <span class="pl-res-k">Ваш стартовый уровень</span><div class="pl-res-code">${esc(item[1])}</div><h1>${esc(item[2])}</h1><p class="muted">${esc(item[3])}</p></div>
       <div class="pl-foot"><button class="cz-btn" data-go>Начать с этого уровня</button>
         <a class="cz-btn ghost" href="#/level/${id}?rec=${key}">Выбрать другой</a></div></div>`;

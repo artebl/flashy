@@ -2,7 +2,7 @@ import {
   api, state, esc, rich, $, $$, toast, modal, confirmDialog, promptDialog, go, termsWord, fmtDate, img,
   LANGS, speak, sayTerm, plain, diagramHtml, pinned, parseImportText, plural, copyText, editState, hanziSide, hanziSize,
 } from './core.js';
-import { ic, dragon } from './bao.js';
+import { ic } from './bao.js';
 import { flag } from './topbar.js';
 import { hubDecks } from './decks.js';
 import { deckRow } from './cards.js';

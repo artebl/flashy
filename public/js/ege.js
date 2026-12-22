@@ -12,9 +12,10 @@
  * Факты, на которые уже отвечали, возвращаются по интервалам (коробки Лейтнера).
  */
 import { api, state, esc, $, $$, shuffle, toast, go, plural, checkAnswer } from './core.js';
-import { ic, confetti, mascot } from './bao.js';
+import { ic, confetti, luna } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
-import { unitPath, nodeTint, openLevels, scrollToLevel, pathView, nextLevelBtn } from './nav.js';
+import { openLevels, scrollToLevel, pathView, nextLevelBtn } from './nav.js';
+import { hero, cabinet, stepPop, pathSkeleton } from './cabinet.js';
 import { nyCount } from './newyear.js';
 import { playDeck, deckModes } from './cards.js';
 import { dragSheet } from './swipe.js';
@@ -23,8 +24,8 @@ import { loadMaps, mapsOfBlock, mapExercises, mapQuiz, mapRenderers, renderAtlas
 import { sfx, haptic, comboStrike, flyBy, lessonIntro, fxPrefs, loadSfx, glideTo, landBounce, fillBar } from './fx.js';
 
 export const EGE = {
-  hist: { id: 'ege-hist', file: '/course/ege-history.json', title: 'ЕГЭ по истории', short: 'История', who: 'raccoon', color: 'c3' },
-  soc: { id: 'ege-soc', file: '/course/ege-social.json', title: 'ЕГЭ по обществознанию', short: 'Обществознание', who: 'turtle', color: 'c1' },
+  hist: { id: 'ege-hist', file: '/course/ege-history.json', title: 'ЕГЭ по истории', short: 'История', color: 'c3' },
+  soc: { id: 'ege-soc', file: '/course/ege-social.json', title: 'ЕГЭ по обществознанию', short: 'Обществознание', color: 'c1' },
 };
 const GOALS = [[10, 'Лёгкая'], [20, 'Обычная'], [30, 'Серьёзная'], [50, 'Интенсив']];
 const DAILY_GOAL = 30;
@@ -437,7 +438,7 @@ const RENDER = {
   learn(host, ctx, e, K) {
     const c = e.card;
     host.innerHTML = `<div class="cz-learn eg-learn">
-      <div class="cz-learn-head">${mascot(K.who, 'idle', 'sm')}<div class="cz-bubble-say"><p class="cz-learn-k">${esc(e.unit)}</p><h2>${esc(c.t)}</h2></div></div>
+      <div class="cz-learn-head">${luna('idle', 'sm')}<div class="cz-bubble-say"><p class="cz-learn-k">${esc(e.unit)}</p><h2>${esc(c.t)}</h2></div></div>
       <div class="eg-text">${md(c.text)}</div></div>`;
     ctx.ready(true, 'Понятно');
     return { check: () => ({ ok: true, silent: true }) };
@@ -672,7 +673,7 @@ function playSession(app, K, C, { node, exercises, practice, title }) {
     bar();
     foot.className = `cz-foot show ${ok ? 'ok' : 'bad'}`;
     const praise = combo >= 5 ? `${combo} подряд!` : pick(PRAISE);
-    fb.innerHTML = `${mascot(K.who, ok ? 'happy' : 'sad', 'fb')}<div class="cz-fb-body">${ok
+    fb.innerHTML = `${luna(ok ? 'happy' : 'sad', 'fb')}<div class="cz-fb-body">${ok
       ? `<div class="cz-fb-title">${praise}</div>${rightHtml ? `<div class="cz-fb-text">${rightHtml}</div>` : ''}`
       : `<div class="cz-fb-title">${cur.type === 'match' ? 'Почти получилось' : cur.type === 'multi' ? 'Не все суждения' : 'Правильный ответ'}</div><div class="cz-fb-text">${rightHtml || ''}</div>`}</div>`;
     btn.textContent = ok ? 'Дальше' : 'Понятно';
@@ -714,7 +715,7 @@ function playSession(app, K, C, { node, exercises, practice, title }) {
     const sub = exam ? `${right} из ${graded} верно. ${passed ? (acc >= 90 ? 'Уровень высокого балла.' : 'Для зачёта нужно 60%, у вас получилось.') : 'Для зачёта нужно 60% верных ответов. Повторите тему и попробуйте снова.'}`
       : 'Каждое занятие приближает к высокому баллу.';
     app.innerHTML = `<div class="cz-end intro">
-      <div class="cz-end-hero">${mascot(K.who, passed ? 'star' : 'think', 'xl')}</div>
+      <div class="cz-end-hero">${luna(passed ? 'star' : 'think', 'xl')}</div>
       <h1>${perfect ? 'Идеально!' : head}</h1>
       <p class="${perfect ? 'cz-perfect' : 'muted'}">${perfect && !exam ? `${ic('star')} Без единой ошибки` : esc(sub)}</p>
       <div class="cz-stats">
@@ -725,7 +726,7 @@ function playSession(app, K, C, { node, exercises, practice, title }) {
       ${maxCombo >= 5 ? `<p class="muted">Лучшая серия ответов: ${maxCombo} подряд</p>` : ''}
       <div class="cz-end-btns">${!passed ? `<a class="cz-btn ghost" href="#/ege/${key}/play/${node.id}">${ic('replay')} Пересдать</a>` : ''}<button class="cz-btn" data-go>Продолжить</button></div></div>`;
     const endEl = $('.cz-end', app);
-    if (passed) await lessonIntro({ who: K.who, title: perfect ? 'Идеально!' : head, perfect, target: $('.cz-end-hero .bao', app) });
+    if (passed) await lessonIntro({ title: perfect ? 'Идеально!' : head, perfect, target: $('.cz-end-hero .bao', app) });
     if (!endEl.isConnected) return;
     endEl.classList.remove('intro');
     endEl.classList.add('reveal');
@@ -748,7 +749,7 @@ function playSession(app, K, C, { node, exercises, practice, title }) {
 
   btn.onclick = () => {
     if (phase === 'answer') return check();
-    if (pendingCel) { pendingCel = 0; phase = 'cel'; return flyBy({ who: pick(['raccoon', 'turtle', 'dragon']), bonus: 2, host: exHost }).then(next); }
+    if (pendingCel) { pendingCel = 0; phase = 'cel'; return flyBy({ bonus: 2, host: exHost }).then(next); }
     if (phase === 'result') next();
   };
   const onKey = (ev) => {
@@ -787,14 +788,14 @@ function streakScreen(K, p, freezeEarned) {
     <h1>${plural(p.streak.count, 'день', 'дня', 'дней')} подряд!</h1>
     <div class="cz-week">${weekHtml(p)}</div>
     ${freezeEarned ? `<div class="cz-freeze-got">${ic('ice')}<div><b>Новая заморозка</b><span>Неделя без пропусков. Если пропустите день, серия не сгорит.</span></div></div>` : ''}
-    <div class="cz-say-row">${mascot(K.who, 'happy', 'md')}<p class="cz-bubble-say">Понемногу каждый день работает лучше, чем всё за неделю до экзамена.</p></div>
+    <div class="cz-say-row">${luna('happy', 'md')}<p class="cz-bubble-say">Понемногу каждый день работает лучше, чем всё за неделю до экзамена.</p></div>
     <div class="cz-end-btns"><button class="cz-btn" data-go>Продолжить</button></div></div>`;
 }
 function goalScreen(K, p) {
   const g = goalOf(p);
   setTimeout(() => { sfx('combo'); haptic('combo'); confetti(); }, 300);
   return `<div class="cz-end goal">
-    <div class="cz-end-hero">${mascot('dragon', 'cheer', 'xl')}</div>
+    <div class="cz-end-hero">${luna('cheer', 'xl')}</div>
     <h1>Цель дня выполнена!</h1><p class="muted">${g} XP за сегодня. Завтра продолжим.</p>
     <div class="cz-end-btns"><button class="cz-btn" data-go>Продолжить</button></div></div>`;
 }
@@ -849,7 +850,7 @@ const NODE_WHAT = {
 
 export async function renderPath(app, route, key) {
   const K = EGE[key];
-  if (!CACHE[key]) app.innerHTML = skeleton();
+  if (!CACHE[key]) app.innerHTML = pathSkeleton();
   const C = await loadCourse(key);
   let p = load(key);
   // На пути один блок. «Как готовиться» стоит в начале первого, итоговый пробник в конце последнего.
@@ -857,7 +858,7 @@ export async function renderPath(app, route, key) {
   const blockOf = (n) => (n.kind === 'final' ? lastBlock : Math.max(n.block, main[0].n));
   const view = pathView(`ege-${key}`, C.nodes, blockOf);
   if (C.byId.has(qv(route, 'at'))) view.set(blockOf(C.byId.get(qv(route, 'at'))));
-  let aimed = ''; // к какому шагу уже прокрутили: ответ сервера перерисует путь, но с места не сдвинет
+  const cab = cabinet();
   const draw = () => {
     const whole = nextNode(C, p), vk = view.now(p, whole);
     const VB = main.find((b) => String(b.n) === vk), lvNodes = view.list(vk), nextB = main[main.indexOf(VB) + 1];
@@ -867,63 +868,34 @@ export async function renderPath(app, route, key) {
     const due = srsDue(C, p).length;
     const todayXp = p.days[today()] || 0;
     const doneCount = C.nodes.filter((n) => p.done[n.id]).length;
-    const hello = !doneCount ? C.hello
-      : !current && whole ? 'Блок пройден! Можно повторить его или идти дальше.'
-      : !current ? 'Курс пройден! Повторяйте факты в разделе справочника и решайте пробник ещё раз.'
-        : todayXp >= goalOf(p) ? 'Цель дня выполнена! Можно ещё немного.' : `Дальше: ${current.title}. Поехали?`;
-    let html = `<div class="cz-page eg-page has-rail">
-      <div class="cz-rail"><div class="cz-hello">${mascot(K.who, todayXp >= goalOf(p) ? 'happy' : 'idle', 'md')}
-        <div class="cz-hello-body"><p class="cz-bubble-say">${esc(hello)}</p>
-        ${current ? `<a class="cz-btn" href="#/ege/${key}/play/${current.id}">${doneCount ? 'Продолжить' : 'Начать курс'}</a>` : ''}</div></div>
+    const met = todayXp >= goalOf(p), step = current ? C.nodes.filter((n) => n.block === current.block && n.unit === current.unit && (n.kind === 'final') === (current.kind === 'final')) : [];
+    const cb = current && C.blocks.find((b) => b.n === current.block), cu = cb && cb.units.find((u) => u.n === current.unit);
+    let html = `<div class="cz-page eg-page lx-home has-rail">
+      <div class="cz-rail">${hero(current ? { key, met, kicker: `${met ? 'Цель дня выполнена' : 'Сегодня'} · ${current.kind === 'final' ? 'финиш' : !cb || cb.intro ? 'старт' : cu ? `тема ${cb.n}.${cu.n}` : `блок ${cb.n}`}`,
+        title: cu ? cu.title : current.title, text: cu && cu.title !== current.title ? current.title : '', href: `#/ege/${key}/play/${current.id}`, cta: doneCount ? 'Продолжить' : 'Начать', done: step.filter((n) => p.done[n.id]).length, total: step.length }
+        : { key, met: true, kicker: whole ? `Блок ${VB.n}` : 'Финиш', title: whole ? 'Блок пройден' : 'Курс пройден', text: whole ? 'Можно повторить его или выбрать следующий.' : 'Повторяйте факты и решайте пробник ещё раз.', href: `#/ege/${key}/ref`, cta: 'Повторить' })}
       ${due ? dueCard(key, due) : ''}
       ${nyCount()}
       <div class="cz-goal${todayXp >= goalOf(p) ? ' met' : ''}"><div class="cz-goal-top"><b>Цель дня</b><span>${Math.min(todayXp, goalOf(p))} / ${goalOf(p)} XP</span></div>
         <div class="cz-meter"><span style="width:${Math.min(100, (todayXp / goalOf(p)) * 100)}%"></span></div>
         <div class="cz-goal-sub">${lvDone} из ${lvNodes.length} шагов блока</div></div>
       <a class="cz-rail-link" href="#/course/league">${ic('trophy')}<span><b>Недельная лига</b><small>Сравните свой опыт с другими</small></span>${ic('next')}</a></div><div class="cz-col">`;
-    // Соседние темы разного цвета: пять цветов по кругу, начиная с цвета блока.
-    const units = unitPath();
-    let turn = VB.n;
+    const rowOf = (nd) => ({ id: nd.id, title: nd.title, kind: nd.kind === 'final' ? 'exam' : nd.kind, icon: KIND_IC[nd.kind], done: !!p.done[nd.id], cur: !!current && nd.id === current.id,
+      lock: !p.done[nd.id] && nd !== current && nd.kind !== 'final' && nd.index > lastIdx, note: p.best[nd.id] ? `Лучший результат: ${p.best[nd.id]}%` : '' });
+    html += cab.level({ title: `Блок ${VB.n}. ${VB.title}`, sub: VB.sub, pick: 'Сменить' });
     for (const b of VB === main[0] ? C.blocks.filter((x) => x.intro || x === VB) : [VB]) {
-      html += `<h2 class="cz-section-title${turn === VB.n ? '' : ' cz-part'}">${b.intro ? '' : `Блок ${b.n}. `}${esc(b.title)}</h2>${b.sub ? `<p class="eg-block-sub">${esc(b.sub)}</p>` : ''}`;
-      const groups = b.units.map((u) => ({ u, nodes: C.nodes.filter((x) => x.block === b.n && x.unit === u.n) }));
-      const tail = C.nodes.filter((x) => x.block === b.n && x.unit === 0);
-      if (tail.length) groups.push({ u: { n: 0, title: 'Итог блока' }, nodes: tail });
-      for (const { u, nodes } of groups) {
-        if (!nodes.length) continue;
-        const done = nodes.filter((x) => p.done[x.id]).length;
-        const tint = colorOf(turn++);
-        html += `<section class="cz-unit-block">${units.start({
-          color: tint, title: u.title, what: `${u.title}. Выбрать блок курса`,
-          inner: `<span class="cz-unit-k">${b.intro ? 'Старт' : u.n ? `Тема ${b.n}.${u.n}` : `Блок ${b.n}`} · ${done}/${nodes.length}${ic('down', 'cz-unit-caret')}</span>
-          <span class="cz-unit-t">${esc(u.title)}</span>`,
-        })}<div class="cz-path">`;
-        nodes.forEach((nd, i) => {
-          const off = Math.round(Math.sin((i * Math.PI) / 2.6) * 56);
-          const isDone = !!p.done[nd.id], isCur = current && nd.id === current.id, locked = !isDone && !isCur && nd.index > lastIdx;
-          const best = p.best[nd.id];
-          html += `<div class="cz-node-wrap" style="--off:${off}px">
-            ${isCur ? '<div class="cz-start">Начать</div>' : ''}
-            <button class="cz-node ${nd.kind === 'final' ? 'exam' : nd.kind} ${tint}${isDone ? ' done' : ''}${isCur ? ' cur' : ''}${locked ? ' lock' : ''}" data-node="${nd.id}" id="n-${nd.id}" aria-label="${esc(nd.title)}${locked ? ', ещё не пройден' : ''}">
-              ${ic(locked ? 'lock' : isDone && !['exam', 'final'].includes(nd.kind) ? 'check' : KIND_IC[nd.kind])}</button>
-            ${isCur ? `<div class="cz-node-label">${esc(nd.title)}</div>` : best ? `<div class="eg-best">${best}%</div>` : ''}</div>`;
-        });
-        html += '</div></section>';
+      for (const u of [...b.units, { n: 0, title: 'Итог блока' }]) {
+        const nodes = C.nodes.filter((x) => x.block === b.n && x.unit === u.n && x.kind !== 'final');
+        if (nodes.length) html += cab.unit({ id: `${b.n}.${u.n}`, k: b.intro ? 'Старт' : u.n ? `Тема ${b.n}.${u.n}` : `Блок ${b.n}`, title: u.title, rows: nodes.map(rowOf) });
       }
     }
     const fin = C.byId.get('final');
     if (nextB) html += nextLevelBtn(nextB.n, `Блок ${nextB.n}. ${nextB.title}`);
-    else html += `<section class="cz-unit-block">${units.start({
-      color: colorOf(turn), title: 'Итоговый пробник', what: 'Итоговый пробник. Выбрать блок курса',
-      inner: `<span class="cz-unit-k">Финиш${ic('down', 'cz-unit-caret')}</span><span class="cz-unit-t">Итоговый пробник по всему курсу</span>`,
-    })}
-      <div class="cz-path"><div class="cz-node-wrap" style="--off:0px">${current && current.id === 'final' ? '<div class="cz-start">Начать</div>' : ''}
-      <button class="cz-node exam ${colorOf(turn)}${p.done.final ? ' done' : ''}${current && current.id === 'final' ? ' cur' : ''}" data-node="final" id="n-final" aria-label="${esc(fin.title)}">${ic('trophy')}</button>
-      ${p.best.final ? `<div class="eg-best">${p.best.final}%</div>` : ''}</div></div></section>`;
+    else html += cab.unit({ id: 'final', k: 'Финиш', title: 'Итоговый пробник', rows: [rowOf(fin)] });
     html += `<p class="cz-foot-note">${esc(C.note || '')}</p></div></div>`;
     app.innerHTML = html;
     $$('[data-node]', app).forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openNode(b.dataset.node); }));
-    units.pin(app, pickBlock);
+    cab.bind(app, { onLevels: pickBlock, at: qv(route, 'at'), cur: current && current.id });
     const curEl = current && document.getElementById('n-' + current.id);
     if (curEl && 'IntersectionObserver' in window) {
       const jump = document.createElement('button');
@@ -932,23 +904,20 @@ export async function renderPath(app, route, key) {
       jump.innerHTML = ic('next');
       $('.cz-page', app).append(jump);
       jump.onclick = () => { sfx('tap'); haptic('tap'); glideTo(curEl, { land: () => { landBounce(curEl); haptic('ok'); } }); };
-      new IntersectionObserver(([e]) => { jump.classList.toggle('show', !e.isIntersecting); jump.classList.toggle('up', e.boundingClientRect.top < 0); }).observe(curEl);
+      new IntersectionObserver(([e]) => { jump.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0); jump.classList.toggle('up', e.boundingClientRect.top < 0); }).observe(curEl);
     }
     setCourse(key, { onSettings: () => openSettings(key, p, draw), info: { label: 'ЕГЭ', from: 'Старт', to: '100', pct: (doneCount / C.nodes.length) * 100 } });
     const nb = $('[data-to-level]', app);
     if (nb) nb.onclick = () => openBlock(nb.dataset.toLevel);
-    const target = qv(route, 'at') || (current && current.id);
-    const el = target && document.getElementById('n-' + target);
-    if (el && aimed !== target && (qv(route, 'at') || lvDone)) { aimed = target; requestAnimationFrame(() => el.scrollIntoView({ block: 'center' })); }
   };
   /** Показать на пути другой блок. */
   function openBlock(k) {
     view.set(k, p);
     if (qv(route, 'at')) { history.replaceState(null, '', `#/ege/${key}`); route = { ...route, query: new URLSearchParams() }; }
     draw();
-    scrollToLevel(view.list(k), p, nextNode(C, p));
+    scrollToLevel();
   }
-  /** Нажали на плашку темы: список блоков курса. */
+  /** Нажали «Сменить»: список блоков курса. */
   function pickBlock() {
     const vk = view.now(p, nextNode(C, p));
     openLevels({
@@ -962,16 +931,9 @@ export async function renderPath(app, route, key) {
   }
   function openNode(id) {
     const nd = C.byId.get(id);
-    const old = $('.cz-pop-node', app);
-    if (old) { const same = old.dataset.id === id; old.remove(); if (same) return; }
-    const pop = document.createElement('div');
-    pop.className = `cz-pop-node ${nodeTint(id)}`;
-    pop.dataset.id = id;
     const what = nd.kind === 'drill' ? `${nd.items.length ? plural(nd.items.length, 'факт', 'факта', 'фактов') : ''}${nd.judg.length ? `${nd.items.length ? ' и ' : ''}суждения` : ''}: ${nd.items.slice(0, 3).map((x) => (x.kind === 'date' ? x.y : factText(x))).join(', ')}${nd.items.length > 3 ? '…' : ''}` : NODE_WHAT[nd.kind];
     const xp = nd.kind === 'final' ? 40 : nd.kind === 'exam' ? 20 : 10;
-    pop.innerHTML = `<b>${esc(nd.title)}</b><p>${esc(what)}</p>${p.best[id] ? `<p>Лучший результат: ${p.best[id]}%</p>` : ''}<a class="cz-btn small" href="#/ege/${key}/play/${id}">${p.done[id] ? 'Повторить' : 'Начать'} · +${xp} XP</a>`;
-    document.getElementById('n-' + id).parentElement.append(pop);
-    setTimeout(() => document.addEventListener('click', function close(ev) { if (!pop.contains(ev.target)) { pop.remove(); document.removeEventListener('click', close); } }), 0);
+    stepPop(app, id, `<p>${esc(what)}</p>${p.best[id] ? `<p>Лучший результат: ${p.best[id]}%</p>` : ''}<a class="cz-btn small" href="#/ege/${key}/play/${id}">${p.done[id] ? 'Повторить' : 'Начать'} · +${xp} XP</a>`);
   }
   draw();
   if (state.user) { p = await pull(key, p); draw(); }
@@ -1307,6 +1269,7 @@ export async function placeAt(key, level) {
   return `#/ege/${key}`;
 }
 
+const thumb = (key) => `<img src="/art/1/thumb-${key}.webp" width="240" height="240" alt="" decoding="async">`;
 export async function renderCourses(app) {
   app.innerHTML = skeleton();
   const [hsk, en, ...sums] = await Promise.all([import('./course.js').then((m) => m.courseSummary(false)).catch(() => null), import('./en.js').then((m) => m.enSummary()).catch(() => null), ...Object.keys(EGE).map((k) => egeSummary(k).catch(() => null))]);
@@ -1318,7 +1281,7 @@ export async function renderCourses(app) {
   const egeCard = (s) => {
     const pct = Math.round((s.done / s.total) * 100);
     return `<a class="eg-hub-card ${EGE[s.key].color}" href="#/ege/${s.key}">
-      <span class="eg-hub-m">${mascot(EGE[s.key].who, s.done ? 'happy' : 'idle')}</span>
+      <span class="eg-hub-m">${thumb(s.key)}</span>
       <span class="eg-hub-t"><b>${esc(EGE[s.key].short)}</b><span>${esc(desc[s.key])}</span>
         <span class="eg-hub-meta">${plural(s.blocks, 'блок', 'блока', 'блоков')} · ${plural(s.facts, 'факт', 'факта', 'фактов')}${s.done ? ` · пройдено ${pct}%` : ''}${s.due ? ` · к повторению ${s.due}` : ''}</span>
         ${s.done ? meter(pct) : ''}</span>${ic('next', 'home-arrow')}</a>`;
@@ -1334,12 +1297,12 @@ export async function renderCourses(app) {
     ${lastS ? `<a class="eg-cat-last" href="${lastS.href}">${ic('play')}<span><small>Продолжить</small><b>${esc(lastS.t)}</b></span>${ic('next')}</a>` : ''}
     <section class="eg-cat"><h2>${ic('chat')} Языки</h2>
       <div class="eg-hub-list"><a class="eg-hub-card c1" href="#/en">
-        <span class="eg-hub-m">${mascot('bird', en && en.done ? 'happy' : 'idle')}</span>
+        <span class="eg-hub-m">${thumb('en')}</span>
         <span class="eg-hub-t"><b>Английский с нуля до C1</b><span>Звуки, слова, грамматика и живые диалоги: от «Hello!» до свободных разговоров. Переписка с героями, диктанты, блиц на неправильные глаголы.</span>
           <span class="eg-hub-meta">${en ? `${en.units} юнитов · ${en.words} слов${en.done ? ` · пройдено ${epct}%` : ''}${en.due ? ` · к повторению ${en.due}` : ''}` : '36 юнитов'}</span>
           ${en && en.done ? meter(epct) : ''}</span>${ic('next', 'home-arrow')}</a>
       <a class="eg-hub-card c0" href="#/course">
-        <span class="eg-hub-m">${mascot('panda', hsk && hsk.doneCount ? 'happy' : 'idle')}</span>
+        <span class="eg-hub-m">${thumb('hsk')}</span>
         <span class="eg-hub-t"><b>Китайский с нуля · HSK 1–4</b><span>Тоны, иероглифы, слова и фразы по учебникам HSK, по пять минут в день. Сейчас: HSK ${hsk ? hsk.level : 1}.</span>
           <span class="eg-hub-meta">${hsk ? `${hsk.lessonsTotal} уроков${hsk.doneCount ? ` · пройдено ${hpct}%` : ''}${hsk.due ? ` · к повторению ${hsk.due}` : ''}` : '15 уроков'}</span>
           ${hsk && hsk.doneCount ? meter(hpct) : ''}</span>${ic('next', 'home-arrow')}</a></div></section>

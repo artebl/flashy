@@ -7,7 +7,7 @@
  */
 import { esc, $$, plural, local, currentRoute, state, hanChars } from './core.js';
 import { showStrokes } from './hanzi.js';
-import { ic, dragon } from './bao.js';
+import { ic, luna } from './bao.js';
 import { flag, myCourses, currentCourse, courseStats, COURSES } from './topbar.js';
 import { deckModes, deckRow } from './cards.js';
 import { backLink } from './nav.js';
@@ -131,7 +131,7 @@ export async function renderDeck(app, route, id) {
     ${known + learning ? `<div class="fc-prog"><div class="progress-bar"><span class="pb-m" style="flex:${known}"></span><span class="pb-l" style="flex:${learning}"></span><span class="pb-n" style="flex:${n - known - learning}"></span></div>
       <div class="fc-prog-k"><span><i class="dot m"></i>Знаю ${known}</span><span><i class="dot l"></i>Ещё учу ${learning}</span><span><i class="dot n"></i>Новые ${n - known - learning}</span></div></div>` : ''}
     <h2 class="fc-h">${src.listTitle}</h2>${d.words.some((w) => hanChars(w.term).length) ? '<p class="muted dk-hint">Нажмите на слово, чтобы увидеть, как оно пишется.</p>' : ''}<div class="dk-list">${d.words.map(word).join('')}</div>`
-    : `<div class="fc-empty">${dragon('happy', 'md')}<p>${at.scope === 'again' ? 'В стопке «Ещё учу» пусто.' : 'Здесь появится всё из пройденных уроков.'}</p></div>`;
+    : `<div class="fc-empty">${luna('happy', 'md')}<p>${at.scope === 'again' ? 'В стопке «Ещё учу» пусто.' : 'Здесь появится всё из пройденных уроков.'}</p></div>`;
   app.innerHTML = `<div class="fc-page fc-set">
     <div class="fc-edit-top"><a class="fc-back" href="#${backLink() || `/cards/${at.course}`}" aria-label="Назад">${ic('back')}</a></div>
     <div class="fc-set-head"><span class="fc-set-f">${flag(c.flag)}</span><div><h1>${esc(d.title)}</h1><p>${plural(n, ...src.noun)}</p></div></div>

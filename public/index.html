@@ -4,21 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Flashy: учебные карточки</title>
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-96.png" type="image/png">
   <link rel="stylesheet" href="/style.css">
-  <link rel="preload" href="/fonts/rubik-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="modulepreload" href="/js/core.js">
   <link rel="modulepreload" href="/js/bao.js">
-  <link rel="modulepreload" href="/js/mascots.js">
+  <link rel="modulepreload" href="/js/cabinet.js">
   <link rel="modulepreload" href="/js/fx.js">
   <link rel="modulepreload" href="/js/topbar.js">
   <link rel="modulepreload" href="/js/newyear.js">
   <link rel="modulepreload" href="/js/nav.js">
+  <link rel="modulepreload" href="/js/acc.js">
+  <link rel="modulepreload" href="/js/main.js">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <!-- Тема: светлая, тёмная или как в системе. Ставится до отрисовки, чтобы не мигало. -->
-  <meta name="theme-color" content="#FFFEFA">
+  <meta name="theme-color" content="#560A09">
   <script>
     (function () {
       var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -27,8 +29,6 @@
         try { t = localStorage.getItem('flashy-theme'); } catch (e) {}
         var dark = t === 'dark' || (t !== 'light' && !!(mq && mq.matches));
         document.documentElement.classList.toggle('dark', dark);
-        var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', dark ? '#141C22' : '#FFFEFA');
       }
       window.__applyTheme = apply;
       apply();
@@ -44,9 +44,19 @@
       if (ls('flashy-ny') !== 'off') document.documentElement.classList.add('ny');
       var path = location.hash.slice(1).split('?')[0] || '/';
       var course = /^\/course/.test(path) ? 'hsk' : /^\/en/.test(path) ? 'en' : (path.match(/^\/ege\/(hist|soc)/) || [])[1] || (path === '/' ? ls('flashy-last-course') : '');
+      // Цвет шкафа курса и его сцена: тоже до отрисовки. То же самое при переходах делает setLook в topbar.js.
+      var look = course || ls('flashy-last-course');
+      if (!/^(en|hist|soc)$/.test(look)) look = 'hsk';
+      document.documentElement.setAttribute('data-lx', look);
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', { hsk: '#560A09', en: '#0B234F', hist: '#063526', soc: '#2B1244' }[look]);
+      if (course && (path === '/' || /^\/(course|en|ege\/\w+)$/.test(path)) && document.createElement('link').relList.supports('preload')) {
+        var im = document.createElement('link');
+        im.rel = 'preload'; im.as = 'image'; im.type = 'image/avif'; im.href = '/art/1/room-' + look + '.avif'; im.setAttribute('fetchpriority', 'low');
+        document.head.appendChild(im);
+      }
       var lv = ls('flashy-hsk-level');
-      var need = { hsk: ['course', 'hanzi', 'cards', 'course/hsk' + (lv || '1')], en: ['en', 'cards', 'course/en', 'course/en-audio'],
-        hist: ['ege', 'ege-map', 'ege-media', 'cards', 'course/ege-history'], soc: ['ege', 'ege-map', 'ege-media', 'cards', 'course/ege-social'] }[course] || ['pages', 'decks', 'cards'];
+      var need = { hsk: ['course', 'cards', 'swipe', 'dict', 'hanzi', 'course/hsk' + (lv || '1')].concat(lv > 1 ? ['course/audio-hsk' + lv] : ['course/audio', 'course/theory', 'course/workbook']), en: ['en', 'cards', 'swipe', 'course/en', 'course/en-audio'],
+        hist: ['ege', 'swipe', 'ege-map', 'ege-media', 'cards', 'course/ege-history'], soc: ['ege', 'swipe', 'ege-map', 'ege-media', 'cards', 'course/ege-social'] }[course] || ['pages', 'decks', 'cards'];
       need.forEach(function (n) {
         var l = document.createElement('link'), json = n.indexOf('course/') === 0;
         l.rel = json ? 'preload' : 'modulepreload';
@@ -90,7 +100,7 @@
       if (ios && safari && !app && !hidden) document.getElementById('install-hint').hidden = false;
     })();
   </script>
-  <main id="app"><div class="cz-page has-rail" aria-busy="true" data-boot><div class="cz-rail"><div class="cz-skel hello"></div></div><div class="cz-col"><div class="cz-skel bar"></div><div class="cz-skel unit"></div><div class="cz-skel node"></div><div class="cz-skel node"></div><div class="cz-skel node"></div></div></div></main>
+  <main id="app"><div class="cz-page lx-home has-rail" aria-busy="true" data-boot><div class="cz-rail"><section class="lx-hero"><div class="lx-room"></div><div class="lx-today lx-paper"><div class="cz-skel lx-sk1"></div><div class="cz-skel lx-sk2"></div><div class="cz-skel lx-sk3"></div></div></section></div><div class="cz-col"><div class="cz-skel lx-skd"></div><div class="cz-skel lx-skd"></div></div></div></main>
   <div id="toasts"></div>
   <script type="module" src="/js/main.js"></script>
 </body>
