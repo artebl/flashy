@@ -564,7 +564,7 @@ html.dark .hz-step.active { color: #0b1210; }
 /*
  * Айдентика курса: светлая бумага, сочный зелёный (главный и «верно»), красный (ошибка), голубой (выбор), золото (опыт).
  * Маскоты-зверята, шрифт Rubik, свои SVG-иконки. Объём (нижняя грань) только у того, что нажимается.
- * Правила: docs/DESIGN-RULES.md.
+ * Подробнее: CLAUDE.md.
  */
 /* Пока Rubik грузится, текст стоит шрифтом той же ширины и высоты: строки не прыгают при подмене. */
 @font-face { font-family: "Rubik Fallback"; font-weight: 300 500; src: local("Arial"), local("ArialMT"), local("Roboto"); size-adjust: 104.7%; ascent-override: 89.3%; descent-override: 23.9%; line-gap-override: 0%; }
