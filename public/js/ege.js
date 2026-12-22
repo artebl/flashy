@@ -804,7 +804,7 @@ const skeleton = () => `<div class="cz-page has-rail" aria-busy="true"><div clas
   <div class="cz-skel unit"></div>${'<div class="cz-skel node"></div>'.repeat(4)}</div></div>`;
 const colorOf = (n) => `c${n % 5}`;
 const dueCard = (key, n) => `<a class="cz-due" href="#/ege/${key}/train/due"><span class="cz-due-ic">${ic('repeat')}</span>
-  <span class="cz-due-t"><b>Пора повторить</b><span>${plural(n, 'факт', 'факта', 'фактов')} ждут повторения</span></span><span class="cz-due-go cz-btn small">Повторить</span><span class="cz-due-arr">${ic('next')}</span></a>`;
+  <span class="cz-due-t"><b>Пора повторить</b><span>${plural(n, 'факт ждёт', 'факта ждут', 'фактов ждут')} повторения</span></span><span class="cz-due-go cz-btn small">Повторить</span><span class="cz-due-arr">${ic('next')}</span></a>`;
 
 function openSettings(key, p, redraw) {
   const bg = document.createElement('div');
@@ -1220,7 +1220,7 @@ export async function renderRef(app, route, key) {
   let html = `<div class="cz-page eg-page">
     ${due ? dueCard(key, due) : ''}
     <div class="eg-ref-kinds" role="tablist">${kinds.map(([k, t]) => `<a role="tab" aria-selected="${k === kindQ}" class="${k === kindQ ? 'on' : ''}" href="#/ege/${key}/ref?k=${k}">${t}<small>${C.items.filter((x) => x.kind === KIND_OF[k]).length}</small></a>`).join('')}</div>
-    <div class="eg-ref-tools"><input class="eg-search" type="search" placeholder="Поиск по всем периодам" value="${esc(qv(route, 'q'))}" aria-label="Поиск по справочнику" data-q>
+    <div class="eg-ref-tools"><input class="eg-search" type="search" placeholder="${key === 'soc' ? 'Поиск по всем разделам' : 'Поиск по всем периодам'}" value="${esc(qv(route, 'q'))}" aria-label="Поиск по справочнику" data-q>
       <a class="cz-btn small" href="#/ege/${key}/train/${kindQ}">${ic('dumbbell')} Тренировать всё</a></div>
     ${kind === 'culture' && (C.confuse || []).length ? `<a class="eg-confuse" href="#/ege/${key}/train/confuse">${ic('image')}<span><b>Часто путают</b><small>${plural(C.confuse.length, 'группа', 'группы', 'групп')} похожих храмов и картин: узнайте по картинке и запомните, как различать</small></span>${ic('next')}</a>` : ''}`;
   let found = 0;

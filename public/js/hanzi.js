@@ -17,6 +17,14 @@ export function loadHanziWriter() {
   return hwPromise;
 }
 
+/** Черты иероглифов курса лежат в /course/strokes (работает офлайн); прочие — с jsDelivr. */
+export function loadStrokes(ch, onLoad, onError) {
+  const get = (url) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
+  get(`/course/strokes/${ch.codePointAt(0).toString(16)}.json`)
+    .catch(() => get(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/${encodeURIComponent(ch)}.json`))
+    .then(onLoad, onError);
+}
+
 export const HZ_GRID = `<svg class="hz-grid" viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none">
   <line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/>
   <line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="50" x2="100" y2="50"/></svg>`;
@@ -76,7 +84,7 @@ export function showStrokes(word, { py = '', ru = '', say, mute = false } = {}) 
         width: size, height: size, padding: 12, strokeColor: col.ink, outlineColor: col.outline,
         drawingColor: col.accent, highlightColor: col.accent, drawingWidth: 22,
         showCharacter: !writing, showOutline: !(writing && blind),
-        strokeAnimationSpeed: 1, delayBetweenStrokes: 300, delayBetweenLoops: 1500,
+        strokeAnimationSpeed: 1, delayBetweenStrokes: 300, delayBetweenLoops: 1500, charDataLoader: loadStrokes,
         onLoadCharDataSuccess: (d) => {
           if (writer !== w) return;
           if (writing) return quiz(w, d.strokes.length);

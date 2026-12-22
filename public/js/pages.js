@@ -64,6 +64,8 @@ export const EGE_TASKS = {
 };
 const egeTask = (code) => [...EGE_TASKS.hist, ...EGE_TASKS.soc].find((t) => t[0] === code);
 const kindOf = (k) => KINDS[k] ? k : '';
+/** Тип набора по языкам импорта: иначе немецкий набор стал бы «английским» и звучал английским голосом. */
+const kindByLangs = (d) => (d.defLang && d.defLang !== 'ru' ? '' : d.termLang === 'en' ? 'en' : d.termLang === 'zh' ? 'hsk' : '');
 const kindFlag = (s) => flag(KINDS[kindOf(s.kind)].flag);
 
 function setRow(s) {
@@ -89,11 +91,11 @@ export async function renderCardsHub(app) {
     .map(([id, f, name, hint]) => tile(`#/cards/${id}`, f, name, hint)).join('')}</div>`;
   app.innerHTML = `<div class="fc-page">
     <h1 class="fc-title">Карточки</h1>
-    <a class="dc-entry" href="#/dict">${ic('eye')}<span>Найти слово в словаре</span></a>
+    <a class="dc-entry" href="#/dict">${ic('search')}<span>Найти слово в словаре</span></a>
     ${now ? `<a class="fc-now" href="${now.href}"><span class="fc-now-k">Сейчас вы учите</span><b>${esc(now.title)}</b>
       <span class="cz-meter sm"><span style="width:${now.total ? (now.done / now.total) * 100 : 0}%"></span></span>
       <small>Знаете ${now.done} из ${now.total}</small><span class="cz-btn">Учить</span></a>` : `<h2 class="fc-h">Выберите, что учить</h2>${ready}`}
-    ${due ? `<a class="fc-due" href="#/review"><span class="fc-due-ic">${ic('repeat')}</span><span><b>Пора повторить</b><small>${termsWord(due)} ждут повторения</small></span><span class="cz-btn small">Повторить</span></a>` : ''}
+    ${due ? `<a class="fc-due" href="#/review"><span class="fc-due-ic">${ic('repeat')}</span><span><b>Пора повторить</b><small>${plural(due, 'термин ждёт', 'термина ждут', 'терминов ждут')} повторения</small></span><span class="cz-btn small">Повторить</span></a>` : ''}
     ${home && home.assignments && home.assignments.length ? `<h2 class="fc-h">Задания класса</h2><div class="fc-list">${home.assignments.map((a) => `<a class="fc-row" href="#/sets/${a.setId}/learn"><span class="fc-row-f">${ic('cap')}</span>
       <span class="fc-row-t"><b>${esc(a.setTitle)}</b><small>${esc(a.className)} · ${dueLabel(a.dueAt)} · ${a.mastered} из ${a.termCount}</small></span>${ic('next', 'fc-row-go')}</a>`).join('')}</div>` : ''}
     ${decks.first ? `<div class="fc-decks fc-main">${[...repeat, { href: decks.first.all, badge: ic('book'), color: 'c3', title: 'Все уроки', sub: 'Выбрать другой набор' }].map(deckRow).join('')}</div>` : ''}
@@ -105,7 +107,7 @@ export async function renderCardsHub(app) {
         <nav class="fc-more" aria-label="Ещё">
           <a href="#/ege/${localStorage.getItem('flashy-last-course') === 'soc' ? 'soc' : 'hist'}/exam/build">${ic('flag')}<span>Вариант ЕГЭ</span></a>
           <a href="#/import">${ic('download')}<span>Импорт из Quizlet</span></a>
-          <a href="#/search">${ic('eye')}<span>Найти набор</span></a>
+          <a href="#/search">${ic('search')}<span>Найти набор</span></a>
           ${state.user ? `<a href="#/library?tab=folders">${ic('folder')}<span>Папки и классы</span></a><a href="#/stats">${ic('chart')}<span>Статистика</span></a>` : ''}
         </nav></div></details></div>`;
 }
@@ -114,6 +116,8 @@ export async function renderCardsHub(app) {
 
 export function renderAuth(app, route, mode) {
   const reg = mode === 'register';
+  // Куда вернуться после входа: не теряем при переходе между входом и регистрацией (например, приглашение в класс).
+  const back = route.query.get('next') ? '?next=' + encodeURIComponent(route.query.get('next')) : '';
   app.innerHTML = `<div class="auth-box">
     <h1>${reg ? 'Регистрация' : 'Вход'}</h1>
     <form>
@@ -123,7 +127,7 @@ export function renderAuth(app, route, mode) {
       <p class="error" hidden></p>
       <button class="btn primary wide">${reg ? 'Создать аккаунт' : 'Войти'}</button>
     </form>
-    <p class="muted">${reg ? 'Уже есть аккаунт? <a href="#/login">Войти</a>' : 'Нет аккаунта? <a href="#/register">Зарегистрироваться</a>'}</p>
+    <p class="muted">${reg ? `Уже есть аккаунт? <a href="#/login${back}">Войти</a>` : `Нет аккаунта? <a href="#/register${back}">Зарегистрироваться</a>`}</p>
   </div>`;
   $('form', app).onsubmit = async (e) => {
     e.preventDefault();
@@ -297,7 +301,7 @@ export async function renderSet(app, route, id) {
           <span class="pb-m" style="flex:${st.mastered}"></span><span class="pb-l" style="flex:${st.learning}"></span><span class="pb-n" style="flex:${st.notStudied}"></span></div>
         <div class="fc-prog-k"><span><i class="dot m"></i>Выучено ${st.mastered}</span><span><i class="dot l"></i>Учу ${st.learning}</span><span><i class="dot n"></i>Новые ${st.notStudied}</span></div>
         ${hard.length ? `<p class="fc-hard">Трудные: ${hard.map((c) => esc(plain(c.term))).join(', ')} <button class="fc-link" data-act="star-hard">в избранное</button></p>` : ''}</div>` : ''}
-      ${!state.user ? '<p class="fc-note"><a href="#/login">Войдите</a>, чтобы сохранять прогресс и отмечать избранное.</p>' : ''}
+      ${!state.user ? `<p class="fc-note"><a href="#/login?next=${encodeURIComponent(location.hash)}">Войдите</a>, чтобы сохранять прогресс и отмечать избранное.</p>` : ''}
       ${set.diagram ? `<h2 class="fc-h">Диаграмма</h2>${diagramHtml(set.diagram, set.cards
         .map((c, i) => ({ c, i }))
         .filter(({ c }) => c.dx != null)
@@ -512,7 +516,7 @@ export async function renderEditor(app, route, id) {
     if (route.query.get('draft')) {
       try {
         const d = JSON.parse(sessionStorage.getItem('flashy:draft') || 'null');
-        if (d) Object.assign(data, d, { kind: data.kind, cards: (d.cards || []).map((c) => ({ term: c.term || '', definition: c.definition || '', image: c.image || '' })) });
+        if (d) Object.assign(data, d, { kind: kindByLangs(d), cards: (d.cards || []).map((c) => ({ term: c.term || '', definition: c.definition || '', image: c.image || '' })) });
       } catch { /* ignore */ }
       sessionStorage.removeItem('flashy:draft');
     }
@@ -727,7 +731,9 @@ export async function renderEditor(app, route, id) {
       }, 'Добавить в набор');
     }, { wide: true });
 
+  let saving = false;
   $$('[data-save]', app).forEach((b) => (b.onclick = async () => {
+    if (saving) return; // двойное нажатие не должно создать два набора
     if (!data.title.trim()) { meta('title').focus(); meta('title').classList.add('need'); toast('Придумайте название набора', 'err'); return; }
     const cards = data.cards.filter((c) => c.term.trim() || c.definition.trim() || c.image)
       .map(({ _ex, py, task, ...c }) => ({ ...c, extra: { py: data.kind === 'hsk' ? py || '' : '', task: data.kind === 'ege' ? task || EGE_TASKS[subj][0][0] : '' } }));
@@ -736,13 +742,14 @@ export async function renderEditor(app, route, id) {
     if (data.kind) { body.termLang = K().termLang; body.defLang = K().defLang; }
     if (!LANGS.some(([k]) => k === body.termLang)) body.termLang = '';
     if (!LANGS.some(([k]) => k === body.defLang)) body.defLang = '';
+    saving = true;
     try {
       const r = await api(id ? `/api/sets/${id}` : '/api/sets', { method: id ? 'PUT' : 'POST', body });
       dirty = false;
       editState.dirty = false;
       toast(id ? 'Сохранено' : 'Набор создан');
       go(`#/sets/${r.id}`);
-    } catch (e) { toast(e.message, 'err'); }
+    } catch (e) { toast(e.message, 'err'); } finally { saving = false; }
   }));
 
   const beforeUnload = (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
@@ -1404,8 +1411,8 @@ export async function renderStats(app) {
     <div class="stat-tiles">
       <div class="stat"><b>${d.streak}</b><span>${ic('flame')} ${plural(d.streak, 'день', 'дня', 'дней').replace(/^\d+ /, '')} подряд</span></div>
       <div class="stat"><b>${d.bestStreak}</b><span>лучшая серия</span></div>
-      <div class="stat"><b>${d.activeDays}</b><span>дней с занятиями</span></div>
-      <div class="stat"><b>${d.mastered}</b><span>терминов выучено</span></div>
+      <div class="stat"><b>${d.activeDays}</b><span>${plural(d.activeDays, 'день', 'дня', 'дней').replace(/^\d+ /, '')} с занятиями</span></div>
+      <div class="stat"><b>${d.mastered}</b><span>${termsWord(d.mastered).replace(/^\d+ /, '')} выучено</span></div>
       <div class="stat"><b>${d.learning}</b><span>ещё учу</span></div>
       <div class="stat"><b>${total ? acc + '%' : '—'}</b><span>верных ответов</span></div>
     </div>

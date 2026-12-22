@@ -6,7 +6,7 @@ import {
 import { deckModes } from './cards.js';
 import { swipeable, toss, slant, still } from './swipe.js';
 import { ic } from './bao.js';
-import { loadHanziWriter, HZ_GRID, hzColors } from './hanzi.js';
+import { loadHanziWriter, loadStrokes, HZ_GRID, hzColors } from './hanzi.js';
 
 /** Пример употребления на обороте карточки (в проверке ответов не участвует). */
 const exampleHtml = (c) => (c.example ? `<div class="fc-example">${rich(c.example)}</div>` : '');
@@ -44,6 +44,9 @@ function optionsDialog(title, fields, values, onSave) {
   });
 }
 
+/** Режимам с ответом нужны обе стороны: на карточку без перевода правильно ответить нельзя. */
+const twoSided = (cards) => cards.filter((c) => c.term.trim() && c.definition.trim());
+
 const ANSWER_WITH = [['definition', 'Определением'], ['term', 'Термином']];
 
 function notEnough(app, set, n, need) {
@@ -77,7 +80,7 @@ export async function flashcards(app, route, id) {
   if (!cards.length) return notEnough(app, set, 0, 1);
   const starred = new Set(set.starred);
   const opt = { front: 'term', shuffle: false, track: true, ...prefs('fc', {}) };
-  let deck, idx, flipped, known, learning, autoTimer = null, history, entering = false, hand = null;
+  let deck, idx, flipped, known, learning, autoTimer = null, history, entering = false, hand = null, sideOf = new Map();
 
   function reset(list = cards) {
     deck = opt.shuffle ? shuffle(list) : [...list];
@@ -86,6 +89,7 @@ export async function flashcards(app, route, id) {
     known = [];
     learning = [];
     history = [];
+    sideOf = new Map();
   }
   reset();
 
@@ -98,12 +102,14 @@ export async function flashcards(app, route, id) {
   function draw() {
     if (idx >= deck.length) return drawEnd();
     const c = deck[idx];
-    const front = opt.front === 'both' ? (Math.random() < 0.5 ? 'term' : 'definition') : opt.front;
+    // Случайную сторону выбираем один раз на карточку: перерисовка (звёздочка, автопрокрутка) не должна её менять.
+    if (opt.front === 'both' && !sideOf.has(c)) sideOf.set(c, Math.random() < 0.5 ? 'term' : 'definition');
+    const front = opt.front === 'both' ? sideOf.get(c) : opt.front;
     const back = front === 'term' ? 'definition' : 'term';
     app.innerHTML = `${header(set, 'Карточки', { starredOnly, right: '<button class="btn ghost" data-opt aria-label="Параметры">' + ic('gear') + ' Параметры</button>' })}
-      ${opt.track ? `<div class="fc-counters"><span class="cnt k" title="Знаю">${known.length}</span><span class="muted">знаю · учить ещё</span><span class="cnt l" title="Учить ещё">${learning.length}</span></div>` : ''}
+      ${opt.track ? `<div class="fc-counters"><span class="cnt l" title="Ещё учу">${learning.length}</span><span class="muted">ещё учу · знаю</span><span class="cnt k" title="Знаю">${known.length}</span></div>` : ''}
       <div class="fc-wrap"><div class="fc-swipe ${entering ? 'fc-enter' : ''}">
-        ${opt.track ? '<div class="fc-stamp know" aria-hidden="true">Знаю</div><div class="fc-stamp learn" aria-hidden="true">Учить ещё</div>' : ''}
+        ${opt.track ? '<div class="fc-stamp know" aria-hidden="true">Знаю</div><div class="fc-stamp learn" aria-hidden="true">Ещё учу</div>' : ''}
         <div class="flashcard ${flipped ? 'flipped' : ''}" tabindex="0">
         <div class="fc-face fc-front">${face(c, front)}</div>
         <div class="fc-face fc-rear">${face(c, back)}</div>
@@ -113,11 +119,11 @@ export async function flashcards(app, route, id) {
         </div></div></div></div>
       <div class="fc-controls">
         ${opt.track
-          ? '<div class="fc-btn"><button class="btn round k" data-yes title="Знаю (←)" aria-label="Знаю">' + ic('check') + '</button><span>Знаю</span></div>'
+          ? '<div class="fc-btn"><button class="btn round l" data-no title="Ещё учу (←)" aria-label="Ещё учу">' + ic('replay') + '</button><span>Ещё учу</span></div>'
           : '<button class="btn round" data-prev title="Назад (←)" aria-label="Назад">' + ic('back') + '</button>'}
         <span class="fc-pos">${idx + 1} / ${deck.length}</span>
         ${opt.track
-          ? '<div class="fc-btn"><button class="btn round l" data-no title="Учить ещё (→)" aria-label="Учить ещё">' + ic('replay') + '</button><span>Учить ещё</span></div>'
+          ? '<div class="fc-btn"><button class="btn round k" data-yes title="Знаю (→)" aria-label="Знаю">' + ic('check') + '</button><span>Знаю</span></div>'
           : '<button class="btn round" data-next title="Вперёд (→)" aria-label="Вперёд">' + ic('next') + '</button>'}
       </div>
       <div class="row center wrap">
@@ -126,8 +132,8 @@ export async function flashcards(app, route, id) {
         <button class="btn small ${autoTimer ? 'on' : 'ghost'}" data-auto>${ic('play')} Автовоспроизведение</button>
         <button class="btn small ghost" data-restart>${ic('replay')} Сначала</button>
       </div>
-      <p class="hint">${opt.track ? 'Смахните карточку: влево «знаю», вправо «учить ещё». Нажмите, чтобы перевернуть.' : 'Смахните карточку, чтобы листать. Нажмите, чтобы перевернуть.'}</p>
-      <p class="hint kbd-hint">Пробел: перевернуть · ← →: ${opt.track ? 'знаю / учить ещё' : 'листать'} · S — избранное</p>`;
+      <p class="hint">${opt.track ? 'Смахните карточку: влево «ещё учу», вправо «знаю». Нажмите, чтобы перевернуть.' : 'Смахните карточку, чтобы листать. Нажмите, чтобы перевернуть.'}</p>
+      <p class="hint kbd-hint">Пробел: перевернуть · ← →: ${opt.track ? 'ещё учу / знаю' : 'листать'} · S — избранное</p>`;
     entering = false;
     bindSwipe($('.fc-swipe', app));
     const on = (sel, fn) => { const el = $(sel, app); if (el) el.onclick = fn; };
@@ -135,22 +141,22 @@ export async function flashcards(app, route, id) {
     on('[data-star]', (e) => { e.stopPropagation(); toggleStar(c); });
     on('[data-prev]', prev);
     on('[data-next]', next);
-    on('[data-yes]', () => fling(-1));
-    on('[data-no]', () => fling(1));
+    on('[data-yes]', () => fling(1));
+    on('[data-no]', () => fling(-1));
     on('[data-undo]', undo);
     on('[data-shuffle]', () => { opt.shuffle = !opt.shuffle; setPrefs('fc', opt); reset(deck); draw(); });
     on('[data-auto]', toggleAuto);
     on('[data-restart]', () => { reset(); draw(); });
     on('[data-opt]', () => optionsDialog('Параметры карточек', [
       { type: 'select', name: 'front', label: 'Лицевая сторона', options: [['term', 'Термин'], ['definition', 'Определение'], ['both', 'Случайно']] },
-      { type: 'check', name: 'track', label: 'Отслеживать прогресс (знаю / учить ещё)' },
+      { type: 'check', name: 'track', label: 'Отслеживать прогресс (ещё учу / знаю)' },
       { type: 'check', name: 'shuffle', label: 'Перемешивать' },
     ], opt, (v) => { Object.assign(opt, v); setPrefs('fc', opt); reset(); draw(); }));
   }
 
   function drawEnd() {
     stopAuto();
-    if (!opt.track) {
+    if (!opt.track || !(known.length + learning.length)) {
       app.innerHTML = `${header(set, 'Карточки', { starredOnly })}<div class="center-box"><h2>Вы просмотрели все карточки!</h2>
         <button class="btn primary" data-again>Начать сначала</button></div>`;
       $('[data-again]', app).onclick = () => { reset(); draw(); };
@@ -160,7 +166,7 @@ export async function flashcards(app, route, id) {
     app.innerHTML = `${header(set, 'Карточки', { starredOnly })}<div class="center-box">
       <h2>${learning.length ? 'Хорошая работа! Продолжайте повторять.' : 'Вы знаете все карточки!'}</h2>
       <div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
-      <p><b class="k-text">Знаю: ${known.length}</b> · <b class="l-text">Учить ещё: ${learning.length}</b></p>
+      <p><b class="k-text">Знаю: ${known.length}</b> · <b class="l-text">Ещё учу: ${learning.length}</b></p>
       <div class="row center wrap">
         ${learning.length ? `<button class="btn primary" data-learning>Повторить ${termsWord(learning.length)}</button>` : ''}
         <button class="btn" data-again>Начать сначала</button>
@@ -171,10 +177,10 @@ export async function flashcards(app, route, id) {
     $('[data-again]', app).onclick = () => { reset(); draw(); };
   }
 
-  /* ---- свайпы: карточка идёт за пальцем; влево — «Знаю», вправо — «Учить ещё» */
+  /* ---- свайпы: карточка идёт за пальцем; влево «Ещё учу», вправо «Знаю», как в карточках курсов */
   /** Действие для направления: -1 — влево, 1 — вправо. */
   function act(dir) {
-    if (opt.track) mark(dir < 0);
+    if (opt.track) mark(dir > 0);
     else if (dir < 0) next();
     else prev();
   }
@@ -201,8 +207,8 @@ export async function flashcards(app, route, id) {
 
   function setStamps(el, p) {
     const know = $('.fc-stamp.know', el), learn = $('.fc-stamp.learn', el);
-    if (know) know.style.opacity = String(Math.max(0, Math.min(1, -p)));
-    if (learn) learn.style.opacity = String(Math.max(0, Math.min(1, p)));
+    if (know) know.style.opacity = String(Math.max(0, Math.min(1, p)));
+    if (learn) learn.style.opacity = String(Math.max(0, Math.min(1, -p)));
   }
 
   function bindSwipe(el) {
@@ -235,7 +241,7 @@ export async function flashcards(app, route, id) {
   function undo() {
     if (!history.length) return;
     const ok = history.pop();
-    (ok ? known : learning).pop();
+    if (ok !== null) (ok ? known : learning).pop();
     idx--;
     flipped = false;
     draw();
@@ -251,7 +257,8 @@ export async function flashcards(app, route, id) {
     if (autoTimer) { stopAuto(); draw(); return; }
     autoTimer = setInterval(() => {
       if (!flipped) flip();
-      else if (opt.track) mark(true);
+      // Автопрокрутка только показывает: оценку «Знаю» ставит человек.
+      else if (opt.track) { history.push(null); next(); }
       else if (idx < deck.length - 1) next();
       else { stopAuto(); draw(); }
     }, 2500);
@@ -272,7 +279,8 @@ export async function flashcards(app, route, id) {
 /* ========================================================== Заучивание */
 
 export async function learn(app, route, id) {
-  const { set, cards, starredOnly } = await loadStudySet(id, route.query);
+  const { set, cards: all, starredOnly } = await loadStudySet(id, route.query);
+  const cards = twoSided(all);
   if (cards.length < 2) return notEnough(app, set, cards.length, 2);
   const opt = { answerWith: 'definition', mc: true, written: true, roundSize: 7, ...set.ask, ...prefs('learn' + (set.pk || ''), {}) };
   const lvl = {};
@@ -458,7 +466,8 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 /* ============================================================== Письмо */
 
 export async function write(app, route, id) {
-  const { set, cards, starredOnly } = await loadStudySet(id, route.query);
+  const { set, cards: all, starredOnly } = await loadStudySet(id, route.query);
+  const cards = twoSided(all);
   if (!cards.length) return notEnough(app, set, 0, 1);
   const opt = { answerWith: 'definition', shuffle: true, ...set.ask, ...prefs('write' + (set.pk || ''), {}) };
   let queue, wrong, roundNo, roundTotal, correctTotal;
@@ -496,7 +505,10 @@ export async function write(app, route, id) {
       { type: 'select', name: 'answerWith', label: 'Отвечать', options: ANSWER_WITH },
       { type: 'check', name: 'shuffle', label: 'Перемешивать' },
     ], opt, (v) => { Object.assign(opt, v); setPrefs('write' + (set.pk || ''), opt); roundNo = 0; start(); });
+    let sent = false; // второе нажатие, пока показан ответ, не должно засчитать слово ещё раз
     const submit = (given) => {
+      if (sent) return;
+      sent = true;
       const r = checkAnswer(given, s.answer);
       input.disabled = true;
       $('[data-dunno]', app).disabled = true;
@@ -562,15 +574,18 @@ export async function write(app, route, id) {
 
 export async function spell(app, route, id) {
   const { set, cards: all, starredOnly } = await loadStudySet(id, route.query);
-  const cards = local.active() ? all.filter((c) => canSpeak(c.term)) : all;
+  const cards = local.active() ? all.filter((c) => canSpeak(c.term)) : all.filter((c) => c.term.trim() && (c.definition.trim() || c.image));
   if (!cards.length) return notEnough(app, set, 0, 1);
   const opt = { answerWith: 'term', rate: 1, ...prefs('spell', {}) };
   let queue = shuffle(cards), done = 0, total = cards.length, mistakes = 0;
+  // Сравниваем без разметки оформления (**жирный** и т. п.), регистра и лишних пробелов.
+  const flat = (t) => plain(t).trim().toLowerCase().replace(/\s+/g, ' ');
+  const same = (a, b) => flat(a) === flat(b);
 
   function ask() {
     if (!queue.length) return end();
     const c = queue[0];
-    const s = sides(c, opt.answerWith, set);
+    const s = sides(c, c.definition.trim() ? opt.answerWith : 'term', set);
     app.innerHTML = `${header(set, 'Диктант', { starredOnly, right: '<button class="btn ghost" data-opt aria-label="Параметры">' + ic('gear') + ' Параметры</button>' })}
       ${ttsSupported ? '' : '<p class="warn">Ваш браузер не поддерживает синтез речи, поэтому в диктанте будет показана подсказка вместо звука.</p>'}
       <div class="lp-bar"><span class="pb-m" style="width:${(done / total) * 100}%"></span></div><p class="muted center-text">${done} из ${total}</p>
@@ -594,8 +609,9 @@ export async function spell(app, route, id) {
     ], { ...opt, rate: String(opt.rate) }, (v) => { opt.answerWith = v.answerWith; opt.rate = Number(v.rate); setPrefs('spell', opt); ask(); });
     $('.write-form', app).onsubmit = (e) => {
       e.preventDefault();
+      if (input.disabled) return;
       const given = input.value.trim();
-      const exact = given.toLowerCase().replace(/\s+/g, ' ') === s.answer.trim().toLowerCase().replace(/\s+/g, ' ');
+      const exact = same(given, s.answer);
       input.disabled = true;
       const fb = $('[data-fb]', app);
       if (exact) {
@@ -616,7 +632,7 @@ export async function spell(app, route, id) {
         ci.focus();
         $('.copy-form', fb).onsubmit = (ev) => {
           ev.preventDefault();
-          if (ci.value.trim().toLowerCase() === s.answer.trim().toLowerCase()) ask();
+          if (same(ci.value, s.answer)) ask();
           else { ci.classList.add('shake'); setTimeout(() => ci.classList.remove('shake'), 400); }
         };
       }
@@ -634,8 +650,12 @@ export async function spell(app, route, id) {
 
 /* ================================================================ Тест */
 
+/** Буква варианта в сопоставлении; когда буквы кончились, номер. */
+const letter = (j) => 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ'[j] || String(Number(j) + 1);
+
 export async function test(app, route, id) {
-  const { set, cards, starredOnly } = await loadStudySet(id, route.query);
+  const { set, cards: all, starredOnly } = await loadStudySet(id, route.query);
+  const cards = twoSided(all);
   if (cards.length < 2) return notEnough(app, set, cards.length, 2);
   const opt = { count: Math.min(20, cards.length), written: true, mc: true, tf: true, matching: true, answerWith: 'definition', ...set.ask, ...prefs('test' + (set.pk || ''), {}) };
   opt.count = Math.min(opt.count, cards.length);
@@ -708,7 +728,6 @@ export async function test(app, route, id) {
   }
 
   function run(t) {
-    const L = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ';
     let n = 0;
     const qHtml = t.questions.map((q, qi) => {
       n++;
@@ -721,8 +740,8 @@ export async function test(app, route, id) {
         <div class="row center"><label class="mc-opt tf"><input type="radio" name="q${qi}" value="1">Верно</label><label class="mc-opt tf"><input type="radio" name="q${qi}" value="0">Неверно</label></div></div>`;
     }).join('');
     const mHtml = t.matching ? `<div class="tq matching"><div class="tq-head"><span class="pill muted">Сопоставление</span><span class="muted">Выберите букву подходящего ответа</span></div>
-      <div class="match-cols"><div>${t.matching.items.map((it, i) => `<div class="match-row"><select data-m="${i}"><option value="">—</option>${t.matching.choices.map((_, j) => `<option value="${j}">${L[j]}</option>`).join('')}</select><span>${rich(it.prompt)}</span></div>`).join('')}</div>
-      <div>${t.matching.choices.map((ch, j) => `<div class="match-choice"><b>${L[j]}.</b> ${rich(ch.text)}</div>`).join('')}</div></div></div>` : '';
+      <div class="match-cols"><div>${t.matching.items.map((it, i) => `<div class="match-row"><select data-m="${i}"><option value="">—</option>${t.matching.choices.map((_, j) => `<option value="${j}">${letter(j)}</option>`).join('')}</select><span>${rich(it.prompt)}</span></div>`).join('')}</div>
+      <div>${t.matching.choices.map((ch, j) => `<div class="match-choice"><b>${letter(j)}.</b> ${rich(ch.text)}</div>`).join('')}</div></div></div>` : '';
     app.innerHTML = `${header(set, 'Тест', { starredOnly, right: '<button class="btn ghost" data-new>Новый тест</button>' })}
       <div class="test">${qHtml}${mHtml}<div class="row center"><button class="btn primary big" data-submit>Отправить ответы</button></div></div>`;
     $('[data-new]', app).onclick = configure;
@@ -741,7 +760,6 @@ export async function test(app, route, id) {
   }
 
   function grade(t, answers, mAns) {
-    const L = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ';
     let correct = 0;
     const progress = [];
     const rows = t.questions.map((q, qi) => {
@@ -763,7 +781,7 @@ export async function test(app, route, id) {
         if (ok) correct++;
         progress.push({ cardId: it.card.id, correct: ok });
         rows.push(`<div class="tq ${ok ? 'ok' : 'bad'}"><div class="tq-prompt">${rich(it.prompt)}</div>
-          <div>Ваш ответ: <b class="${ok ? 'k-text' : 'l-text'}">${j === '' ? '—' : `${L[j]}. ${rich(t.matching.choices[Number(j)].text)}`}</b></div>
+          <div>Ваш ответ: <b class="${ok ? 'k-text' : 'l-text'}">${j === '' ? '—' : `${letter(j)}. ${rich(t.matching.choices[Number(j)].text)}`}</b></div>
           ${ok ? '' : `<div>Правильно: <b>${rich(it.answer)}</b></div>`}</div>`);
       });
     }
@@ -856,13 +874,15 @@ export async function match(app, route, id) {
 /* ============================================================ Гравитация */
 
 export async function gravity(app, route, id) {
-  const { set, cards, starredOnly } = await loadStudySet(id, route.query);
+  const { set, cards: all, starredOnly } = await loadStudySet(id, route.query);
+  const cards = twoSided(all);
   if (!cards.length) return notEnough(app, set, 0, 1);
   const opt = { answerWith: 'term', difficulty: 'medium', ...prefs('gravity', {}) };
   const hsKey = `gravity-hs-${set.id}`;
-  let raf = null;
+  let raf = null, left = false;
 
   function intro(result) {
+    if (left) return;
     cancelAnimationFrame(raf);
     const hs = prefs(hsKey, 0);
     app.innerHTML = `${header(set, 'Гравитация', { starredOnly })}<div class="center-box narrow">
@@ -901,6 +921,7 @@ export async function gravity(app, route, id) {
       return pool.shift();
     }
     function spawn() {
+      if (left) return; // вышли из игры, пока взрывался астероид
       current = nextCard();
       const s = sides(current, opt.answerWith === 'term' ? 'term' : 'definition', set);
       current.s = s;
@@ -955,7 +976,7 @@ export async function gravity(app, route, id) {
         }
         return;
       }
-      if (!input.value.trim()) return;
+      if (paused || !input.value.trim()) return;
       if (checkAnswer(input.value, s.answer).correct) {
         paused = true;
         cancelAnimationFrame(raf);
@@ -974,7 +995,7 @@ export async function gravity(app, route, id) {
   }
 
   intro();
-  return () => cancelAnimationFrame(raf);
+  return () => { left = true; cancelAnimationFrame(raf); };
 }
 
 /* ======================================================== Повторение */
@@ -1180,7 +1201,7 @@ export async function diagram(app, route, id) {
     const total = studyCards.length;
     let side;
     if (type === 'locate') {
-      side = `<p class="q-label">Найдите на картинке</p><div class="q-prompt"><div class="${hanziSize(c.term)}">${rich(c.term)}</div>${canSpeak(s.prompt) ? `<button class="icon" data-say aria-label="Послушать">${ic('speaker')}</button>` : ''}</div>
+      side = `<p class="q-label">Найдите на картинке</p><div class="q-prompt"><div class="${hanziSize(c.term)}">${rich(c.term)}</div>${canSpeak(c.term) ? `<button class="icon" data-say aria-label="Послушать">${ic('speaker')}</button>` : ''}</div>
         <p class="muted small-text">Нажмите на нужную точку</p>`;
     } else {
       const others = shuffle(all.filter((x) => x.id !== c.id && plain(x.term) !== plain(c.term))).slice(0, 3);
@@ -1419,7 +1440,7 @@ export async function hanzi(app, route, id) {
     const ch = it.chars[it.ci];
     const stage = it.stages[it.si];
     // Поле целиком помещается на экране телефона вместе с кнопками.
-    const size = Math.max(220, Math.min(400, window.innerWidth - 64, window.innerHeight - 480));
+    const size = Math.max(200, Math.min(400, window.innerWidth - 88, window.innerHeight - 480));
     const ctrl = {
       watch: `<button class="btn" data-replay title="Сначала">${ic('replay')} Заново</button><button class="btn" data-pause>${ic('pause')} Пауза</button>
         <button class="btn" data-step>По черте ${ic('next')}</button><button class="btn primary" data-next>Дальше</button>`,
@@ -1454,7 +1475,7 @@ export async function hanzi(app, route, id) {
       strokeColor: col.ink, outlineColor: col.outline, highlightColor: col.accent, drawingColor: col.accent, drawingWidth: 6,
       strokeAnimationSpeed: 1, delayBetweenStrokes: 300, delayBetweenLoops: 1500,
       showHintAfterMisses: stage === 'trace' ? 1 : Number(opt.hints) || false,
-      highlightOnComplete: true,
+      highlightOnComplete: true, charDataLoader: loadStrokes,
       onLoadCharDataSuccess: (d) => {
         strokes = d.strokes.length;
         info({ watch: `${plural(strokes, 'черта', 'черты', 'черт')}: смотрите порядок`, trace: `${plural(strokes, 'черта', 'черты', 'черт')}: обведите по трафарету`, free: `${plural(strokes, 'черта', 'черты', 'черт')}: напишите по памяти` }[stage] + (count() && '.' + count()));

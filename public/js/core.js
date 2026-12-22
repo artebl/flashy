@@ -273,12 +273,15 @@ function answerVariants(expected) {
  */
 export function checkAnswer(given, expected) {
   const g = normalize(given);
-  if (!g) return { correct: false, almost: false };
+  // Ответ из одних знаков («+», «?») после упрощения пустой: сравниваем как есть.
+  if (!g) return { correct: !!given && !normalize(expected) && String(given).trim() === plain(expected).trim(), almost: false };
   const variants = answerVariants(expected);
+  const digits = (t) => t.replace(/\D+/g, ' ').trim();
   if (variants.includes(g)) return { correct: true, almost: false };
   for (const v of variants) {
     const tol = v.length <= 4 ? 0 : v.length <= 10 ? 1 : Math.floor(v.length * 0.12);
-    if (tol && levenshtein(g, v) <= tol) return { correct: true, almost: true };
+    // Другая цифра не опечатка: «1243 год» вместо «1242 год» неверно.
+    if (tol && digits(g) === digits(v) && levenshtein(g, v) <= tol) return { correct: true, almost: true };
   }
   return { correct: false, almost: false };
 }

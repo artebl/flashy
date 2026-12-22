@@ -10,7 +10,7 @@
  * в localStorage и синхронизируются с сервером, если пользователь вошёл.
  */
 import { api, state, esc, $, $$, shuffle, toast, go, speak, ttsSupported, plural } from './core.js';
-import { loadHanziWriter, HZ_GRID } from './hanzi.js';
+import { loadHanziWriter, loadStrokes, HZ_GRID } from './hanzi.js';
 import { ic, confetti, mascot, dragon } from './bao.js';
 import { setCourse, commonSettingsHtml, bindCommonSettings } from './topbar.js';
 import { unitPath, openLevels, scrollToLevel, nextLevelBtn } from './nav.js';
@@ -1142,14 +1142,6 @@ function tiles(host, ctx, e, label, prompt, zh, sayFn) {
       return { ok, right: esc(e.ln.ru), picked: chosen.map((t) => t.t) };
     },
   };
-}
-
-/** Черты иероглифов курса лежат в /course/strokes (работает офлайн); прочие — с jsDelivr. */
-function loadStrokes(ch, onLoad, onError) {
-  const get = (url) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
-  get(`/course/strokes/${ch.codePointAt(0).toString(16)}.json`)
-    .catch(() => get(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/${encodeURIComponent(ch)}.json`))
-    .then(onLoad, onError);
 }
 
 /* Прописи внутри урока: смотрим → трафарет → по памяти (механика режима «Прописи»). */

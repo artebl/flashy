@@ -275,8 +275,8 @@ body.study-mode #install-hint { display: none; }
 .fc-swipe.dragging .flashcard { cursor: grabbing; }
 .fc-stamp { position: absolute; top: 22px; z-index: 5; pointer-events: none; opacity: 0; padding: 6px 14px; border: 3px solid currentColor; border-radius: 12px;
   font-size: 1.35rem; font-weight: 800; letter-spacing: .02em; background: var(--surface); box-shadow: 0 4px 16px rgba(0,0,0,.12); }
-.fc-stamp.know { right: 22px; color: var(--z-jade-t); transform: rotate(10deg); }
-.fc-stamp.learn { left: 22px; color: var(--z-gold-t); transform: rotate(-10deg); }
+.fc-stamp.know { left: 22px; color: var(--z-jade-t); transform: rotate(-10deg); }
+.fc-stamp.learn { right: 22px; color: var(--z-gold-t); transform: rotate(10deg); }
 .fc-enter { animation: fc-in .16s ease-out; }
 @keyframes fc-in { from { opacity: .4; } }
 /* смахнутая карточка долетает поверх страницы, а под ней уже следующая */
@@ -3271,7 +3271,7 @@ html.dark { --i-green: #00ABFE; --i-blue: #B0E0FF; --i-orange: #F9BC7E; --i-pink
 @media (min-width: 1080px) and (hover: hover) and (pointer: fine) {
   html.side #botbar a:not(.on):hover { background: var(--z-line); color: var(--z-ink); }
 }
-@media (max-width: 480px) { .ex-bar .cz-btn.small { padding-inline: 12px; font-size: .82rem; letter-spacing: 0; text-transform: none; } }
+@media (max-width: 480px) { .ex-bar { gap: 6px; } .ex-bar b { font-size: .92rem; } .ex-bar .cz-btn.small { padding-inline: 10px; font-size: .82rem; letter-spacing: 0; text-transform: none; } }
 .cz-streak-big + h1 { color: var(--z-fire-t); }
 /* самый узкий телефон: четырём разделам больше места, чем кнопке */
 @media (max-width: 350px) {
